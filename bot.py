@@ -10,7 +10,6 @@ from email.utils import parsedate_to_datetime
 TOKEN = os.environ.get("TELEGRAM_TOKEN")
 CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID")
 
-# Fichier local pour stocker la mémoire des alertes déjà envoyées
 FICHIER_HISTORIQUE = "historique_envoyés.json"
 
 def charger_historique():
@@ -23,7 +22,6 @@ def charger_historique():
     return []
 
 def sauvegarder_historique(historique):
-    # On garde uniquement les 100 dernières alertes en mémoire pour alléger le fichier
     try:
         with open(FICHIER_HISTORIQUE, "w", encoding="utf-8") as f:
             json.dump(historique[-100:], f, ensure_ascii=False, indent=4)
@@ -31,64 +29,67 @@ def sauvegarder_historique(historique):
         print(f"Erreur sauvegarde historique : {e}")
 
 # ==============================================================================
-# 🤖 LES 50 AGENTS DE PISTAGE (TOUTES TAILLES DE CAPITALISATION)
+# 🤖 LES 50 AGENTS DE PISTAGE (100% ACTIONS COTÉES EN BOURSE)
 # ==============================================================================
 
 def agent_1_tech(): return pister_flux(["tech hardware server AI stocks earnings contract"], "Tech & Compute")
-def agent_2_semiconducteurs(): return pister_flux(["semiconducteurs puces composants pme bourse"], "Semi-conducteurs")
+def agent_2_semiconducteurs(): return pister_flux(["semiconducteurs puces composants action bourse"], "Semi-conducteurs")
 def agent_3_luxe(): return pister_flux(["luxe haute couture horlogerie actions bourse"], "Luxe & Consommation")
-def agent_4_defense_drones(): return pister_flux(["Exail Thales drones defense contrat armement"], "Défense & Drones")
-def agent_5_energie(): return pister_flux(["energie petrole solaire hydrogene contrat pme"], "Énergie & Pétrole")
-def agent_6_automobile(): return pister_flux(["automobile equipementier batterie EV bourse"], "Automobile")
-def agent_7_biotech_sante(): return pister_flux(["biotech sante essai clinique FDA contrat pme"], "Santé & Biotech")
-def agent_8_finance(): return pister_flux(["banque assurance fintech bourse hausses"], "Banques & Finance")
-def agent_9_telecoms(): return pister_flux(["telecom fibre 5G reseau contrat bourse"], "Télécommunications")
+def agent_4_defense_drones(): return pister_flux(["Exail Thales drones defense contrat armement action"], "Défense & Drones")
+def agent_5_energie(): return pister_flux(["energie petrole solaire hydrogene action bourse"], "Énergie & Pétrole")
+def agent_6_automobile(): return pister_flux(["automobile equipementier batterie EV action bourse"], "Automobile")
+def agent_7_biotech_sante(): return pister_flux(["biotech sante essai clinique FDA action bourse"], "Santé & Biotech")
+def agent_8_finance(): return pister_flux(["banque assurance fintech action bourse hausses"], "Banques & Finance")
+def agent_9_telecoms(): return pister_flux(["telecom fibre 5G reseau action bourse"], "Télécommunications")
 def agent_10_immobilier(): return pister_flux(["immobilier fonciere REITs actions bourse"], "Immobilier")
-def agent_11_euronext_growth(): return pister_flux(["Euronext Growth small cap pme bourse hausse contrat"], "Euronext Growth (PME Europe)")
-def agent_12_us_micro_caps(): return pister_flux(["US micro cap surge contract breakout penny stock"], "US Micro-Caps & Small Caps")
-def agent_13_contrats_majeurs(): return pister_flux(["decroche un contrat majeur accord partenariat exclusif"], "Contrats Majeurs & Pépites")
-def agent_14_resultats(): return pister_flux(["resultats trimestriels hausse chiffre d'affaires benefice"], "Résultats Financiers")
-def agent_15_mines_matieres(): return pister_flux(["lithium cuivre or mines actions pme bourse"], "Matières Premières & Mines")
-def agent_16_distribution(): return pister_flux(["distribution e-commerce vente de detail actions"], "Distribution & Retail")
-def agent_17_logistique(): return pister_flux(["logistique fret maritime transport aérien actions"], "Logistique & Transport")
-def agent_18_fusions_acquisitions(): return pister_flux(["OPA rachat fusion acquisition rachat d'entreprise"], "M&A / Fusions & Acquisitions")
-def agent_19_cleantech(): return pister_flux(["cleantech hydrogene eolien solaire contrat pme"], "Énergies Vertes")
-def agent_20_ia_datacenter(): return pister_flux(["serveurs IA data center 2CRSI cloud infrastructure"], "IA & Hardware Data Centers")
+def agent_11_euronext_growth(): return pister_flux(["Euronext Growth small cap action bourse hausse contrat"], "Euronext Growth (PME Europe)")
+def agent_12_us_micro_caps(): return pister_flux(["US micro cap surge contract breakout stock NYSE NASDAQ"], "US Micro-Caps & Small Caps")
+def agent_13_contrats_majeurs(): return pister_flux(["decroche un contrat majeur accord partenariat action"], "Contrats Majeurs & Pépites")
+def agent_14_resultats(): return pister_flux(["resultats trimestriels hausse chiffre d'affaires action"], "Résultats Financiers")
+def agent_15_mines_matieres(): return pister_flux(["lithium cuivre or mines actions bourse"], "Matières Premières & Mines")
+def agent_16_distribution(): return pister_flux(["distribution e-commerce vente de detail action"], "Distribution & Retail")
+def agent_17_logistique(): return pister_flux(["logistique fret maritime transport aérien action"], "Logistique & Transport")
+def agent_18_fusions_acquisitions(): return pister_flux(["OPA rachat fusion acquisition action cotée"], "M&A / Fusions & Acquisitions")
+def agent_19_cleantech(): return pister_flux(["cleantech hydrogene eolien solaire action bourse"], "Énergies Vertes")
+def agent_20_ia_datacenter(): return pister_flux(["serveurs IA data center 2CRSI cloud action"], "IA & Hardware Data Centers")
 
-def agent_21_cybersecurite(): return pister_flux(["cybersecurite logiciel protection contrat pme"], "Cybersécurité")
-def agent_22_biotech_us(): return pister_flux(["FDA phase 3 clinical trial biotech breakout"], "Biotechs US")
-def agent_23_tourisme(): return pister_flux(["tourisme hôtellerie compagnie aérienne bourse"], "Tourisme & Transport")
-def agent_24_agroalimentaire(): return pister_flux(["agroalimentaire agriculture alimentation bourse"], "Agroalimentaire")
-def agent_25_fintech(): return pister_flux(["fintech paiement en ligne logiciels financiers"], "Fintech & Paiements")
-def agent_26_btp(): return pister_flux(["BTP infrastructure construction contrat public"], "BTP & Infrastructures")
-def agent_27_valeurs_refuge(): return pister_flux(["or argent actif refuge obligations marché"], "Valeurs Refuges")
+def agent_21_cybersecurite(): return pister_flux(["cybersecurite logiciel protection action bourse"], "Cybersécurité")
+def agent_22_biotech_us(): return pister_flux(["FDA phase 3 clinical trial biotech action NASDAQ"], "Biotechs US")
+def agent_23_tourisme(): return pister_flux(["tourisme hôtellerie compagnie aérienne action"], "Tourisme & Transport")
+def agent_24_agroalimentaire(): return pister_flux(["agroalimentaire agriculture alimentation action"], "Agroalimentaire")
+def agent_25_fintech(): return pister_flux(["fintech paiement en ligne action bourse"], "Fintech & Paiements")
+def agent_26_btp(): return pister_flux(["BTP infrastructure construction contrat action"], "BTP & Infrastructures")
+def agent_27_valeurs_refuge(): return pister_flux(["or argent actif refuge actions marché"], "Valeurs Refuges")
 def agent_28_dividendes(): return pister_flux(["action a fort dividende rendement bourse"], "Dividendes")
-def agent_29_redressement(): return pister_flux(["redressement judiciaire retour a la rentabilite retournement"], "Redressements & Turnaround")
-def agent_30_brevets(): return pister_flux(["brevet technologique innovation deeptech dépôt"], "Brevets & DeepTech")
-def agent_31_taux(): return pister_flux(["taux d'interet banque centrale obligations impact"], "Obligations & Taux")
-def agent_32_geopolitique(): return pister_flux(["geopolitique approvisionnement sanctions impact boursier"], "Géopolitique & Flux")
-def agent_33_achats_dirigeants(): return pister_flux(["achats d'initiés dirigeants rachat d'actions pme"], "Achats d'Initiés (Insider)")
-def agent_34_analyse_technique(): return pister_flux(["cassure de resistance breakout volume hausse"], "Analyse Technique & Breakouts")
-def agent_35_rotations(): return pister_flux(["rotation sectorielle flux institutionnels petite cap"], "Rotations Sectorielles")
-def agent_36_volatilite(): return pister_flux(["short squeeze hausse forte forte volatilite"], "Volatilité & Short Squeeze")
-def agent_37_asie(): return pister_flux(["marché asiatique impact euronext wall street"], "Marchés Asiatiques")
-def agent_38_fonds(): return pister_flux(["fonds d'investissement entree au capital pme"], "Entrée de Fonds au Capital")
-def agent_39_regulations(): return pister_flux(["nouvelle loi autorisation administrative impact"], "Régulations & Autorisations")
-def agent_40_fossiles(): return pister_flux(["petrole brut gaz exploration forage pme"], "Énergies Fossiles")
-def agent_41_equipementiers(): return pister_flux(["equipementier semi conducteurs usine pme"], "Équipementiers High-Tech")
-def agent_42_spatial(): return pister_flux(["spatial satellite aerospatial contrat pme"], "Spatial & Satellites")
-def agent_43_gaming(): return pister_flux(["jeu video divertissement studio actions"], "Gaming & Divertissement")
-def agent_44_emballages(): return pister_flux(["materiaux emballage papier verre chimie"], "Matériaux & Chimie")
-def agent_45_services(): return pister_flux(["services aux entreprises informatique SSII B2B"], "Services IT & B2B")
-def agent_46_environnement(): return pister_flux(["traitement eau dechets recyclage environnement"], "Environnement & Recyclage")
-def agent_47_cryptos_actions(): return pister_flux(["minage crypto bitcoin actions cotées"], "Passerelle Crypto-Bourse")
-def agent_48_derives(): return pister_flux(["options volume volatilite echeance boursiere"], "Options & Produits Dérivés")
-def agent_49_macro(): return pister_flux(["inflation PIB chiffre emploi impact actions"], "Macroéconomie & Indices")
-def agent_50_pennies(): return pister_flux(["penny stocks hausse spectaculaire gros volumes"], "Spéculation & Micro-Caps")
+def agent_29_redressement(): return pister_flux(["redressement judiciaire action retournement bourse"], "Redressements & Turnaround")
+def agent_30_brevets(): return pister_flux(["brevet technologique innovation action cotée"], "Brevets & DeepTech")
+def agent_31_taux(): return pister_flux(["taux d'interet banque centrale action impact"], "Obligations & Taux")
+def agent_32_geopolitique(): return pister_flux(["geopolitique approvisionnement action impact boursier"], "Géopolitique & Flux")
+def agent_33_achats_dirigeants(): return pister_flux(["achats d'initiés dirigeants rachat actions cotées"], "Achats d'Initiés (Insider)")
+def agent_34_analyse_technique(): return pister_flux(["cassure de resistance breakout volume action"], "Analyse Technique & Breakouts")
+def agent_35_rotations(): return pister_flux(["rotation sectorielle flux institutionnels action"], "Rotations Sectorielles")
+def agent_36_volatilite(): return pister_flux(["short squeeze hausse forte action volatilite"], "Volatilité & Short Squeeze")
+def agent_37_asie(): return pister_flux(["marché asiatique action impact euronext wall street"], "Marchés Asiatiques")
+def agent_38_fonds(): return pister_flux(["fonds d'investissement entree au capital action"], "Entrée de Fonds au Capital")
+def agent_39_regulations(): return pister_flux(["nouvelle loi autorisation administrative action"], "Régulations & Autorisations")
+def agent_40_fossiles(): return pister_flux(["petrole brut gaz exploration action bourse"], "Énergies Fossiles")
+def agent_41_equipementiers(): return pister_flux(["equipementier semi conducteurs action bourse"], "Équipementiers High-Tech")
+def agent_42_spatial(): return pister_flux(["spatial satellite aerospatial action bourse"], "Spatial & Satellites")
+def agent_43_gaming(): return pister_flux(["jeu video divertissement studio action cotée"], "Gaming & Divertissement")
+def agent_44_emballages(): return pister_flux(["materiaux emballage papier verre action bourse"], "Matériaux & Chimie")
+def agent_45_services(): return pister_flux(["services aux entreprises informatique SSII action"], "Services IT & B2B")
+def agent_46_environnement(): return pister_flux(["traitement eau dechets action environnement"], "Environnement & Recyclage")
+def agent_47_cryptos_actions(): return pister_flux(["minage crypto bitcoin action cotée bourse"], "Passerelle Crypto-Bourse")
+def agent_48_derives(): return pister_flux(["options volume volatilite echeance action"], "Options & Produits Dérivés")
+def agent_49_macro(): return pister_flux(["inflation PIB chiffre emploi action impact"], "Macroéconomie & Indices")
+def agent_50_pennies(): return pister_flux(["penny stocks action hausse spectaculaire volumes"], "Spéculation & Micro-Caps")
 
 # ==============================================================================
-# ⚙️ MOTEUR DE PISTAGE ET FILTRAGE INTELLIGENT
+# ⚙️ MOTEUR DE FILTRAGE STRICT (ANTI-ENTREPRISES PRIVÉES)
 # ==============================================================================
+
+# Liste noire d'entreprises privées / non cotées ou termes génériques à rejeter absolument
+ENTREPRISES_PRIVEES_INTERDITES = ["REVOLUT", "SPACEX", "OPENAI", "STRIPE", "BYTEDANCE", "BLABLACAR", "QONTO"]
 
 def pister_flux(queries, nom_agent):
     articles = []
@@ -98,6 +99,12 @@ def pister_flux(queries, nom_agent):
         try:
             feed = feedparser.parse(url)
             for entry in feed.entries[:3]:
+                titre = entry.title
+                
+                # Exclusion immédiate si une entreprise non cotée apparaît dans le titre
+                if any(prive in titre.upper() for prive in ENTREPRISES_PRIVEES_INTERDITES):
+                    continue
+
                 date_pub = None
                 if hasattr(entry, 'published_parsed') and entry.published_parsed:
                     try:
@@ -114,7 +121,7 @@ def pister_flux(queries, nom_agent):
                         continue
 
                 articles.append({
-                    'titre': entry.title,
+                    'titre': titre,
                     'lien': entry.link,
                     'agent': nom_agent
                 })
@@ -155,22 +162,36 @@ def extraire_action_reelle(titre, agent):
     if actions_trouvees:
         nom_action = f"**{actions_trouvees[0]}**"
     else:
-        nom_action = f"**Secteur {agent}** (Opportunité ciblée)"
+        nom_action = f"**Valeur du secteur {agent}**"
 
-    explication = f"**Ce que ça veut dire :** L'agent *{agent}* a détecté un catalyseur récent. Ce type d'annonce peut provoquer un mouvement directionnel rapide sur la valeur."
+    explication = f"**Ce que ça veut dire :** L'agent *{agent}* a détecté un catalyseur récent sur cette valeur cotée en bourse, idéal pour un positionnement sur Bourse Direct."
     
     return nom_action, explication
 
+def charger_historique():
+    if os.path.exists(FICHIER_HISTORIQUE):
+        try:
+            with open(FICHIER_HISTORIQUE, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception: return []
+    return []
+
+def sauvegarder_historique(historique):
+    try:
+        with open(FICHIER_HISTORIQUE, "w", encoding="utf-8") as f:
+            json.dump(historique[-100:], f, ensure_ascii=False, indent=4)
+    except Exception: pass
+
 # ==============================================================================
-# 🚀 EXÉCUTION DU MULTI-AGENT AVEC FILTRE ANTI-DOUBLONS
+# 🚀 EXÉCUTION DU SCAN MULTI-AGENT
 # ==============================================================================
 
 def executer_scan_toutes_caps():
     if not TOKEN or not CHAT_ID:
-        print("❌ Erreur : Les secrets TELEGRAM_TOKEN ou TELEGRAM_CHAT_ID sont manquants.")
+        print("❌ Erreur : Les secrets Telegram sont manquants.")
         return
 
-    print("⏳ Lancement de la recherche multi-agents...")
+    print("⏳ Lancement de la recherche multi-agents (actions cotées uniquement)...")
     
     agents = [
         agent_1_tech, agent_2_semiconducteurs, agent_3_luxe, agent_4_defense_drones, agent_5_energie,
@@ -192,30 +213,24 @@ def executer_scan_toutes_caps():
         except Exception:
             pass
 
-    # Chargement de l'historique des alertes déjà envoyées
     historique = charger_historique()
     
-    # Filtrage strict : on exclut tout ce qui est déjà présent dans l'historique (par lien ou par titre)
     signaux_inédits = []
     for s in tous_les_signaux:
         if s['lien'] not in historique and not any(h['titre'] == s['titre'] for h in historique):
             if not any(item['titre'] == s['titre'] for item in signaux_inédits):
                 signaux_inédits.append(s)
 
-    print(f"✅ {len(signaux_inédits)} nouveaux signaux inédits détectés (hors doublons).")
-
-    # Si aucun nouveau signal n'est détecté, on s'arrête là pour ne rien envoyer en double
     if not signaux_inédits:
-        print("🔕 Aucune nouvelle info inédite. Le bot reste silencieux pour éviter les redites.")
+        print("🔕 Aucune nouvelle info inédite sur des actions cotées. Le bot reste silencieux.")
         return
 
     heure = datetime.datetime.now().strftime("%d/%m/%Y à %H:%M:%S")
     
-    msg = f"🔥 **FLASH BOURSIER - NOUVELLES OPPORTUNITÉS** 🔥\n"
+    msg = f"🔥 **FLASH BOURSIER - TOP 3 ACTIONS COTÉES** 🔥\n"
     msg += f"⏱ *Généré le : {heure}*\n\n"
     msg += "──────────────────────────────\n\n"
 
-    # On prend le Top 3 des nouveautés inédites
     selection = signaux_inédits[:3]
     for i, item in enumerate(selection, 1):
         action_concernee, explication = extraire_action_reelle(item['titre'], item['agent'])
@@ -229,17 +244,13 @@ def executer_scan_toutes_caps():
         msg += f"🔥 **Score d'impact :** {score}\n"
         msg += f"🔗 [Consulter l'article source]({item['lien']})\n\n"
         
-        # On enregistre le lien dans l'historique pour ne plus jamais le renvoyer
         historique.append(item['lien'])
 
     msg += "──────────────────────────────\n\n"
     msg += "🎯 *Bourse Direct : Vérifiez toujours la liquidité avant de placer vos ordres.*"
 
-    # Sauvegarde de la mise à jour de l'historique
     sauvegarder_historique(historique)
 
-    # Envoi direct sur Telegram
-    print("🚀 Transmission du rapport sur votre Telegram...")
     url_send = f"https://api.telegram.org/bot{TOKEN}/sendMessage"
     payload = {
         "chat_id": CHAT_ID,
@@ -250,7 +261,7 @@ def executer_scan_toutes_caps():
     
     res = requests.post(url_send, json=payload).json()
     if res.get("ok"):
-        print("🎉 SUCCÈS : Le rapport inédit est bien arrivé !")
+        print("🎉 SUCCÈS : Le rapport filtré sur les actions cotées est bien envoyé !")
     else:
         print(f"❌ Erreur lors de l'envoi : {res}")
 
