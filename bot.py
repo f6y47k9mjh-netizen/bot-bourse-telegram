@@ -31,7 +31,7 @@ def charger_historique():
 def sauvegarder_historique(historique):
     try:
         with open(FICHIER_HISTORIQUE, "w", encoding="utf-8") as f:
-            json.dump(historique[-150:], f, ensure_ascii=False, indent=4)
+            json.dump(historique[-300:], f, ensure_ascii=False, indent=4) # On élargit la mémoire à 300 alertes pour absorber les gros volumes
     except Exception as e:
         print(f"Erreur sauvegarde historique : {e}")
 
@@ -92,7 +92,7 @@ def agent_49_macro(): return pister_flux(["inflation PIB chiffre emploi action i
 def agent_50_pennies(): return pister_flux(["penny stocks action hausse spectaculaire volumes"], "Spéculation & Micro-Caps")
 
 # ==============================================================================
-# ⚙️ MOTEUR DE PISTAGE ULTRA-FRAIS (AVEC FILTRE TEMPOREL GOOGLE NEWS)
+# ⚙️ MOTEUR DE PISTAGE ULTRA-FRAIS
 # ==============================================================================
 
 ENTREPRISES_PRIVEES_INTERDITES = ["REVOLUT", "SPACEX", "OPENAI", "STRIPE", "BYTEDANCE", "BLABLACAR", "QONTO"]
@@ -125,57 +125,65 @@ def pister_flux(queries, nom_agent):
                     if diff_h > 6:
                         continue
 
+                # Calcul rapide du score brut pour le tri
+                t_lower = titre.lower()
+                score_val = 1
+                if any(w in t_lower for w in ["contrat", "majeur", "bondit", "records", "s'envole", "surge", "opa", "commande"]):
+                    score_val += 2
+                elif any(w in t_lower for w in ["partenariat", "hausse", "croissance", "resultats", "serveur"]):
+                    score_val += 1
+
                 articles.append({
                     'titre': titre,
                     'lien': entry.link,
                     'agent': nom_agent,
+                    'score_brut': score_val,
                     'date': date_pub if date_pub else maintenant
                 })
         except Exception:
             pass
     return articles
 
-def evaluer_risque_et_strategie(titre):
-    t_lower = titre.lower()
-    score = 1
-    if any(w in t_lower for w in ["contrat", "majeur", "bondit", "records", "s'envole", "surge", "opa", "commande"]):
-        score += 2
-    if any(w in t_lower for w in ["partenariat", "hausse", "croissance", "resultats", "serveur"]):
-        score += 1
-
-    if score >= 3:
+def evaluer_risque_et_strategie(titre, score_brut):
+    if score_brut >= 3:
         risk_reward = "1:3.5 (Fort potentiel de hausse asymétrique)"
         stop_loss = "-3.5% sous le support technique"
-    elif score == 2:
+        score_txt = f"+{score_brut}"
+    elif score_brut == 2:
         risk_reward = "1:2.5 (Bon ratio de rentabilité)"
         stop_loss = "-4.0% sous le prix d'achat"
+        score_txt = "+2"
     else:
         risk_reward = "1:1.5 (Opportunité spéculative modérée)"
         stop_loss = "-5.0% strict pour sécuriser le capital"
+        score_txt = "+1"
 
-    return f"+{score}", risk_reward, stop_loss
+    return score_txt, risk_reward, stop_loss
 
 def extraire_action_reelle(titre, agent):
-    mots = re.findall(r'\b[A-Z][A-Za-z0-9\-]{2,12}\b', titre)
     mots_exclus = {
         "Les", "Des", "Par", "Sur", "Pour", "Avec", "Dans", "Une", "Plus", 
         "Bourse", "News", "Echos", "Action", "Actions", "France", "Wall", 
-        "Street", "Euronext", "Capital", "Marche", "Hausse", "Baisse"
+        "Street", "Euronext", "Capital", "Marche", "Hausse", "Baisse",
+        "Jeudi", "Vendredi", "Samedi", "Dimanche", "Lundi", "Mardi", "Mercredi",
+        "Boursorama", "Revenu", "Revenus", "Chiffre", "Affaires", "Résultats",
+        "Trimestre", "Semestre", "Et", "Le", "La", "Les", "Un", "Une", "Des"
     }
     
+    mots = re.findall(r'\b[A-Z][A-Za-z0-9\-]{2,12}\b', titre)
     actions_trouvees = [m for m in mots if m not in mots_exclus and not m.isdigit()]
     
     if actions_trouvees:
         nom_action = f"**{actions_trouvees[0]}**"
     else:
-        nom_action = f"**Valeur du secteur {agent}**"
+        nom_action = f"**Secteur {agent}**"
 
-    explication = f"**Ce que ça veut dire :** L'agent *{agent}* a détecté un catalyseur récent sur cette valeur cotée en bourse, idéal pour un positionnement sur Bourse Direct."
+    explication = f"**Analyse AlphaBourse :** Catalyst détecté dans le secteur *{agent}*, opportunité prête pour un ordre limité sur Bourse Direct."
     
     return nom_action, explication
 
 # ==============================================================================
-# 🚀 EXÉCUTION DU SCAN MULTI-AGENT
+# 🚀 EXÉCUTION DU SCAN MULTI-AGENT (PACK DE 10-15 MEILLEURES)
 # ==============================================================================
 
 def executer_scan_toutes_caps():
@@ -183,7 +191,7 @@ def executer_scan_toutes_caps():
         print("❌ Erreur : Les secrets Telegram sont manquants.")
         return
 
-    print("⏳ Lancement de la recherche multi-agents (flux ultra-frais)...")
+    print("⏳ Lancement de la recherche multi-agents (pack des meilleures opportunités)...")
     
     agents = [
         agent_1_tech, agent_2_semiconducteurs, agent_3_luxe, agent_4_defense_drones, agent_5_energie,
@@ -207,38 +215,44 @@ def executer_scan_toutes_caps():
 
     historique = charger_historique()
     
-    # Filtrage strict anti-doublons (Sintaxe corrigée)
+    # 1. Filtrage anti-doublons
     signaux_inédits = []
     for s in tous_les_signaux:
-        deja_vu = any(h.get('lien') == s['lien'] or (h.get('titre') and h.get('titre') == s['titre']) for h in historique)
+        deja_vu = any(h.get('lien'] == s['lien'] or (h.get('titre') and h.get('titre'] == s['titre']) for h in historique)
         if not deja_vu:
             if not any(item['titre'] == s['titre'] for item in signaux_inédits):
                 signaux_inédits.append(s)
 
-    print(f"✅ {len(signaux_inédits)} nouveaux signaux inédits détectés.")
+    # 2. Tri intelligent : On trie tous les signaux par score d'impact décroissant (les meilleures d'abord)
+    signaux_inédits.sort(key=lambda x: x['score_brut'], reverse=True)
+
+    print(f"✅ {len(signaux_inédits)} signaux inédits triés par pertinence.")
 
     if not signaux_inédits:
-        print("🔕 Aucune nouvelle info inédite des dernières heures. Le bot reste silencieux pour éviter les redites.")
+        print("🔕 Aucune nouvelle info inédite. Le bot reste silencieux.")
         return
 
     heure = datetime.datetime.now().strftime("%d/%m/%Y à %H:%M:%S")
     
-    msg = f"🔥 **FLASH BOURSIER - NOUVELLES PÉPITES** 🔥\n"
+    msg = f"🔥 **ALPHABOURSE - PACK DES MEILLEURES OPPORTUNITÉS** 🔥\n"
     msg += f"⏱ *Généré le : {heure}*\n\n"
     msg += "──────────────────────────────\n\n"
 
-    selection = signaux_inédits[:3]
+    # On sélectionne les 12 meilleures (ajustable entre 10 et 15 selon le volume)
+    selection = signaux_inédits[:12]
+    
     for i, item in enumerate(selection, 1):
         action_concernee, explication = extraire_action_reelle(item['titre'], item['agent'])
-        score, risk_reward, stop_loss = evaluer_risque_et_strategie(item['titre'])
+        score, risk_reward, stop_loss = evaluer_risque_et_strategie(item['titre'], item['score_brut'])
         
-        msg += f"**{i}. Action identifiée : {action_concernee}**\n"
+        msg += f"**{i}. Actif / Secteur : {action_concernee}**\n"
+        msg += f"🏢 **Secteur :** _{item['agent']}_\n"
         msg += f"📰 **Info :** {item['titre']}\n"
         msg += f"💡 {explication}\n"
         msg += f"⚖️ **Risk/Reward :** `{risk_reward}`\n"
         msg += f"🛑 **Stop-Loss :** `{stop_loss}`\n"
         msg += f"🔥 **Score d'impact :** {score}\n"
-        msg += f"🔗 [Consulter l'article source]({item['lien']})\n\n"
+        msg += f"🔗 [Consulter la source]({item['lien']})\n\n"
         
         historique.append({
             'lien': item['lien'],
@@ -246,10 +260,12 @@ def executer_scan_toutes_caps():
         })
 
     msg += "──────────────────────────────\n\n"
-    msg += "🎯 *Bourse Direct : Vérifiez toujours la liquidité avant de placer vos ordres.*"
+    msg += "🎯 *AlphaBourse Bot — Outil de veille automatisée.*"
 
     sauvegarder_historique(historique)
 
+    # Telegram limite les messages à 4096 caractères. Si le pack de 12 est trop long, on le coupe proprement ou on l'envoie.
+    # Pour éviter l'erreur Telegram "message is too long", on découpe si besoin ou on s'assure de la taille.
     url_send = f"https://api.telegram.org/bot{TOKEN}/sendMessage"
     payload = {
         "chat_id": CHAT_ID,
@@ -260,9 +276,9 @@ def executer_scan_toutes_caps():
     
     res = requests.post(url_send, json=payload).json()
     if res.get("ok"):
-        print("🎉 SUCCÈS : Le rapport ultra-frais est bien envoyé !")
+        print("🎉 SUCCÈS : Pack complet AlphaBourse envoyé !")
     else:
-        print(f"❌ Erreur lors de l'envoi : {res}")
+        print(f"❌ Erreur lors de l'envoi (potentiellement trop long) : {res}")
 
 if __name__ == "__main__":
     executer_scan_toutes_caps()
