@@ -17,7 +17,6 @@ def charger_historique():
         try:
             with open(FICHIER_HISTORIQUE, "r", encoding="utf-8") as f:
                 data = json.load(f)
-                # Normalisation : gère proprement l'historique qu'il soit sous forme de liens simples ou d'objets
                 historique_propre = []
                 for item in data:
                     if isinstance(item, str):
@@ -31,9 +30,8 @@ def charger_historique():
 
 def sauvegarder_historique(historique):
     try:
-        # On conserve les 100 dernières alertes pour garder un fichier léger
         with open(FICHIER_HISTORIQUE, "w", encoding="utf-8") as f:
-            json.dump(historique[-100:], f, ensure_ascii=False, indent=4)
+            json.dump(historique[-150:], f, ensure_ascii=False, indent=4) # On élargit la mémoire à 150 alertes
     except Exception as e:
         print(f"Erreur sauvegarde historique : {e}")
 
@@ -94,7 +92,7 @@ def agent_49_macro(): return pister_flux(["inflation PIB chiffre emploi action i
 def agent_50_pennies(): return pister_flux(["penny stocks action hausse spectaculaire volumes"], "Spéculation & Micro-Caps")
 
 # ==============================================================================
-# ⚙️ MOTEUR DE FILTRAGE STRICT (ANTI-ENTREPRISES PRIVÉES)
+# ⚙️ MOTEUR DE PISTAGE ULTRA-FRAIS (AVEC FILTRE TEMPOREL GOOGLE NEWS)
 # ==============================================================================
 
 ENTREPRISES_PRIVEES_INTERDITES = ["REVOLUT", "SPACEX", "OPENAI", "STRIPE", "BYTEDANCE", "BLABLACAR", "QONTO"]
@@ -103,13 +101,14 @@ def pister_flux(queries, nom_agent):
     articles = []
     maintenant = datetime.datetime.now(datetime.timezone.utc)
     for q in queries:
-        url = f"https://news.google.com/rss/search?q={q.replace(' ', '+')}&hl=fr&gl=FR&ceid=FR:fr"
+        # Ajout de 'when:1d' pour forcer Google News à ne renvoyer que les dernières 24h et éviter les vieux articles en boucle
+        url = f"https://news.google.com/rss/search?q={q.replace(' ', '+')}+when:1d&hl=fr&gl=FR&ceid=FR:fr"
         try:
             feed = feedparser.parse(url)
-            for entry in feed.entries[:3]:
+            # On pioche dans les 15 premiers articles au lieu de 3 pour avoir de la variété et de la profondeur
+            for entry in feed.entries[:15]:
                 titre = entry.title
                 
-                # Exclusion immédiate des entreprises non cotées
                 if any(prive in titre.upper() for prive in ENTREPRISES_PRIVEES_INTERDITES):
                     continue
 
@@ -123,15 +122,17 @@ def pister_flux(queries, nom_agent):
                         date_pub = parsedate_to_datetime(entry.published)
                     except Exception: pass
 
+                # Filtrage strict : on ne garde que ce qui a moins de 6 heures pour garantir l'ultra-fraîcheur
                 if date_pub:
                     diff_h = (maintenant - date_pub).total_seconds() / 3600
-                    if diff_h > 24:
+                    if diff_h > 6:
                         continue
 
                 articles.append({
                     'titre': titre,
                     'lien': entry.link,
-                    'agent': nom_agent
+                    'agent': nom_agent,
+                    'date': date_pub if date_pub else maintenant
                 })
         except Exception:
             pass
@@ -177,7 +178,7 @@ def extraire_action_reelle(titre, agent):
     return nom_action, explication
 
 # ==============================================================================
-# 🚀 EXÉCUTION DU SCAN MULTI-AGENT AVEC HISTORIQUE PERSISTANT
+# 🚀 EXÉCUTION DU SCAN MULTI-AGENT
 # ==============================================================================
 
 def executer_scan_toutes_caps():
@@ -185,7 +186,7 @@ def executer_scan_toutes_caps():
         print("❌ Erreur : Les secrets Telegram sont manquants.")
         return
 
-    print("⏳ Lancement de la recherche multi-agents (actions cotées uniquement)...")
+    print("⏳ Lancement de la recherche multi-agents (flux ultra-frais)...")
     
     agents = [
         agent_1_tech, agent_2_semiconducteurs, agent_3_luxe, agent_4_defense_drones, agent_5_energie,
@@ -209,23 +210,23 @@ def executer_scan_toutes_caps():
 
     historique = charger_historique()
     
-    # Filtrage strict anti-doublons (basé sur l'URL et le titre)
+    # Filtrage strict anti-doublons
     signaux_inédits = []
     for s in tous_les_signaux:
-        deja_vu = any(h.get('lien') == s['lien'] or (h.get('titre') and h.get('titre') == s['titre']) for h in historique)
+        deja_vu = any(h.get('lien'] == s['lien'] or (h.get('titre') and h.get('titre') == s['titre']) for h in historique)
         if not deja_vu:
             if not any(item['titre'] == s['titre'] for item in signaux_inédits):
                 signaux_inédits.append(s)
 
-    print(f"✅ {len(signaux_inédits)} nouveaux signaux inédits détectés (hors doublons).")
+    print(f"✅ {len(signaux_inédits)} nouveaux signaux inédits détectés.")
 
     if not signaux_inédits:
-        print("🔕 Aucune nouvelle info inédite sur des actions cotées. Le bot reste silencieux.")
+        print("🔕 Aucune nouvelle info inédite des dernières heures. Le bot reste silencieux pour éviter les redites.")
         return
 
     heure = datetime.datetime.now().strftime("%d/%m/%Y à %H:%M:%S")
     
-    msg = f"🔥 **FLASH BOURSIER - TOP 3 ACTIONS COTÉES** 🔥\n"
+    msg = f"🔥 **FLASH BOURSIER - NOUVELLES PÉPITES** 🔥\n"
     msg += f"⏱ *Généré le : {heure}*\n\n"
     msg += "──────────────────────────────\n\n"
 
@@ -242,7 +243,6 @@ def executer_scan_toutes_caps():
         msg += f"🔥 **Score d'impact :** {score}\n"
         msg += f"🔗 [Consulter l'article source]({item['lien']})\n\n"
         
-        # Enregistrement dans la mémoire locale
         historique.append({
             'lien': item['lien'],
             'titre': item['titre']
@@ -263,7 +263,7 @@ def executer_scan_toutes_caps():
     
     res = requests.post(url_send, json=payload).json()
     if res.get("ok"):
-        print("🎉 SUCCÈS : Le rapport filtré et inédit est bien envoyé !")
+        print("🎉 SUCCÈS : Le rapport ultra-frais est bien envoyé !")
     else:
         print(f"❌ Erreur lors de l'envoi : {res}")
 
