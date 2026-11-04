@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write  # Autorise GitHub à sauvegarder l'historique d'une heure sur l'autre
+  contents: write  # Indispensable pour autoriser l'écriture
 
 jobs:
   run-bot:
@@ -36,6 +36,6 @@ jobs:
         run: |
           git config --global user.name 'Bot Telegram Bourse'
           git config --global user.email 'bot@github.com'
-          git add historique_envoyés.json || true
-          git commit -m "Mise à jour mémoire anti-doublons" || true
-          git push || true
+          git add historique_envoyés.json
+          git commit -m "Mise à jour automatique de l'historique" || echo "Rien à commiter"
+          git push origin HEAD:${{ github.ref_name }}
