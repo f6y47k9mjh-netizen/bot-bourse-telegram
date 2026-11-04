@@ -31,7 +31,7 @@ def charger_historique():
 def sauvegarder_historique(historique):
     try:
         with open(FICHIER_HISTORIQUE, "w", encoding="utf-8") as f:
-            json.dump(historique[-300:], f, ensure_ascii=False, indent=4) # On élargit la mémoire à 300 alertes pour absorber les gros volumes
+            json.dump(historique[-300:], f, ensure_ascii=False, indent=4)
     except Exception as e:
         print(f"Erreur sauvegarde historique : {e}")
 
@@ -125,7 +125,6 @@ def pister_flux(queries, nom_agent):
                     if diff_h > 6:
                         continue
 
-                # Calcul rapide du score brut pour le tri
                 t_lower = titre.lower()
                 score_val = 1
                 if any(w in t_lower for w in ["contrat", "majeur", "bondit", "records", "s'envole", "surge", "opa", "commande"]):
@@ -183,7 +182,7 @@ def extraire_action_reelle(titre, agent):
     return nom_action, explication
 
 # ==============================================================================
-# 🚀 EXÉCUTION DU SCAN MULTI-AGENT (PACK DE 10-15 MEILLEURES)
+# 🚀 EXÉCUTION DU SCAN MULTI-AGENT (PACK DE 12 MEILLEURES)
 # ==============================================================================
 
 def executer_scan_toutes_caps():
@@ -215,15 +214,15 @@ def executer_scan_toutes_caps():
 
     historique = charger_historique()
     
-    # 1. Filtrage anti-doublons
+    # 1. Filtrage anti-doublons (parenthèses strictes et propres)
     signaux_inédits = []
     for s in tous_les_signaux:
-        deja_vu = any(h.get('lien'] == s['lien'] or (h.get('titre') and h.get('titre'] == s['titre']) for h in historique)
+        deja_vu = any(h.get('lien') == s['lien'] or (h.get('titre') and h.get('titre') == s['titre']) for h in historique)
         if not deja_vu:
             if not any(item['titre'] == s['titre'] for item in signaux_inédits):
                 signaux_inédits.append(s)
 
-    # 2. Tri intelligent : On trie tous les signaux par score d'impact décroissant (les meilleures d'abord)
+    # 2. Tri intelligent : On trie tous les signaux par score d'impact décroissant
     signaux_inédits.sort(key=lambda x: x['score_brut'], reverse=True)
 
     print(f"✅ {len(signaux_inédits)} signaux inédits triés par pertinence.")
@@ -238,7 +237,7 @@ def executer_scan_toutes_caps():
     msg += f"⏱ *Généré le : {heure}*\n\n"
     msg += "──────────────────────────────\n\n"
 
-    # On sélectionne les 12 meilleures (ajustable entre 10 et 15 selon le volume)
+    # Sélection du pack des 12 meilleures alertes
     selection = signaux_inédits[:12]
     
     for i, item in enumerate(selection, 1):
@@ -264,8 +263,6 @@ def executer_scan_toutes_caps():
 
     sauvegarder_historique(historique)
 
-    # Telegram limite les messages à 4096 caractères. Si le pack de 12 est trop long, on le coupe proprement ou on l'envoie.
-    # Pour éviter l'erreur Telegram "message is too long", on découpe si besoin ou on s'assure de la taille.
     url_send = f"https://api.telegram.org/bot{TOKEN}/sendMessage"
     payload = {
         "chat_id": CHAT_ID,
@@ -278,7 +275,7 @@ def executer_scan_toutes_caps():
     if res.get("ok"):
         print("🎉 SUCCÈS : Pack complet AlphaBourse envoyé !")
     else:
-        print(f"❌ Erreur lors de l'envoi (potentiellement trop long) : {res}")
+        print(f"❌ Erreur lors de l'envoi : {res}")
 
 if __name__ == "__main__":
     executer_scan_toutes_caps()
