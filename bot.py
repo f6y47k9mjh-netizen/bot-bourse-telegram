@@ -31,7 +31,7 @@ def charger_historique():
 def sauvegarder_historique(historique):
     try:
         with open(FICHIER_HISTORIQUE, "w", encoding="utf-8") as f:
-            json.dump(historique[-150:], f, ensure_ascii=False, indent=4) # On élargit la mémoire à 150 alertes
+            json.dump(historique[-150:], f, ensure_ascii=False, indent=4)
     except Exception as e:
         print(f"Erreur sauvegarde historique : {e}")
 
@@ -101,11 +101,9 @@ def pister_flux(queries, nom_agent):
     articles = []
     maintenant = datetime.datetime.now(datetime.timezone.utc)
     for q in queries:
-        # Ajout de 'when:1d' pour forcer Google News à ne renvoyer que les dernières 24h et éviter les vieux articles en boucle
         url = f"https://news.google.com/rss/search?q={q.replace(' ', '+')}+when:1d&hl=fr&gl=FR&ceid=FR:fr"
         try:
             feed = feedparser.parse(url)
-            # On pioche dans les 15 premiers articles au lieu de 3 pour avoir de la variété et de la profondeur
             for entry in feed.entries[:15]:
                 titre = entry.title
                 
@@ -122,7 +120,6 @@ def pister_flux(queries, nom_agent):
                         date_pub = parsedate_to_datetime(entry.published)
                     except Exception: pass
 
-                # Filtrage strict : on ne garde que ce qui a moins de 6 heures pour garantir l'ultra-fraîcheur
                 if date_pub:
                     diff_h = (maintenant - date_pub).total_seconds() / 3600
                     if diff_h > 6:
@@ -210,10 +207,10 @@ def executer_scan_toutes_caps():
 
     historique = charger_historique()
     
-    # Filtrage strict anti-doublons
+    # Filtrage strict anti-doublons (Sintaxe corrigée)
     signaux_inédits = []
     for s in tous_les_signaux:
-        deja_vu = any(h.get('lien'] == s['lien'] or (h.get('titre') and h.get('titre') == s['titre']) for h in historique)
+        deja_vu = any(h.get('lien') == s['lien'] or (h.get('titre') and h.get('titre') == s['titre']) for h in historique)
         if not deja_vu:
             if not any(item['titre'] == s['titre'] for item in signaux_inédits):
                 signaux_inédits.append(s)
