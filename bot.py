@@ -16,13 +16,22 @@ def charger_historique():
     if os.path.exists(FICHIER_HISTORIQUE):
         try:
             with open(FICHIER_HISTORIQUE, "r", encoding="utf-8") as f:
-                return json.load(f)
+                data = json.load(f)
+                # Normalisation : gère proprement l'historique qu'il soit sous forme de liens simples ou d'objets
+                historique_propre = []
+                for item in data:
+                    if isinstance(item, str):
+                        historique_propre.append({'lien': item, 'titre': ''})
+                    elif isinstance(item, dict):
+                        historique_propre.append(item)
+                return historique_propre
         except Exception:
             return []
     return []
 
 def sauvegarder_historique(historique):
     try:
+        # On conserve les 100 dernières alertes pour garder un fichier léger
         with open(FICHIER_HISTORIQUE, "w", encoding="utf-8") as f:
             json.dump(historique[-100:], f, ensure_ascii=False, indent=4)
     except Exception as e:
@@ -88,7 +97,6 @@ def agent_50_pennies(): return pister_flux(["penny stocks action hausse spectacu
 # ⚙️ MOTEUR DE FILTRAGE STRICT (ANTI-ENTREPRISES PRIVÉES)
 # ==============================================================================
 
-# Liste noire d'entreprises privées / non cotées ou termes génériques à rejeter absolument
 ENTREPRISES_PRIVEES_INTERDITES = ["REVOLUT", "SPACEX", "OPENAI", "STRIPE", "BYTEDANCE", "BLABLACAR", "QONTO"]
 
 def pister_flux(queries, nom_agent):
@@ -101,7 +109,7 @@ def pister_flux(queries, nom_agent):
             for entry in feed.entries[:3]:
                 titre = entry.title
                 
-                # Exclusion immédiate si une entreprise non cotée apparaît dans le titre
+                # Exclusion immédiate des entreprises non cotées
                 if any(prive in titre.upper() for prive in ENTREPRISES_PRIVEES_INTERDITES):
                     continue
 
@@ -168,22 +176,8 @@ def extraire_action_reelle(titre, agent):
     
     return nom_action, explication
 
-def charger_historique():
-    if os.path.exists(FICHIER_HISTORIQUE):
-        try:
-            with open(FICHIER_HISTORIQUE, "r", encoding="utf-8") as f:
-                return json.load(f)
-        except Exception: return []
-    return []
-
-def sauvegarder_historique(historique):
-    try:
-        with open(FICHIER_HISTORIQUE, "w", encoding="utf-8") as f:
-            json.dump(historique[-100:], f, ensure_ascii=False, indent=4)
-    except Exception: pass
-
 # ==============================================================================
-# 🚀 EXÉCUTION DU SCAN MULTI-AGENT
+# 🚀 EXÉCUTION DU SCAN MULTI-AGENT AVEC HISTORIQUE PERSISTANT
 # ==============================================================================
 
 def executer_scan_toutes_caps():
@@ -215,11 +209,15 @@ def executer_scan_toutes_caps():
 
     historique = charger_historique()
     
+    # Filtrage strict anti-doublons (basé sur l'URL et le titre)
     signaux_inédits = []
     for s in tous_les_signaux:
-        if s['lien'] not in historique and not any(h['titre'] == s['titre'] for h in historique):
+        deja_vu = any(h.get('lien') == s['lien'] or (h.get('titre') and h.get('titre') == s['titre']) for h in historique)
+        if not deja_vu:
             if not any(item['titre'] == s['titre'] for item in signaux_inédits):
                 signaux_inédits.append(s)
+
+    print(f"✅ {len(signaux_inédits)} nouveaux signaux inédits détectés (hors doublons).")
 
     if not signaux_inédits:
         print("🔕 Aucune nouvelle info inédite sur des actions cotées. Le bot reste silencieux.")
@@ -244,7 +242,11 @@ def executer_scan_toutes_caps():
         msg += f"🔥 **Score d'impact :** {score}\n"
         msg += f"🔗 [Consulter l'article source]({item['lien']})\n\n"
         
-        historique.append(item['lien'])
+        # Enregistrement dans la mémoire locale
+        historique.append({
+            'lien': item['lien'],
+            'titre': item['titre']
+        })
 
     msg += "──────────────────────────────\n\n"
     msg += "🎯 *Bourse Direct : Vérifiez toujours la liquidité avant de placer vos ordres.*"
@@ -261,7 +263,7 @@ def executer_scan_toutes_caps():
     
     res = requests.post(url_send, json=payload).json()
     if res.get("ok"):
-        print("🎉 SUCCÈS : Le rapport filtré sur les actions cotées est bien envoyé !")
+        print("🎉 SUCCÈS : Le rapport filtré et inédit est bien envoyé !")
     else:
         print(f"❌ Erreur lors de l'envoi : {res}")
 
