@@ -3,11 +3,32 @@ import datetime
 import requests
 import feedparser
 import re
+import json
 from email.utils import parsedate_to_datetime
 
 # Récupération sécurisée des identifiants via les secrets GitHub
 TOKEN = os.environ.get("TELEGRAM_TOKEN")
 CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID")
+
+# Fichier local pour stocker la mémoire des alertes déjà envoyées
+FICHIER_HISTORIQUE = "historique_envoyés.json"
+
+def charger_historique():
+    if os.path.exists(FICHIER_HISTORIQUE):
+        try:
+            with open(FICHIER_HISTORIQUE, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            return []
+    return []
+
+def sauvegarder_historique(historique):
+    # On garde uniquement les 100 dernières alertes en mémoire pour alléger le fichier
+    try:
+        with open(FICHIER_HISTORIQUE, "w", encoding="utf-8") as f:
+            json.dump(historique[-100:], f, ensure_ascii=False, indent=4)
+    except Exception as e:
+        print(f"Erreur sauvegarde historique : {e}")
 
 # ==============================================================================
 # 🤖 LES 50 AGENTS DE PISTAGE (TOUTES TAILLES DE CAPITALISATION)
@@ -66,7 +87,7 @@ def agent_49_macro(): return pister_flux(["inflation PIB chiffre emploi impact a
 def agent_50_pennies(): return pister_flux(["penny stocks hausse spectaculaire gros volumes"], "Spéculation & Micro-Caps")
 
 # ==============================================================================
-# ⚙️ MOTEUR DE PISTAGE DYNAMIQUE ET SÉLECTION D'ACTIONS
+# ⚙️ MOTEUR DE PISTAGE ET FILTRAGE INTELLIGENT
 # ==============================================================================
 
 def pister_flux(queries, nom_agent):
@@ -122,22 +143,26 @@ def evaluer_risque_et_strategie(titre):
     return f"+{score}", risk_reward, stop_loss
 
 def extraire_action_reelle(titre, agent):
-    mots = re.findall(r'\b[A-Z0-9]{2,10}\b', titre)
-    mots_exclus = {"LES", "DES", "PAR", "SUR", "POUR", "AVEC", "DANS", "UNE", "UN", "PLUS", "NEWS", "BOURSE", "ECHO", "FRANCE", "USA", "USD", "EUR"}
-    actions_trouvees = [m for m in mots if m not in mots_exclus]
+    mots = re.findall(r'\b[A-Z][A-Za-z0-9\-]{2,12}\b', titre)
+    mots_exclus = {
+        "Les", "Des", "Par", "Sur", "Pour", "Avec", "Dans", "Une", "Plus", 
+        "Bourse", "News", "Echos", "Action", "Actions", "France", "Wall", 
+        "Street", "Euronext", "Capital", "Marche", "Hausse", "Baisse"
+    }
+    
+    actions_trouvees = [m for m in mots if m not in mots_exclus and not m.isdigit()]
     
     if actions_trouvees:
         nom_action = f"**{actions_trouvees[0]}**"
     else:
-        mots_titre = titre.split()
-        nom_action = f"**{mots_titre[0]}** (Valeur {agent})"
+        nom_action = f"**Secteur {agent}** (Opportunité ciblée)"
 
-    explication = f"**Ce que ça veut dire :** L'agent *{agent}* a capté un catalyseur récent. Sur ce type d'action (notamment les petites valeurs à fort effet de levier), l'annonce d'un contrat ou partenaire peut provoquer une réaction très vive sur Bourse Direct."
+    explication = f"**Ce que ça veut dire :** L'agent *{agent}* a détecté un catalyseur récent. Ce type d'annonce peut provoquer un mouvement directionnel rapide sur la valeur."
     
     return nom_action, explication
 
 # ==============================================================================
-# 🚀 EXÉCUTION DU MULTI-AGENT COMPLET
+# 🚀 EXÉCUTION DU MULTI-AGENT AVEC FILTRE ANTI-DOUBLONS
 # ==============================================================================
 
 def executer_scan_toutes_caps():
@@ -145,7 +170,7 @@ def executer_scan_toutes_caps():
         print("❌ Erreur : Les secrets TELEGRAM_TOKEN ou TELEGRAM_CHAT_ID sont manquants.")
         return
 
-    print("⏳ Lancement de la recherche multi-agents (Grandes, Moyennes et Petites Caps)...")
+    print("⏳ Lancement de la recherche multi-agents...")
     
     agents = [
         agent_1_tech, agent_2_semiconducteurs, agent_3_luxe, agent_4_defense_drones, agent_5_energie,
@@ -167,34 +192,51 @@ def executer_scan_toutes_caps():
         except Exception:
             pass
 
-    signaux_uniques = []
+    # Chargement de l'historique des alertes déjà envoyées
+    historique = charger_historique()
+    
+    # Filtrage strict : on exclut tout ce qui est déjà présent dans l'historique (par lien ou par titre)
+    signaux_inédits = []
     for s in tous_les_signaux:
-        if not any(item['titre'] == s['titre'] for item in signaux_uniques):
-            signaux_uniques.append(s)
+        if s['lien'] not in historique and not any(h['titre'] == s['titre'] for h in historique):
+            if not any(item['titre'] == s['titre'] for item in signaux_inédits):
+                signaux_inédits.append(s)
+
+    print(f"✅ {len(signaux_inédits)} nouveaux signaux inédits détectés (hors doublons).")
+
+    # Si aucun nouveau signal n'est détecté, on s'arrête là pour ne rien envoyer en double
+    if not signaux_inédits:
+        print("🔕 Aucune nouvelle info inédite. Le bot reste silencieux pour éviter les redites.")
+        return
 
     heure = datetime.datetime.now().strftime("%d/%m/%Y à %H:%M:%S")
     
-    msg = f"🔥 **FLASH BOURSIER MULTI-CAPS (PME, SMALL CAPS & MAJORS)** 🔥\n"
+    msg = f"🔥 **FLASH BOURSIER - NOUVELLES OPPORTUNITÉS** 🔥\n"
     msg += f"⏱ *Généré le : {heure}*\n\n"
     msg += "──────────────────────────────\n\n"
 
-    if signaux_uniques:
-        for i, item in enumerate(signaux_uniques[:6], 1):
-            action_concernee, explication = extraire_action_reelle(item['titre'], item['agent'])
-            score, risk_reward, stop_loss = evaluer_risque_et_strategie(item['titre'])
-            
-            msg += f"**{i}. Action identifiée : {action_concernee}**\n"
-            msg += f"📰 **Info :** {item['titre']}\n"
-            msg += f"💡 {explication}\n"
-            msg += f"⚖️ **Risk/Reward :** `{risk_reward}`\n"
-            msg += f"🛑 **Stop-Loss :** `{stop_loss}`\n"
-            msg += f"🔥 **Score d'impact :** {score}\n"
-            msg += f"🔗 [Consulter l'article source]({item['lien']})\n\n"
-    else:
-        msg += "• Les 50 agents n'ont pas détecté de nouveau signal critique sur les dernières 24h.\n\n"
+    # On prend le Top 3 des nouveautés inédites
+    selection = signaux_inédits[:3]
+    for i, item in enumerate(selection, 1):
+        action_concernee, explication = extraire_action_reelle(item['titre'], item['agent'])
+        score, risk_reward, stop_loss = evaluer_risque_et_strategie(item['titre'])
+        
+        msg += f"**{i}. Action identifiée : {action_concernee}**\n"
+        msg += f"📰 **Info :** {item['titre']}\n"
+        msg += f"💡 {explication}\n"
+        msg += f"⚖️ **Risk/Reward :** `{risk_reward}`\n"
+        msg += f"🛑 **Stop-Loss :** `{stop_loss}`\n"
+        msg += f"🔥 **Score d'impact :** {score}\n"
+        msg += f"🔗 [Consulter l'article source]({item['lien']})\n\n"
+        
+        # On enregistre le lien dans l'historique pour ne plus jamais le renvoyer
+        historique.append(item['lien'])
 
     msg += "──────────────────────────────\n\n"
-    msg += "🎯 *Astuce Bourse Direct : Pensez à vérifier le carnet d'ordres et la liquidité sur les petites capitalisations avant d'entrer en position.*"
+    msg += "🎯 *Bourse Direct : Vérifiez toujours la liquidité avant de placer vos ordres.*"
+
+    # Sauvegarde de la mise à jour de l'historique
+    sauvegarder_historique(historique)
 
     # Envoi direct sur Telegram
     print("🚀 Transmission du rapport sur votre Telegram...")
@@ -208,7 +250,7 @@ def executer_scan_toutes_caps():
     
     res = requests.post(url_send, json=payload).json()
     if res.get("ok"):
-        print("🎉 SUCCÈS : Le rapport dynamique couvrant TOUTES les actions est arrivé sur votre Telegram !")
+        print("🎉 SUCCÈS : Le rapport inédit est bien arrivé !")
     else:
         print(f"❌ Erreur lors de l'envoi : {res}")
 
