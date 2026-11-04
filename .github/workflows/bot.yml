@@ -2,9 +2,11 @@ name: Scan Boursier Telegram 50 Agents
 
 on:
   schedule:
-    # S'exécute automatiquement toutes les heures (du lundi au vendredi pendant les heures de marché)
     - cron: '0 * * * *'
-  workflow_dispatch: # Permet aussi de lancer le bot manuellement via un bouton sur GitHub
+  workflow_dispatch:
+
+permissions:
+  contents: write  # Autorise GitHub à sauvegarder l'historique d'une heure sur l'autre
 
 jobs:
   run-bot:
@@ -29,3 +31,11 @@ jobs:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python bot.py
+
+      - name: Sauvegarde de l'historique anti-doublons
+        run: |
+          git config --global user.name 'Bot Telegram Bourse'
+          git config --global user.email 'bot@github.com'
+          git add historique_envoyés.json || true
+          git commit -m "Mise à jour mémoire anti-doublons" || true
+          git push || true
