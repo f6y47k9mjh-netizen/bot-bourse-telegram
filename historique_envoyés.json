@@ -522,5 +522,33 @@
     {
         "lien": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQeHdOYTQ0d0dGMmwwSFJBTU0wcktubGpnLWRNZkdLa3RuYkhtUDU4RmlUendyX28ySEpESmVPQnBVTjdzYldPQTFoSkd0a2QyMko2SlZmZXdTeDdJMElvNUZoY2xiMjg4d0dIa2h1azQ5aFhILUJxYUIxSERKZUZ6akRseFBZOW5SNzVORkxGZjZMQzVoVUpJalNHQkpyOGIzREVLOHJScDZ4dw?oc=5",
         "titre": "CAC40 : Paris recule après le décrochage de Wall Street - Le Revenu"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMizgFBVV95cUxNbTB1eGlJN2pqX05ydGhET1czYWEzMjdiWjl5WkZQUE41a19BTXFaSmtpdTM4WFJCYlRkYWFBX0U5c2dkTE82YkVDbUNqN1hNdEJ3UzFIY0VSTEVtTTRLTEgzSmpFZTFZUHQzZ2FXTGRDYnJBNFZkc3kyNUxXOVVFNFpvaFMxWUVIMHpjdDBiRVFlT2ZUTTdST3VfenIzTXkzeGFYcmR6ZlVyMzgxT2pLWHYxTkNoWElZZ2pKWUp5TDVQbXFiUGxiQXNCbjVDd9IBzgFBVV95cUxNbTB1eGlJN2pqX05ydGhET1czYWEzMjdiWjl5WkZQUE41a19BTXFaSmtpdTM4WFJCYlRkYWFBX0U5c2dkTE82YkVDbUNqN1hNdEJ3UzFIY0VSTEVtTTRLTEgzSmpFZTFZUHQzZ2FXTGRDYnJBNFZkc3kyNUxXOVVFNFpvaFMxWUVIMHpjdDBiRVFlT2ZUTTdST3VfenIzTXkzeGFYcmR6ZlVyMzgxT2pLWHYxTkNoWElZZ2pKWUp5TDVQbXFiUGxiQXNCbjVDdw?oc=5",
+        "titre": "Moderna relève sa prévision de croissance pour 2026 - Boursorama"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxPWXNfYnlQQXhoaVM1Nm84MXNxeGI4ei16aE4zUmFkcS11ODUyOGNoeE0yXzJwczhwUXU5LTRVcVhXOHc1cHNkN3ZtcXJNYXliYnA1cFpsaXZBMmpfX0JKYTR5bjhsNDM5ekk3YXdZd1BDbE5sR2F0bFFYZlB2djZ2ZnNwQ3lIVzdQaGNZWm1JZWJfWUtfLXFCZkRSVWw3REpKanB5Q0NCV1BuVWwxcGJBS18zeFpoOElLVUxxZF92cHlheFpOM29KUDZFWV9YTldjSFUtOUJBdkJmSUpxQjJuWE8xQXpIZw?oc=5",
+        "titre": "Euronext limite son recul après ses résultats et l'annonce de rachats d'actions - Option Finance"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxPSXY5V0RkYVl2U2VLZXo1SW5WcHBWcWw0Tjk0QVZjY3VUUktQTmJ0ZG5zWXd4WXVIZ3p2RVljdjNPdExVcEVtb200dWhTY1Y4NmZRUm1sc3I2NjhGeDVuZkVkU1ZRX1E5Vi1qRWhMM1ZoTzdjSExMSTdXSGU4RUdsRTN6VXlTemxpWHloS2REeUI2dGlxOTJYenpKN1oyQjFVakJZdUN1ZVI2LXduSGF2a3MwOEM4Q2VyZWZBaTB1cWJnUDJnWjBraXNPV0FIUExMcWpFc3ZzNA?oc=5",
+        "titre": "Canaccord maintient sa recommandation sur Natera après de solides résultats au T3 - Investing.com France"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxPWHZteXZSVUJBemNFMjdaenVDZWhTeGF6R294YWdydmg4WFJyekVOUlNmRnhwc2NXeVdIak1PcDZoVmJtX3dSNTdjc3JWamdoWnpaNHo4UHU1MWNfdEVXRjlibXU2WUlHQTI5MkpYSnlRX1JOZExjWk9VSWxiYy1hWXZzVmRjMEJUcVNKQlBmOHdtWG95YUt0THhWcFFqLUV1b0xmMGtoLWxOdw?oc=5",
+        "titre": "Wall Street : le Nasdaq plonge de 5,52 %, l'IA décroche - Le Revenu"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMi9wFBVV95cUxQeTI4OFNZX2d2SUVtM3JlNWFzbXlKSjJnLTBnQTloMktlQXQ4MUdFN1pJa0lua2hfQVpWN2hudEN0dXBpdjdRRW82VUgyMVp1RnFvTW43eU9ZQm5uVk83WFk2T1ByTlZoV3JacmJ2cmJWOVYyM214eWR1Uk9IRHk5ampVekhSZDhySnpHWlpnSnQxSzdDTWFmcVppMTJBVWF4bFlCTS1LYzJiSjlzSDR6YzZIbnFCNl95T2NtRzlBMUptYUd4SDJjLVR4UFFhVDdQRUItNXlvWjJxV1E1ZWVJVHpaNlhaY0xsWlBaMUdZYW5qUW54b1hz0gH3AUFVX3lxTFB5Mjg4U1lfZ3ZJRW0zcmU1YXNteUpKMmctMGdBOWgyS2VBdDgxR0U3WklrSW5raF9BWlY3aG50Q3R1cGl2N1FFbzZVSDIxWnVGcW9Nbjd5T1lCbm5WTzdYWTZPUHJOVmhXclpyYnZyYlY5VjIzbXh5ZHVST0hEeTlqalV6SFJkOHJKekdaWmdKdDFLN0NNYWZxWmkxMkFVYXhsWUJNLUtjMmJKOXNINHpjNkhucUI2X3lPY21HOUExSm1hR3hIMmMtVHhQUWFUN1BFQi01eW9aMnFXUTVlZUlUelo2WFpjTGxaUFoxR1lhbmpRbnhvWHM?oc=5",
+        "titre": "Intelligence artificielle : la \"bulle\" se fissure en Chine, mais l'Etat veille au grain - Boursorama"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiywFBVV95cUxNaTBobWtndnFUeUdGbEhLX2tBUEd0WDQtR0ZJSHJGaF85NFkzR3VDODRHNHFSVzhrZEhwclRwMHJ0eU4wTnI5N3A5VnBpWngyWnAwdmg2Y3BDbjM4Y0hpUFV6SVVvY1V4Qm9aVUFGVUNGZzc2aGNCODBrbkJ4ano5Q2NTbEdJc2F1Q2JJazN4UVlrYXI1SEhrR0stbnZWOFJuZXQ0eWRUT0ZNRzhncm1wa0NBdmhWZFFMdVpjS0pmMmYyNE5SVzB5c3RhWQ?oc=5",
+        "titre": "DOOH prépare une émission de droits de 154,77 milliards, quel est son objectif ? - IDNFinancials"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiSEFVX3lxTE5SdEgxdDY1TEgxWEFHdk9GRWIyS293MURLVkZwTGZOdWhRaFJPeFc2Z3BObGptbU1pTXhZRXRnZUU4NXU4Z1IyNdIBQkFVX3lxTE0zWGwxVDVENUU2REpGa2d0WVpvNnNXQ2oyaEN5RkpURU9zQmhrTGxFbFlFMnFIODB4X21JRTl0OC1UZw?oc=5",
+        "titre": "Surveiller la fiabilité des centrales électriques, PLN NPC renforce la gestion de l'eau et des déchets à Sorong-Sofifi - VOI.ID"
     }
 ]
