@@ -1,13 +1,5 @@
 [
     {
-        "lien": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxNUVBVTDI4cmNqT3ZzSTljQWVLcUhRc3Q5VzhjN1pETDdxbV9pOUg4QjQtLW1zZVREVmRiUU5pbS1JZEw1NW5JaDdwcHVmX0hqeVI4amhLMGZpRmppZllMRl9rdjRoaWxfRmZ6VVRHMFZITzkyMV9KU2ZvUzNaVW12c25kUmRlOFB2ZUY5Q0RSMFZHWmI5NmN6cU9XOEZUZXFrTVJHc3cxZE9EXzkyaW4ta3hlTEdoaDc0ZmR6VTdjaFFHUlBhX0pMX2ktbElmR290UW1HY0NHWFdxZ1YySU14TF930gHiAUFVX3lxTE1RUFVMMjhyY2pPdnNJOWNBZUtxSFFzdDlXOGM3WkRMN3FtX2k5SDhCNC0tbXNlVERWZGJRTmltLUlkTDU1bkloN3BwdWZfSGp5UjhqaEswZmlGamlmWUxGX2t2NGhpbF9GZnpVVEcwVkhPOTIxX0pTZm9TM1pVbXZzbmRSZGU4UHZlRjlDRFIwVkdaYjk2Y3pxT1c4RlRlcWtNUkdzdzFkT0RfOTJpbi1reGVMR2hoNzRmZHpVN2NoUUdSUGFfSkxfaS1sSWZHb3RRbUdjQ0dYV3FnVjJJTXhMX3c?oc=5",
-        "titre": "Wayfair en hausse grâce à des résultats trimestriels encourageants - Boursorama"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNcThlWjFjV2thdTlud0NsNTVrZHI3RUpWUFFVNWxPWU5fUkNucnFwSGxFRGlkTXhJeXBmbExtWU85U1NDakpPQkw1cFUxQzUtMnlvemFxbER4c0RRTm9VNm8tTVNQZWg2OGhwX1kweHIxLTJwaXRqQU1JRGVoczJiQnJmNXRjbGF4N1BaYUR4UmdnMUhmLU44Mk53NXZWc1ZDMUtCSmNUemZVcVJoMGEzQmxZS1lrZktreUxZ?oc=5",
-        "titre": "La forte demande en puces d'IA stimule le chiffre d'affaires d'AMD et conduit à des prévisions optimistes pour le quatrième trimestre - Business AM"
-    },
-    {
         "lien": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOWVBhOU9yUmgta3huQnlhaUVseEY3aDVTT283d2Y2ZVlCSHBJVFJGd3R3eEJmZzJKMDhFYi0weUM4LTFtYWFPa0k3bzc1cldTbGlUcVI4UE5DX21VeWRhMmY1NHgzUU9YSTh6S09WTWFSVGNHcXk0SkxxSWdxUzI5Zkc5TWJKeW5ZUVo1M21wdEJCbFhpWWlwMGo0eE90WEt4eVhCTFZteFNQQTVNUlFpODdB?oc=5",
         "titre": "Résultats de Grainger au T3 2026 : chiffre d'affaires en hausse de 11,3 %, BPA ajusté de 12,54 dollars, prévisions relevées - Actualités et statistiques - IndexBox"
     },
@@ -1174,5 +1166,37 @@
     {
         "lien": "https://news.google.com/rss/articles/CBMib0FVX3lxTE8yRjJ1dmtQMmxBdDZGRzFOVE56aVpDYVNqbkR0eUIyckpJNTFiQkN5cl9YT0xqcFFxdUNtcXVkbEpRT3RsY1ZjU1BNY2M1YUhMb3Z6MTB4djV6RGZWNkh4bWdwdDdEQWJZUXBZNjhCWQ?oc=5",
         "titre": "La « meilleure occasion d’achat de Bitcoin jamais vue » est arrivée : Mark Moss - TradingView"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMi6gFBVV95cUxQTFp6dVVpcXFCbGhyZlNfbDVibm1UdXRhUTUyWlNna3BXNFVyUjlhUXRXeDBmZ1hXeFhHVVplemE5QUJaMVdWNFI5dXFJT2lRVUw0NWtyXzVhckJUQXI1d0plY3lQcENBOFVmcDlZck9FdXJYdUl1R0VhOERoZE94RnNMaUdSY1J1cGMtXzdlZXA5VzBWMmJJYUpJMF9SNjJ5STNXbThLNFZSMFN1S3Q2OWJULVZVeEpVb25tM1QtSk4tVlZWTFlyaXF0dkFNRVd3eFdiSXM5LXFNa1B2UkpMMkhFMHhHRHZYWlHSAeoBQVVfeXFMUExaenVVaXFxQmxocmZTX2w1Ym5tVHV0YVE1MlpTZ2twVzRVclI5YVF0V3gwZmdYV3hYR1VaZXphOUFCWjFXVjRSOXVxSU9pUVVMNDVrcl81YXJCVEFyNXdKZWN5UHBDQThVZnA5WXJPRXVyWHVJdUdFYThEaGRPeEZzTGlHUmNSdXBjLV83ZWVwOVcwVjJiSWFKSTBfUjYyeUkzV204SzRWUjBTdUt0NjliVC1WVXhKVW9ubTNULUpOLVZWVkxZcmlxdHZBTUVXd3hXYklzOS1xTWtQdlJKTDJIRTB4R0R2WFpR?oc=5",
+        "titre": "Bénéfices en hausse chez TransDigm, les analystes confirment leur conseil - Boursorama"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMivgFBVV95cUxONXdwcUFTdkRyajZDUV9WU1M5MDNhNWpZQVNZRWRJOU84M1pkTEI1SkRaN2ltUkdHT1RpS0FDN3lSZXdobW5kUVRIWmx5S1VpOTQwSlpHSjRSLXIxb085RFNlWUJObWZoSTl1eDB6WFFudk5YVnVZd2xwaWpwUzBnZXd3UXhZNnlwSkoxNVp6cUNLbTdHcmE3RGlwWV9Xeklod3g1MDFzYzNaaDBCMEZDVk1fVEtlcHlzX0l4M1BR?oc=5",
+        "titre": "L'action Accor signe un record historique à 52,32 € et efface les 52,00 € - Idéal Investisseur"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQOVExTzdSN3V2UTUzcUx2WHVqWDdjbVBJUExpZWtLRVktMVZEVkZIU3FURFpIdkZ0MVE4NndBTXdOTHBhR2x1Mmt1QWstT2ktR2tHeXBYTTlLejFCcEFLdHFuWDVOV3FxRTZ4c3k2RFNlZGV2UUZrekFqY0NKQ3lKOU5vaWM2NUxKd3M5cjROWF80VEd0OEY1S2FtckM2cm95MW9CaW5saXVjeXBHVGM4YTBR?oc=5",
+        "titre": "Bénéfices du troisième trimestre 2026 de Rocket Lab : l'action recule en raison d'une perte plus importante que prévu. - Quartz en Français"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxPT29vLWtTeFpIbVlDblR4ejJPMDhFUk41MHUzbFoyeVduVlZ5R3pBb0tkdlBHZW9tZWZrbVJPSFJqV2t4S2kzdVFiaTdoWkFteTFCOVJLb05zMmtHQ09qakNvbHl6b05sdUFKbEtVV0kta25tLUdfUDRFNmpDNFVlZDVYQzRrbDJsdG5fZkhzN2pDTnpsSmNUOUhzZWxjT1g3UjhyMHdYWUUzaE5xVW54c21POUtmbnBJZjV3?oc=5",
+        "titre": "L'action Elis franchit son plus haut de 30 séances, +16 % sur un mois - Idéal Investisseur"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMi-AFBVV95cUxPN01vRzJ5d1VkN3JqcWdubG1WS2RZS3FfdHJRdGl1ZFNSZXA5cl8yMENNTGdaTER3TGZOR09BaFhRc19pcEVpUV9SdFdIWjlFWTFLUGpwQ0o1NllWWmlueHZaWXVIV201dVloSXQtbEx6bHdiaklCeGZhYTBKTHZwdmhTTHROV2JTVVp1dXNYWGZIVjBYTkxiR01MRHY0UXRLNmlURHN4OEwzNV9NYjFZUVdtTWFfMXpXaV9SZ2xEQ0ZLYzNOcVlseVdmTmxDRXVGeTRienRNeHQtcm52UzFCa0NsUEFkdTlpc0xUcGVibXFkUE1BM2F0NA?oc=5",
+        "titre": "Les bourses en direct | Wall Street ouvre dans le rouge, l'inflation US bat les attentes, les rendements américains décollent - L'Echo"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiogJBVV95cUxQNmJPcWtxWXFqN3dOTW14aEsxNVZmLVpxT2ZVTUVxTzNSMFlaT2N4bjA1ZElwblRhUENTYTFkNlp6bWd2WlQ1Y2luVnpGblJXMWZ3TjlSZzBld3BEMkszbWFOZ0tzVjJnTEZqZWRNVy1IZGpGSWh2akhRODdNYWQxaWRUSGVWQkU1UlV0ZHJpUmY3ZDZXRzNOWXNOVUpWM255YjZLSmp5eWRzMG4zS05WQ0diNk8yd21qVVp1VXdUSTJBZWtkT05hQUtHcHRPdXU1X3lVaW4xaWIzT1ZkNUFZM09CbGJzbF8xYnFvWkNGWi1UczhQRTAtMmJVWFJId3hmODlHRXVFMVZWbkIxbEFmTnh1dDFjVGh6X3l3X1ZRdXoxQdIBogJBVV95cUxQNmJPcWtxWXFqN3dOTW14aEsxNVZmLVpxT2ZVTUVxTzNSMFlaT2N4bjA1ZElwblRhUENTYTFkNlp6bWd2WlQ1Y2luVnpGblJXMWZ3TjlSZzBld3BEMkszbWFOZ0tzVjJnTEZqZWRNVy1IZGpGSWh2akhRODdNYWQxaWRUSGVWQkU1UlV0ZHJpUmY3ZDZXRzNOWXNOVUpWM255YjZLSmp5eWRzMG4zS05WQ0diNk8yd21qVVp1VXdUSTJBZWtkT05hQUtHcHRPdXU1X3lVaW4xaWIzT1ZkNUFZM09CbGJzbF8xYnFvWkNGWi1UczhQRTAtMmJVWFJId3hmODlHRXVFMVZWbkIxbEFmTnh1dDFjVGh6X3l3X1ZRdXoxQQ?oc=5",
+        "titre": "Wall Street s'apprête à ouvrir en baisse après la publication des chiffres élevés de l'inflation du mois d'oct - Boursorama"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMihAJBVV95cUxPUkxSTzdja1cteUxMVEdGM09YM0VSaVNHbjlrc2szQ2czcmttQ1NsU1Z6Z0V0TUFNZHZqZHBKeWpReDdtODNWZGtLRzd0RkV6cmtRZVlaUXVnVHV4U0E3czRiV25nYm5zR1FvSENWUHdnMzdDeDRJU2phaFVrU1JDQmdIZlN1SUNWS2JSTEV5RDZpSFNtN3BkNy1td21PUkVTai1lcHRTTkNlMUJHM1o5aTN1elRDdVk0LVBMUktVWnRVa1VPU3FxMDZXUUJfUnR4QVIyM3pGLUphb0NQVzBQY0ZVNTk1aHVqWHo2eDdFakhoNnQySUJubmJudEJoYlBHNzdhQ9IBhAJBVV95cUxPUkxSTzdja1cteUxMVEdGM09YM0VSaVNHbjlrc2szQ2czcmttQ1NsU1Z6Z0V0TUFNZHZqZHBKeWpReDdtODNWZGtLRzd0RkV6cmtRZVlaUXVnVHV4U0E3czRiV25nYm5zR1FvSENWUHdnMzdDeDRJU2phaFVrU1JDQmdIZlN1SUNWS2JSTEV5RDZpSFNtN3BkNy1td21PUkVTai1lcHRTTkNlMUJHM1o5aTN1elRDdVk0LVBMUktVWnRVa1VPU3FxMDZXUUJfUnR4QVIyM3pGLUphb0NQVzBQY0ZVNTk1aHVqWHo2eDdFakhoNnQySUJubmJudEJoYlBHNzdhQw?oc=5",
+        "titre": "First Advantage recule après la cession de 327 millions de dollars d'actions par Silver Lake - Boursorama"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMitAFBVV95cUxQQjVuSkNpdFRJMWlHdFAwQm92aFhvVUM2SG1pejZXY0hFbHdNR2M5SHhrT2U2dExaTjlBbmk1ZnlKaGR5V1d6YzBQUHpvZXEzZHhHVUlXamNwUGlIclRNQVhtTjFoWlZhVzl2QWxPRnF3bUdqSkZiWVdRZjRIWnM1UjZOY2c2aVF4M1BSdWxIWndRa09FRzByNDNLSWN2a3dsM2tUR2FRNWs3dHctVWFNczhRZDg?oc=5",
+        "titre": "Allemagne : 6,6 milliards € pour la moitié du capital de KNDS - Le Revenu"
     }
 ]
