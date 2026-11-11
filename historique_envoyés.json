@@ -1,21 +1,5 @@
 [
     {
-        "lien": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxNYm9yaDZrRVBtaE9wOENyUkVwb1NObHdQS3lNUEFOSElPUW9LWWxyaDduc2JlVFZuOE01anhmY2NiRVItS3hHVFpwZFZoVGpHa2xfVDBzcUl4UW5IM1BqSEllSHdkbGgzc0dkTkJxeUgwUm9iOU4wMmh5YjlpQXJybDNZWDZuOE9UM2kxbVJNRzJLZkxDUWhFeXpPcDFUSHZOOUZvUVZDWm1sdw?oc=5",
-        "titre": "Wall Street : le Dow Jones bondit de 3 % après les midterms - Le Revenu"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE4yelBQSjVyWUQ4akcwX05xdmJGM2RBWlMySTEzRGsxWlQzSEJuOFdRNm5MMDlhZE5GVGZuYWU4OEFGS2Ixa0FCeEJJU2owRTduVlE?oc=5",
-        "titre": "SAINT-GOBAIN Cours Action SGO, Cotation Bourse Euronext Paris - Boursorama"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNNFhhLS1pOG5oZGRZcERNNHZ4QmRBb2s4akJuLWRHeWNFZXVXMTlPMFVjMUF3MV9QTWNlUFpBV1d5NWZEbmNtMUtfZDRrZlFmanFZMmM2LTZoMkZ1ZEhDcnRZQzVpSF9JYkctMGtObExwd0Y5ejhVcFZtRUJIdGpfV3JBV1cwX2VmQnVaS0F4Z0Vxb0tINmNTMG5rZkV5VW8?oc=5",
-        "titre": "En attendant la poussée des flux de trésorerie sur le marché boursier - Laodong.vn"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxQRDRORGJNQTN0eERYZnBCSlNVRmVrcm5tVG12M0xxNFFuX3NpYUpXcm5XYUNjQ3gtdGxlVlNZNUM1ZWhxTmJDUUt3dGNZdFFBRHNRak5Sa1JKVVlFSGxkdk1CemI4X2txNGFmay1QYVBZQ3pVY001Rll3STBqZ1RWa0Z3YlktZ19oaGJn?oc=5",
-        "titre": "Résultats Eurazeo : davantage de commissions, la collecte en private equity chute de 36 % - FranceTransactions.com"
-    },
-    {
         "lien": "https://news.google.com/rss/articles/CBMizwFBVV95cUxQUGNOMzBXMDNMSmZwVVJFUm91ZHJ1UkVkMnItNFpGdVRtV2txUWJ0VFdnN1NzY3RKV0RHc2pOUG5Tcm03eVdLN2phLWx2LWhLOGFyN19uVHgxMmNGVHVsN2pHREFGYXk4RUt1bzlvWFdQNnVONDVrT2c4VjVLWEUxRlZRX0NKb01sUzE5Z0s4QTYtdEtqWHVCOGo0ZnFuYXVyQWhxODJFdGdTYlRGYW5aOUpJU05sUy1TOVRxZ2p3bFZqTVZPZGdadDd0bDM4WU0?oc=5",
         "titre": "Mexedia : une première tranche de 1 M€ sur 20 M€ souscrite par Likan AG à 1 € l'action - Idéal Investisseur"
     },
@@ -1198,5 +1182,21 @@
     {
         "lien": "https://news.google.com/rss/articles/CBMixgFBVV95cUxQYzBBaHFjOW15UnpJWlJRQmVJSEVjQy16Unh2ZkpLZENOSWdCUHYyVGJsczIwQU5nbXdUa2J0ZjNScUNOelVia1o1WUdaeHp6Q1hTX1Z3R3g4MFRRdjlwdV80Vmw3Y3ItWHZ1Qm1Db1FjMDF1WER5X05XUGFNNXFsVVRxX2xleVBhY3lRRGdQVDRHV0VqYUczSnJDRHh3Ui0wNURYOWdWWHlTcEZuODBaWGVhVTJBQVMzbTlIMnU1UHA0MlJUY2c?oc=5",
         "titre": "Hanoï : Intensification des inspections, imposition de sanctions et suspension résolue des projets de construction qui enfreignent les réglementations en matière d'assainissement de l'environnement. - Vietnam.vn"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMipgJBVV95cUxQenpVWFlhYUlZVld3a0VRcGFiTUFOTFdNbTgwYjB2c3RRckJLZVg0Ymdfdk1PeDRTOGk4RFJIazZOdFB1OFk2VThjTGZBT29hSU5TRVUwampPcU5RSmxUOTZpaVo5aEVJUjAtbGdwc196ODc3cXJ0MnpyMU8zTmtLVE92OWlqYldSelFJc3h6dlJlczR5RHZxTWtFQS0tbmxJZlNqbVVib2tHU2g0aFhpeWdDSXFla2JBMVo2VEduZGVGQmJlaGdJS0VhZnNnR1dwbWJ6azJkRXBJMUxXWmlmRThaR1dQdzFwRXBVLXUteWdEZVNHX3JsTFNQc0tJMjFSclhVcHBDVGo4dTlCOHVsOHFWNUtVTmotTGREa0d5T3dkRGxWWWc?oc=5",
+        "titre": "La Bourse de Paris poursuit son rebond avec ses valeurs liées à l'IA en tête, reste la question des hausses de taux aux Etats-Unis - Investir Les Echos"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiUkFVX3lxTFBhQnhpaFNXNzBFZzZLUHNkdjRKUnJHaTZBQVFOeDhaQTBMd1pFWllJVUgzQkVlNTZXTlNPV2ludU94Z1ZzdVc2Z3oyTEVsNVdMelE?oc=5",
+        "titre": "RENAULT Cours Action RNO, Cotation Bourse Euronext Paris - Boursorama"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxPbmFVYUNZd2NrMFpNSDNtaTdBUUVmckVUOTZHT0lSSEM4ajI3UDI2QkhoUlJGU2xZTnhHRDVkTkpzNlo1dVItc2RLRWpMX19ZR0p6T2ZzbVNtZ19MU0UzbVg1UkVLaEN1b2gzZFUxck1yYTItOXBpbzVVdHZ0LTB6VjBIMmNLOVZabXpj?oc=5",
+        "titre": "Évolution des marchés financiers et monétaires internationaux le matin du 11 novembre. - Vietnam.vn"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE9adjRUTHI5bmk5NHl4b19fSGFSWkhIbkpCS1dlWGFDTGJQLTl6RFhLSGJKOEJSRkRrbGpIWlVYbXhsZWlPODVNRlhmbE56Y29Ebll4RWdFa0pjM3FOcGRNcVgya24ydGtP?oc=5",
+        "titre": "Morgan Stanley Finance LLC Fixed To Contingent Interest Worst Of Barrier Note AAWWVXX (AAWWVXX) - Yahoo Finance France"
     }
 ]
