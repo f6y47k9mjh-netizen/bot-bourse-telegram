@@ -1,29 +1,5 @@
 [
     {
-        "lien": "https://news.google.com/rss/articles/CBMiogJBVV95cUxPOFp4VlhKNncwdVhqYWdVbFZQR1hNX2RmZkxXR3Nmdk9TTnBfVUF4YXMybEtwY3hTODFIc3hUUjFRVFRXNTE0YWJFTE4yVEVEZ3ZJX1pHN09vZTFYZUpuMVdNbTROUzQ3M2E4SlRIU0Q0bXZTdUY3RlJGZWU2eC1rY01mNW9HVW0zbE45U0FOdFhveS1FOWJPcW1GdEhFa05JdWxmOGpROVRfMnludTh4alR0NXkxaFFXWGsxYTZVTkhoa3hoMGxlZ0ZaQkx1M3Z2MnhHZTQxYUotSWpjcTZnYUdyVXZUNWZ1WjE3bVJ6NEFvLVRobGUySFJ4SFpVakczZG0yeTdGckprQmZxS3RFU18zVnF1Y3Q5U25UdHNvbkkxQdIBogJBVV95cUxPOFp4VlhKNncwdVhqYWdVbFZQR1hNX2RmZkxXR3Nmdk9TTnBfVUF4YXMybEtwY3hTODFIc3hUUjFRVFRXNTE0YWJFTE4yVEVEZ3ZJX1pHN09vZTFYZUpuMVdNbTROUzQ3M2E4SlRIU0Q0bXZTdUY3RlJGZWU2eC1rY01mNW9HVW0zbE45U0FOdFhveS1FOWJPcW1GdEhFa05JdWxmOGpROVRfMnludTh4alR0NXkxaFFXWGsxYTZVTkhoa3hoMGxlZ0ZaQkx1M3Z2MnhHZTQxYUotSWpjcTZnYUdyVXZUNWZ1WjE3bVJ6NEFvLVRobGUySFJ4SFpVakczZG0yeTdGckprQmZxS3RFU18zVnF1Y3Q5U25UdHNvbkkxQQ?oc=5",
-        "titre": "Tapestry revoit à la hausse ses prévisions annuelles alors que les jeunes consommateurs s'arrachent les sacs C - Boursorama"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMizwFBVV95cUxOdGVIcG8ycGY0Y1BxV0tZSW15WUdlbkVyUFFNTTdsS2ItTjZCbm5DelBoTXpQWUxZWFlnWnlFMDBHVE9VcVYyX1paazBGb1h5SWIxLUltQnpsZkNsVUhsbUhpRDNtMFNUNmJlUlFNX0lROURvWFhBWFFwRDZwTWNUU1k0V21VRnNJTnl3dmVIMHdjall1UWNUcTFsNDBZaVJMamEzc0RtcGVXbGZ2QW5oU19LekF2LVFCa2VfNy1CdnVhcTJfb3FrbDNrdFRCbE0?oc=5",
-        "titre": "Bombardier : hausse de l'activité et des bénéfices trimestriels - Option Finance"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMikgJBVV95cUxNQTR6Y29BMGl4RXdaNE5SMnpMZlExMUd0X1dOYWVOQWFmbXYtbXVDdHl3ZUZMS08zWEhYQ0NnTEtRNkhxUlBIb1MtZmFtNWhSWDl4aVZaTllEazRNQkFnbW84ZWstcjhMdHdOSzFVbno5S2dGZWQ4RmZ6ekFkTi0ybkQxRHB2MF9SbXM4NDctMFJLMm5kMDhTaFk1VTJiUkJtbHY4QjlvRkRWOF9KcmVnelZEWTJycmk4T3A5REhHRDRUUnA0UWpLcDRQTWZRcUM5eGRjaHVWdkFHQ1RkZWltSkJLOU5UMWphNWE4V2F4UjctMk9YbG5KYm9TcDJvSklCX3N5T2ZXVndIMXBMQ3hjOG5n?oc=5",
-        "titre": "Les solides prévisions d'AMD ont été relativisées en Bourse par la victoire démocrate aux élections de mi-mandat - Investir Les Echos"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPc2xMTUR2ZUhJS2wyUjN3ekpWb2xqczhsRHl2S1NJaEMxSVlfblRMUzFuVEhqRTQ1RVMycG00eUVkRzdxenRvWnpFUEpRUkN6ekphVERXR2dOUmh4LXB2a1pyN0VZQjZXQWFsY3FRbm80ZFVZUTdUUzN1RjVmSm9hRllFS2VIMnNzSXI1YVdPbkRDS1Y0YnUya2tzdGlSVFgtZkJNOFEzMTMwY2JNUVg5bmM2RDJkN0Z2TERnZA?oc=5",
-        "titre": "Les actions Hertz chutent de 7% après des résultats trimestriels décevants - Investing.com France"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPWTM1cFM5N3czU2JPb2xqSzZReGtuRzFFNVFmM2VCZHVjM1JrRjJsRzU2MlI4WHpuNHJuSjBGbC12bzEzQ3hNMjhSMFhCUWRHbFdNZ3Z0eFdLS2lJaGlNTmFsR0tfZTJ1RURnMktaZmdsVDJ1bl9sUXJUVVB5WVlDYkNJbnd3N3ZPRjRLQ25fclQzNHNNaVRxOXBka2p2NFBkZ01fYlVjQXVMRFlRVVRUM2M1XzQ?oc=5",
-        "titre": "S&P 500 - Les actions à suivre jeudi: Arm, ConocoPhillips, Qualcomm, Snap, Zillow - ABC Bourse"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPOWotcDlfeVZTWXp4SGxQdlJzbXRZOXMwazVvcE9qVU90YTVYbWM2a25VR1kzZ0kzOUV3R3preWNoeks0ZElRUDFUNWxzR0JTT05yc3RWWGdHSE9FYkxEQWRpdFFUVnUxd2p2VnFfSU9wQ3ZjQUo0cy1UYnBfOUxqWFpJYVcyUFFVUE1SRTdUSV94Mld5VV9nemhkTmkwMi1HZUZR?oc=5",
-        "titre": "A $2.4 Billion Fund Bought These 3 Stocks - TIKR.com"
-    },
-    {
         "lien": "https://news.google.com/rss/articles/CBMiggFBVV95cUxONm5XOFZybG9jZmpFTUV5b2ZkWHNzSlp0R21NZzJyVTA4OXZ2Tm0tQ0NwTmY4ZjZiVF9XNXMzc2VRdFpuQU5ZMnhsZjc1aDd6b1RFWDhxcWp1TXd6QXNJSVEzcGtJdDV5LWJPZWhCQ21DZnFOSF91aFE1dEQweUJZMm1B?oc=5",
         "titre": "David Einhorn Bought Viatris. A $3.4 Billion Fund Cut Its Stake 46%. Who’s Right? - TIKR.com"
     },
@@ -1198,5 +1174,29 @@
     {
         "lien": "https://news.google.com/rss/articles/CBMiigFBVV95cUxOWDE4bEs4Mk4tUG9CZkFkZTI0R0s0emZPM1RRSUhBY1d1RWp1dlo3RVJBbWxoeGpMenNjcXBIbUU1bUNsRzdMaTEwMjBEaU45MUY1ZTRydmYxdGc4R0gxYkFRRXM5S1F3YmlFVEpsWVhId2lKZVNjM293QjRJdXR0YWQtSHI2N1l2SkE?oc=5",
         "titre": "Swaps de devises à terme à six mois : créer une marge de manœuvre pour des baisses de taux d’intérêt. - Vietnam.vn"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxObFFaNHpQeWx3QnlqdnlvTFV6SzNzY0UzWmhVYXJpdG1TYUVoanFGcDVrdHlCSjd4RGREQjh1ZzVsamJGdS1zOXVwVnUybm8xajJfeVhnY05wU2lCWk05SkJtaG02WVR3dUhRUmpMTks1WnIzcXRReFFFdk9jcHdQdlo5YkhxZUI3S3QzUHBub1BIdUJmb3RCSjhUNDlhS0tXRjJjT3lMaWc2b1h4ek8wWXZCeVZtb0g0Vlpn?oc=5",
+        "titre": "Pourquoi l’action Intel est-elle en forte hausse aujourd’hui ? - Investing.com France"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMia0FVX3lxTE91UnFrTHVXdURKYkxzU1JxNlJJby13NC10SnF3UkV5RnRMMlhvRGdPOWRrMzJlQ1lBRGtrWGYyaTVCa08yam9RZGR4cTU4cnRRSl96VmZYaVJrQmlPb0R1dWJBSThReC1nYW9j?oc=5",
+        "titre": "CGI affiche les résultats pour le quatrième trimestre et l'exercice 2026 - TradingView"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMirAFBVV95cUxOSGlBekpJd05ubHZ5MW5fQVhSazd0YVNTdENmWDRJYlc5NjZIVWs3VExQR1pvZXVMdktubWJTVkcycDRwUlY4UE1nZ1Z6amJBWkdTOGFHZGVsRkJtZ2ZSa0ZTWW9QSVJrZGxub0tjbmFrbXFlQ29PX2VXaTg3VVJXREZUbnNmaGRFdGRPMWVaY1FrX3hfSGpLS2NTMXN2ME94RWUxblgtTm01aFF6?oc=5",
+        "titre": "Pourquoi l’action Ciena s’envole-t-elle aujourd’hui ? - Investing.com France"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMinwFBVV95cUxPenZwUHdJNWcwbDVVM05zVlpvMHdxX2Z0T2I3MXF0Y0NyVVFoMTlaT1JYSXdMbDR1dkZITGk2a204Y3E2NWtDcUxHLXJzVmt2UGZaN0RiTDJkSWhSOXNqNDhvanc2N0ZKNkZ1OVlpcHh3bUM1bHdDYmpJbDRjb1BZVDdsVkMzMHZwaXpzMFc3cVR3dmpGQU41UzE3UWdvbzg?oc=5",
+        "titre": "168 quartiers et communes, et 5 000 points de vente au détail à Hô Chi Minh-Ville stimulent simultanément la demande d'achats pour le Têt. - Vietnam.vn"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiogFBVV95cUxQWnlmS2l5aVByeHE4c3N6bW02bC1PaWl4bHpOWUFiU1Z4YUJldTJnQzlSX3NiZHk2bWRSLTNxcnFpcjUtSFNVbHhxQnRZQzhPQ3V2Y1FaeUd1RjNCOFRnV0UxUG9kamQ1eGRRTUVuSUQwaWY3ZDZCLTlta1ZWRzNXNlZPbHJRLUVpRzJVeDNsWFBUUHdQLVhmODdNNmlsNGRQdlE?oc=5",
+        "titre": "Qui possède vraiment Vinted ? - Le Quotidien des Entreprises"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMivAFBVV95cUxONHhHemMxaVBLRVRVczVDbmJQeHo0SWNGRU43R2tpNHpjMTcwM2RmZkN4d1V3Y1JvSVFBdEFFVzN5cDItZVBoVjNMZDJ4cG8wdXcwZVVDZ2swOEZlMEhPUVd5RXRvQTRKQVdaT3VudThLUnNVMlB0WGh1dUFqY1Z0LWNjc0UzUllpM2dvRTJ4aEJvRmJCcTZhaW16clNUQnBST0swZjR3TlFfNE9vSGFhYVc5VTg1VTZacG95QdIBvAFBVV95cUxONHhHemMxaVBLRVRVczVDbmJQeHo0SWNGRU43R2tpNHpjMTcwM2RmZkN4d1V3Y1JvSVFBdEFFVzN5cDItZVBoVjNMZDJ4cG8wdXcwZVVDZ2swOEZlMEhPUVd5RXRvQTRKQVdaT3VudThLUnNVMlB0WGh1dUFqY1Z0LWNjc0UzUllpM2dvRTJ4aEJvRmJCcTZhaW16clNUQnBST0swZjR3TlFfNE9vSGFhYVc5VTg1VTZacG95QQ?oc=5",
+        "titre": "Offres du jour-Fusions et acquisitions - Boursorama"
     }
 ]
