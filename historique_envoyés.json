@@ -1,37 +1,5 @@
 [
     {
-        "lien": "https://news.google.com/rss/articles/CBMizAFBVV95cUxPRC1kTzIzVG1LSUEwbndGTEFWbG9ENUxIRXJMQ2EzRlBtYTAybGRqX2oxU2s0Yk9ja0ZpRVNyNFBLZnFmTTNWQzJENWlkMDcxa1JFNm1CalR5dkQyQXZOVEtHcHlaUTlZWnJhTlFaTzVVclhmOFhZWktNSy1pZVJ6ZHpXQjVwQVlHZ3RoVUp3dTFpSE9fOEZjNkNUSzRaSXZaU1JnQzl3bndCdW15VTVGX0JSblpQajhqYkMtT2dIdzRKSGZ2OU13OWdubDc?oc=5",
-        "titre": "PFAS : Séché Environnement valide ses incinérateurs et teste l'électro-oxydation - Idéal Investisseur"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMifEFVX3lxTE9tbjZDU2x0WmFpUmhPX1pxNVpuZGY3c2xCS2ZSeVluMW9QX1hJYUpVT201T2RzWi1rUFZfT3NtZUhTSnEtVl9rMHJoLTEwYnZ5Y0paNngzSG95SzdjNEZtNTBHUi1NaGY3Z1llUGY2b05BQWFqN2FJNjQtMlU?oc=5",
-        "titre": "Bitcoin : un acteur historique du minage abandonne pour l’IA - Cryptoast"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMizAFBVV95cUxNMVEtcjNraGd5WC1rNkFXZ3ZHb0R1ZHFwZEcxQ3U1MU40UHRiUEg4ZXRqYzRLdVpTU1dMV0poV3MwMXU5bGgxZG5nbnREOUhFczhQMm5QSHl3NU1qUmxOU2Y0MWtmcy1GdG1PTkl2dUliQ1MzM0g1b0VGbzRMZGxqZ0llU1g5em93VnZaWVpnV3FZQTNFanRIbmpNcURrT1YyWHRFX2xBZ2hPa1RPQlh1ako1LTFCcjRqWnAtdk9ENmt4LVk4bmVRUXNTak0?oc=5",
-        "titre": "Après EA, Silver Lake et le fonds saoudien PIF ont une nouvelle cible en vue : Unity - Gamekult"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQcDNpbUptMmRtZlljSWZhbXlhWDY2M1FUcTlJOE1DN2lLcVZiRU4wdTNsR3lIMGNOaEFWa0dCMEU0OWFKM2tiYmxncXItaW1vRnNwN1VDWFZLWE92ZzFrYXU1OXZ4b1hHYjNPYVlxQU5saElJNVIwRjdRNDc4OGQ0M3VnMkRCVzdWZEFuU1ZQTEZpYVFhODRoYmljeEZoOFlv?oc=5",
-        "titre": "XIIlab approuve une obligation convertible de 10 milliards de KRW pour développer son activité de centres de données d’IA - Unite.AI"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQTFdyazdTcWRGSHdLRnpqbWtTTEswYW1ZZnh0NkRFVlFHM2lOMTJaNExlYVhUaTFPa1MySW1aYjdxalpiblJoZWRNa2pOMVQyS2hhZ1g1LVV3MWxYZk1GV0d1QlgzQ3ZNX01Nd1o3T0pfLXR0R2pfbHluSXA2YTl3bHNqZnhTd2swUWI5VnJMUlNZQUhxQTA5a0ZrLVZKR3d4WUctR3ByVjE2LXZRbW95c0lpc0JmQQ?oc=5",
-        "titre": "Les actions sud-coréennes seront confrontées à des défis en 2027 liés aux flux de capitaux étrangers et à l'instabilité budgétaire mondiale. - Vietnam.vn"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxPbUlXNy1HMWJUT2lQU1Ewd1BzREtzdExRV2RybzJUZUp0R29RVXJpclR2Vm56clVkX2JKRFlhUm1SQ05kaWJMSTlXWkhBSzhiTTZ4NU9OR1FKMlM5azlCWExkd08xX3paRUdKU2o4eTljaW1VMEJzN29zVUZqS25xQjFrXzBwS05oT3lPYU1nRlBwbXdVemRFbWVDMjNQS0JwTWVJdzNIbXc1OUJvYVhsZnVJSmFjUkNpSVROR0x5RWxoMXM1YnJESFVEN0R0T3k4cHcyTTVOR25LQ1HSAeABQVVfeXFMTmwzaHlhVzZMTUxoQzgxeVVCVDlpYnQ5azlucTZteUhycEEwa0JBNWpFRjk3YWhPa1pYRHlRRXM4bEZsNXlaTmhRamo2MzFTYzFGRkJyVUR0UjE5T293ZG1FRGpaUHBmc3dtTWVpQkgtMG1sX0FxLWZURFlIWGhDQ1NFMW1pMVZsdnBRM2l5T3VrbEpXcTkxbVM0WUFtRTRHQjBDWWVwZFhKVmRxVnhlNlhaZ1d6bmlGeFA1b1VpdkJnbFJQNlFLc3JEcWZkVF94QjZaaERtM0lmdjMzZ2pzZW4?oc=5",
-        "titre": "Après 13 ans d'attente, le phénomène \"GTA VI\" s'apprête à déferler sur l'industrie du divertisseme... - Fortuneo"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxPZTFaS2lhdmprenVKaVFTTzFFVWtHYlZpOGdsQl81NzFucUZMRy1FZFU0RnRYdm9Oc1haeDgwU0Y4UURFRllNdHctYTAzYWc1aTk3NVFKS0VNbkZpdW84d2Y2X2FaQ0FkQllNUENQaE1vV0JHYTh4UERaUDg2a1ZEeFFteG1XZnRVMExTUVFEQTlMakFhaWZCdnQ4RF85eENSLUFoOXpiSV91RXBkV3A4eHRlaU5OYWJlLW9JS2pJcTdEaXFVbEFUd2VORTZac3RxQkZz0gHTAUFVX3lxTE9lMVpLaWF2amt6dUppUVNPMUVVa0diVmk4Z2xCXzU3MW5xRkxHLUVkVTRGdFh2b05zWFp4ODBTRjhRREVGWU10dy1hMDNhZzVpOTc1UUpLRU1uRml1bzh3ZjZfYVpDQWRCWU1QQ1BoTW9XQkdhOHhQRFpQODZrVkR4UW14bVdmdFUwTFNRUURBOUxqQWFpZkJ2dDhEXzl4Q1ItQWg5emJJX3VFcGRXcDh4dGVpTk5hYmUtb0lLaklxN0RpcVVsQVR3ZU5FNlpzdHFCRnM?oc=5",
-        "titre": "Une semaine sur les marchés : le recap du 2 au 6 novembre - Boursorama"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxNWDRnbXdFVzIxREJiNUNyRVNEN0tiRmg5bk54RzNDbzNpWXJfbjdtMHF4aDA5azVOX0JnWU5DcDBsa2RmeEhFenYzaDVkQkZydzNZV2ZWbHp0YWlmV0FsZGRsckZRWnUzNU5xN0VXVldFbjE4RlZpWnNuVWNNa0F3Nkc0R0psLWlYREc4UUl1a0p6VklKQjh1Y291cGJkT0V2VTIwQlZOOUN0UG1JcWczZF8zVTR6TWpIUF9SMy1Nb2NuRHU3eGNJZQ?oc=5",
-        "titre": "Teleperformance s’écroule de -16% : Action à gros dividende sous-évaluée de 64% - Investing.com France"
-    },
-    {
         "lien": "https://news.google.com/rss/articles/CBMiVEFVX3lxTFBPc2ZKd0c1SG9uUjdfQktrdklBaTZ2NFF6UUdJdW9PakxiUGEyNlBBTGdQR1Nmckd4WGdSYWxWa18wd2MybXNYSUNnWE9jS3Zla09PTQ?oc=5",
         "titre": "Cours de l'action UGI, graphique et analyse - www.debelegger.nl"
     },
@@ -1198,5 +1166,37 @@
     {
         "lien": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxOcUlfcnhjclo3NWN4Vm5iUHdGbUJQYmgwdm5hM3dGdXpKODRWakNvelhBRkd0VlNtV0E2YzJua2FHVy0yamdiQUdhdXMtZG1zNWkyREhka2JWSzZHeHhPMlRfcHBKWmZySElLSDl0RDQxUGlFUWNwVURXQy1mUTEycWUyQXg2OF9LZ1Z3N0J5ZlhISWhVQWdZRkUwczYycF8wWENMakw0NWxUVkpzdWxGT21ZSjIzZnhYUUk5UnVRMnB1QkxOSGtNQmcweVQ2RjZXZHpUSA?oc=5",
         "titre": "3 actions de semi-conducteurs sous-évaluées à acheter dans un contexte de volatilité des marchés - Investing.com France"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxPWEtPbG1hZkRGMnFSSzUtU2o5VXVwVFp6aGpXV3BUY3ROc0t2bm5CVF9VUU9iNGlDUTEtejVHZHJmRk1vWjNiNVRLYWdaRndFM2VRS0dJcEp1VFRoX3dNMmU0U1JGemZ1V2lRT3hEdDQ0YnFSREFfd0tqS0VERVd0OTBMZWxQLXZGdnB5OHVpLW1nRGdld1JXaXFMY0V0LVFRZUFwVnVvamN3UnE4TmpLM2JMSVVOWHgzbURlVkg3TjZWaEh1MmZadVI4VUFwMlBNSXfSAdIBQVVfeXFMT1hLT2xtYWZERjJxUks1LVNqOVV1cFRaemhqV1dwVGN0TnNLdm5uQlRfVVFPYjRpQ1ExLXo1R2RyZkZNb1ozYjVUS2FnWkZ3RTNlUUtHSXBKdVRUaF93TTJlNFNSRnpmdVdpUU94RHQ0NGJxUkRBX3dLaktFREVXdDkwTGVsUC12RnZweTh1aS1tZ0RnZXdSV2lxTGNFdC1RUWVBcFZ1b2pjd1JxOE5qSzNiTElVTlh4M21EZVZIN042VmhIdTJmWnVSOFVBcDJQTUl3?oc=5",
+        "titre": "Adecco et Burberry s'envolent, Secunet chute lourdement - Boursorama"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxNMW5GMFdpQ2hKX3Vid2tDT2lSYVJjd1NETHh2dWJ3ellfQUhxQlQyOVAtYkI5T3lGUGFGT3IybkJxV1Job1pTejdlQ2gtR0wtNkZqMkhMTE16MU4wbmF1eWptcncybXJUTjhuVXVmd29UTDdfYWh0YTNaOWhCUEVXX21fMUFZTUxWTGc3WFg2cGJKRVkwNUdkcTU1VG5MZDhrS1NxUFR1cE96QQ?oc=5",
+        "titre": "CAC40 : Paris gagne 0,68 %, Air France-KLM enchaîne les hausses - Le Revenu"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQdEY0UTlfc25BQTdMYXpBaHVIRDlUY2UzYUZkMVFuTzdIVjhQdHhweUxPRXlxa3lfRC1hRzZoclVyUTZYWDgxcnQxWDVfRGkzbU94Z19QQU5BcFF3MnQwbGRqTXo5YzNVVi1NLWpMS0pwUUlPSU9zZkV5dHllTGJldTRFOGJ1MkV6RFJrRTg2ZndRTHhxS01qcUxiMHJFTHN6LVhnTmVB?oc=5",
+        "titre": "Hausse des taux d'intérêt : 2027 pourrait être l'occasion de « profiter de la baisse » du marché immobilier générant des flux de trésorerie. - Vietnam.vn"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPcTl0Nnk0NTZTYzNrTlZoUl9WNFp0YlBRMEMtNHQ1WnNEOTBULVR6ZTVtbjAyOXJ2a3ZPakJTZElVSjNVazVaQW1sSXdoZEJocFdyRDdIb0Z1MFkyb1lKT2ZJT3lIRDl1RzFQVGQ4Vk54aTN5djB1N3hYSGk5RFp6V29MQzNpcm9RRlZxV0hIMkowSEJObDBUazNieWtaejlGRnMxWWE4RmVCOWtybWcwQndkZXRSRmdYbHFxUW1LbjlDUQ?oc=5",
+        "titre": "Redwire Stock Fell 14% in a Week After Revenue Miss. Can Its $620 Million Backlog Drive a Recovery? - TIKR.com"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPTk1ZNVNTeUQ3NjdNSFFSRFcyTnB6dWZDRnBMNU1ObTd3dVhwLTNtRFNOdFZjRmxmMElIa1RFdmNxMWFQQnNLMTdROXNsVWJ1VXl4ejVmMGJGT0NpSGxBZkprLVlOLWNrbVhhWFk0MFppdFdidnIxNmV4aUdkSVVFc1dORWdHeHd0cDU0WGtjYlRDQkVEMEJN?oc=5",
+        "titre": "Nu Holdings (NU) Stock Has Fallen 21% in a Month. Is It Time to Buy? - TIKR.com"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOblBla0t3aUl5OXA1aGt3RWNScDBNOE9FUFJGSUpWZzVCd0pSaURYdUJXRE5DcFE0N2FFWWtyWEY4MHpFaE13TzJWTFdJUnNaTTZqZDdZSUhZcG1YRVlnZXp3NHA3WExqUHd0M2YyZXpZdU5lSFkzTW5JZk8wWjBBTTJqMjAxYXVoSG5DV1VocFpDR1VkMFFwMTI4eElNTnppblZWdGhjRGdHeUh5TXRlTzlR?oc=5",
+        "titre": "Siemens Energy triple son dividende : l’électricité devient l’aut - https://www.leconseilpatrimoine.fr/"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMijAFBVV95cUxOc2lESlQ0dFNlWHpHRm16MWh3OVFTdXctLTREX3EwZmUydFhFb21DLWMwS0FZZXpKZGd6Mmo3OHNsSHZXaGZFbVNfMVhLalpwOXE3U2Q4VzBRRENvazBPSjM1OXZkeGNSbldhQnNzZVNUZjNCMUF6V2FwVFhWS00tOHdvMjl4QlowMjVwUQ?oc=5",
+        "titre": "Investissements alternatifs : comment gagner de l’argent au-delà des marchés boursiers - Traders Union"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE5aNk9jNWFDR3JXdHhEUlpXdEJMbWJKckYwSEpwak5uT0Zhek44ZGV4LXY2U0IwR3lENjFWOWF4dU5jdXRaNmNaZHdxUlZmcmJYczM4?oc=5",
+        "titre": "AMUNDI Cours Action AMUN, Cotation Bourse Euronext Paris - Boursorama"
     }
 ]
