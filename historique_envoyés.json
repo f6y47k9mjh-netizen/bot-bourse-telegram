@@ -1,13 +1,5 @@
 [
     {
-        "lien": "https://news.google.com/rss/articles/CBMimgFBVV95cUxQMlpNc2xVUzFDbVNDNERKSlpmUnEtbFllSWhzZEpZajk2OGRIaGY0ZzhwUkMtbHUzbENiaGRGejJoWHRVWEZ1T29BaEMtbUkwNVIzbnZGd0tTdnpMV2YyZ25NTXpuSTZfN1J2RjhDUGlHNDhobUxZdFNTdWJ1d2d3Ty1DaG83aXItM3kxOVp2Yk9Pd3VKSzk4QlFn?oc=5",
-        "titre": "Berkshire Hathaway and 16 Other Big Funds Bought Alphabet. It’s Down 22% Since. Time to Buy? - TIKR.com"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMimwFBVV95cUxNOVZ4cXhjNEw4a05RYms3Vjl5YnRSS1IwWTZvTDZPUzlFYk5vd3hTdE85YV95bV9UZGNpSUxHSkNnUklVOEVVdDVHS2dpQXNvbUVjbHRaTW5VNFlPZnZEdS0tekNCQU1nSUNFOXdwTFRnWmFaMmk2cUdqR1A1S2NuUjUxLXlRNmhKa293Y0hkSnROSFBrWmc2b0lkVQ?oc=5",
-        "titre": "Cathie Wood and 73 Other Funds Bought Chip Stocks. Cerebras Is Down 59% Since. Time to Buy? - TIKR.com"
-    },
-    {
         "lien": "https://news.google.com/rss/articles/CBMi_wFBVV95cUxOcmlGeXBQdGtXZkREM0hhQXJqRXBfbERHMXRHZ19KOGFPaEZxMzVtbWlkSFl3b0VaT1BkdVFsSlFxWFpFOWlERVR6Ukwtd2h4NTZKWlhreVBGUi14a2ltZ2paVi1aQ0ZuZGJwS2ZlNmpqM2otS3VLYkdnS3lVMHJyMDhMZjk3ak5haFdUMmVPOGJoUFphT3pvNTh2cmUwSzducXA2ZE9IV3IwSldKZ2JyMmFNbkcyQlRmVmNETm5GUHRNYjRseXU0NEt0SHhOZHpoOUtYWjBzc3hOQW5URW5xMm03WmtWdWdZMEtBZzh0VWRkb0ZpNko4UmpHOUhIN2c?oc=5",
         "titre": "Les bourses en direct | Wall Street ouvre en nette hausse, Nvidia chute de plus de 6%, le pétrole accélère à la baisse - L'Echo"
     },
@@ -1198,5 +1190,13 @@
     {
         "lien": "https://news.google.com/rss/articles/CBMitAFBVV95cUxOcURsb0tCU0o1VF9nd3lDMGV0aFA3RDQ2cEE4TUlQWjRsVVphSHpZU2pIVzNhb29MUURqZjdfT2w3SDFYWUJxSURSalhyU3FNeXdnZnF5ZGNrcFpadHdrNk1xRjAyTldEVjkzMnJlOHQ4LVduNXluSnpkbzRobXMxZEthSjNfYUpaMW9iZzVJbzUwUDBsYTZTT0R2VHVLMjVnMkJfNzA1aEhRM3F3eTBneUowYVc?oc=5",
         "titre": "Location meublée 2026 : hausse à Paris, baisse à Lyon - Le Revenu"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMi5gJBVV95cUxQd0ZfWTZfLWItTm5JQk5INnFDWTNzQzBXVk1taEtWcEhRRDE4Rnpua3ppc2RVYUQxYWlta205RTNWVUg1QkhBUjlzSTZDS19jOVJMbkx1NVliUTVoSHQ3ODgwdzFuckdGNVAwY01CS0ExWWV6WjA1ejJrVEI2ZXVibzZZdmFzb3hhWUNmaF91UEtPenVSQWRVcmp0NUJEd1VRZlFqVzJMOGZNYXYtZnBjNEExQnZpTm1lMm55Nm1qaGtMQjRyM2Q2a0Vfc1Y2X2RzUk1XbVBMaVE5UjdLYzIxd0JlMk5FUTFxWms3WGc0RkZCWllMS2dITXg3ZDJhemt1TW1DaFhBbGVSTnZ2U0FET2xiNHJSaEZBOGFuU0ZtV3g1Mm52QW5tQ2c3Szh2NFpmSlFrRTRaYTBCbUpUQjQ0NGhXdkp1RC03U0hnSnd0a0tTTVUwYllfUVRPY2JTTWZEaFBZV2NR0gHmAkFVX3lxTFB3Rl9ZNl8tYi1ObklCTkg2cUNZM3NDMFdWTW1oS1ZwSFFEMThGem5remlzZFVhRDFhaW1rbTlFM1ZVSDVCSEFSOXNJNkNLX2M5UkxuTHU1WWJRNWhIdDc4ODB3MW5yR0Y1UDBjTUJLQTFZZXpaMDV6MmtUQjZldWJvNll2YXNveGFZQ2ZoX3VQS096dVJBZFVyanQ1QkR3VVFmUWpXMkw4Zk1hdi1mcGM0QTFCdmlObWUybnk2bWpoa0xCNHIzZDZrRV9zVjZfZHNSTVdtUExpUTlSN0tjMjF3QmUyTkVRMXFaazdYZzRGRkJaWUxLZ0hNeDdkMmF6a3VNbUNoWEFsZVJOdnZTQURPbGI0clJoRkE4YW5TRm1XeDUybnZBbm1DZzdLOHY0WmZKUWtFNFphMEJtSlRCNDQ0aFd2SnVELTdTSGdKd3RrS1NNVTBiWV9RVE9jYlNNZkRoUFlXY1E?oc=5",
+        "titre": "La semaine à venir à Wall Street-Les résultats de Nvidia et l'introduction en bourse d'Anthropic constituent d - Boursorama"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiigFBVV95cUxOcjV0WGUxdlVJa3BPNW9BZFZUc1BHN29xNXk0Z2NpSjBWM1NKdksxckFBNmxZamNxNW5HbW9fVWRuTjBUU1AwV2dxcmZOWlRET1JqLW5tSWtTZ3g0OEJqYTZLN1FWY2RsREFacDVNWFVwTnBmOTE0ZzBfRkZ2Mlh4dFpLOEpkSzgtbUE?oc=5",
+        "titre": "A $7.5 Billion Fund Bought These 3 Stocks - TIKR.com"
     }
 ]
