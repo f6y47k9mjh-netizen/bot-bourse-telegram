@@ -1,29 +1,5 @@
 [
     {
-        "lien": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxPb0VUYnJTZDRROWo3YU0wS0J4NlJMMVBuSUM4eUEyQVpTOXo3b2tVX0RkRWY1MHl2SDdtWnRRYzllalFWUUwzeDAyaEl6bkpPb0RtZ2xWRzBjVjdhRVUyNVp3OFB5eUlrMG1wemdYY1NzTTdaWER1VlhoeFI0NkE1enNKMlVKdlcyVlV3NzlGVG14THBLRkpCLXlXM1NWX3hYVXEyRkVzSG9RaWxjUFNLQ0pBdncwai1FQmV2R0tWcnFRSUNWVmxuNVR3SzE1d29q?oc=5",
-        "titre": "Deux représentants de Sojitz ont officiellement rejoint le conseil d'administration de Taseco Air avec plus de 99 % des voix, et la société a versé un dividende intérimaire de 20 %. - Vietnam.vn"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMimgFBVV95cUxNNkFfMksxUHNuZTlZLVZiVENoSzFfdUZMaWxENm1oSnJTQmV3aE9HcVFQZUsxQWhTWXFSOEJpOWRSMTk0M2ItdXVkVktYdlFnNG9VendDY20zbjh2bXNlcnlMQUljbEhyVENEZTN4VHhtMzdqTjZSelBESUs0ZTVRc1hHWlluY1VwcUxRTW1OYkt0RTM1VjVKNnlR?oc=5",
-        "titre": "Deux mesures favorables aux devises en une semaine : les actions grimpent en masse, l’indice VN-Index s’envole. - Vietnam.vn"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxQbVQtRmg3S08zWm1aSDMxSklSNHd4T3VjUlpQYkI1bFdwOXB1TFNXdDNzMVRTQTBHSE5Obl9KLUx6MDdRQ0hIRTY4bDg1d3IyVE5EUHZEWENqdmltRHlZaDBvN1pQQlA2TWpGVTNzbEF0YUpFVHBBdmRhTkUtbTF2MmtFVDlSTDUwM3VZNWYtSlQ4V3YzbkRUd2M5VWdlLVMzTjRnTVVkVU1nVzFvOVRpeXhNdzh3SV9uMzB1aXNZM09ldw?oc=5",
-        "titre": "L'indice VN a progressé de plus de 25 points pour atteindre 1 740, deux séries d'injections de liquidités en VND ayant ouvert la voie à une baisse des taux d'intérêt sur les prêts. - Vietnam.vn"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPQm8ycG80WDA4eC1HLV81bmdxbG9McUkyUDM1bUpPUFlUajhMcHRJdGFxaXBGeE04WFlYZlo5LVZXem5mSWk4UnYtQ2hYY19NNHY2VDRpZC1qWVVycjVsS2NzZ0NrWHE5QTAwNVEtZk1GbGF4ai02c1p6LVlQd2hmRVBsd3RHZ2NaRkZ4cTREUnM?oc=5",
-        "titre": "A Fund With $2 Billion in US Equities Bought These 3 Stocks - TIKR.com"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMi9AFBVV95cUxOLTVMLTNmWkxLTU9ZdVo0RWdfSGNjSGRrQWlSdjFOd1VCNkR6Q0tTWWxUT1hrYzgwa1kwYzFtNHlSZ3FIaVI5c0p5a3F6dEVWa3NfTHBhYTU3SUtlb3oyaktXQ2pxZVE2LURDT0NWeDhvNWhhV1dscGR3YlloSEtXRjhNelNkUlVFanozUmw0YjEyOWY2dFRYMU1JemtIUFdUN3VJZU41aHBzY21WbnZfYlVLN2dGUWpfQk00cy01N3NqcjZULW5FalNOMDRWVGI4dUZvQldLZTBiU0x0eU1xTjdyRVUwaXZNcWFGZDVwcEZ2UHlO?oc=5",
-        "titre": "70 kg de déchets récoltés en deux heures : pour sa première action, cette nouvelle association du haut Var fait fort - Nice-Matin"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBlZHpoSVVBSHMyckUxQWVUeGZzZzQwUkdmbGcyOENEVDJWYzJDTmV3N0VZbzVwTnZXQ0NEVWdWdUJ3UzZreURiOHh5SFZBZEF2OG9RQ3NIdnZmNU8tUVI0cURoZHZKR09Ca1ZscGIyYWdYOW4xTTQ0N1hZS2ZiUjg?oc=5",
-        "titre": "KRAFTON ANNONCE SES RÉSULTATS DU TROISIÈME TRIMESTRE 2026 - Games Press"
-    },
-    {
         "lien": "https://news.google.com/rss/articles/CBMi6gFBVV95cUxQX283SWFMWlBDQXhQMUkwcmlldm4xbXB6cEtLZ1E4NFZENXQzb0FtMmVuNFlxUG9ycEVDcTNJWHdtS0hvQ2pCeVdHZ2FlYVdDeF9fVkVjNDZ5OUtpVXBuSlJkcktXTE51a0s3Z3N1VVZhRjlnWHRWOFZJdEVZcmx5MzRvcGRxWkFnSzYzNXpRcVpmVmVnWU9KS0ZVVFdDU29ic3Z3ZXBiNDg4Mi1ueXpfRlcwcUpCN3FrM1hhWWp3VW5GdVVmM0o4YUJoV1c3M0xrcWFPWVMtRUdUQWMwUVdiNUFhOFBqREZPNXc?oc=5",
         "titre": "Pet Valu présente ses résultats pour le troisième trimestre de 2026 - GlobeNewswire"
     },
@@ -1198,5 +1174,29 @@
     {
         "lien": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE1jeG0xZHFUY3NqWGtZTFBJcVk3SlhTUUFQOUFBaTZFcVpiMTFHeDd0bDdfNzI1MkMwLWVFckc4WWtJQnJtQnF1QklCajNZMUp4STJvcDU2MXZQR0VjNkpNdg?oc=5",
         "titre": "La Bourse de Tokyo vacille après la démission de Jensen Huang : le Nikkei tombe à 59 662 : Finance : JKN - 재경일보"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMi_gFBVV95cUxQTjR1Y2dEX0IweEZkanRSaWRoTVBQMXBMMVR6ekxWZkw2YkkwOGF4NzNVYllkYm4tN05Hd2g0ODZ1Z1VBR05PRXRfOEg2cTNRSTR4YTVRYkRVV0NjWjl6ZGJQT19yakJqQXFBYXAtWWdvRzQxLTIwbGc0Q0ZTUFQ1NVpNbzBuQmZKbW9ZRUNTQlNNTkZ4UGk1a1llbGgxRkwwZ2xFMkE5VnZhSEIzZ04xTUM0TWVxRE43aG05MnNaM25nMWpmR0N4LTQzNEtTSXJZSldabm9MOXdTYU1pQ2dKclUzbjAxbjZ0RkhnU0I1Tk8wODd6eUZqYk9sYXZaUdIB_gFBVV95cUxQTjR1Y2dEX0IweEZkanRSaWRoTVBQMXBMMVR6ekxWZkw2YkkwOGF4NzNVYllkYm4tN05Hd2g0ODZ1Z1VBR05PRXRfOEg2cTNRSTR4YTVRYkRVV0NjWjl6ZGJQT19yakJqQXFBYXAtWWdvRzQxLTIwbGc0Q0ZTUFQ1NVpNbzBuQmZKbW9ZRUNTQlNNTkZ4UGk1a1llbGgxRkwwZ2xFMkE5VnZhSEIzZ04xTUM0TWVxRE43aG05MnNaM25nMWpmR0N4LTQzNEtTSXJZSldabm9MOXdTYU1pQ2dKclUzbjAxbjZ0RkhnU0I1Tk8wODd6eUZqYk9sYXZaUQ?oc=5",
+        "titre": "Chime Financial en hausse alors que la société s'apprête à intégrer l'indice S&P MidCap - Boursorama"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMivgJBVV95cUxPQk5kOWt3ZFhxQlh3X241Z2dkei1CU3pTVkt5R3hXSl9Cb1VFN183Q0VHOS1zcjR2eS1sR1B1OWhfeGc3cFJjN0RjVUhvYWlYMDF1RUFMSTZmTmh1NnY2U2hUNGpuS3M5d0VFdThCNG9vbHB3Z0RaWl94ZUZVdkxuTFFsem9MMjRpcVl3OWFicExTeTNkemZoMkZabzZnVGF3SUpFWmdnYWk2ckpGbGhYYkZUQ3NfVUZkOEpycEtzcHBZd1JDQktiVTA0dVYzM3NEcmhQdDFOckp1NVA2Vng2eWsyMzE3VE9fdmRJMk9acmNqVFdyNkN4ZE9BaVdnYkNiZTVZandvUWNUZUxvNjZpSUNIaWRMcTB3MHp2SlpYbEFRRzZrbzdEZ0x3Tm40c1ZrelFNdk9ORVRSNjM0SlE?oc=5",
+        "titre": "Starlight Capital internalise la gestion du portefeuille du Fonds de croissance mondiale Starlight et nomme Michael Hakes au poste de gestionnaire de portefeuille - Business Wire"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNdlV2Z2hEMmlvNlVDRmFVWjdBMWNFRnp6U1RrQUU1blpwUS16XzVLSWt1bUVPS2NPVnY5cTRKVGoxV0IyYzZEcEM1Yll5TGlDWkJSdURXLThfeWt4anZ3TEV4RnNKR3RBQ29jNDJPdGlzM2J0OXFYNHJVeVN3aTc0T1RuU3FCNXhnWVFVTGFOX2o4RW14WlBSWWtxZmU3X01NbEUyLUZlYjhsSDVndEE?oc=5",
+        "titre": "Dassault Aviation : l’action se rapproche des 312,40 euros - Le Revenu"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiygFBVV95cUxOc29uWEQ2YUMtRUlWaVNpZENjb2tFQmF0LXFLbWhlVl9TQ2R4TXBibFdhLTB1d2FTUlBEMUhHVGRxVnNGUGhXZVo0RlBGdGRIUDVaWjZRVVFYZVJITGhZSmZIS0xMT3plaVlKV05oS3BjcGNXVFBZNGtCT0pxMmtveGRNMXd0RjFSQmxkOUlBdTNGUWlEQjJNcnRmYV9VYzZrcVRnS0JoWkZ0d0JtdFJ3Q2pHMjFoZEc4UFlhUW9McTdEUUZ0Uk95R1dn?oc=5",
+        "titre": "L'action Soitec repasse sous ses moyennes mobiles et chute de 23,5 % en un mois - Idéal Investisseur"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMifEFVX3lxTE9BWGtMdVRadXZVOU1yc05rLW5xZHZvb1hCajVPLVdBcEo2eFNhdkpHMnlHa2hoZFltZGZ3VDR2SUxzT25hMUVHb2ZNZm5Mc1EybHM4VlRFZDZjbm1EQTZQTGlIcmt4VjNaOFN4MGpUbVB0Q3ZkZHQ1MXFZTHg?oc=5",
+        "titre": "Grève du 17 novembre : le commerce de détail face à des pertes massives - Economie Matin"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiowJBVV95cUxPWWxLcS02cjhlRXl3U3QzcllnOTJkNUMtSkd2UWZFLWQzV3htbEZpMlV5UWRreWtIU2FIR0JtUWJ0VThNX0Q4N2NaWHJoeUdubDZDY091Y2c1NmtIVUx4YkR1ZHpqMGVfSHlDZHVPUGtjRk9SYXBGOHRGNU85UDdQdHlyQVlLckhKaDF1U0RpdDJCX0tJUm1naHVYaUp0OW9ucHF6TDQ0SDQ1enNOazlfLWp3TUVzWmY2OXRlQUs3VXFSb3JtREY0U1BtSjNWUmhYSTFXOFh0ZmZ5TVktcFNNanQ5elhjRG9qa0RJWkotV0R3cUlQRVJBbjRCa1p2VlFUR3FkeExHcGQ1OGljUXJudXkwQ244SVl2aTFkOGhiWExUVU3SAagCQVVfeXFMT3lKcGRiUXE1ZXBvSU9meUZ3Q19TTHVoUjgwekFwcUdmeTVyRlJhS1ozT3diSlJZanlHWEc2WG14OWtWenZJazgzcjdyZVlLWTZwY244SU4wWE1yVmZLNGJTZzJUdlE3R2locHEtdWZNU216TEpIZXR0VkV2QThyM1VNakdMeUNiQ0Fwdk16a0JtNmJKX3E2ZXRMT0xFc0E5NjFONVVFYnlxYXByZkN2bzVlNXZ5VFRMcWxJY0M2d0FiNG9RTzdMUU9pcFZCazM4c2N0LVVpbE9TQzAtZk43ckRzMGRUdS1OWDl2WHJqS3dZUXpZNFRjRVBYSWViR0x2ZGpncmtfWmw5SDF0bHUwT1RUODFTbHdHYzNaN2J1X2tMMUh1Wktwai0?oc=5",
+        "titre": "Les actions liées aux cryptomonnaies reculent alors que le bitcoin stagne près de son plus bas niveau depuis t - Boursorama"
     }
 ]
