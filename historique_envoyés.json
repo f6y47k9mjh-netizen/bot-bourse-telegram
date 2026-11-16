@@ -1,17 +1,5 @@
 [
     {
-        "lien": "https://news.google.com/rss/articles/CBMib0FVX3lxTE8yRjJ1dmtQMmxBdDZGRzFOVE56aVpDYVNqbkR0eUIyckpJNTFiQkN5cl9YT0xqcFFxdUNtcXVkbEpRT3RsY1ZjU1BNY2M1YUhMb3Z6MTB4djV6RGZWNkh4bWdwdDdEQWJZUXBZNjhCWQ?oc=5",
-        "titre": "La « meilleure occasion d’achat de Bitcoin jamais vue » est arrivée : Mark Moss - TradingView"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMi6gFBVV95cUxQTFp6dVVpcXFCbGhyZlNfbDVibm1UdXRhUTUyWlNna3BXNFVyUjlhUXRXeDBmZ1hXeFhHVVplemE5QUJaMVdWNFI5dXFJT2lRVUw0NWtyXzVhckJUQXI1d0plY3lQcENBOFVmcDlZck9FdXJYdUl1R0VhOERoZE94RnNMaUdSY1J1cGMtXzdlZXA5VzBWMmJJYUpJMF9SNjJ5STNXbThLNFZSMFN1S3Q2OWJULVZVeEpVb25tM1QtSk4tVlZWTFlyaXF0dkFNRVd3eFdiSXM5LXFNa1B2UkpMMkhFMHhHRHZYWlHSAeoBQVVfeXFMUExaenVVaXFxQmxocmZTX2w1Ym5tVHV0YVE1MlpTZ2twVzRVclI5YVF0V3gwZmdYV3hYR1VaZXphOUFCWjFXVjRSOXVxSU9pUVVMNDVrcl81YXJCVEFyNXdKZWN5UHBDQThVZnA5WXJPRXVyWHVJdUdFYThEaGRPeEZzTGlHUmNSdXBjLV83ZWVwOVcwVjJiSWFKSTBfUjYyeUkzV204SzRWUjBTdUt0NjliVC1WVXhKVW9ubTNULUpOLVZWVkxZcmlxdHZBTUVXd3hXYklzOS1xTWtQdlJKTDJIRTB4R0R2WFpR?oc=5",
-        "titre": "Bénéfices en hausse chez TransDigm, les analystes confirment leur conseil - Boursorama"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMivgFBVV95cUxONXdwcUFTdkRyajZDUV9WU1M5MDNhNWpZQVNZRWRJOU84M1pkTEI1SkRaN2ltUkdHT1RpS0FDN3lSZXdobW5kUVRIWmx5S1VpOTQwSlpHSjRSLXIxb085RFNlWUJObWZoSTl1eDB6WFFudk5YVnVZd2xwaWpwUzBnZXd3UXhZNnlwSkoxNVp6cUNLbTdHcmE3RGlwWV9Xeklod3g1MDFzYzNaaDBCMEZDVk1fVEtlcHlzX0l4M1BR?oc=5",
-        "titre": "L'action Accor signe un record historique à 52,32 € et efface les 52,00 € - Idéal Investisseur"
-    },
-    {
         "lien": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQOVExTzdSN3V2UTUzcUx2WHVqWDdjbVBJUExpZWtLRVktMVZEVkZIU3FURFpIdkZ0MVE4NndBTXdOTHBhR2x1Mmt1QWstT2ktR2tHeXBYTTlLejFCcEFLdHFuWDVOV3FxRTZ4c3k2RFNlZGV2UUZrekFqY0NKQ3lKOU5vaWM2NUxKd3M5cjROWF80VEd0OEY1S2FtckM2cm95MW9CaW5saXVjeXBHVGM4YTBR?oc=5",
         "titre": "Bénéfices du troisième trimestre 2026 de Rocket Lab : l'action recule en raison d'une perte plus importante que prévu. - Quartz en Français"
     },
@@ -1198,5 +1186,17 @@
     {
         "lien": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOZkEyNDd4Z1owZU9vaGFYcng5YjdsY0cxV0x3aGFaYjZiY0J2SmlfVkFlSWZEcnNzWXVwZm40TE9tRE9OMFRQV3A3NXdZUENMTk5oVDZyUWp4NG5wZUlNSWU3cE82UXRYRVowLUdzYTE0aVFSS0Q1QnhscG9aRnRRNFowS2V5QmotbHlQdVU5REczLVR2SnJudEdicjlXUUZoT3FEQ3RobWZrTW4yUTM1U05HVmNXUE1xcV9F?oc=5",
         "titre": "Cathie Wood and 17 Other Big Funds Bought NVIDIA Last Quarter. Is It a Buy Before Earnings? - TIKR.com"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMitAJBVV95cUxQcVBJbkw2bkgyTEhIZkRYYUhoaTAzdlRBR3JoMWVVWW95Z3hmRjNpYUUtWkpMOV8yMmZycGo0NDhkQUM3MVNUOTBTNTdMcHhxalNnRmdhY1VSRWRxY3BfWkFuX2Z2bDNKLVVBZGdIR1l1VFdVRkhOb1dCQ1c4TG5aOVZ0aTJsd0ZIUDBJd0dqdWJNMDRKdHB1N09fSl9MNG03OVdQNk4td1lMQ0dLNEpobjlaYWdxSHZoRjJCd2xfc3h6ZG03MlJmanlMY0JmZWRVakJwc0l5S29WNlFvNVpmbEU1YVlwaVMtMjBodWJDUUlvVmJUYThmbzNMN3FvOF9kMWxaSkNPOUVrcENCdzdfRWVra3BqLV80bHFkdlhZYk82OC1VUE80Nm5CSExlVEdrLTR0cNIBtAJBVV95cUxQcVBJbkw2bkgyTEhIZkRYYUhoaTAzdlRBR3JoMWVVWW95Z3hmRjNpYUUtWkpMOV8yMmZycGo0NDhkQUM3MVNUOTBTNTdMcHhxalNnRmdhY1VSRWRxY3BfWkFuX2Z2bDNKLVVBZGdIR1l1VFdVRkhOb1dCQ1c4TG5aOVZ0aTJsd0ZIUDBJd0dqdWJNMDRKdHB1N09fSl9MNG03OVdQNk4td1lMQ0dLNEpobjlaYWdxSHZoRjJCd2xfc3h6ZG03MlJmanlMY0JmZWRVakJwc0l5S29WNlFvNVpmbEU1YVlwaVMtMjBodWJDUUlvVmJUYThmbzNMN3FvOF9kMWxaSkNPOUVrcENCdzdfRWVra3BqLV80bHFkdlhZYk82OC1VUE80Nm5CSExlVEdrLTR0cA?oc=5",
+        "titre": "Le cours de l'action Tyson Foods progresse grâce aux signes d'amélioration de l'activité dans le secteur du bœ - Boursorama"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMilAFBVV95cUxQcXZ0WnNENTI1UUFPREFReFpTMVVjcjEwS1FvV21KbjdDR0hRTmx4VXotcHVXbkFnLW1LOXNpZi0wY0xVWEthbzdRNlVNVUVLeVRieGo5UlBMMTZKOGx0UU9NekhiYzh5WmJFUDNfR2ZJLTdsZl9CblUtREpqSDc1OUQtUHRkTmZDeVNMd1c1Q3ltZ3BF?oc=5",
+        "titre": "Les actions de Tyson Foods gagnent près de 8 % après des résultats trimestriels solides et des indicateurs techniques favorables - Traders Union"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMikgFBVV95cUxOcEc1enNFSmItSjkzMW5idTdBSEtaSkNXLUpxb3lXSjBqeFE4TTE2ZGozaGlTclpqQVFQdkVLVEtWZkZEQnJSSkV1NTBQckxoN2lyT1dPd0wyS3k1TTFBbXNTT0licDk3a3l0c2ZXTGRZc0FUeUx2djJ3TzRFakM0WDFfYUlheXBtQkVMQTViRjBtdw?oc=5",
+        "titre": "L'offre de Couche-Tard sur Żabka devient inconditionnelle après le feu vert polonais - Actualités et statistiques - IndexBox"
     }
 ]
