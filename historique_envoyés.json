@@ -1,37 +1,5 @@
 [
     {
-        "lien": "https://news.google.com/rss/articles/CBMifEFVX3lxTFB6aXM4c2pFVU1zVGZuOE9NdllCY09sbk5hQlRwei16dmF6eFVQcUNNWWZ0V1hhWlhqNGhsRDAxdjBCTHVPYy0wMnpnQlB0aGljZlJvcWF4WFo0UVl6Z1ZSVGs3blE5ZmFUb3IxSTN2cmtFOUc3ckppOVYxcDM?oc=5",
-        "titre": "Qui contrôle les entreprises du CAC 40 ? - L'Essentiel de l'Éco"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE84SlphRllEQkxmMkZGLUlPN01neURBczhoN29RNzBuTDhjVHNzT2N0bTlVUlRsdjJmT213R0RnTks4X3Z0dlNEcVh1VXNxZ0hiWnc?oc=5",
-        "titre": "AIRBUS Cours Action AIR, Cotation Bourse Euronext Paris - Boursorama"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMixgFBVV95cUxQYzBBaHFjOW15UnpJWlJRQmVJSEVjQy16Unh2ZkpLZENOSWdCUHYyVGJsczIwQU5nbXdUa2J0ZjNScUNOelVia1o1WUdaeHp6Q1hTX1Z3R3g4MFRRdjlwdV80Vmw3Y3ItWHZ1Qm1Db1FjMDF1WER5X05XUGFNNXFsVVRxX2xleVBhY3lRRGdQVDRHV0VqYUczSnJDRHh3Ui0wNURYOWdWWHlTcEZuODBaWGVhVTJBQVMzbTlIMnU1UHA0MlJUY2c?oc=5",
-        "titre": "Hanoï : Intensification des inspections, imposition de sanctions et suspension résolue des projets de construction qui enfreignent les réglementations en matière d'assainissement de l'environnement. - Vietnam.vn"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMipgJBVV95cUxQenpVWFlhYUlZVld3a0VRcGFiTUFOTFdNbTgwYjB2c3RRckJLZVg0Ymdfdk1PeDRTOGk4RFJIazZOdFB1OFk2VThjTGZBT29hSU5TRVUwampPcU5RSmxUOTZpaVo5aEVJUjAtbGdwc196ODc3cXJ0MnpyMU8zTmtLVE92OWlqYldSelFJc3h6dlJlczR5RHZxTWtFQS0tbmxJZlNqbVVib2tHU2g0aFhpeWdDSXFla2JBMVo2VEduZGVGQmJlaGdJS0VhZnNnR1dwbWJ6azJkRXBJMUxXWmlmRThaR1dQdzFwRXBVLXUteWdEZVNHX3JsTFNQc0tJMjFSclhVcHBDVGo4dTlCOHVsOHFWNUtVTmotTGREa0d5T3dkRGxWWWc?oc=5",
-        "titre": "La Bourse de Paris poursuit son rebond avec ses valeurs liées à l'IA en tête, reste la question des hausses de taux aux Etats-Unis - Investir Les Echos"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiUkFVX3lxTFBhQnhpaFNXNzBFZzZLUHNkdjRKUnJHaTZBQVFOeDhaQTBMd1pFWllJVUgzQkVlNTZXTlNPV2ludU94Z1ZzdVc2Z3oyTEVsNVdMelE?oc=5",
-        "titre": "RENAULT Cours Action RNO, Cotation Bourse Euronext Paris - Boursorama"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxPbmFVYUNZd2NrMFpNSDNtaTdBUUVmckVUOTZHT0lSSEM4ajI3UDI2QkhoUlJGU2xZTnhHRDVkTkpzNlo1dVItc2RLRWpMX19ZR0p6T2ZzbVNtZ19MU0UzbVg1UkVLaEN1b2gzZFUxck1yYTItOXBpbzVVdHZ0LTB6VjBIMmNLOVZabXpj?oc=5",
-        "titre": "Évolution des marchés financiers et monétaires internationaux le matin du 11 novembre. - Vietnam.vn"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE9adjRUTHI5bmk5NHl4b19fSGFSWkhIbkpCS1dlWGFDTGJQLTl6RFhLSGJKOEJSRkRrbGpIWlVYbXhsZWlPODVNRlhmbE56Y29Ebll4RWdFa0pjM3FOcGRNcVgya24ydGtP?oc=5",
-        "titre": "Morgan Stanley Finance LLC Fixed To Contingent Interest Worst Of Barrier Note AAWWVXX (AAWWVXX) - Yahoo Finance France"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiywFBVV95cUxPSVJuQkhXYkg3V2tUNWlVX3hCOHYySXFaMEpnRzZERkJEQVp0TERCdzloY0ZGUUtGQUVfbWVKTEY2aE43eFBRRHdTaTRjeW9KNEVCU1c1bE9WSGtSMGZ2NGViYTJjWG1hcGhsLWdzQ0NrQm5CMllhQzIzSG0xeV9ibEZXWGdQTmlVb0lXS2pqS0hLR3VCWFRpc1pfRGpra1JmME5kekFiaktmSjE0M0VLVkpIX283blFibGxPRW1fSkJNNmo4YkozcGhXQQ?oc=5",
-        "titre": "Alcon recule en Bourse après des résultats en demi-teinte - Option Finance"
-    },
-    {
         "lien": "https://news.google.com/rss/articles/CBMiggFBVV95cUxQMzJNaUdZQlVJajk1cHlxaTdsN3FaS1IwRUxzcXR3OGhWVFJLMTBOc1ZwcUE2OHN6aVNPaFpJX1FIampDakphX0UtXzhfdm9IVDNYVVlNYTFhcHQtSEpCcENzVi1Ib0dxOGM0SlFxNHJVWjV5ejRHWEgzVDBiNkxudkJn?oc=5",
         "titre": "Prévisions du cours de l’argent pour 2026, 2027, 2028–2030 et au-delà - LiteFinance"
     },
@@ -1198,5 +1166,37 @@
     {
         "lien": "https://news.google.com/rss/articles/CBMid0FVX3lxTFBrSFJtcFJIOEdXYk1XbjFZazdpaVJfVVlybkxuTFhrN2ZkOEVzMklKekppMURuVXJjMXJJWC0xSUdqYTRNM0h2SDc4cWh0dDc2cUp3LXpQdnMxX1pZcVMxU1RYeF85eUppQVdKWDhRYzFwYkVTbERF?oc=5",
         "titre": "IPO d’Anthropic : le jackpot à 7 milliards du fonds d’Ashton Kutcher - Cryptoast"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMi3AJBVV95cUxNNTQ2aVBlT0NQS1Z5M2VFSC10N2tiZzk5a1QxamZyYXFXSVFmQkMzbDZVczJnX2YwMXd0UHM0SThFSEVFWEszNGgxZGRjZUxuLUZnckhYYU5UMFE0Vk9fNDQ0RnB2dGtXNkcwdzdfRHZHbFBXX0dZOW5zRUoyWS00cEhtX1diU21WNm1LbWRMRnRyRlRfRE0wQ2NodEoxMzd0ZHMwMlFjWFdFamJVdm5jWFZ2cV8wdU1oUVpiRmZzSVUzaTdIa0V4WERqUmFUZ2NmWVZMRkpkMk5WN3A1MnFJeE9rcVViZlNOa1NYaHQ5eG85R1J6OVEzRi0zem41SG9vRkIxc1BPLVdqa2VCSlAwNHRHZkY3LUtCMnVZS2FEcTRIdl9ydVgtNzhRbFBCYnpaNUN3aFVnLUFxOW80U2huUUxmcDVBZllOOUZTSm5nczdIVk1WcUNRWkNzX3XSAdwCQVVfeXFMTTU0NmlQZU9DUEtWeTNlRUgtdDdrYmc5OWtUMWpmcmFxV0lRZkJDM2w2VXMyZ19mMDF3dFBzNEk4RUhFRVhLMzRoMWRkY2VMbi1GZ3JIWGFOVDBRNFZPXzQ0NEZwdnRrVzZHMHc3X0R2R2xQV19HWTluc0VKMlktNHBIbV9XYlNtVjZtS21kTEZ0ckZUX0RNMENjaHRKMTM3dGRzMDJRY1hXRWpiVXZuY1hWdnFfMHVNaFFaYkZmc0lVM2k3SGtFeFhEalJhVGdjZllWTEZKZDJOVjdwNTJxSXhPa3FVYmZTTmtTWGh0OXhvOUdSejlRM0YtM3puNUhvb0ZCMXNQTy1XamtlQkpQMDR0R2ZGNy1LQjJ1WUthRHE0SHZfcnVYLTc4UWxQQmJ6WjVDd2hVZy1BcTlvNFNoblFMZnA1QWZZTjlGU0puZ3M3SFZNVnFDUVpDc191?oc=5",
+        "titre": "PRÉVISION : Home Depot en baisse avant la publication de ses résultats trimestriels, alors que les investisseu - Boursorama"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE1qVl8taWpqb3ZoZnNzWmJTVDE0c08zY2JqSGh3VFJnekVaSzg2Mm8xWThrTDBCWHFDY2cyN3o3V3hoWFU5OWVFOGFmOEN6TjQ?oc=5",
+        "titre": "MICROSOFT Cours Action MSFT, Cotation Bourse NASDAQ - Boursorama"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMi6wJBVV95cUxQc3RYVXlJMXZhVUUwWFhteHlCT0NIQ1BsbE55WHNpRkNfeHNyaUNFVkVtbXZCSl9JX2RFYkRMVjR3S0w1VGNvRTBkY0dIdlZmRmgtOE5kem9IMDhWTmxzc01DYUJEYnJUNG0xNVhpbWRXZVFBUGp5Yllla3A2bHBLUDlfNy1tNmhXeWJHLWI3VHpVTXlLbFEteDJGWm5EXzVkR1Y0UndzMnNhR0d4dGlfaGt0RjFmLXJ6Um5hSFpsTzl2S1kxZjdvMVdlVzg5Rjkza091SkVKUkRRYzFyXzZIRkJZUjhGYUU4R0tUSFNWLWJSYVN5T19tMjVmWkc3dmp2Wk9ta3dEWVpKemRGekpQM3lzMDl1RjZvcVk1aE9xeU8zakp4RzVWOVZwSjlyZS1rQnJFc3NiQ3FuTE9Fdnp1TWtiNUpGZGI3SFo4OFRURWdiOUZhYmFMVnc3X1otSzlqSmZPSDQ1ak9YZVnSAesCQVVfeXFMUHN0WFV5STF2YVVFMFhYbXh5Qk9DSENQbGxOeVhzaUZDX3hzcmlDRVZFbW12QkpfSV9kRWJETFY0d0tMNVRjb0UwZGNHSHZWZkZoLThOZHpvSDA4Vk5sc3NNQ2FCRGJyVDRtMTVYaW1kV2VRQVBqeWJZZWtwNmxwS1A5XzctbTZoV3liRy1iN1R6VU15S2xRLXgyRlpuRF81ZEdWNFJ3czJzYUdHeHRpX2hrdEYxZi1yelJuYUhabE85dktZMWY3bzFXZVc4OUY5M2tPdUpFSlJEUWMxcl82SEZCWVI4RmFFOEdLVEhTVi1iUmFTeU9fbTI1ZlpHN3ZqdlpPbWt3RFlaSnpkRnpKUDN5czA5dUY2b3FZNWhPcXlPM2pKeEc1VjlWcEo5cmUta0JyRXNzYkNxbkxPRXZ6dU1rYjVKRmRiN0haODhUVEVnYjlGYWJhTFZ3N19aLUs5akpmT0g0NWpPWGVZ?oc=5",
+        "titre": "MARCHÉS ÉMERGENTS-Les actions chutent alors que les restrictions américaines sur les puces électroniques et le - Boursorama"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxNOWZCY0FGT2FHS19fREtqZGhnMENqcTBNUWJRU3NOOEdKMkhpTlJscTVYdkotRXRUcy03azV1Ym5wa3ROQmZGekdYVlpybURCMWQ2WFo5R3pZS0ppZ0RJbzlFek5fUWhscm1lYnkxRnF2aDNoWnBPSFdjNHRTUmNIelNTWkw1bnkxMVZFRHhNTldRSFRVX29CVm91UXdsbTFwZUVDQUZ5XzlwaXg0ZllBam1lSnYzZk1PWjU4bF9zR2Z6X250aVNtcUVobzVNYmdF?oc=5",
+        "titre": "Le rachat d'actions en Chine n'est pas encore efficace pour freiner la faiblesse de la bourse - IDNFinancials"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMihAFBVV95cUxPa2V2QzFQLXNOUG5CaktBZGNfY1NJRkxPUEJiSGlPSFFfaU4za3NCbnZmcnhKVWFKYmRFUWJRUFFUNUhjYVlRV0hQd0s0U3FDbzBVRHFnWXZsZzNvdk5KQ0VsaVJMNm9wUms0RHhfNGp5R25zVzNPcjFHNDJWYXpfREhYUDA?oc=5",
+        "titre": "A $1.2 Billion Fund Just Bought These 3 Stocks - TIKR.com"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMifkFVX3lxTFBlYlp5eU5DeDBSaFljWFR1bUJDNVNXNkJpS0d1UF9nb3JHT3pLd3JDZlVFVGQtSlZUMDBEOWFxU0lpYWFUbF8yWmpWaDhuMjRKNHRRdVFMUk8wQ0Y5NlNiWVptbHgwV2N3UlBGNUJ3N2ZXd1JRcVRnalVSaEd4QQ?oc=5",
+        "titre": "An $11 Billion Fund Is Betting Big on NVIDIA - TIKR.com"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMitwFBVV95cUxNZFFKRTRyU19zRENQdUhFeXQ5ZlMxalpFR2VjYVBTVUt2eFM4TzllN2pXUVlkd0s4MU9nRjR6S25XOHJnTWFEZXg3VTZwVWFkSFA2Rnh4YXVOZHRsRWl5R1VhUDhpRlhxb1U1Q1g2NEQ2d3dXMzl6c3NfNHB2ZTdTOGl3LW1Hd2wtYTYxdUpfeHBXemdzaVRvRmY3Y0hDX2ctR0U1bzgxai11eFFmeWNRUHg3ZklsWE0?oc=5",
+        "titre": "CORUM Pallas et Vesta : comment concilier rendement et protection du capital ? - ABC Bourse"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxOMy1GWll5WDNQZEpHN1FQYVloZV9JOUZPMHFENzFyVGZBQXRQN3lUQ2pzSUhWQzBYLWFqVFk5MVRNbGlMZ2pSU3JlMXJfUDRwajJTN0d5UDNZNDVsSXdFSk5hNlhSbVE4Q0VIdFAtT3N4SE1XUWw3MFpvdDVTb2hCcEhDRVAwTVNZ?oc=5",
+        "titre": "Trump’s Pentagon Offers Rocket Lab $150 Million to Speed Up Neutron - TIKR.com"
     }
 ]
