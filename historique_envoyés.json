@@ -1,21 +1,5 @@
 [
     {
-        "lien": "https://news.google.com/rss/articles/CBMiggFBVV95cUxOd2RvcTVHVEZuNjZpVWY3dFVqdzF0eGE0LW1rQkNnOHoxT1B2bm9VeVE3N0tzLUZvZWhWbzJ3VWRfcUVOMndkS21GWU5QUDZMNmNQTGpuTmFQRWh5QjU2ckcyRlRwTWdrb1psVmJTSTFsWG1IM09WZmhrUGhkUmxfWHR3?oc=5",
-        "titre": "Prévisions euro/dollar : taux EURUSD pour 2026, 2027–2028 et jusqu'en 2030 - LiteFinance"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxPT3UtcU52NGlYZEpZMXdrMXRFX1JNU3FPbExXcDlNMEJDWVF6T2dVWnhYTGxaTUhvUzhRVlJTczBfS29IV091Wlh4LVJIM2dVWWVoUDVlR1pvQmN6WlV2S25PM1EyX2pDa0tDcFlGZXRBV2ZzR3BwTjR3UUdBU3V0NEZ1Z3pnQkYxN0RkZWRhU1Y1TFVyV0EtM1ZEdk93My0tWUkwUm9VZGo?oc=5",
-        "titre": "CAC40 : Paris progresse encore, Stellantis et Renault décrochent - Le Revenu"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiywFBVV95cUxQMURpakJNT2tqcUxCWHFCTmZWbng2eGlJRnpxTl80RGFMXzVnWjU5Vkg5d3MxNXpCUHYzVXBpMk9rTmdsV3lKbmQxald5ZzExMHJTd081X0hYcDJjN3JjN0I2NHkycmJMd2lVdF9NYWI3MEdoVVdlRFpBOEVBZHZ6LVV5Tl94VjYyQzA5YmdCSkFvOEp6NENzWVB5UUJpZUJHYVlmT1FVY1l5U2xlY2M5NWNUWEcwSWJGWXpiT0t4VFNIQmN0bWdMS0ZoWQ?oc=5",
-        "titre": "AJB Investment Fund II achète des actions Jewett Cameron pour 10.847$ - Investing.com France"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMi4wJBVV95cUxPUlI1dmxzWGVlLXRVNmoxQ1A1WEtHT25kMkdZZWVfM2FKVFREX3JrTlNjdFZwT0R4N3hHS1RxbDYxbVBwbEVBSDhUbjBYV0ZDLUxlT25LOURHcFpRbF9FVnBOalptRmctU3hKUnU1cmFOZzdoQThLUDZyeUlsTUhuVjhFZWdLQmZXNVBlQ21XeEM4UnRIZEwwOXJhLWp1Rkl2ZXFiNXhyOWVEZWJPT3Z3SXMxZVdwcHJXOXFlNkdYUTFZdkwxUWdLVWNXU3hDa0RlVlliTi14LUtDTk1wOU5IOHFkUXluTDJRTk9KWkJrS0h2Q0R6WFY5bjRGQ3FXYjRVRl9hc1FFQmZWczBEdWNzQjBnT2wxMUY3bVdzSWNGcEdQV3BtN3o4YTFrb2xveXhCbmppV3hDbW9oRnQxWUxraGUzTmtvbTA1NUtET3czbkJRVDBSQnJQS3l5TXdKbkRRT3hF0gHjAkFVX3lxTE9SUjV2bHNYZWUtdFU2ajFDUDVYS0dPbmQyR1llZV8zYUpUVERfcmtOU2N0VnBPRHg3eEdLVHFsNjFtUHBsRUFIOFRuMFhXRkMtTGVPbks5REdwWlFsX0VWcE5qWm1GZy1TeEpSdTVyYU5nN2hBOEtQNnJ5SWxNSG5WOEVlZ0tCZlc1UGVDbVd4QzhSdEhkTDA5cmEtanVGSXZlcWI1eHI5ZURlYk9PdndJczFlV3Bwclc5cWU2R1hRMVl2TDFRZ0tVY1dTeENrRGVWWWJOLXgtS0NOTXA5Tkg4cWRReW5MMlFOT0paQmtLSHZDRHpYVjluNEZDcVdiNFVGX2FzUUVCZlZzMER1Y3NCMGdPbDExRjdtV3NJY0ZwR1BXcG03ejhhMWtvbG95eEJuamlXeENtb2hGdDFZTGtoZTNOa29tMDU1S0RPdzNuQlFUMFJCclBLeXlNd0puRFFPeEU?oc=5",
-        "titre": "Le PE de Nvidia atteint son plus bas niveau depuis 14 ans, mais le départ de son directeur général et les inqu - Boursorama"
-    },
-    {
         "lien": "https://news.google.com/rss/articles/CBMi7wFBVV95cUxOdzRhekViU3VlczJkR3J1aGVnNDZWamw5eEdMTTE0cTVMMEgwUm1qdGhVLXpqWmEtWDFlSHRYSTYwbWdnV0lzVmZwamJETmZudWtYN1ZWTWRjTnBuY2Q4NTRzcFVpU3poc1IzWjdtUUpzeVhRS3BrbjV1T1F2eUlvWlBpVjJtY2xEcC1NTWpmOGltbXRBbU5xUkZUVnI5YlZreG1OUDBQZkhtbXI1RUNocEd1RUlnMnc0ZUNzUVB0TFZoSkxhRm5kMXZxak5RSnNUbDFzWXZYYWZPaVFYV3lweFJyLWd3TTBPb3Zla0VhY9IB7wFBVV95cUxOdzRhekViU3VlczJkR3J1aGVnNDZWamw5eEdMTTE0cTVMMEgwUm1qdGhVLXpqWmEtWDFlSHRYSTYwbWdnV0lzVmZwamJETmZudWtYN1ZWTWRjTnBuY2Q4NTRzcFVpU3poc1IzWjdtUUpzeVhRS3BrbjV1T1F2eUlvWlBpVjJtY2xEcC1NTWpmOGltbXRBbU5xUkZUVnI5YlZreG1OUDBQZkhtbXI1RUNocEd1RUlnMnc0ZUNzUVB0TFZoSkxhRm5kMXZxak5RSnNUbDFzWXZYYWZPaVFYV3lweFJyLWd3TTBPb3Zla0VhYw?oc=5",
         "titre": "Cerebras prend son envol avec Microsoft et rêve de bousculer l'empire Nvidia - Boursorama"
     },
@@ -1198,5 +1182,21 @@
     {
         "lien": "https://news.google.com/rss/articles/CBMixgFBVV95cUxNZDlwOHdqVVl3ejYzMWlWVG8tNGNUcVVHaER3V1ExNnNJTkN0R1djXzRCX0JMZk9CZ1lER2llWHpMSHp5VFBKUDZWYUk1aFhRdFg0eFNTaEpYUEJqUE9sTHhtTWQ2ZEtNQl9qMmpqMXB0bEVMdTBlcjlNX1JCUTNKSkE1UnB0dXhTWHNIaUxCTnJ1UUFLVXE1XzVtSGZINlpScEFiSWxWckZ5YkJKUjE0aVpURjdua0U0aDJPYlpFcTVUQ1lieHc?oc=5",
         "titre": "GTA: l'histoire de la saga qui a révolutionné le jeu vidéo - rts.ch"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE5ldWhZdlRkUm01TDg4RlBaX0NjSlVnenNtVlNEc2doXzduMUI1ZmdzSkRKUngtR1RuRzRfZUpnMW45M0pfVlZvdHlvUF9zRmZ5WUxEektvLVdZbm9lX0dwcTVVVnlxUQ?oc=5",
+        "titre": "Pourquoi l'action Micron baisse-t-elle malgré les solides résultats de Nvidia ? - TradingView"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE51V1E2aVJuOUQ1djJFOGM4MFJnRTZyb1dCazJ3WHVQNk9hRE1YSlJJTFQ2TUZrSVZETVFubGlpbEduTlJ1OHNEazRuaF9mbzFFUmZtM3NOTjkxVVZZT202ZHQ5Qzk0QQ?oc=5",
+        "titre": "Le Nasdaq grimpe après la prévision de Nvidia ; l'IPO d'Anthropic en vue - TradingView"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMid0FVX3lxTE9aNkRuQnNYdU9NeDVBbE1tMHZaeXAxWkpHcTlkQ3d3VFdNM3l6NjgyOTFOTzdVUkZaT1ZydG9GOEV0VXNOMXlsWk03eEdHSW9YWlNaeU9LSEZERHozVnVibjlMakw0TndvS3ZhV180SEp5T0RRcHJB?oc=5",
+        "titre": "A $7.9 Billion Fund Dumps These 3 Stocks - TIKR.com"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiigFBVV95cUxNNWtoaE5rRHI2YlpvY0lrNkowNU1hQ1l4YjFsM0ZISkt6eUxnLUJZRll4bEhYQ01sNjlJTHJKRVkyRHgwVXlVY21DdHNRZERhMnhLYldkS3pwdmNDRS14ZDlrOXRhcWROVURIUEtqeGlEdGd1VjVxR1MzVGRSSUJ4SnZzTXVad0Rrd0E?oc=5",
+        "titre": "Loi sur la capitale en 2026 : Renforcer l’efficacité de la protection de l’environnement. - Vietnam.vn"
     }
 ]
