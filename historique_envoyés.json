@@ -1,41 +1,5 @@
 [
     {
-        "lien": "https://news.google.com/rss/articles/CBMilAFBVV95cUxOaDBtN2I4U1pzdHhmQWpzN0twNTduNmJUajdmcmhheXljZ2xxVkxkSjZ2cTRwNmxManVINUFCUFNla0RVc3l0RzIycTA3a2hJQVhrTERNWk5YemFUMTk4ZExDcDI0RmduVDMyX1ZaMmdDZ1A4cHl4Qk1MdEdpOE5hUDljM1h0cnByeUxBd1BCNjlGQ1hF?oc=5",
-        "titre": "6 Big Funds Bought MKS. It’s 52% Below Its High. Bargain or Trap? - TIKR.com"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxPRG5nWkVyNDk5a1BpZFN1TkRxbmdKcUNJV3JSeV9KT1p0cF9QR0lGMURhWk9mam5Gb1VWRUdNa3lWbUItWExmUnNWamozSEptcjFHSmZfZVBGcnFzTDFmaVBTTWZTTHJsUkV5WUZBUmtsZEpIcUpfV0htempqd2NHS0hPMml5R0FqYWNfNFZXS0gwRGN6ZnFuU1FXWFE4VU5vOHE0QkF6VF91MWN2UVFCQWJPa3YwRWVYS1dXcVZDY0NyMWV1MnZPN3l6blBqMTdhLVE?oc=5",
-        "titre": "Gator Capital Management acquiert 82.690$ d’actions de U S Global Investors - Investing.com France"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxOWExUSjlJNTVBVy1xUVh2T2ZBOTdwRjVUM1AzbnhiVmNXWE03QU5kaVRxUTFXcEljOWxEVXUwZVRvQWVjV0FEYk53WTM5M3dOUWpMcTVWZldCNWM0WldWUWVOZF9NZV9rYUNoa1VabXBucXdGTjlCZHRyb2duUTNyMlFJZHRMZmNKMFVUOVFtT0hXTEc5YlQ4YjJVMk42dTAxd3FCS19GdkJRbjFieDFKZTRIdVRVY2Ix?oc=5",
-        "titre": "Richemont et Cartier : pourquoi l’action chute malgré les résultats - https://www.leconseilpatrimoine.fr/"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE13czNhR3RhdUMzT01SZW90WFZNREFUandGV01yaTJiY2Y0ZGVPeE5VTXppdVJXZDFuYmR3T1c4MTh6Um9rYXBpM1kwMnZuYVV2NHpObA?oc=5",
-        "titre": "Cours de l'action Warner Music Group (WMG), graphique et analyse - www.debelegger.nl"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE9qZ1h6eGtEX25MdmNkOTdNRm9ycFB0ZFdJaTVfSWw2R21Id0s5YTdFbkZEYzY3YzJPMFBmRzVBajNLRkxCZ2gzQXphQmFEYnlBNnlPbQ?oc=5",
-        "titre": "Cours de l'action Abercrombie & Fitch (ANF), graphique et analyse - www.debelegger.nl"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiugFBVV95cUxQeTlNMVE0RzAxQkNFQ1k2eGg4UFJZQlZGLUMwWjA2WURwcjZtWk9nYU9JWkpMazZxR182RXlCVW5iRE1IT255RFFGRW1laFRuR2VURXNNdXhwOUl5bXVTNXFNdjJEdzBiblh0dHpCTHZsaGRZem1oOVBLRENQelJzdFcxRnVGa0dxNnl0ZHREbUtNUmhWVUJGc1BpRFhFNjZTcUdwQV9mSVEtckQ3QV9Zc1l2VHpGenBLbHc?oc=5",
-        "titre": "TSMC Just Booked a Record NT$587 Billion Month. Nvidia’s November 17 Report Is the Next Test - TIKR.com"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxOQTZCZDkzTEFPUTA3OS00dlBseVpTZVliOU8tQnJRNnNHMl9XLWpFUE9QRDAtR0htUlRtYXI5eHpvS3dwODBuM3lLdUhmNmc5R3d1dld2bTNxUFhHYXJsT292dTJ6UHBmRmNBMVAyRG9BN1BBRUpHRWI2ZWRoV1hxS1BaRnFHNmNB?oc=5",
-        "titre": "A $2.8 Billion Fund Dumps These 3 Stocks - TIKR.com"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMizwFBVV95cUxPOUp5dWs0Y0RONl9zUXZNNjdDd2w0RV8xYVVXaVdKR21xTWk4ZlNzQXYtYTRyVWFOZU91eFVybV9NTGFFbWhhQWdkX1l1d1paOHFBNjQxQk1tX2tpck1MVmlQVHJEQVJlaXFyZWlHSEtzc2VJNkFodHZDSHBWRDRrRTk3NW55aERCUi1hMmxrNXhuSTFUSzdGQlFRWVl4MzFBSnhOWC1vWFBpeGZ5YUJMTlNTcDZmMDQyc1dORUJrY1BtNU9tRDJLTnRrSjhudkE?oc=5",
-        "titre": "L’action de groupe contre Nvidia attend ses investisseurs institutionnels - L'Agefi"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMi9wFBVV95cUxPeGMtMDIyVXNlMFRTTmdfNmYwQlNPX3JjMWpwNzB3MU1BWS1lNlVtaWczWjJZM0RvUm5PMnJFbG04RG9QRFI1QzRWdkdzWWJnTWc2TTMyQk9jbDRpdmlfZVBtRk8tWEVlSzNReTRxY29OUkFnX0xsWW9sR1MzOXJKN2FkQXlBMzF4b18yQ1FRNk90WUhpTmtFVlpXUXRuOTNiRDh6ZlcxTHJEU2pZSnRUNnplbnZ5QU4xcHBURTZhUnpoUUtBMEFtZGY4MloxTGw4d2k5ZGxHdEx3VDNDcHFVS2haVzd4Q3hPNWI3VEhuV0N6bVVwX1JR?oc=5",
-        "titre": "Richemont confirme sa recette du succès: cinq parts de joaillerie, trois parts d’horlogerie et une vision à long terme - Le Temps"
-    },
-    {
         "lien": "https://news.google.com/rss/articles/CBMiswFBVV95cUxOcXBQM2V2WThwYlBiVzlyME1XMlpWVDdTMUNUSWNUMlNSVTJUVWMtZWd5eUtrcDJmR0loakF0R2JldGxuUktLbW1Bb2JKcklxekJiUHJfWnRtazB4WFM1MGQ1aEtkVWs4VElNWHEwYnlzTHBqZ3ltbk1yWXNkZ2FMNUoxNlJySkpVaVdjYnJVNlMwOFhqMzFJNHRVTGVPb0lmWTBrVUllS3pMOTZMSjZGX1VBNA?oc=5",
         "titre": "Investir en Bourse. Laprophan et Jet Energy arrivent, Dislog prépare son entrée - Maroc Hebdo"
     },
@@ -1198,5 +1162,41 @@
     {
         "lien": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxQYlBnTEt3bEtQenkwU0VVQjE5ZlNTX2ppMDUtSjBkS1JOUzZHUFVxYXVMTVhsRGt2NUcwbFlLTFdIblJrOTVHX09oZkdlaGhJeHdfNF9ENnRyQlRlanRlZEIySlllTzJNcGMwV0YwNXZwUGlKX2hlUWFyLTZ4UDlWQ2hLRVktaG9wX3NobDNVcVJEajdES3I2Y29EcmttbFVZWEZmSVd1RmNYMVJkdm5yMVl6Y3p2TTgz?oc=5",
         "titre": "David Tepper and 27 Other Big Funds Bought Oracle Last Quarter, While 12 Sold. Who’s Right? - TIKR.com"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiywFBVV95cUxPb2pTY0FadkJmSG8tZFN5WUxkbzJ3bk9BeGw4NkloblVkNEJabFFKeUJ4aGZaZm9yTlJDWEhpSHZGODJ5b0NZaW45Y21ZbHBSbWh5ZVIzUzBPa3R1bjUxVWdVZG5uNlFqSzZsQ2Y4aUVqWnJud1RueUtibEc2ZWxpanpGLWxGYm1pWFBNcTdpVU1YUElURFBsYnExcFRSREN2Yk9NZmJvSFFhREpQUU14OHdYb2hFdElqZGlaV2txRXJtbm9YX1dLOS1WWQ?oc=5",
+        "titre": "JPMorgan se joint au chœur croissant de Wall Street prévoyant trois hausses de la Fed - Invezz"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiugFBVV95cUxOX2dMaUw2dEIwUmtfa1IzcEUwTG9tRjdGTVJBYkRlTXFuSU5oNWlsV1BQSEZvdGJxckN3dVp4TTFjTU9LSFFSYUIyWHFOU3VqWWhZc1VvTERMYUhBaHZ1OC1DUGcxZml6MlZDeTZJblk3M2RTOXA4MmxiLWgzT0dIdGRVR0tfSzdLZy1GM21zVUhHaWx1ck0yNlY2ZmNjMzFJZl9HOWt2ZEtqc2FrSzZ6dER4dUlDNWFfNVE?oc=5",
+        "titre": "Capital investissement : ce que les fonds changent dans les entreprises marocaines - Telquel.ma"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPcUVQZlhFWlNESmpfV3lZcnE5RkMyUXRRWl9WSVFZY2pkemw5VXVTY2ZGOFROT3owQlZMbUNUYi1PNnpuWUFETGVwb245MHhTNHdxcUg2ZmRNVkh4MzhPTlZaaklVRnJSdTJQS3llTDQxUElYcGRaNE0tUTNKQ3RCanFUaWlmNUhj?oc=5",
+        "titre": "An $18 Billion Hedge Fund Just Bought These 3 Stocks - TIKR.com"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMie0FVX3lxTE9rR3lMeG1rNVBQTzIyUXAtZXpUbTRiX2ljZFBKYTRESkU4cW1obHc1amRyem9fMERCNTlpSVMyYkRiTUFZMmd2UDZoNnlpdE4wZ3RjNFhPNGJmZkNzbHNGTjdMbmhMTDRxaG1kUG0zblU2eFNCRGgxV2pRbw?oc=5",
+        "titre": "A $7.4 Billion Fund Dumps These 3 Stocks - TIKR.com"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMihwFBVV95cUxPa0VaTUFqUXhYU0UyS29MVG9hb3pGVjYxOVZTalgtX1JJMXM0VXdRRmdYU1RuTkNYTEF5cmFMUG9KYnFScFFvaWdsSTk2QkVmOHptdkppbHlzZFRqYXVWR2F4VWxudFFTcDMtUlVUMjVOZHllZjNRVDJCLXQ2Rm1aRFNQTFlfblU?oc=5",
+        "titre": "A $22 Billion Hedge Fund Just Bought These 3 Stocks - TIKR.com"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiggFBVV95cUxNUUNOaFdaRVp0ZzI3Q2RveGxNV2o2SFVxMnR3OU8xWUtCZVp1NEFSSmtLVDV3OVlERERWQ3NFZ1UzZUpTb3cwd3JMV3c3RW5QRG9yMWFKMzRmUDhjd2VENERNaVlSdjNBVC1rMUpwN3dDZkp1N1RiSGtqVk5EWjRjX3p3?oc=5",
+        "titre": "A $24 Billion Fund Just Bought These 3 Stocks - TIKR.com"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMie0FVX3lxTE5ROFZJanNCNlkyb2VVaWRUNUtyZ0hWM05pZ0lUWUp4YjFrS1JSbkZwTTE2NUNyb1pIb1J6QnZHMVkwaVdNdVY0c1VWN3RpbzItdmo4V3M2UzBmLWpzbDROemV0VjZEVUVlZk9CM0RrUnY4VnRXMVkxQlp2UQ?oc=5",
+        "titre": "A $2.6 Billion Fund Dumps These 3 Stocks - TIKR.com"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxOaVFhWFhoSXRQVnpnWXpsb2dlWk9FTFF2VXk0aXk0d0Jwdkx2TXd1SEl3QkpCVGFRSFI0ZjM5c0FzM3ZxM2ZnREt6Mnh2SEhIRElleTVVZ1ZLdnFWcGdLOXBqNm01V3RPUnBfOUxJZkNDdTQ0UDJfcXN4MjhzQlcwUk5mS1hELUdIVjRMX21Yb2tmSWhMaWFPbHVpT0wwZzB3LTZ4VzhkczhkUmJ5MlA1cTA3SlczazFFUThldmZtUjNoY2M?oc=5",
+        "titre": "AST SpaceMobile Rises 5% as B. Riley Upgrades, Says Launch and Funding Risks Are “Already Priced In” - TIKR.com"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE1IQXhDbzZmd0ZwbDljYTRYa3VTRFdyWExGSTRCcGRDeFNZU1R2Vlg0MXVuOFFaN3lkb24tQjhka2o2UUFIWVFiS1NZdWFENGljMlBjTVN3SUxUblRkaVBNel94YTRDMkJZ?oc=5",
+        "titre": "David Einhorn Is Buying PG&E - TIKR.com"
     }
 ]
