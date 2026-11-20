@@ -1,29 +1,5 @@
 [
     {
-        "lien": "https://news.google.com/rss/articles/CBMifEFVX3lxTE9BWGtMdVRadXZVOU1yc05rLW5xZHZvb1hCajVPLVdBcEo2eFNhdkpHMnlHa2hoZFltZGZ3VDR2SUxzT25hMUVHb2ZNZm5Mc1EybHM4VlRFZDZjbm1EQTZQTGlIcmt4VjNaOFN4MGpUbVB0Q3ZkZHQ1MXFZTHg?oc=5",
-        "titre": "Grève du 17 novembre : le commerce de détail face à des pertes massives - Economie Matin"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiowJBVV95cUxPWWxLcS02cjhlRXl3U3QzcllnOTJkNUMtSkd2UWZFLWQzV3htbEZpMlV5UWRreWtIU2FIR0JtUWJ0VThNX0Q4N2NaWHJoeUdubDZDY091Y2c1NmtIVUx4YkR1ZHpqMGVfSHlDZHVPUGtjRk9SYXBGOHRGNU85UDdQdHlyQVlLckhKaDF1U0RpdDJCX0tJUm1naHVYaUp0OW9ucHF6TDQ0SDQ1enNOazlfLWp3TUVzWmY2OXRlQUs3VXFSb3JtREY0U1BtSjNWUmhYSTFXOFh0ZmZ5TVktcFNNanQ5elhjRG9qa0RJWkotV0R3cUlQRVJBbjRCa1p2VlFUR3FkeExHcGQ1OGljUXJudXkwQ244SVl2aTFkOGhiWExUVU3SAagCQVVfeXFMT3lKcGRiUXE1ZXBvSU9meUZ3Q19TTHVoUjgwekFwcUdmeTVyRlJhS1ozT3diSlJZanlHWEc2WG14OWtWenZJazgzcjdyZVlLWTZwY244SU4wWE1yVmZLNGJTZzJUdlE3R2locHEtdWZNU216TEpIZXR0VkV2QThyM1VNakdMeUNiQ0Fwdk16a0JtNmJKX3E2ZXRMT0xFc0E5NjFONVVFYnlxYXByZkN2bzVlNXZ5VFRMcWxJY0M2d0FiNG9RTzdMUU9pcFZCazM4c2N0LVVpbE9TQzAtZk43ckRzMGRUdS1OWDl2WHJqS3dZUXpZNFRjRVBYSWViR0x2ZGpncmtfWmw5SDF0bHUwT1RUODFTbHdHYzNaN2J1X2tMMUh1Wktwai0?oc=5",
-        "titre": "Les actions liées aux cryptomonnaies reculent alors que le bitcoin stagne près de son plus bas niveau depuis t - Boursorama"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMipwJBVV95cUxOd0praWJRWHJYNXRUVzYzQlI1bHpNZEYydTBzaEU3cjFRS2tzRVdJaEM5TTA5QjZpNlMxLU5rdXpXa0tscjdvVWcwZm9GbG9pX0lUNl9qbnh5eHFoNlJ3QUZZVkFSZXpUbjVKVzA5dVNTTzYtWDBIQWFxVFhlLUpBTFhueWpzSFBaUUZQQVB1aXJNOXVXVURYOXVzTVlZdGxseHZ0R242d3hJQ2R1aDFZNlpJbWo4MUxDRkpLLXJxdC1NTmhnSnRJbnJVNFhMWm1fcGJUU3QwODF1VWl1SVpoVkVLOFdjMFI3ZmFkTW52N1F2NWY4VVNDUi1SdG1CT3FMMjVhYjNOUC1nN2NtVjdXa3NrdHg4OEhORzlaTlVDcHZBVUdsc0dJ0gGnAkFVX3lxTE53SmtpYlFYclg1dFRXNjNCUjVsek1kRjJ1MHNoRTdyMVFLa3NFV0loQzlNMDlCNmk2UzEtTmt1eldrS2xyN29VZzBmb0Zsb2lfSVQ2X2pueHl4cWg2UndBRllWQVJlelRuNUpXMDl1U1NPNi1YMEhBYXFUWGUtSkFMWG55anNIUFpRRlBBUHVpck05dVdVRFg5dXNNWVl0bGx4dnRHbjZ3eElDZHVoMVk2WkltajgxTENGSkstcnF0LU1OaGdKdEluclU0WExabV9wYlRTdDA4MXVVaXVJWmhWRUs4V2MwUjdmYWRNbnY3UXY1ZjhVU0NSLVJ0bUJPcUwyNWFiM05QLWc3Y21WN1drc2t0eDg4SE5HOVpOVUNwdkFVR2xzR0k?oc=5",
-        "titre": "Les actions reculent à l'approche de la publication des résultats de Nvidia et de l'introduction en Bourse d'A - Boursorama"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxQSU05R1VkLVAzWHRoZ2s1QUdpaUNJY2NwXzhoUDViazhrcWRQQVMtRnpKR0JKaUtjaTRrcW83TnVsWFAxRlJ2Qm10MFk2V1IwZDRKcnl5VTVKUlR0b1phSmpGczJEZ0FSUXRUMUlEbUlBVGZhYndhQVg3THc5azRpakRURUtFMjJxdnNzaE1iSjBKbHBsS2MzMC10eURiWWtWa0NVMkFXZ0FtZ1FzalMwZXFsVWhrcGNFM2VtZDJQVlMxX01xcjFJVQ?oc=5",
-        "titre": "Susquehanna réitère sa note Positive sur l’action Applied Materials Inc - Investing.com France"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiywJBVV95cUxQaVhrelQ1LUxrQWxVNDdaaDdad3FHbzd4Y0V3RHFkejR0b2dfT0FQQ3ZjVk5fc21lR1dXX3ZaV3pvY1J0WVYyMXVEMFdJWkYxZzdYM2VUek1GMkJrRTFSendCNzNwNXlWLVJlLVQ5MGtKQ0VMNE1aZ1NYZWNXdlhyejRpYUNsVUlWWncyOEQ5QzhuZ0s0UnRlZXZMNlYwYVN3bWk4bFRtWDk0bDh5N1RDUDRVZGtCbTV6VlUyTFE4UVpUcUZRczIxTDdob2s1VlNMeUl2bGh1RXJicE9YaHJuLVNMWWdRN2FpMmtlUW5kWjJkTGd5Mmc0QjFRWUtJQkh0cGIwWFJmRDVKZjR1aWlXMjlSTHVyWEFpLV9VYThfazRZd3E0bzgta3RCX1hFQXpyTG5MS0dHYmtacExuRlNsUTlEU3Q1NnZaMmdV0gHLAkFVX3lxTFBpWGt6VDUtTGtBbFU0N1poN1p3cUdvN3hjRXdEcWR6NHRvZ19PQVBDdmNWTl9zbWVHV1dfdlpXem9jUnRZVjIxdUQwV0laRjFnN1gzZVR6TUYyQmtFMVJ6d0I3M3A1eVYtUmUtVDkwa0pDRUw0TVpnU1hlY1d2WHJ6NGlhQ2xVSVZadzI4RDlDOG5nSzRSdGVldkw2VjBhU3dtaThsVG1YOTRsOHk3VENQNFVka0JtNXpWVTJMUThRWlRxRlFzMjFMN2hvazVWU0x5SXZsaHVFcmJwT1hocm4tU0xZZ1E3YWkya2VRbmRaMmRMZ3kyZzRCMVFZS0lCSHRwYjBYUmZENUpmNHVpaVcyOVJMdXJYQWktX1VhOF9rNFl3cTRvOC1rdEJfWEVBenJMbkxLR0dia1pwTG5GU2xROURTdDU2dloyZ1U?oc=5",
-        "titre": "Wall Street recule alors que les inquiétudes concernant Nvidia pèsent sur le moral des investisseurs à l'appro - Boursorama"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxPUXo3SHhwQm13bURWVF81M25pakREcXZRVW1nSjMxTjRkTzduWXg1OEw5NWJ1ZWFQelVwM2NzamhmUzZVWU5XcE1YcEo0cTVZSThySzNaNFpqUnd0cVdDaUZDMUVJUnEwSm8wdXd0cmJ3ZEpWbDQ4NGpJcS1MMExfOEk5U3ZYdWpKdC1YenQ3OEZDRGNQY0JHektjY3NpVEJjRVZ6QkhCQVVMc3BPWXhJNnpPaEdGNUR2RTlr?oc=5",
-        "titre": "Anthropic : quels fonds détiennent des actions de la société et quels ETF suivront ? - Morningstar"
-    },
-    {
         "lien": "https://news.google.com/rss/articles/CBMingFBVV95cUxNVW1XSE15cDdDbGxkSExURFJwelVuamhUZ1pIUlVCa2VjdWtZT3h3RjlxOHZfN0lqVmhNT2NMdHgzTVVyZkFaQWItQnBma29wSExZVXZNOWt4X1NFTEZXVlVuY085ZkVJM2dRQUVYS3BKb0xjSExQR01NSFRrNjBjYlJNZzFwNTMtam50TkYtNG1oRm5DWXJXRUxVaUdWZw?oc=5",
         "titre": "BCE : la flambée des actions liées à l'IA menace d'une brutale correction - Yahoo Finance France"
     },
@@ -1198,5 +1174,29 @@
     {
         "lien": "https://news.google.com/rss/articles/CBMi7wJBVV95cUxQbHVTS0RYWmRIaF83eFRQbG5uR1g3eUhqdFZZdlQ1ZUVyVExzYU5YTjNRZVd2ZE0tNlpGMjdJWEUwSHJkMVZCaXNrQnpnVmY5dzdIcEZUMHZnRTZYSGI1bU9YVUVoQjRMWFV4YWxKTS1SLXNYSVY1RXZTWHp3SzZaVWZoT3o4TXIzWmZ2V0ZUUVFiVDVIeTNSMXNQV2hHYTR5SDBQVEdGZEVZMDA5LTJhU0hBWkNWREpZSTNBWTFSdFBEaVRlc3J1RV9IaEtJTWJ3SEdlM20xNENqeEZmM09VMGFBRDFOaXJvVWhXVnBiaVVJenQ4cU1XdVUzUmFuaXkwcG1LSU51bzBYenBjM2JIOXA1LVlHcHFiaEMxV1VVRVNaRmxKOFlnVDNNTEE0SXdDbnlWenkyZTZjQktmMnJoRWpUa0tITDdQWW5KLUZFZjJOV0duNUlBdzdqdU13MEJyNG9uTkdhRVV3T3dyUmtn0gHvAkFVX3lxTFBsdVNLRFhaZEhoXzd4VFBsbm5HWDd5SGp0Vll2VDVlRXJUTHNhTlhOM1FlV3ZkTS02WkYyN0lYRTBIcmQxVkJpc2tCemdWZjl3N0hwRlQwdmdFNlhIYjVtT1hVRWhCNExYVXhhbEpNLVItc1hJVjVFdlNYendLNlpVZmhPejhNcjNaZnZXRlRRUWJUNUh5M1Ixc1BXaEdhNHlIMFBUR0ZkRVkwMDktMmFTSEFaQ1ZESllJM0FZMVJ0UERpVGVzcnVFX0hoS0lNYndIR2UzbTE0Q2p4RmYzT1UwYUFEMU5pcm9VaFdWcGJpVUl6dDhxTVd1VTNSYW5peTBwbUtJTnVvMFh6cGMzYkg5cDUtWUdwcWJoQzFXVVVFU1pGbEo4WWdUM01MQTRJd0NueVZ6eTJlNmNCS2YycmhFalRrS0hMN1BZbkotRkVmMk5XR241SUF3N2p1TXcwQnI0b25OR2FFVXdPd3JSa2c?oc=5",
         "titre": "L'ANPG angolaise annonce qu'Exxon a pris une décision d'investissement définitive (FID) de 4 milliards de doll - Boursorama"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiaEFVX3lxTFBiOHFxRmxCOFJ5SWFpdDA0SHlkWF93cWlfSDBxNXpJX0tiWUxEOW90NV96UFdIUnVaYXVxVllCY2FpUTg3b0k0bUl0T0paR3pYX3VtNVBxNXJZdEpmcXRlVlFqTWxzN2Fq?oc=5",
+        "titre": "Informations d’achat 601A.SG | Informations d’investissement pour les capital-actions AmmPower Corp - Yahoo Finance France"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxNUnk2ZWRRa2tKMjlHN2dZSVRkMmctdGFzdi1sT0xsRVZiSXNUSnRydHZpVEFsUGp4T1Q0VmZjQldLbUhob3NHOEY4SUZIQU9sZWlQeE9LS25oSDB0ckJFOHNxYU1OVnR1SE1ESGYyRy10bENOVFV1WE9ObUVSTFNaNlAxeERqLTI4TmtuN3JySDllOVNRMzl2Z01aUXp6RERUcEp1eFVjWF9UME9ySVFEejNFY0dxNlVYVERGNlRCWTBUNlJ6bm1sSWlnNVdRcHlHZWc?oc=5",
+        "titre": "Stanley Druckenmiller, Dan Loeb and 12 Other Big Funds Sold Danaher Last Quarter, While 26 Bought. Who’s Right? - TIKR.com"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMivgFBVV95cUxPQ2JrcnIwdlg4dVlOV3VXTk9zRGlWWkE1M0hLY0lacnJCR0ZKRnREcTNWOEluQmFpZXh2dHNLVVVtMWpBNUdjYzFXTFFOcWVrYmdyR1NjTFJPZkFhYzJqaVYzUmwyZDdoZ2ozVVRWcGNEMzZ1UkRPalRQMjJaS2ZZeHFRWVZOaUtoY2g4dFJ4TEctQ0tIVzdxMEpoM25tcUl3Qm9qaVVLaE5OdnBRNWR5aGtJdHU3Y1l5b29tQTF3?oc=5",
+        "titre": "Dan Loeb and 9 Other Big Funds Bought Bank of America Last Quarter, While 16 Sold. Who’s Right? - TIKR.com"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxPQ2VtLXo4UnlsaERLemhQQnF0WFRHMFV6d2hBYXctNWdfYzB5UDhuN0hWZ21oUFdwREpHTWdTX0xNOTNlR294RTRKdjRIOTc0UDVEM2dLQ0lWb2xINF9iM25VelZVRGlRTF9vdElqdDFvUHNaYkVhbTNlUUZ2ZlZjdGNtR2FwUC1hSlNHVjVjWkFkY29MOUxwYWFJQUV5Z3dlVDR0Z0F3dGs5VlRrbUJ3X2RXYnhCeWRNUklVNDNMd0YzOWJtUktXUQ?oc=5",
+        "titre": "George Soros and 11 Other Big Funds Sold Berkshire Hathaway Last Quarter, While 13 Bought. Who’s Right? - TIKR.com"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiqgJBVV95cUxPN0o1amZlU2J0V1BQeUlSazE3M2Z0aUJRNlJseWF5MlBnbWw3eFNIeXpMQVBWT2lzSV9qaHlGVFQySC0wVmpsS29lTTBtZC04bnBvZTRtUjBVcnJVQ0o0Ull2S1REMzZJMVlxMUw0YVktam9yRkZZUHYtQVU4eTFMZTFfdGtGRGVORFJQMUotYU5KMk5tay1Nemg0Nnh6N2JnWmptV3pMRnIteWFtRUhQZFdmcUVfMS1vUHdSVEVYT01RWFRyNjN4ZXk0RmREdFhVcXFFamV1akdpVDFnM2gzVWlFTlF5VHFrdkdTSzZpc1FPT3VWM3ZDTWdmNHdoY1JxYUp2dVozdl9UYXY2NWNwY3hsU3MtWnJJYlpLYV9UR3JaSEduREdXRjR3?oc=5",
+        "titre": "Abivax décroche subitement en Bourse, sous le coup des attaques d'un vendeur à découvert concernant son médicament-phare obéfazimod - Investir Les Echos"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMilwFBVV95cUxORUxkeDZjaFA1Y21KQXcyWTQzUEwyT0pPTENjdzNsZHpycWI3YnZ1QUFPVjZha0JvQmpxTWZmQWZhNnV1OVkxQ0lNZzBjUkpxRWUyTTBua0xoMVFFOElSWDdKZ2d6MDZQeXBXM1NZUlJBRG1EaU1yS3ZLVDdNZ1NmeXYyYkdmenBxVTVRdHFNLVFkR2VJek5n?oc=5",
+        "titre": "Hanoï renforce les mécanismes de responsabilisation et s'attaque aux problèmes de blocage en matière d'assainissement de l'environnement. - Vietnam.vn"
     }
 ]
