@@ -1,17 +1,5 @@
 [
     {
-        "lien": "https://news.google.com/rss/articles/CBMigAFBVV95cUxPbDZPMUxXd3h6dUttS012dThzVG41dDB4QnU1MFMteWR6aU9BLUxhVFlQX2ExLVNFRC1WTVhsSjYyckJTRmV3Wk5qNjRYb2F5ekJLTlJZaF9TNGFNRGt2QVRhT0RadGpKcENHVWFxdlQwQmZXNllPYjZ6V1dHcVNXTw?oc=5",
-        "titre": "A $6.2 Billion Hedge Fund Dumps These 2 Stocks - TIKR.com"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMickFVX3lxTE05MlFKV1dPVkt2Q24zcnJYbTZkY0tjZTV3bHR0bU1LdEdXanhZUHVNT3BKS3UxM1hDUVFSdkdZYVJYbTNEdm4waktiRFdEXzdPdEZHQkhKS3BhWWJZZlI2cENBWUFLQzVWUUZsbmpoTE1HUQ?oc=5",
-        "titre": "David Einhorn Dumps These 3 Stocks - TIKR.com"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOa3RBeEZDcmdsbVBqazlmbzAyNV83RmlCcU1TdGVzQWRDQTU5QmpOck9FblRqLW9TNFRXelp2TzV1VC1CUmc1VkxrcWNORkljcjI3blBRSGhvcnM1NklhcHQ0NnFuYlNlb0JhMXBKclo0LW1MM01qVWJ2VS1sZXRUbWEwZVZvZXR1bEotc2JaZFgydnhsZVdwQnFxWHBWSVc5VE0ydWU1Z2dkMkZOM0lqRG0yVm1rX3p6Q2Rj?oc=5",
-        "titre": "George Soros, Cathie Wood and 18 Other Big Funds Sold Snowflake, While 23 Bought. Who’s Right? - TIKR.com"
-    },
-    {
         "lien": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNMkJDU3hVTlphV2huM3FHZElObjNhaDlmOUJsTHhaeFRYd0xSQksyLTVvQlY2SVRfa0cyVUpWTVRXOEdEYnFoblFXcWRfNnpzX1l5ZVhlTHZUNXkwdGIzSkZYN2hBeWhNaHo3cDZiaEJGSmQyMUI1Y29VNW5zUkRlWkNvNGEzdnluMjViT3Fjei0zWG1WLWYxVGFtTmRGQ0VQN0VUeWg2eUdwRVhKWkIxc2gwWE1LMDJpYkVscW9n?oc=5",
         "titre": "Les actifs alternatifs prennent leur place dans l'épargne des Français - Investir Les Echos"
     },
@@ -1198,5 +1186,17 @@
     {
         "lien": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE9FTHkyZWhJRkFQRVVIM3R0WlhkRWR4YVZjbVp3RHFHVTZHYVJna2sxUFd2aldYR1ZlMGFibW8xRjlWbmxzeVQ1TUdLN2hONGRSaEE?oc=5",
         "titre": "VALNEVA Cours Action VLA, Cotation Bourse Euronext Paris - Boursorama"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE1qVl8taWpqb3ZoZnNzWmJTVDE0c08zY2JqSGh3VFJnekVaSzg2Mm8xWThrTDBCWHFDY2cyN3o3V3hoWFU5OWVFOGFmOEN6TjQ?oc=5",
+        "titre": "MICROSOFT Cours Action MSFT, Cotation Bourse NASDAQ - Boursorama"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxPUTFMNWRUVElQZWx2ZjJTT09ZMlJKVTdJVUY3VGE3YWlTeE5FSnRxWGhiTklIdVlmbXZiMHh6b1VneW5YVnhxdHNYWWRqUVJJb1hHQ1VwQ000WW9vNVh3a3A4SEpybnpBaEZmWjRBaGNuQ3NJV0NQNHZlWjlUXzFBcGtJcldKNG1lczB2ajBROXBYYzBWWUh1WjYyZW9TNERVWTU5Um1WSVRfOFpwa3JKS3U2NF9rZExRdlRvbFJ6STJTT3YyOERTY19fdXNFNmZNZktIamZiYUE?oc=5",
+        "titre": "Stanley Druckenmiller, David Tepper and 45 Other Big Funds Sold Alphabet Last Quarter, While 31 Bought. Who’s Right? - TIKR.com"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE1FY3p6cDdaTUwxUFkxZjNJcjdVd1YtTnJocUg0eEJhYjBhTUNsemQtbWVaMFh3TVVKRFBuQ203c2ZyNzdDMVpoOXU2YXpTNjg?oc=5",
+        "titre": "NVIDIA Cours Action NVDA, Cotation Bourse NASDAQ - Boursorama"
     }
 ]
