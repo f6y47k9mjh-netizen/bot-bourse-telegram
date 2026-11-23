@@ -1,17 +1,5 @@
 [
     {
-        "lien": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE10WnByb0Nka2lHcWUzQTdMRWNZd3pydDhyUmIyV2pzOUtrY1VuTlJHVGdBaEhzT2VEMF9seWtFbklYUGdjSmRuR1g4RHFyLWUxQWc?oc=5",
-        "titre": "TF1 Cours Action TFI, Cotation Bourse Euronext Paris - Boursorama"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiigFBVV95cUxOdGZjMHVkT0VKNmZEbkdlOTF1Y0Z3OFBRZTMyNVQ3SkY1TlRoS3ZJdzR5V1ZnV3J3SHJPVTBuUDNuV1RXOURCREtGSkpUNjFXQ2I2eDE4WDVtOGxnTGZ5WEFzWWhXd05xeWlLRXZmRzNDbjZkRVpYNUZ6NjZxalJVU01CSGMyWDdIUHc?oc=5",
-        "titre": "JPMorgan identifie quatre classes d'actifs à surveiller en 2027. - Vietnam.vn"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxOSVVEaUZwVm55NWp3LVdxMDJzYUZMYzJKd1hxajRsOVRHOGxaUGdhRm1kRkdHcGVxTDdMY0dQRk1VdEFtTUVENVdINXYySHYxTk5RcTMzMmFsMGdfb211ckxfcl9rZnYyZEdtTVh1NnVaUEg3Umlyc054MDNtTGRqcGxwUlM0aGpWRXFPWmh3RExGVXlBVHpJdVJOT3pXa2hKdkN2TjRaS1NrTko0QjNMUE9KWS14dWMyTkxXWHpQQjRTdEtUS3Z3RjEyZ0hnSW50THFUS25DNHVVRjlsNmdUVTlWek9SZw?oc=5",
-        "titre": "L’action Nvidia revient à des niveaux charnière en Bourse, 3 points sont à surveiller ! Faut-il investir - Capital.fr"
-    },
-    {
         "lien": "https://news.google.com/rss/articles/CBMihgFBVV95cUxQVzh1U2JKbjJDQ0tsZ2c0S3dRVGc1a0hqUjBiS3UyWVlMSGEwLUJWZHlrZ3hmOHBobUZaWXBnbEFMT2FoWno3WUw0M2RRc1lrRXgzZ2tNc2V0Uy1PYTMtTVZJR3ZQNEZINm9aUDA2SDBTV01qYWxvYjVJdFM0NnZYZnpfWXB1dw?oc=5",
         "titre": "Bulle de l'IA : la BCE tire une nouvelle fois la sonnette d'alarme, 4 000 milliards de dollars d'engagements hors bilan, c'est trop - FranceTransactions.com"
     },
@@ -1198,5 +1186,17 @@
     {
         "lien": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxNQzQtZXZVRTBzYkMxQTdZM2NHSlJ3bnpNTU1zdmpPajVkdnpQQUJmVC1wZExyX0dHTmxLZ2JZbTF2cld2akhfbTl0TWlGOW5sT1YzWHlxSDhWRS1uMFp0b0Z5Sl9tVVJxTEZUSnM5Z1NfYmZjZVBhYVdKYXVOZHJpQ1MwZG9YLTN1b3RTUUlyU0UydFRUTkhpaUE2WWUzN2JQb1ExNGk5TFVZUQ?oc=5",
         "titre": "7 Big Funds Sold Workday Last Quarter. Should You Follow Them Before Earnings? - TIKR.com"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxOWFZLckUxdGZRM1pCYzZtYVN4MGQyOXluQWZnczNIZEZ3blNGM3JpTW42OU05LUpKZmQ1M1o3RjdlTDh1REdRY2hhcVZXTHVTaWtZOGtKbUIyS2lRT0V3OW9Tc192WGxkOS1uLWFLeTlnTXpWa3dOdWhpVV9keFdEQTVHNHFxcl9ubS1kWUZpZVZRMDFrN2NaeG5yRjI0UFBzc1Z1eUJCOXRGSW5POFRiRU1QVDN6dzNEZGdRRzhtdGQ0dHN5V2ZiXw?oc=5",
+        "titre": "L’action HPE chute après les résultats trimestriels malgré des prévisions dépassées - Investing.com France"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNbWo3dWdIbXZIcXVUX19ZMllzXzBabjFWLThrdzB2WU5FczRjX2NyS1AzM3dMdEJYZkxGZUxvYWZTZndYdThjNC1pZk14Z0NyVm9UNUdVZi1pbkNkczFFMV8tSll3dXhSVDZKa1ljbnVidndaZGh4Mm9HUzJPVE1veFNuNGtXTG5Vb2NzeXhFRXN2ZkxDZG1NYUZaU19NODhkSmc?oc=5",
+        "titre": "L’ex-PDG de Haribo pour piloter l’action de l’Etat sur l’alimentation - foodwatch.org"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMieEFVX3lxTE4wYWcybG4tclFmc2VkTEloY1hhUk5qWlZPaE1mcUFPbGVMYlpXcHY4SF9zTFo0eVlGbmNQaTlrZW41TlVySzFiRHZPM1Fyc0duOGM1Mk0tR3lydXdUWWVwVUtqVmw2U0hLNnBBdndMWkdOWkJUQUhtcw?oc=5",
+        "titre": "A $1.4 Billion Fund Dumps These 3 Stocks - TIKR.com"
     }
 ]
