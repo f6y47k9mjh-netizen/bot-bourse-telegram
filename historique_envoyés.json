@@ -1,37 +1,5 @@
 [
     {
-        "lien": "https://news.google.com/rss/articles/CBMizwFBVV95cUxOUnRBdTZOMThDQV9CUWw1eDhaOURvVkFOUk1XTHBjOXhJbENqX00wUEpJcW5jcV9LWUIxNkFiU2pyNlctbTlhb21MWWFJeFhFXy1YUUUzS1lrMFp0b1VFdzdaampOQ0ZBR3NnMHRrTUIxcTRLbGZxT0JjRUVTa3Y0UmM4anhfOUY1X2kwVktxdnNhdXQwbFkxa3BWOUFmbkpJR0d0YkJGZ2ZMN0JGRWN6VkpSVjlXc2Fub1pUN0pkZWh1VVA2WWFPWjFNalY1XzQ?oc=5",
-        "titre": "Accor va racheter les minoritaires d'Ennismore pour 1,6 milliard d'euros d'ici 2028 - Idéal Investisseur"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxNUUNYektPYUQ2MjFUdGtLUzVCMU9LSV94TndYemRiclNneF9vUm9BMFZtc3lRRlFlbFh3cksyYkVET01YaEdkZ1RCYk5OMkhNTEpIckhqQzhPOUMwMkNfa0xhSzI3MlIwekpFUkhjSEw1MmREbFJ0VExaeGczbDdTOGRhZzVMR1M5OXMtRUdJLUpMZFNzem5CbkxfNWtQX3NfOW5nLU1Wb29EQ2RmSlVNNGtDWHNEcDFDR25yWVY5dk93ajl4SGVBelgzTkRWOU1meE4tZldfSjlhUQ?oc=5",
-        "titre": "Nvidia : 65 milliards de dollars de bénéfices en trois mois, l'IA rapporte gros mais Wall Street doute encore - FranceTransactions.com"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxPbmF2RW9HNVFkSmFCSllVU1FzM1F4ekZIWUxDMVh1QjMwUGdDVjQ1b2tRWC1nM3ZxS3dDQk9FWVRhekRUUHdfaUgzQjNoY1o5Q2xYQldUTGxyNTNXUU9ReXlUcDkxNmp5REFSZ2NZemRfXzBvRzczc3lMMU1YRHVVNU1zVGVfaFRfN25meHUwZ0l5NzVGNHZiQ1pMeWVySDhVSkNsQmJZc1JsMWtaVXJqMEo4Q0JYenI0VjhF?oc=5",
-        "titre": "CAC 40: La Bourse de Paris à l'équilibre, Nvidia rassure sur la demande pour l'IA - ABC Bourse"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPNXFGaHZJdmtvb0VyYUNISVpobkp6bEZKemlkV2tHS1NPelVwUGVBNUlIaG1fWTVRVUxyNlBnYUw3SmdSVUdZY1VWQjdrcWpFNFBvTFBsNU9XMFU2MGU1YW8wU0pIWktKdnBfNjJzRmVLdngzdy1RMUJJcVhXcjJMOUhsSTJ5UWJpWGFmcmJZVGRTQzc4ekNlaGRsWk8xNlNQSTFBVEVWTk9WVmpiSFR3YnUyWElTcmJY?oc=5",
-        "titre": "Pourquoi l’action CoreWeave est-elle en hausse aujourd’hui ? - Investing.com France"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMizwFBVV95cUxNaEJYQkdCRV92VUwzQ3NSU1FaUEtjekhhR25maWtmOFF3U3lSU2t0cmpRc29CdUZqcmw4WFA3MFFKbGl1UXpCQjdWV0NBMkVKNDd2OU5VOHUzWHVsLUdoOTFFUmIxaVRHTEVIbE5yRDZXSXdoMktrYWU4VG9tMnM0TWlDcnhXVG84SHRoLVctRW40V0VHakNSM2R1S3E4VWdMbnBoSlRrZS1KSkxFT2o1RlNScTNyZ00wQWFlaDl3dnVjRzFndURyS19jRzc1eHc?oc=5",
-        "titre": "L'action Carmila franchit sa résistance des 15,48 € à la veille de son Investor Day - Idéal Investisseur"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFBlZ1lXYU1LWDJPQUlDTHVRSjdodG82OW4zbHhYdnVEQXR3TTdhVGFvaEw0ZzE4VEFwZXVIdkVxSnpPR25BZ2ZzVGFYNGdNQ3AxOGN3UjRkOEFUOVc1VDFUcQ?oc=5",
-        "titre": "Nvidia : après la chute et des résultats records, faut-il acheter l’action ? - Cafédelabourse"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMirwJBVV95cUxNNllqTmZUZmpTTWoySjA3bGZQcUg0RDZGQkZvOU4xY0N0NmlEMzBicjlkNWk1aVZ6WFNmTzZUbktENFFhTzVxRTZHN2NRWTZfLXViQ2s3ZzQ0LVk0OWVkUXVaSXpwTDZrU1NCY01HOC1fekJON25qd1diZTc3M1EyeHRBUURmdWszdWpWRUhaZjRuUXZlWEpEblhOZlN6akFOS1ZiU0FpamdaR3Q1enJCel9NOHl0bHpYS3ZpRXI0NXdPTkg0T29EVzVFaHRVN3dMeTU4Skh0TWswaC10WVBkUDlwdkNNalozSHdvamNob3hPdHdNQ3NORlowYnMteGJfUi1pd3JvNTdsQWxmSWRVbGJoR2NfV2VoeXp4dk9ta044V2hYS1JwMzByM19yRWPSAa8CQVVfeXFMTTZZak5mVGZqU01qMkowN2xmUHFINEQ2RkJGbzlOMWNDdDZpRDMwYnI5ZDVpNWlWelhTZk82VG5LRDRRYU81cUU2RzdjUVk2Xy11YkNrN2c0NC1ZNDllZFF1Wkl6cEw2a1NTQmNNRzgtX3pCTjduandXYmU3NzNRMnh0QVFEZnVrM3VqVkVIWmY0blF2ZVhKRG5YTmZTempBTktWYlNBaWpnWkd0NXpyQnpfTTh5dGx6WEt2aUVyNDV3T05INE9vRFc1RWh0VTd3THk1OEpIdE1rMGgtdFlQZFA5cHZDTWpaM0h3b2pjaG94T3R3TUNzTkZaMGJzLXhiX1ItaXdybzU3bEFsZklkVWxiaEdjX1dlaHl6eHZPbWtOOFdoWEtScDMwcjNfckVj?oc=5",
-        "titre": "Wall Street se prépare à la ruée vers l'introduction en bourse d'Anthropic, malgré la chute générale des valeu - Boursorama"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMisAFBVV95cUxOUnA3X2xpcS1ROFI5WEdZV0d1eFhFWnlvUmZ1NWUtNXFFbGFVR1JuS2ZnSTdDRy1oVUROTlNZV2ZDanBkbzJYQXpzRFVFT2xqV1laNlNaazZPZGx1UTg4Y3l4MnAzOUY5X2J2cmRCemNFbFpENnVFcmVBTGNybTg4cmJZNXFiNFRkd29XN3lmcVBYV0d5ZzBHcEpTaXJUR0dfRWpOd3FLWjZhcWFPNVFMWQ?oc=5",
-        "titre": "METRO ANNONCE SES RÉSULTATS DU QUATRIÈME TRIMESTRE 2026 - PR Newswire Canada"
-    },
-    {
         "lien": "https://news.google.com/rss/articles/CBMi-gJBVV95cUxNY2ZjZXlNYmZjVkhjNjZrblR4a0NocXh6ZUhkeDJ1c2pxeDcyODJOb2p0U0FBR0xpUTd5Z0FZS3RWTW1tRE5LTVk0ZFpFRGlFdFlydXNhU3BnSXlmb3RyUldZM1o1eGlrU2ZkYURwTzVSSk5iWFJsUllHRlZPblp1MVZGQmRWdzJodTJ4X1E4dWpiRTRjaTJxVnNfREZBMjh1M3dfTk84VGNJTFAwOERmVDJTRG5fVXJDaGpiQ01HaFExSWRuWUVpSDQ4N1JhN1NqNE9aQzBpTGYybkREd01zSHNIcEZfT19keEMwTGpNT3FINW9Sd0pWT2V2TGVGS1VzQkhRS1ppRmFudWNpNXRfNWk5dE1MeDRUVE92eDVsOTVIZnFfUEZVQXVLZ0FiWS1ockZYWkQ3bXIzM2Y5U3A4T0g0MzlEWmpQM0lWb3diUGtsYUxlMnVuOVpMRk9tUU5uYUctX2dHY3d5cnFOX09US09zb256ZGotSGfSAf8CQVVfeXFMUER5bHVvVEJBUlRnWVNhLXV4aVB0Wk9vUG83M1IxZWEwSmNKcE4xTmFmYW1YXzlNT2lUTDJROTlDY0tlYUZFaW1FWkNzYlB3MnRpOUt4QW5URW9TM01ZbjlDTzNpRFlGTUhkaFJSYnVTdXhiZUhjV25NM2EzdlhIejZVdnd2LUE2Q1NWTEMzMlI1V0M1QmVhSFl5QXlnbWNtb1EwTG93VUVtc1N5VnhrcVBkMElKQmtmMFgwcEJnUFdVQVBSWXRsVURKWHhfN1R0UkxNMk9rSnFhanJOcGpXeTUwSWNCYXRwaklfVmFNc0F4QUhrZkJIRm9PTWd0aFlqNHpOSGxiM0JvMzVkUEdicWV6empXM2VVaVBQOE02SklJNjJKWmFUVFhfZVJoMEtrZjhPNUF5bHkzWHd1RndEejJ3bjR2RV9BeXlVRVZoNlozY0NIYUlLb0hYdXlpVlhIMndoRVpKX1ZBRlA4dGI1aURYcHVJYXI0QXJOY3ZrM1E?oc=5",
         "titre": "Les actions des marchés émergents progressent légèrement après la publication des résultats de Nvidia ; les ac - Boursorama"
     },
@@ -1198,5 +1166,37 @@
     {
         "lien": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQTG5mUFRiaTZsem1yUG9sdmtxX0hQd0RIbndyOUNLekRzT25IbUdxV2NrYUp6emlPVjlqSGEzaGN1b3oweHhVNzhUcFI3bFJjeWV5dW0yR1pqUXdvZmFmbm50Q0FVMm1EWDYwUVEtRU0zNHF6Z3dYakVEWlJxcFp6NFlOcFItVmtSU253UEt6OTU?oc=5",
         "titre": "Les banques centrales signalent une période prolongée de taux élevés - IndexBox"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxPNVFuMWo0UFBOeXkwQzE4ZU03U1JuV1VxMkg2Wms3ZkRfODVUNWFzblBERF9FX2J1ZjJERnBBQTNiaG5SVkhhRG04R3ZhTWtNdzFvd2x5elQwQzZzNEJVc3E5YzYwQ3VfeEQ4Y1U5RkNUd0QtYnFXYndZa1pZdzgzVFJuTU1hanZpYkt3UzBnemdXWmpVek1QNC1QdEtJSFctOVdpR2tmZG1PRFZfTThsSU5NT2lGdXgxRjI5VG5XbElKNWdnWXJyWTZ4R1VvUGt1aDVYSEJfem9ZWXlCMXQ4TVg1UFI?oc=5",
+        "titre": "Crédit immobilier : les taux régionaux en hausse en novembre 2026 - Le Revenu"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxNWjJYQjNoSXpxNVhRTFpBTnhiTDFYaGtabGlvUzdjZWxVTkt5R01nR2JsT1ZTZ0J2VXQ1SnpUTGZlLU1IM3BMWnFKSkNYeGFITUdhRDduV2FFaHpTR0J5X2dPT2VMTDNPXzFKXzlrT3g5Z3VvWloyUTNHU0pGR3YtS2RVaWhMdnVGck1acGtWdk9tWDNOUElnNm9qaWUxM25GcjNGckJXaDUwLXFIMnFwRUVjRHhCcGcxRlJpQjNQbXg?oc=5",
+        "titre": "Hausse des rendements: peu de risques pour l’économie et les actions - allnews.ch"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMipwJBVV95cUxQbTNaLUNfVXUxOWs1UkRaX0pJTUZXM2VrZVRYaVBUWTk3ZktOMmJ4QXphUUNES0wwcW90M0xzR0YycTdSYUZjQlpuNEsySjd5bTF3cm5ZUFJkTHdPVFFQUy1peFRkemxPRXBuVW13WWlPbWNpb2l4TDBEQWNsTjdic0ppTFdCcmUySXNubkxNMkdPQWd6RkRpWUtobk44a3pJOEk1dFNsaHNQeUxtTmpUel9GS0lHVHcyMG5wVC1CdklIX214N1REWGJRTUxvV3ZUeGlwWTBERlR1b1FRS09LNWd3blduRm5maF8xaGFFMzltQVRuZ3RPXzR6Sm9zNE1TcmdYTDhjQnRnZ1FLWXdmRHQ3UW1TazFleDR1YVpnZUZIN2k0ZFdv?oc=5",
+        "titre": "Les bourses en direct | Le Dow et le S&P 500 en phase de correction, le Nasdaq efface ses gains de 2026 face à la chute des valeurs technologiques - L'Echo"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMipwFBVV95cUxPcUxTX1VfYzJ5aWotbTF3UWptaUREcWdSUDJEZzhiMDhSN1JZSTRCSkloTjdKajNXWVllV2J0Y3h5WUFhSFhTVGlfQTh4OGRyVWxIa1VOTXBQRHBuN09NUVJSNlpGQ3dpMUQ0UUVjN0dUTzl5STF4WlE5MDdOZ2o3alpIZ0EtdWt2YXJ1THRLak1fYkpUSXhfZklUVHZ1elhlUndNczJCOA?oc=5",
+        "titre": "Stellantis : près de 70 milliards d’euros évaporés en Bourse, faut-il craindre le pire ? - Economie Matin"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMivAFBVV95cUxNTFlrMlVOUUlfMUNTeERuQVU5RDN5SkZ4Tk9XOS1KS3daMFVIUkFBNVItVmQwemRGaDduZkNvVl9TWWhaQTQ0N0dCS25HZndVaHBUb000dVNVM2hzeHJsZ25XNDhoQWFvSkd3YTlFazVhUzVDSl9QSXpoVFhtQkVtRU5kOWY2d01ZZlVRZnRORDdVVFZ0LWVXOXViZjhZaHJlSXM2MVVzNGZ0N2VqelpXX2VNQkVOVVNQU3ZqNQ?oc=5",
+        "titre": "Abivax répond à Scorpion Capital après de graves accusations sur son médicament Obefazimod - ABC Bourse"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxPMnFHaHV2ZnQtY2ZWSnk4eWtraDJkcFVLNWtRazJFdjBwNndOT2c3U1FpbjV6ajNwRnp3blRSVzE5eWxLeGpmUTc1N3RMTUNQRVdpTko1T1dpYU1xd1RBdjhMS1ozald2c1lGUTYweldmazRoRGlXT3pqTmNCNXhxd3FUSHdmQkR6dDAyS0kyakdwN3EtNl9YYjJ3OXhjbmRBOFIyRXhwXzlkNWhlSEdoRGJ6VURMeFpJM29tampORkJINFRjcWp1YmFINjJrRzEyTXJN?oc=5",
+        "titre": "Silex réorganise son capital autour de son cofondateur Xavier Laborde et de ses salariés - L'Agefi"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxQSTlRSHd6NmNmYVdFQnlCS2hRczNsSXpMeGNVc04zOGdJRVBQOWVLX2pqZGxIUlFkcTBWM2tvWG5rWngwRkF5M3J1NVZDZGY5TTdHZlNRMmp1Zmx0elFqbWxHcnpRVC1ydlNHRDhJem0xTzJ5S2txWjMweThuS0dualAtUGJVblJ2TkxaTFVQUkdDcG1CX2N6WFY2MVNkeVUzTW9TUnhOVmpNTUpDdzlnV09NY0NGTV9RZk5pN1VCU041a2YwcnhYMmV4S3VqWnBIU3NzbXFGVlMxUmVMUVpSTDd1cXpwYThpeDY0?oc=5",
+        "titre": "Ecomiam : écomiam franchit une nouvelle étape dans sa trajectoire de transformation avec le renforcement de ses ressources financières qui permet de poursuivre son plan de performance et de préparer le retour à la rentabilité - Zonebourse"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMigwFBVV95cUxQZzJvdnhtTy1aVkF6clQyVFkzRHN1RjkzRGJSZUlCa1NpaFc4S1JFTzZWSFRXZFNYdHJaRFFZTHBkMXpQQjZCalNHM0hOMXlnMTA3ZHBaQk9nNFpVYVBZRHZZUVNEMHRSQmROdjBfX2hsZk9Ga0VLUzgxV1lWc29LTV96bw?oc=5",
+        "titre": "Diffuser l'action pour un environnement sans plastique. - Vietnam.vn"
     }
 ]
