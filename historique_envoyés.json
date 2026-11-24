@@ -1,17 +1,5 @@
 [
     {
-        "lien": "https://news.google.com/rss/articles/CBMinAJBVV95cUxQMW42cnA4WWgtZWpFYUpNY0dBVFRrY1ByWW9acHFlWHFidmF6dUs2RjN5VlhnRG12OU1kaWhhaDE1LWFaR3J2VlNzVzdOcXVBNktBMDYtYUU3RDNNMDlNSUlZaUlVcXBuWDlmMHVYMlZ0c1EzdGo4aXpkbTlISUlmTEpvVHJzRG8yV0tZWGhORTNkaGlvejFpYjZCU2ZBUFBrYjl0a1NUNWhBTkxkQi1OaGY4UDl6THp2WDc4UDRpVlh5ZW4tZWhJZC03aTdQcnNuNk5rSjd4cGVwSmRXMHpFX1dKQTdGSXNjbDFUS2psTHE5dnU2TkVMQzZvTjdyTUliUlRvT250cFdraTMyQ1JLREtzZE1sOWNmSS13ctIBnAJBVV95cUxQMW42cnA4WWgtZWpFYUpNY0dBVFRrY1ByWW9acHFlWHFidmF6dUs2RjN5VlhnRG12OU1kaWhhaDE1LWFaR3J2VlNzVzdOcXVBNktBMDYtYUU3RDNNMDlNSUlZaUlVcXBuWDlmMHVYMlZ0c1EzdGo4aXpkbTlISUlmTEpvVHJzRG8yV0tZWGhORTNkaGlvejFpYjZCU2ZBUFBrYjl0a1NUNWhBTkxkQi1OaGY4UDl6THp2WDc4UDRpVlh5ZW4tZWhJZC03aTdQcnNuNk5rSjd4cGVwSmRXMHpFX1dKQTdGSXNjbDFUS2psTHE5dnU2TkVMQzZvTjdyTUliUlRvT250cFdraTMyQ1JLREtzZE1sOWNmSS13cg?oc=5",
-        "titre": "Wall Street recule alors que l'entrée en bourse d'Anthropic ne parvient pas à raviver l'enthousiasme pour l'IA - Boursorama"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE9IRGxyN3BMYWQ3WVo3ei1Qbk96S00tYWQ4UFNoTWZlcG4tamJUTVF4MnoyVFdLSGNLX3hoOUJJMmlCWWYyNXJueW1yVVAyQVRSX2c?oc=5",
-        "titre": "COVIVIO Cours Action COV, Cotation Bourse Euronext Paris - Boursorama"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMipwJBVV95cUxNZldyM3ZqVThKQW85dVhVUHAybGJrazVaSVptOG1feFZiTzF6MnJDT2p3UGdnSDZ0dXRObVBVSlY5STY4Zlh6c3lQN0lnMXRSWFlxbHJVU0lFckR1OFFIb1kwTlZXQzUyWE5RcEw5TzlYUFBOREZjSlpNdFRPeDhWSGZJdjF2LWt4OGFXY0QtTlNxTXFfN2JYcWRjVklqNWxaRkJyRnkxU1FhSG5rRlp5b2dRZmlJclRJM3JyY29SWUZOQ0xYVUxVMXN5b2p3amFycTgyRWpWdjNMQzd4d1JJSWoxTkl0SVRUcXhnQW5TeGtzWmZRUmJkTS16WEtSZlIzV3hsVVlMLUYtUFBFRGFPbmJ2a3NVMzZxRzEtekpyOVVoNHFPU1E00gGnAkFVX3lxTE1mV3IzdmpVOEpBbzl1WFVQcDJsYmtrNVpJWm04bV94VmJPMXoyckNPandQZ2dINnR1dE5tUFVKVjlJNjhmWHpzeVA3SWcxdFJYWXFsclVTSUVyRHU4UUhvWTBOVldDNTJYTlFwTDlPOVhQUE5ERmNKWk10VE94OFZIZkl2MXYta3g4YVdjRC1OU3FNcV83YlhxZGNWSWo1bFpGQnJGeTFTUWFIbmtGWnlvZ1FmaUlyVEkzcnJjb1JZRk5DTFhVTFUxc3lvandqYXJxODJFalZ2M0xDN3h3UklJajFOSXRJVFRxeGdBblN4a3NaZlFSYmRNLXpYS1JmUjNXeGxVWUwtRi1QUEVEYU9uYnZrc1UzNnFHMS16SnI5VWg0cU9TUTQ?oc=5",
-        "titre": "Wall Street clôture en forte baisse, l'entrée en bourse d'Anthropic n'ayant pas réussi à raviver l'engouement - Boursorama"
-    },
-    {
         "lien": "https://news.google.com/rss/articles/CBMihwJBVV95cUxQRkloT0I1dkphTkdxRzREZFRTMU9hUjc2TUNqcllTczdHdzBTSGFBSzhSdmFfMmpNbmlMOElOaDVEdDc4bEtxamZmMkI5R2Q4bEpxWTF5NFdYdERMalRrRlVveEZhR1BrQVhGUHNkYVA1aXplYnNXWnNuUzBvSUxkbGtOZi1OZk83ZmxjakVVNWVPRU5mMDVWY25veml1SFdxdml6VlBUUnhBTXcxeEotT0RIdDAzbWxRRHFoQ1VZZnZlWU9CbHRMMzRZWU5qTEZPVTJ6bjU3Q2xkSlpYdnFvTGphcGV2emtYQlpsX2FDYVA1MW1kcmJ4Y2FVcDRObUtfRW1fZU9Rb9IBhwJBVV95cUxQRkloT0I1dkphTkdxRzREZFRTMU9hUjc2TUNqcllTczdHdzBTSGFBSzhSdmFfMmpNbmlMOElOaDVEdDc4bEtxamZmMkI5R2Q4bEpxWTF5NFdYdERMalRrRlVveEZhR1BrQVhGUHNkYVA1aXplYnNXWnNuUzBvSUxkbGtOZi1OZk83ZmxjakVVNWVPRU5mMDVWY25veml1SFdxdml6VlBUUnhBTXcxeEotT0RIdDAzbWxRRHFoQ1VZZnZlWU9CbHRMMzRZWU5qTEZPVTJ6bjU3Q2xkSlpYdnFvTGphcGV2emtYQlpsX2FDYVA1MW1kcmJ4Y2FVcDRObUtfRW1fZU9Rbw?oc=5",
         "titre": "Les actions américaines s'effondrent tandis qu'Anthropic s'envole lors de son entrée en bourse - Boursorama"
     },
@@ -1198,5 +1186,17 @@
     {
         "lien": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxPa2tEWnFzU1BnRVZhM1Q1S0hRUkx3Z0xNREpNYk1CallMdHJlV0JPT05Vck1rMHQxWmZnSGhOZ2RtRThpQ0ZOTEVWNjRtZ0lqZGhrOUZTWEtnQlhpVG1YS0lhMWt0eHJBcDUxd1RIQjZDLUVvSGJnV0NpUXF1aW8xYlNHczdFZ3psaDRDVDRCN21nVmt0WXY1bXhZMVZjTW9KNWk0M0V0Wm9TbkNEWEh5d2xjWHNIcXFEUTNrYWxSa0Z0RlBFSktMX1dvYk5HV3V4ZTZZR01CT1FpdHBsYlJBa0xrc0x5VjF4?oc=5",
         "titre": "Nvidia va-t-il lourdement replonger en Bourse, alors que de nombreux dangers menacent ? L’oeil de Momentum - Capital.fr"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMilANBVV95cUxPS1NUajJwT3JjZ3M2aVltSkFsMm1vMHRwZi1JUUxTS1draW5RRzZRMW1OWlo4MnQ5RUE2ZHZEMnVIeHM0V2lzQWhkQWxHektCeFJ4VEhrdldJRWhNbXJKeU5SLUdFMnFlSFZldmZ3eklyMU0yb1pQYnNmcURWSzBnbS13b213WDhLTUtaZk1GS2NZZXFfYnlCVlhmOGdqRm1ESkZjU0NsMGZQbnROQnhMOVdIcGZlaG1yZXpKNU8wd29mTU9xMXJfZlota2x3NDhTMlZCNVFBZmdFSUlBbS05OVdFWTRmN2duN1d5MkdwdXYwNDNoaUg2WFpfTzE1UlhRMTFHVlBqaVZIZDNtQ1pnSF81ZzFkYW5oT2dhX0lCZjNIcTYtcGpOREpIUWowSHptMU0zUERDVFh2RXp4bll3MnBpTmh3a0xDaHZqVzQ5WHlVS0xSd0dhX0FtMkFJWVNsTmdNVTlUSm1KMEk1a1h4M0NoMFgwVG9WeU95eWhYRVNVcWVGX1NnVzdqWlB4SFJLVmFWStIBlANBVV95cUxPS1NUajJwT3JjZ3M2aVltSkFsMm1vMHRwZi1JUUxTS1draW5RRzZRMW1OWlo4MnQ5RUE2ZHZEMnVIeHM0V2lzQWhkQWxHektCeFJ4VEhrdldJRWhNbXJKeU5SLUdFMnFlSFZldmZ3eklyMU0yb1pQYnNmcURWSzBnbS13b213WDhLTUtaZk1GS2NZZXFfYnlCVlhmOGdqRm1ESkZjU0NsMGZQbnROQnhMOVdIcGZlaG1yZXpKNU8wd29mTU9xMXJfZlota2x3NDhTMlZCNVFBZmdFSUlBbS05OVdFWTRmN2duN1d5MkdwdXYwNDNoaUg2WFpfTzE1UlhRMTFHVlBqaVZIZDNtQ1pnSF81ZzFkYW5oT2dhX0lCZjNIcTYtcGpOREpIUWowSHptMU0zUERDVFh2RXp4bll3MnBpTmh3a0xDaHZqVzQ5WHlVS0xSd0dhX0FtMkFJWVNsTmdNVTlUSm1KMEk1a1h4M0NoMFgwVG9WeU95eWhYRVNVcWVGX1NnVzdqWlB4SFJLVmFWSg?oc=5",
+        "titre": "EN EXCLUSIVITÉ-Selon certaines sources, Blackstone, Warburg Pincus et Apollo seraient en pourparlers pour sout - Boursorama"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMipAFBVV95cUxQXzlzTnVGQkRKOXlWYUhfeFRmMzRhenRVaDFLOS16UW9EUHBvLXJoZnhOYTNURzA4c2xfMkVBQmx2UnRkOEN2VldPcXFMVVlJZDFLVmpQWnNnZG9vNWZHV3ZRd0NhaHBQLXVYS1Y3U0VyXzZCaVhzWHVIZUFpbUVyRi1qOEl2UWtpY2Z0RXZEOTM4Tlk1cTRfSXBwNDNCZDZ2M1k1Qw?oc=5",
+        "titre": "13 Big Funds Bought Johnson & Johnson Last Quarter, While 14 Sold. Who’s Right? - TIKR.com"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMikAJBVV95cUxPUm0wa0hFQlQwQWZWU2hyWW9ocDY4WVdNeTNCbE5MYXRITU1WVGxwZXItbEJvWENDTkF0NW1XdlhJaURUTGpYWHlnMHVFMTEtVFp5VThELXJjeU5qRS1NSzVsNW5mRnNjcnhhM3RwWFM2Z1JPTDVOVFptZWlxQ2Ixd1lCUEoyRWJoRkphZnVOSUY1UFh4R3BWU1ZnVGJfejh4dUxoaGxRek1PZDhnRmI1SUROX3VfTHpjYzNkbHRJQWctMzQ3cFpmanVUdTBmTHRYRHNSbHBqZC00Q1VLdU5Yck94RTZRb1ZnSXNsTGRRWU1TQ1JtcGt5QUNvWlpDblV1dGtUTzBRd3NteExTTkRZNA?oc=5",
+        "titre": "Marché boursier vietnamien : après plus de 26 ans, il a levé environ 1 400 milliards de VND, accueillant une nouvelle vague d’introductions en bourse et un plan visant à augmenter le capital du secteur bancaire de 144 000 milliards de VND. - Vietnam.vn"
     }
 ]
