@@ -1,25 +1,5 @@
 [
     {
-        "lien": "https://news.google.com/rss/articles/CBMirgFBVV95cUxOUGd1aE8wcHk2c21uWDV2LU01TDJEa0FSSmsyMEV6d1pVXzNnOWMyZEQxVzlNZHpzWXcxb1IwLU9kZEFHTkVvbWZCYjdvZGlzcWVwZEVJOUhwMEs2dUVZSlk3TWtVZVRtMWUyak9vU3hfc3AyY3BzdDNHeUU5dHpoRHliSWE2QXpZRFRRMENyOUZZZ0N6X3g5aHpaQ3BFLURIcmR5Wmc3V1h5T05IZHc?oc=5",
-        "titre": "Cathie Wood Just Bought $154 Million of Anthropic in Its First 2 Days of Trading - TIKR.com"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxQUFdaYjM1a2N3ZDBVNUVNOFdMelVLa3g5REUyMkRDbjhld2NoaVlmRDZlVl9KM3BreHQ4b3pEVUlBQW5aRm5SUUtkcTRuazF1TUI0dGk4Z0lKQkhxeEk4cmZBVWNSaExmZFpSUlN6TzBndWlOdXEtTnBjWFRZQWRXRFF5VXEtRUNSY20wbUdTOS1PeWoybnh0N3A1Qmt2RmpmRjZEM0tBeGgzYmtMeE1jZ19XcS0xVC1pb3gwc0VVZE9zdjlQd0dHQ3hma3JhV01EMEFUWHk1dFp5bUxkcWZ3RktuLTZSajdW?oc=5",
-        "titre": "La clause de pari passu et la clause de liquidation préférentielle en droit des sociétés : égalité de rang, répartition du prix de cession et prohibition des clauses léonines - Reda KOHEN"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE9FTHkyZWhJRkFQRVVIM3R0WlhkRWR4YVZjbVp3RHFHVTZHYVJna2sxUFd2aldYR1ZlMGFibW8xRjlWbmxzeVQ1TUdLN2hONGRSaEE?oc=5",
-        "titre": "VALNEVA Cours Action VLA, Cotation Bourse Euronext Paris - Boursorama"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE1qVl8taWpqb3ZoZnNzWmJTVDE0c08zY2JqSGh3VFJnekVaSzg2Mm8xWThrTDBCWHFDY2cyN3o3V3hoWFU5OWVFOGFmOEN6TjQ?oc=5",
-        "titre": "MICROSOFT Cours Action MSFT, Cotation Bourse NASDAQ - Boursorama"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxPUTFMNWRUVElQZWx2ZjJTT09ZMlJKVTdJVUY3VGE3YWlTeE5FSnRxWGhiTklIdVlmbXZiMHh6b1VneW5YVnhxdHNYWWRqUVJJb1hHQ1VwQ000WW9vNVh3a3A4SEpybnpBaEZmWjRBaGNuQ3NJV0NQNHZlWjlUXzFBcGtJcldKNG1lczB2ajBROXBYYzBWWUh1WjYyZW9TNERVWTU5Um1WSVRfOFpwa3JKS3U2NF9rZExRdlRvbFJ6STJTT3YyOERTY19fdXNFNmZNZktIamZiYUE?oc=5",
-        "titre": "Stanley Druckenmiller, David Tepper and 45 Other Big Funds Sold Alphabet Last Quarter, While 31 Bought. Who’s Right? - TIKR.com"
-    },
-    {
         "lien": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE1FY3p6cDdaTUwxUFkxZjNJcjdVd1YtTnJocUg0eEJhYjBhTUNsemQtbWVaMFh3TVVKRFBuQ203c2ZyNzdDMVpoOXU2YXpTNjg?oc=5",
         "titre": "NVIDIA Cours Action NVDA, Cotation Bourse NASDAQ - Boursorama"
     },
@@ -1198,5 +1178,25 @@
     {
         "lien": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPVGFUZ0oydW9panpIQTZCdE12Q3doOEc2VE9PTHpBRGx2M3U4dzRmcHVYdHBlY3J5emhJUE16UUFodFZTX1E1d29NX0lJRnRfalVrRnZUNXoxSzhJa01rUThSQ0FNUGdENGRiR1ZxQXFGZ1pDWWZxVENPRkpTelBRQ1pKaUlQZGNxa0duOUM4YkVlVWUxb1ExamdQT19oNnBCUU53S181czlKdm9TU0V0Z09B?oc=5",
         "titre": "Le Thread de la Semaine : Après l'IA, place aux robots ? - Zonebourse Suisse"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxNTWxqU1lDNkg2NjhGYzR6d1ZTTXN4dE90T1FZNDNNZ01DcGJNVXE3UzlGbXRvQnJ1b21QTk9aZGN4WXQ2bS0xV011REdPU0tINTcyU21UeW9qQ0lqUm01dV9IZzdnTFFhS3hfaHU4RmdDcUY5SlY1RVJidGRjeTVjeFo1ZFRpQ1hZZXpWYlVOMVNYYjFRbjQ0bzZ3UlFHUVNwcnZ4OEJPbkZwWDFTVVZDaXlXWFFlelE1VVl2Mjk5TmNKaDJBVVlaQWNhb3c5bHQ0MGpv?oc=5",
+        "titre": "Les bourses en direct | Pourquoi D'Ieteren Group bondit en tête de l'indice Bel 20, Wall Street reste fermée - L'Echo"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQbUtDeEdFWDlJUFNwOXQwWktnNzVYNjY2aGpBbkxyR3kyczBONGoyTFl0QUQ1YjFUZ2tFOW90T3hkMmRjRXpRT0xFQzdDd0hoUDhpM094ckRjbUczWjY0eHVGdGR4TEpic2NlNW5veWZqOE1iSmhDYjNTSEVoVG9fbG1GNTY0Rmgxdm1TU1JRMUdmOWhnRXpMSEhnUWg0S0R4cUlzVENwSGxUV0E?oc=5",
+        "titre": "Métaux précieux: l’or reste sous la pression du dollar et des taux américains - LesEco.ma"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMi8AFBVV95cUxNUjNFZnZWa3RLcGlXSkd0ZGJFQnp4YTZJX0ZfSjBzYng4SnpONWxvc0V5LVUzeG5qRTg3ajM1UmFaLXRVNGF5OWNlMnhack00eUplSWttakhZa2JHMk9TZjBkZUJEY2JqcU5FbEZpY3pTRXByUFVHTzI4aFVMNi12eVBtbjVxd3Y1a09CRGI0TGxfcGJXLVRyTVRKTE1qUU0tWkhQZlRWUjh0QXA2YnF5cjdqMUl1VnZIOXZwSjVWTUJyX0NhaGc2RDBNWFU2ajZwTkhYQXZLODM0SjMyYkJSdEVzcUUwT0FVZUFVUlRPOUQ?oc=5",
+        "titre": "Les bourses en direct | \"Le jour férié de Thanksgiving offre aux bourses européennes une rare opportunité\" - L'Echo"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQOFYtWkJLaVhreVJmbk94M2hRb3hmNmRVdUlwYTVjbGN3RGdsTGVKZHA4Zmt1dk1lRlJ2c09HTUQtTUg2T1l1OXVVOUlRRHdzaWk0bHVrazRhODVKRk1rN3JwbnB3Ni1mU1JYbUphN3l3dkpzSVVKdE1HRmlMZ250aFNfM3ZvZHlPMEROY1NGUG8wZko4czd5TGVSbWk3TmluQkd2MEhlcVp5Z3hrS213QjlmSQ?oc=5",
+        "titre": "Le Thread de la Semaine : Après l'IA, place aux robots ? - Zonebourse"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMieEFVX3lxTE9pRWVoTkY1SXFVTTc2bmVGVG9Ga3pZa0YyQ29KbEh5SndJMVEzUEpfa0dRME1uS0ZucTBRWFlQM0lmeDlwYWxVblAwRHV3dEdtWTA1aUx6eERSS2lnMndlT1YxTmQ5NE1LZzZJaE1sV2ZtclpmLTh3Yw?oc=5",
+        "titre": "Pour un Bac Ninh vert et développé de manière durable. - Vietnam.vn"
     }
 ]
