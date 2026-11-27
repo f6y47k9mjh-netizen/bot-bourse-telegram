@@ -1,21 +1,5 @@
 [
     {
-        "lien": "https://news.google.com/rss/articles/CBMigwJBVV95cUxNTnllUWlEbmFiY2VRdmVGLWJISVQyalRxLVFWMGZkQUpTWWtmeHVNZUc0dVBiazlDOEpvRUw5RDBwTHlFQ0dEVXcxMF91dTFSRmc0RWkyZnNWWlZjM0RqX1RmZmdPSFktaWdOTjJpYnFacWN6VzhiUFh3NDRUcWxoVFR0YnRjWG1BQW8wWlA2aF9NcXhSYjJNYlZ4cjhIRURfM0pveWktZTk1Q1JCQ0lCQ083bDJ1cEtSUXFpSVhnS3lFOGdoNDdWVHVfcl9RQVQ1eWpLclRiNWFPbHdQUDREdHVlWWJwa2VNcFZEdU9BMkcwdXowRWx1TEp4TG01N0J1bVpN?oc=5",
-        "titre": "Abivax rejette les accusations du vendeur à découvert Scorpion Capital sur son médicament obefazimod - Investir Les Echos"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMizgFBVV95cUxNekhtaUU2Z2dyWlgySjc5OF90eFdQZkdHNUk1ZlozWjFyTHFXMG5SNWxONGp1M3Ffd01sZTg3aHJYV0VlUkNqbnZBVm1haF90N0JKdnd6RXlmQUN2RkdNcU9VcHdmZ1BPcWY3ZFJLRFR6ek9VTlR1UEoyZkdfQ2ZUaFNzTmVWN1EwWEFnRHJIWDE5cjFwaG5GZXB5cUxHV3dKTzFzdkpsOEV0MzF0enBhd1ByZEFMMFNXMndoMnJid1lILUMzenJaaW9DZjJDUQ?oc=5",
-        "titre": "Anthropic : l’action chute de 8,5 % au Nasdaq après son IPO - Le Revenu"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxNZ0wxTXdmOEJON3ZRYTlaZEkxS01Idzg0ZGxCSDUwNDJjYXJCN19KVGxrX2lWY2lxNk9KQTZzUGNuV0pOZ2E3VmR6TnJfajE2SUkzZE9XUTVmMEtWQzNWYzdsY1laUklLRnBlMGNnNDYxc0cwSWZNLUpzRnNmbTBwUEZfSEw3N2stTnRxT3lFUDl1OFVveGVuQURzNG82WUNuYTdNdVFRSTF4dGNnS0hldldDbHFVakxLa0tkdnlGTEFtLVRuR0M4UHlpeHA3SDN3?oc=5",
-        "titre": "Ubisoft : AlphaValue dégrade sa recommandation en Bourse - Le Revenu"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxQTFByUzRKWnFPc2FDOXB4ZmVtcmY2LXZacGI5S1hIMGctVXlHb1R0Ym1YMlYza1p5TmZVMmpreWRHX2lJNGNDNUthQl80OUsya1NhLURRaWNmZjdJTWc0dEV2dFU0TFVseUhGZk1Zbko5R0tZOTJ0bmkzb2FpMG1PVzd0WDY0QlNteENxRVpQY05Ra1V0RWtra2RjVmJLSlBIWDF3eHJmOHZScjJ6YW5xTmVDeUxPV2NQQktCeVlQSEFkdWZDcXNSdGplZnY4cy11T01WczdRd0ZVUnVO?oc=5",
-        "titre": "Airbus envisage une réorganisation entre la France et l’Allemagne - Le Revenu"
-    },
-    {
         "lien": "https://news.google.com/rss/articles/CBMipwJBVV95cUxQVFBFMno1OWFDNVZOS3FaTGo3clhUNXNhLUc3cElYOTR1Y3M1RnFyelU3YlY5eU9rbHlRVDZHX1dqaHNOTFFvZkdFcmpubmpEeWJoZnNYYTRxZXlUQVR6SDA5Ni1WRFhObmZlZjlyc2cxSnpDUDdiM2VqTklJWEZLYTl5emVtWVg1UTdSUF85dGdWLWpoa0dMbVI5cHFMcUVjdW9VelhEMG9KS2tPVDM3aDdwcVJTWUlsN25RaGZfMktMaVVyUXBGZDRZSTlSMi1GdEJlMlhpLTZaWkwybUFoVDZvUWRyT0JDTldiMXFxYmw1UHdfM1hHZVpfRHNodlg4azlTTjEyTHJGYmw0NHY5UFhETHJzX1hCWWkwaEkxMlkyMnhFUFEw0gGnAkFVX3lxTFBUUEUyejU5YUM1Vk5LcVpMajdyWFQ1c2EtRzdwSVg5NHVjczVGcXJ6VTdiVjl5T2tseVFUNkdfV2poc05MUW9mR0Vyam5uakR5Ymhmc1hhNHFleVRBVHpIMDk2LVZEWE5uZmVmOXJzZzFKekNQN2IzZWpOSUlYRkthOXl6ZW1ZWDVRN1JQXzl0Z1YtamhrR0xtUjlwcUxxRWN1b1V6WEQwb0pLa09UMzdoN3BxUlNZSWw3blFoZl8yS0xpVXJRcEZkNFlJOVIyLUZ0QmUyWGktNlpaTDJtQWhUNm9RZHJPQkNOV2IxcXFibDVQd18zWEdlWl9Ec2h2WDhrOVNOMTJMckZibDQ0djlQWERMcnNfWEJZaTBoSTEyWTIyeEVQUTA?oc=5",
         "titre": "Les fonds spéculatifs enregistrent leur pire semaine depuis avril 2025, ce qui déclenche un mouvement de repli - Boursorama"
     },
@@ -1198,5 +1182,21 @@
     {
         "lien": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPWmZlM1JVM1lBUkFybTBLbTVlVDFZWXBlQzlLZlpSMlA0MGZfT2dTRV9ZVVp4Qkc4TVhZdGtYcWh3VHlaN1FBalV6VXM2YUxpNldxUHE2TmVsN29jSUN0TENzb195QkxlcGJPX2I4TllEbXhfa0NsSWV1cmVIOHYtMDhJaFk3dFkyTVFNcHVCYUtzX0FGYVB1MWZqd3lyOEZ4bUtXWTZ0c0RkRG5YZjFHQVcySUFjQQ?oc=5",
         "titre": "Ventes Black Friday 2026 : données Adobe et distribution - Admirals"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE9laWtjRDZCYlFGOUtiS2JhNmJIUEkyQlZudDBub000U1lwbS1fM0hoUXdkaThCRmFfZ003Z1JEN0tTYWZsWkNPYTQxMWVfcFZWV0dMeHlBSDNPbzMyYWdF?oc=5",
+        "titre": "IA et PEA : les meilleures actions et ETF éligibles pour investir en 2026 - Cryptoast"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxORUljY1lWLUkzZU43alZSaVhZdFdtOXpYOUNQeHVCdWVnbFpZYUgxS1ExakRtTExmOWFRUGQ1QnoxUERtOW8xWDVXU0I3WWVwZVhfNkpNb2F1RkpvRThZRGZWTWpGT2JZQ0YyOWxDU1hQQTFKcExqXzItWEU0WG9nWjRRckI2YUFQME1SV0ZQSmhDeFVFQ1NRVXN2Sk5hUDd6VkxXTkhmcXhIdkl3MTVhbmlpUjd5cHBUbllReUQwbUhWaEZNMnNhZzNkWVIzTm0xQllsQ0lBamJ1bUxiUnBFMW5Law?oc=5",
+        "titre": "Bureau Veritas apparaît comme une cible idéale pour un fonds d'investissement - Investir Les Echos"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMioAFBVV95cUxPQTNfUXVWMUtHczdvZGU2b2NKSTBlQl9MWGdab0pValJtZ01CeVVXZ1gxNEluX0JtZ2M3Ym0ycVZnX3Z0VHFOeFM4MDFtYnRsM25xN19xS2libjhLanNaOU1EYy1IbFdVaEpMb0RPMmNkR3dwM2RhUjRGWDlHeURPU252NzJ3bXF4Zm1XdTVmbWRjcUlqdVJrV3VjWFJfdW9D?oc=5",
+        "titre": "L’empreinte de l’écosystème du groupe MB dans les 30 ans d’histoire des valeurs mobilières vietnamiennes. - Vietnam.vn"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiygFBVV95cUxNWXRhTUQyQUlBclp3MHdxdHNUT0hINy1TcGxyeFdESFpsd081WWE2c2p5aGZuLXVxZEZ1VEhaX3pfeXFQRWFNYU4xVjl3SHF3Y2ZucjZCM2Q2SmJoOVd4b1p4RVQwbW1xMUNXUjRmQVZoUnl4ZGd1YmRuYkJWbXVrRjljTVlsNGVsTzM2VkY2UnZEYy1CaXJoX2RpZUVJeEp1NGRrNVdoa3hjX1QxYWRnQTR4eEhWLTRyYWsxakRCR3gxSk9GTDVvbkd3?oc=5",
+        "titre": "Kafi Securities (KAI) propose officiellement 125 millions d'actions au public, ce qui devrait permettre de lever 1 875 milliards de VND. - Vietnam.vn"
     }
 ]
