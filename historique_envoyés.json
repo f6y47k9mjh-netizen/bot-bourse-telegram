@@ -1,29 +1,5 @@
 [
     {
-        "lien": "https://news.google.com/rss/articles/CBMie0FVX3lxTE85MjBYeEx4cjl3bjB1WmwyZUV3c2t3M25pNWFxOE9abXJMOFQ0QmZDUDE2TmFPX28xbUVvaVV1dkZxLUdpOERNVEI2R05qLXFaN2FpWExkZjVWVmd1cVktTW1PdUVVV3M4eUpMOTRiaW9tbXRpNV9tYVlrTQ?oc=5",
-        "titre": "Épargne boursière : De la 1ère action au portefeuille de long terme - Finances News Hebdo"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMizwJBVV95cUxPZUlTLWFRUXZZaU1aZjJiTF9ZX096bWczcWt1OG96OURZeXZaLXFmN0JHZXpGNWJNMlJxYllzUlhvZXF5NzhHRmJuczZ1SEJQQ0pyc0huanl1dzF2VEctRHBQdVM3emdFQmhHZndBaXRHcWRJTmR1YnRQZll0MGI2TzY4LTJGXzZtbG14VEtrZWtOT1p4YmdOMUhwV1BLQlFQeWs2N0dRaUtXbFhKNWlTVTBKcjJnSUZ0aWdXaGhVLXp5Sl9ZalRQMGtCYm9pZUxwMVBqclRaZnJGVGdpVE9LTXZoZW00ZUNBS0R2VU9WcmhCblRfQWlPQzRvWFg2cG9mRWZOTlBXN0ZvSUJpZlJSaE9RTjU1OHpPRGdMZG9XN3pmRUZGd2RLeC1QblFjVnBrODlmai1oOTdPWUdUQmIweTROazhEQnVMWXpXR1Bvaw?oc=5",
-        "titre": "Distributions annuelles estimées des gains en capital - GlobeNewswire"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQa1ZYQ0dfTU9qbkdsa2NiaHFnWDd0azFlblBoVFNiTWNuRE9QN0ZoZ1czMDl1WmFhazNkZlFheVVrM25ZQnVla3ZpREpORHFLWE84dmkwNzZkb3VLc0Qyb19lV3FPcVVDeVJ6d1M5SEdHTFgyOWdWYlNmc0xWdW14NkN6MEg0cFczOWR0ODE2T2xtMmNBNHVXckMwelVSVFBRNGtCVFBB?oc=5",
-        "titre": "Ancienne actionnaire importante de PNJ, cette société étrangère de gestion de fonds s'apprête à fermer ses portes après 33 ans d'activité. - Vietnam.vn"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMirgFBVV95cUxOLTFpemZaWmIzYnJaTkpLRUxDVm5hcmdwUVhzUjhOOGhUT3M1b2RwSUExT0lIb3BTWFdIbkNPUHMyQ0RwSklYT0FmNkVZMm1HazhxbS1aTWRWWTEyRnJ1Ql8wNUROOXVnb3dDenNPaS10SVdITGNxMHNHbDB1VE95MGNyMmdFa2tCa1dpTmduS2lsYTN3X0pXcjVfMjhlY09tNldwTjItWTE5VHZCSXc?oc=5",
-        "titre": "Capital-investissement : Un chiffre d’affaires de près de 46 milliards dh en 2025 - Aujourd'hui le Maroc"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiggFBVV95cUxQLXhfaHFSWUgyWGJMT1F5MjVqRHBBRnNTNE5qZmt3bDh4bmxCRDlMa2pwSndESlVqTjN6VjlKa1ROVUp4TXpvUUNzREpadTdnQ2NXNTFCZ0pzT3JnamRwQ3RodXloYmdkZzRwRlJHc2V5b3BIWDRtVXlXa2dNdXRYTDVn?oc=5",
-        "titre": "Résultats de Nvidia : 115,8 Md$ de chiffre d’affaires - CryptoTicker.io"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPYVRBY0JLR3pDalNZeTQ4WVdPVTdaSzFCVVJJbVpKRnkxY3p0TFZaSWEwQlM2U3U1d0NKaUpHSjI1QmZUeVdHUzJrSjloVWJrMEFHbWRZckcxamFTVHlxU3hSRkZPYlNMQjQwaER5dWJKb2xWb0ZySkRRNjVybmdoMnVMbmQzNThtTVNfX1FWQmwwZWxTVHkw?oc=5",
-        "titre": "Nvidia : le retour ubuesque de Jensen Huang à la tête du géant de l’intelligence artificielle - FranceTransactions.com"
-    },
-    {
         "lien": "https://news.google.com/rss/articles/CBMingJBVV95cUxQd2pYcHA2SEV5NDhCeTZ3amhCUEtPMEo4YkFPQ0FucWtfTEYzQmZsMDVfdkVxc2xHQ3pMZFZXdXNfZF81YlM4QlF5UlJqWGtBdkxBSE5FMThrZ3A2NlltNjJvajNpOWphQ3pQS2Q5OGItU2UzRVhYZ21uZWlRMTR6TWJHdVRMUnJvaDQ2VkF3SWVLT2RrVjl1dEcya0ZGbmdLQnFTdUpYS1ZBdFZibk9ud21sdnNsV19vOElmSWp6cXNWeTAyUmdQcE5MTWI2cFZnRUJkTDRJa2pwRjhVOWwtVmUxeURHaEFSa2UzenFmbGE4VWdGU3RGWU1KUzF4RWlKYUtLVUpZXzVWRk8wVHBZc3h4ZGxfZUtESmhMYUpB0gGeAkFVX3lxTFB3alhwcDZIRXk0OEJ5NndqaEJQS08wSjhiQU9DQW5xa19MRjNCZmwwNV92RXFzbEdDekxkVld1c19kXzViUzhCUXlSUmpYa0F2TEFITkUxOGtncDY2WW02Mm9qM2k5amFDelBLZDk4Yi1TZTNFWFhnbW5laVExNHpNYkd1VExScm9oNDZWQXdJZUtPZGtWOXV0RzJrRkZuZ0tCcVN1SlhLVkF0VmJuT253bWx2c2xXX284SWZJanpxc1Z5MDJSZ1BwTkxNYjZwVmdFQmRMNElranBGOFU5bC1WZTF5REdoQVJrZTN6cWZsYThVZ0ZTdEZZTUpTMXhFaUphS0tVSllfNVZGTzBUcFlzeHhkbF9lS0RKaExhSkE?oc=5",
         "titre": "ROI-L'éclatement de la bulle de l'IA pourrait remettre les baisses de taux de la Fed à l'ordre du jour : McGee - Boursorama"
     },
@@ -1198,5 +1174,29 @@
     {
         "lien": "https://news.google.com/rss/articles/CBMia0FVX3lxTFB6c0F3WVV1eThLd0xGdlZDalJGQUFtVy0tdHo0dVVZN3FVazF6bUZyWVhXN1pXVkdROEtQa2RmblpQdUs2ZzR5X2FGTF9leXdmOHlpQ1BiYUlJTG56bVJDZWpPSnF6cXBUeFBB?oc=5",
         "titre": "Informations d’achat 028050.KQ | Informations d’investissement pour les capital-actions Samsung E&A - Yahoo Finance France"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE9yanJMV2Jpb0lJRGx4YjcwMl9Rb3k3clRudE1uNVpwNF9IX3FEcDFnbzJlTU9QWDYyZlRYaTNYY2JBQVpULUQ0Q2VsWEFQV05qYzlVTXVn?oc=5",
+        "titre": "Cours de l'action Universal Display (OLED), graphique et analyse - www.debelegger.nl"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE1reXhyeDdNd3Z5QzYwdFNhQ0Npem9FaUlYdUpkaXY1b1RkTllFSU55YWNRb05uOU1pY0tVbVJ4ZU9uM1RKSDk1UHlJZXNYT0FkSzFYUg?oc=5",
+        "titre": "Cours de l'action X Financial (XYF), graphique et analyse - www.debelegger.nl"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE80ZTRiTTMybHMwRXlKTzRLTHktRFJnUVJlZTBlT1JDb0JsemxiZHNWS0ZXbFBhSXJKWDlhRkJRZ0pnRk5GbWk5bHdaemEtLXl2TDUwcg?oc=5",
+        "titre": "Cours de l'action Permianville Royalty Trust (PVL), graphique et analyse - www.debelegger.nl"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE9IbWw3a3B1REhjQlVRT003QkRNbW9QS2hmaUJtdGRmU0dmUTdpdWVNSEdRS3kyMkMyNEV0N1Z2bVlDWXVzOG9xVUZnSG5KZmFVVUJjbQ?oc=5",
+        "titre": "Cours de l'action Signet Jewelers (SIG), graphique et analyse - www.debelegger.nl"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE5qVDE1S3BfQnJSbktYNnpIM0Z2YWRQZ0VOcjhVUkg1RDVGLWZqUzBtLVpTNUF0cG8yS3EyaUpPNGxldHFibDZHbXBJSzdtNHpVU0E4Sw?oc=5",
+        "titre": "Cours de l'action MSC Industrial Direct (MSM), graphique et analyse - www.debelegger.nl"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE1GZmFKVkJUb1VXaVV4amhtOXctTG5LXzRwU2wtV0J0VGRabi1CeEZMRjJQX2RWeUI2anltamZncFNoVWl5QTN2U2N6RUVNNEU4WmhmMERDNA?oc=5",
+        "titre": "Cours de l'action SBOEF et analyse - www.debelegger.nl"
     }
 ]
