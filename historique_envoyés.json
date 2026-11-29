@@ -1,13 +1,5 @@
 [
     {
-        "lien": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxOR3EyQWdLTnRnUE1ubFBid0hCelVaMHZXV2RaN3ZNS0lLTUNjdi1ZTHN4QTI5c0d2Vk5KRXhmdm1zaGw2Z1R3czloY3NIXzVWd0diaHdoeUhhOU0xemF5VEp1V0p3TldfWjBHRFFXRHBBRE9BOV9oeUlaaG9jZ25LcnVEczgwSVhLNVhCNEVnQTIxNW5vRVhid0ZOTE5rY2FjTkhDanhfdnpYLXl0Ynk1cTl4QnJkdU5ueU5QcjNyWThIU1hkV0UwM2t6N0h1R3VFS3J3?oc=5",
-        "titre": "INDIE Live Expo : plus de 100 jeux indépendants présentés le 1er décembre avec Shuhei Yoshida et Yoko Taro - DL GAMING"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMirwJBVV95cUxQaWlnQzJnQWhqdmdlUUNkT2xCSTVmTF9QMi0zc3lORXZVVnNmTGJKZF93QVpURF9WTUZ0M1luMXZNYm1ndFNnWEFiLXNEa3RtMmNRWmRmZXFuTGdlWHRsNHlqOXlvemk0ZzBoTzJvc3JvQjIxSGFNM2tmSmZ0cHZiNGN0WHlJc0JqSy16RXRQd1MzREdpS19wWndiT0h0X1VXbDNMRDQxVDhjVk1CYWdXbUktdFJVdkJkMWVLTTJTNXppb01od0hmUEZvTUY2aWxIM3N1UmN5a1VJeDY1cHdSMEJKVzNtaTFNY0RqaUlEZDhSQ2M0cHNSTW1pX3psQ01YdEVTMWVkVWUtSzZrZnhGeTFwWWZuQWE1N2JKbDl1ZldwblhvX1V4WUJxYnFiSGPSAa8CQVVfeXFMUGlpZ0MyZ0FoanZnZVFDZE9sQkk1ZkxfUDItM3N5TkV2VVZzZkxiSmRfd0FaVERfVk1GdDNZbjF2TWJtZ3RTZ1hBYi1zRGt0bTJjUVpkZmVxbkxnZVh0bDR5ajl5b3ppNGcwaE8yb3Nyb0IyMUhhTTNrZkpmdHB2YjRjdFh5SXNCakstekV0UHdTM0RHaUtfcFp3Yk9IdF9VV2wzTEQ0MVQ4Y1ZNQmFnV21JLXRSVXZCZDFlS00yUzV6aW9NaHdIZlBGb01GNmlsSDNzdVJjeWtVSXg2NXB3UjBCSlczbWkxTWNEamlJRGQ4UkNjNHBzUk1taV96bENNWHRFUzFlZFVlLUs2a2Z4RnkxcFlmbkFhNTdiSmw5dWZXcG5Yb19VeFlCcWJxYkhj?oc=5",
-        "titre": "HPE rebondit dans le sillage du marché dans son ensemble, la demande de serveurs dédiés à l'IA étant au centre - Boursorama"
-    },
-    {
         "lien": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxQTkY3UEEzQ0I1T0N4czZ1NXEzelZNSkdOVVNLRHcyekdkLV9XX1JQWnVFaHNxaERUNFZXTWRZRzJJaWJFN1FpX05uR09rNnFpdm5jWVZMMTNCa1M2LXlXTVl5enN5TXpRV0pvY1FPby1kWEstckJyZE0yRExsSVJ2eVFLMUg0ZlZ3aDZMTGVYRmprOWpKTllmLWNad0oydlRoNVY2WWNjZ3psQUcwWm9HRmFqVXNtS1g5VE9naklIY29hZw?oc=5",
         "titre": "Wall Street : le Nasdaq bondit de 6,9 %, Nvidia s'envole de 34 % - Le Revenu"
     },
@@ -1198,5 +1190,13 @@
     {
         "lien": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE81dFRQMXV6RUpQQmtqcGVSTFhJa2dsVVlfdElHcXlkOXZraS12QlFTYmY5NkVqYVBuTFRtLW0wbU1jbUdOOF9TY1FFSm0xTjJp?oc=5",
         "titre": "VALLOUREC Cours Action VK, Cotation Bourse Euronext Paris - Boursorama"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiUkFVX3lxTFBmUVY0S0FENXN2M1hjRW9UT3VENmYxZkp1a01xRk45NHBkbTBiUnlHa3FIaUhHR01rYThBNzQ3YnZUeTh1d1lHVE5MclBIZ3FTSWc?oc=5",
+        "titre": "CREDIT AGRICOLE SA Cours Action ACA, Cotation Bourse Euronext Paris - Boursorama"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMihgFBVV95cUxQMVJobHV0QXJLTkpwMHF6NkZsRDQ4Tm9DYzdxOGJIcVhxa0ludExCS3RFX2Ztd0dzaWdadFdXTnBWQzl2M09ELXBycVpWdjdMdDZQSGd5SWg0UVpwbWZJNVpNSm9UaFBXR20yOVYwSk11SFgtaDMyY2M5QWI3Yl9CbWlLbnlOZw?oc=5",
+        "titre": "Les Américains investissent plus que jamais en bourse. - Vietnam.vn"
     }
 ]
