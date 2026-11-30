@@ -1,37 +1,5 @@
 [
     {
-        "lien": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE5LQkRLTHlYeFFnYkhmSzNVZ01kYV9LZk1FUDFmb0tYQXM3dTB1elFBOFNkR0IySHdiZ21jX18zQWVwWjdFNDY5Rjl2cWVnUFJCR3RWQg?oc=5",
-        "titre": "Cours de l'action Telephone and Data Systems (TDS), graphique et analyse - www.debelegger.nl"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFBnNDVSemhOOXFTaWF2dWNvQkIzdVhRR2FhYUlZbFlxeWVBWFl2RUZic0xpWXNpY0lPU0Flc1pXZ04tWVQwVmVvVmJtS3NDN20xZGpQc2NR?oc=5",
-        "titre": "Cours de l'action EquipmentShare.com (EQPT), graphique et analyse - www.debelegger.nl"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE5fYVh4c04wNjhTQjRTdXVPMXU0WDNpVGh2dmtfb0ROZElzeE5zWFlkVGc4em9VOFlLYmtoOE1md1hyZnpULVdEbk1TX0VBWDl3eFRvbnhn?oc=5",
-        "titre": "Cours de l'action Medline (MDLN), graphique et analyse - www.debelegger.nl"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE1nQ0xkRThxdlNkU0VhMnNMSVlSMUt0TExzcGVqRDRka2N0akRybk9GV1lNMHZvWHphMXpxbkZzaGJlTEJiU1c4VkZiSzMzTVdUeFNEOHBB?oc=5",
-        "titre": "Cours de l'action Fortune Brands Innovations (FBIN), graphique et analyse - www.debelegger.nl"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiigFBVV95cUxQS19vVUtBMTdtc2lUbE91ZFBiT2JtMDgxandVeHhGYUhCSGVyVml6WUpvaUNPV3ZQTnVNaldvWFlEVHZkel9HVXBNdnItZzBwLUhEZDRySXRjbzIwWGJrWXBjYktxTlQxWTJ4UEpNbnNjSzZFUkJhM2hMMjNINmQwZktSVzhDTS1DaFE?oc=5",
-        "titre": "Si la bulle de l'IA éclate, la Fed devra-t-elle revoir sa politique ? - Vietnam.vn"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiUEFVX3lxTFBpRFpKYkphLVVKSlV6Z1NNTUNMdXlwV0lwQ2NOUm93YXNaOTVRcWtmSDN5ZmE3cmVGcDdPeE54aG9KQUs1NFplU19ZZ2Qyc0VZ?oc=5",
-        "titre": "THALES Cours Action HO, Cotation Bourse Euronext Paris - Boursorama"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxNVTJYeks1WW1SbXlPSFlZY2JiNGttXzNvMldUX3RiakJVdHRmQWVWejVsVHUySlo1dkZlbGxmMDJBNWluSFlpMldHd0pqS1dMSVZleTZ3RUNENGoxTE9raEozTmszSnE1U2JfNEVKZ3Y4cTBOVzVocWR0TEdGQmRKOTJQVWZ5VlZsdWpFTVp1bW5fOFRGVVZCcDFjd3lzWkRsSzdZRkVFMGdka0ZJeU5CTm5PUUg5UWxmUEZzSGNyTGozMzRsTTE5TXFRemlNZDNVWi1HUjRMYklYMEc4dUxBaHVtano?oc=5",
-        "titre": "BDL Capital Management - Flash Info novembre 2026. Pourquoi notre ex... - PATRIMOINE24"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxPX0xWaEk1c0VsTVViS014eFlFaVYyOUJEcGNRTTZBWE5TMjhjVkNzRGhsa2ZCc2UxemNtb2hXUlNYNnBRWVNPd21vNERYRmZ4MXNFQktjY2duMWkxRzZ0bzBIbThkbGlXWmdSUXVDN2l2SjFKZS1IOFBuVEh0VnBQWm1lZlVnRkNzWE9BaVJXYy1NRmFYRi1ndk02c3Q0STV5ZlZYdE11d0ZUX1o0T3ItbFNCMVhoZlpPdXpyZW9xcVh4ZFNVa2drUTRrSzNrNE1pVkhYZmtWVVVmOV9iWVBTMV9YcXZ0a1pYbXpr?oc=5",
-        "titre": "SIH Partners s'allège au capital d'Hugo Boss après la prise de contrôle par Frasers - Option Finance"
-    },
-    {
         "lien": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPNzZIZjViV2dwbE52d013cjJ5M3pDTVRvZ1VxSkJlbFduU1I0N0cwSHBVQzBwdU9ITXpNY0I3eWxUb0JBNUdwYnBHMkZrQW9IWHZjQzRldHdQMElzOHFsZDc4OUpUTlNjVzJLdGQ3SFZlbDZDZE5iQndBTVdSaW1YRDJMR3dpNk9EZ3hNYXFzTTJNTTREZTI3aA?oc=5",
         "titre": "Suite au « revers » des investissements étrangers, comment la structure de propriété d'ACB a-t-elle évolué ? - Vietnam.vn"
     },
@@ -1198,5 +1166,37 @@
     {
         "lien": "https://news.google.com/rss/articles/CBMivgFBVV95cUxPTVUxZm02a2hJRi1TczYwc0hjLWtjbGV3ZzQ3bzAtTUdXZDlOM0c1bElGRllOYXVCWTd0MUhjNW9EWm1naUtJdmJlbHFqbUVVSzZqQ2FzeEJJaVRGNHBESXZ6TW83bjRSZTlYeEw5MkludTlzZWwyTGhtZmoxWjhFdEtvUkdldk13R3c2MUNrdVFoc1ZTeGNLY3dXOW9kOEtUYkkyalFEOUlHZHpLb3BxaUhaNEp4UmJGemNsUktn?oc=5",
         "titre": "HAGL Invest (HGI) vise à lever 127 milliards de VND par le biais d'une offre d'actions, utilisant la totalité du montant pour rembourser des prêts. - Vietnam.vn"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE9BdWt5NWRWMGZMREtyNlI3Z3lkcERqaElmUHd0T19XX3hpb29EZnZCT3RWd0t2akVvNFgydWZxOUIxMzJPbUpCYXVSeW5MVHl4bHp6M0tHcUdPczNwZkItZlRnQXJSeFZk?oc=5",
+        "titre": "Carbios Wankai : la fin du partenariat chinois ravive le débat sur la gouvernance - business-times.fr"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxNd2NTVmNrV19HZl9rWWJ6Z2doeWRuSUU3WF9uemEtdjdNMDZoUjl5U05oTzR2R2dHSmZpcHBHS25KVUdsWm9YWmZVSDBycEJRWEgzWDFNbFVZbC14SkUzSWNNN1ptNzRSSjlIYndjR09Sc0gxRUZPcEZqUk1BMkFSZGJtRWFlWTExTDNHNlJINnlvVjF2eEItV0FDbDl1eVhqMUM2TWtUOGdTRTZGQV9wWkFFRmd3OEhZT3U3QkNjWWxOa2pWRThZUTRnbVljWF8t?oc=5",
+        "titre": "OCP. 83,5 MMDH de chiffre d'affaires à fin septembre 2026 et de meilleures perspectives pour 2027 - Medias24"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxNOEhoUTAzXzJqSmtac0RVYjgxdjA4d0QyeEQ1UlBsR21WMEJMODdGYlAyb2V0dEJYX2J2ZlFGQURqNS1reWd4eWVfb3lJUUlJb3pyZVZBTkI3U0oyX2RGcUptVWs5OTBSVUltdXdTdnFla0FVZWdrRnE3Q0phZk1pWnlhY3oyOC1ZSmRNOVBYYmJsTGZnTDNJWmZxNkVobkJ6cjI1aGlFRWtZeXNhcUd3VldCTFEwRENrLXAwOEVFZzY4ZWxrUTNEUGxPVlJBWkRZMHBR?oc=5",
+        "titre": "Black Friday record : +11% de ventes en ligne, 6 actions de distribution à surveiller - Investing.com France"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQa0hzelhWcGlxbzZjaHZ0MnRQZnB2VS1nanRQTHVmMjlEVFktNGxVbFgtUE14dng0c3VCTmh0WTM2WFFGTVN3VnJiOXVoR2tCYnZQZmRTcFFrbzc1TW1mdEk5dHFVc1NTQ3JWeHhYUkMwaG1rSFdGRmgxajRDUkNDQmVodXQtZHc3MFZEZWRfVGg3OGFOUEdNaU5hc1VHQWZYVEVPWFg3S3o?oc=5",
+        "titre": "Actions mondiales rebondissent grâce à l'IA - Daily Beirut"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiowJBVV95cUxNYjdfb0xKb09RYjBtdExSaGItVWN2X3lSOF9xVFRJSHc2MktkSVExWFNZckJ1TVZrWnM4SlFkWVJTU1JxQkZTWW93dWhCbC1nVFpRaTRiV0VxWnZfeDJSaGFsU0IzMHhoLWlhZDZaOUZ5VzhzUGI1QnRLVHBqd2hvdUVGQ24zaWNNUUlBcWZZU1BlZ1BvMUFuM0oxbW10WUY2SlZIOGhIa3FoWW1IQ0lyS3JTbXhRSW0zQkltWng4b25NaTZHX0pDX1d1WGw3X2ZtQVZRTjQwTTM1YmVhVUsxU3dNMmpwMTJyNzBJRFR4ZFhJajJKVnhSaXZlcDB0ZWhUenVwaVRmdWNZdjNDTTJ4dlBINjNQdDRuVTl6NWE5UnhoUm_SAaMCQVVfeXFMTWI3X29MSm9PUWIwbXRMUmhiLVVjdl95UjhfcVRUSUh3NjJLZElRMVhTWXJCdU1Wa1pzOEpRZFlSU1NScUJGU1lvd3VoQmwtZ1RaUWk0YldFcVp2X3gyUmhhbFNCMzB4aC1pYWQ2WjlGeVc4c1BiNUJ0S1Rwandob3VFRkNuM2ljTVFJQXFmWVNQZWdQbzFBbjNKMW1tdFlGNkpWSDhoSGtxaFltSENJcktyU214UUltM0JJbVp4OG9uTWk2R19KQ19XdVhsN19mbUFWUU40ME0zNWJlYVVLMVN3TTJqcDEycjcwSURUeGRYSWoySlZ4Uml2ZXAwdGVoVHp1cGlUZnVjWXYzQ00yeHZQSDYzUHQ0blU5ejVhOVJ4aFJv?oc=5",
+        "titre": "Les introductions en bourse géantes dans le domaine de l'IA sapent un pilier essentiel du marché boursier amér - Boursorama"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxPdUhYX2VKY3JESENfSVhCSlU1UVpKS2NlZGZzUzRGa0hCSS02Vk51dGM1QzlfdWZBODdObk15dHJPTFFVQjZHbS1SZERXRFFVTzd1UVIwN3JnQnJJNG10d0hybkswbmVfd1hKN2pOSTdHRG5Cd2RBVy03NDR6SWRsdVVLekZHenltWE82ZUpNTk8wSmZoNFNqX2hfa3oya3dtV1lNc1ktbk8wU2FKUlYyay1mU0ZjUzBkY0FtUDFSbHlWelBUVm40alZxZndWV0JvMUtaUTR4bmQxX1Axdm1R?oc=5",
+        "titre": "Clariant rachète Ashland pour 4,7 milliards de dollars et accueille CD&R à son capital - Zonebourse Suisse"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMi7AFBVV95cUxOckhyb3BLZGdtM25adVVRcG9FajNaNEdMblBXVll3VDRjV3A5dF82ODNQWWFHWW03aDF0Ny1QVl9ueU01Tnl5cExNWklacnlFT0xqYTJONVFWdFZMTHRSSUJ1aFJaUldHUEItcXloYVQ0NHJqbjduSGs4UlNIU0VfaFBGYXpmLTdtQ0FlTTZTODVQbWJnMzhmd1IzV0N1dHVCX1JaZzN1aXluQkoydWZ4Q2c0U0NMWVRaYkR1LVlzd0MxMFo0dmZaREpKTWQtWVRjN0VocEZjQi1Pa0loV1B4aGUyVG9xSjd1UlRKeQ?oc=5",
+        "titre": "AFYREN annonce une augmentation de capital de 12,5 M€ souscrite par Kemin Industries, Inc. et Bpifrance Large Venture - Zonebourse Suisse"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxOSGQ2NkY1X0R4QmxBUnpCckxlYi1yblJYM3dHMUJFRlN4NEx0YjBOSXQxbjl1TDJ0Wkw4b3hVYWJubHdJYTFnWXZuWVdQNHBZZXlTa2hCSXdOUmdlRTJ2Wkw1S1ctWGg2dFZsaEtVVWUzVW5raWo0bmktTXh0dGZrbzlSSXFQVkhsVDFKX015eXo0U3RiSVRIaVZFM3JVdENEUlF5RXVLMmRRdDJwUnhMTjFmYlE3bHluNGdBcGtzZTRDeEFwcmczRjQxS0hOMUZfOE9xNWxrQ2ZFN1I3dVBF?oc=5",
+        "titre": "Prévisions concernant le cours du BNB alors que Chain et la Woori - The Market Periodical"
     }
 ]
