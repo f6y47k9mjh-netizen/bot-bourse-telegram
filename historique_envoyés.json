@@ -1,17 +1,5 @@
 [
     {
-        "lien": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE9uVW5qT0tadXFWX2ZPZlJqaG5sd21lSEx0TTB4Q1ZndVRfREZhblJwQWp6Mjg3ektvNGVQMmU3T0g0NEdQbE5QT3hrSk5JbDRNLXc?oc=5",
-        "titre": "ARGAN Cours Action ARG, Cotation Bourse Euronext Paris - Boursorama"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE55LWtyYndobGM3UzhNdE4wYWVBYzdRY2dwUFhHeGNyd3FUWUNCbGRqUHhLb3lpQXZRVGFVeWVCdTRGMnVnWDVidFM3YVpSSHZVaFdmSQ?oc=5",
-        "titre": "Cours de l'action Flowers Foods (FLO), graphique et analyse - www.debelegger.nl"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiV0FVX3lxTFBxVlF1c0dteVdBb1FCRE9oQlBMNzQ2MHJ4aGNDbmhGMVJQUGRwQ0NTd21VdVBoWElTQVlTVnlkRTg5UndiVXRBamdiQXdYLXJ4SGdrOTJTOA?oc=5",
-        "titre": "Cours de l'action SGL Carbon (SGLFF), graphique et analyse - www.debelegger.nl"
-    },
-    {
         "lien": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE5iaFNrb2tPUncyWkRWaV9ZSkc0NmRfY3RQSUV0UUM5MFg2NEh2T25hU1JFaFlDUmZVNWJSamM4SFFRcnB2VlNXSElMeFZHSHZXRTdkMmx2MA?oc=5",
         "titre": "Cours de l'action Rémy Cointreau (REMYF), graphique et analyse - www.debelegger.nl"
     },
@@ -1198,5 +1186,17 @@
     {
         "lien": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxPRGFKOVZDcXU1dXduZVBNZ2NMclM5SXZSNWl5TnhnZENEWnNmTGlGblFqWjhXb3lUNjNCa3B6a0UwMnVTUFdOYkVvZEdoUTVLYjEwTkxWeXlFR3F4dWJaSzB2VUNmQXdkRzRiT3NveXdVLVhON1pDdHhmNFppOW55TUEtcC1YcmRIYVVESGp0YlZpM3pub1RYdlAzVDNfZU1zaXY2MW9rZmYwdVgzYTJBS0haOEVlN0FOZjk1Rzg4dlAybUl0MlpBZHA1aXRxRlJfemNNWHhnRlduTmxoa1V3ZdIB5gFBVV95cUxNejM2bnQ3TjllMnJZQmtXR2FwR2hMY01IUGFOM21MelFGcW1nNzVnOGgxVlRtWDdEVlBPQ05DdmtyZW9JSUpjSU5QVlM5OVV2d0hBSWlJcHpGWnZPcjlLYy1idkk5SF9MYTdZYTF6UVhjNlBoT0FUd2pLVUhFZXAwQm1CLXVvM0lidDgyYU1oZlhWVVhORUNwTkpHbmJlYkU1U2x1SVcxdmprZ0t4NG12NllBRlNVSlRuRVB4TVFOOGJJZzg0MlY4cTZrYlNaQ2MtVE1Wel92Q0NqYXNlSTBVWkoxakkydw?oc=5",
         "titre": "ABL Texcell Diagnostics : ABL Luxembourg va acquérir l'intégralité de la participation d'Alumni Capi... - Fortuneo"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMigwJBVV95cUxQQ3pYclNsaVlBQUxsOEhRWDV3djBCaS02T25VQjI0NllKV3NIQklvWGVQUVMzcnp0a1FFa1N3NDFCa0ZCdFdUcXlsTUZldkRJOXJBT1V0LU9yMEZPWVphU1A2TG1sU1RYbURoQXdGbm5MOEZOSUpNSmFvSjlXUUZxWjlXendOTGZ6cXpDbmpranAwOHQ2MHFWRUoyV1pGTjI5R1hzS1Q2RjM1dFJqSWdOcXRwYkJES29tX0RvZ3lOMm9oZGFaU2NjMUtvNTJRMVNZSjVBWHZYdm9fNWo1N2NjNmprN2tWWjBKZlhsWm5Kd2RSM0NYeHZxMHhfbTNPdkYtSEdn?oc=5",
+        "titre": "Les bourses en direct | Wall Street termine dans le vert, le Nasdaq prend plus de 1%, Nvidia et Anthropic en nette hausse - L'Echo"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMingFBVV95cUxNTWRENVlDdndYdHlGNURFRk9FMGVsblJmcjNyWGpNcmkwOGlQWndlai00VHZkTXlaRmpVdG9vb1JGRl9BdkhjZWdCQm42eGhhQmZob3VjbWNwRVdMSER1QXRxQVVOVkEwSl81aEpDelNQZHpFOTVPWUdyRG1yWEIyb2pGcmZ2SHFDNFYyNnFNMG5qNWhSaTZ2cFQ4Y05wZw?oc=5",
+        "titre": "Marvell Technology : le chiffre d’affaires du troisième trimestre progresse de 52 %, les ventes des centres de données bondissent de 75 - Securities.io"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMipwFBVV95cUxNdVhKN1B4STlaWUpQZXlHWjRUWWJMZ1NzRUFaYWJadFZYOHRrTnNubVpJN0VhSkY5cm5sRnpQWEtjOFVadjViRThCdXJwelM4SUVtUDQ4NDg1Um4wbjlMTW1qM1FQTVVEUzB6czVSMlczWnY3amktYXVTSWN6b1l5bGltYlptTVBzcGtuWngySEVQbGJxQ2lhcUlTT0lxUUZSZXNQLXo2RQ?oc=5",
+        "titre": "A $2.1 Billion Fund Bought These 3 Dividend Stocks Last Quarter - TIKR.com"
     }
 ]
