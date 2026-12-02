@@ -116,6 +116,26 @@ def echelle_vers_dict(s: Signal, df) -> dict:
     }
 
 
+ORDRE_TF = ["5m", "15m", "1h", "4h", "1d"]
+
+
+def confirmer_echelles(echelles: dict) -> None:
+    """Filtre de précision : un ordre validé n'est gardé que si les échelles plus longues ne le contredisent
+    pas et qu'au moins l'une d'elles va dans le même sens (sauf pour l'échelle 1 jour, la plus longue)."""
+    for i, tf in enumerate(ORDRE_TF):
+        e = echelles.get(tf)
+        if not e:
+            continue
+        e["valide_seul"] = e["valide"]
+        sens = {"ACHAT": 1, "VENTE": -1}.get(e["decision"], 0)
+        plus_longues = [echelles[t] for t in ORDRE_TF[i + 1:] if t in echelles]
+        avis = [{"ACHAT": 1, "VENTE": -1}.get(x["decision"], 0) for x in plus_longues]
+        e["contredit"] = any(a == -sens for a in avis) if sens else False
+        e["confirme_par"] = [t for t, a in zip([t for t in ORDRE_TF[i + 1:] if t in echelles], avis) if sens and a == sens]
+        if e["valide"] and plus_longues and (e["contredit"] or not e["confirme_par"]):
+            e["valide"] = False
+
+
 def etat(e: dict) -> str:
     """Ce qui déclenche une alerte : seuls les ordres validés comptent."""
     return e["decision"] if e.get("valide") else "NEUTRE"
@@ -212,6 +232,7 @@ def main(argv=None):
                 st = analyser_actif(actif, dtf, ctx, avec_news=False) if len(dtf) > 1000 else None
                 if st:
                     d["echelles"][tf] = echelle_vers_dict(st, dtf)
+            confirmer_echelles(d["echelles"])
             actifs.append(d)
 
     if not actifs:

@@ -62,7 +62,7 @@ def charger(ticker: str, stooq: str = "", annees: int = 12, max_age_h: float = 6
     return df
 
 
-def charger_intraday(ticker: str, intervalle: str = "15m", jours: int = 30, max_age_min: float = 10) -> pd.DataFrame:
+def charger_intraday(ticker: str, intervalle: str = "15m", jours: int = 30, max_age_min: float = 4) -> pd.DataFrame:
     """Bougies intraday (15 min ou 1 h) depuis Yahoo Finance — pas de source de secours gratuite."""
     CACHE.mkdir(parents=True, exist_ok=True)
     fichier = CACHE / f"{ticker.replace('^', '_').replace('=', '_')}_{intervalle}.csv"

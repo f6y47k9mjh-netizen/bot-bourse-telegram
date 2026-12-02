@@ -336,6 +336,7 @@ function carte(a, prioritaire){
       <div class="sous">Prix actuel : ${prix(a.prix)}${a.intraday ? " · " + ilya(a.intraday.heure + "Z") : ""}</div></div></div>
     <div class="corps">
       ${etapes}
+      ${a.confirme_par && a.confirme_par.length ? `<div class="note">✅ Confirmé par l'échelle ${a.confirme_par.map(t => (ECHELLES.find(e => e[0] === t) || [0, t])[1]).join(" et ")} : même direction.</div>` : ""}
       ${f.n ? `<div class="fiab">${points(f.n)}<div><b>Fiabilité : ${f.mot}</b><div class="tiny muted">${f.phrase}</div></div></div>` : ""}
       ${alertesClaires(a).map(x => `<div class="alerte">⚠️ ${esc(x)}</div>`).join("")}
       <details data-graph="${esc(a.ticker)}"><summary>Pourquoi ce conseil ?</summary>
@@ -414,7 +415,8 @@ function rendre(){
   $("#capAff").textContent = euros(capital());
   const prochaine = new Date(new Date(DATA.genere_le).getTime() + (DATA.intervalle_min || 15) * 60000);
   const reste = Math.round((prochaine - Date.now()) / 60000);
-  $("#statut").textContent = `Analyse faite ${ilya(DATA.genere_le)} · prochaine ${reste > 0 ? `dans ~${reste} min` : "d'un instant à l'autre"}`;
+  $("#statut").textContent = `Analyse faite ${ilya(DATA.genere_le)} · ` + (reste > 0 ? `prochaine dans ~${reste} min`
+    : reste > -10 ? "prochaine d'un instant à l'autre" : "⚠️ analyse en retard : les conseils ci-dessous ne sont plus à jour, n'agis pas dessus");
   hero();
 
   const reps = reperages().slice(0, 6);
