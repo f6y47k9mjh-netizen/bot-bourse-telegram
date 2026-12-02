@@ -58,11 +58,15 @@ def signal_vers_dict(s: Signal, df) -> dict:
     }
 
 
-def charger_precedent(url: str | None) -> tuple[dict | None, list]:
-    """Récupère l'état publié lors du dernier passage (sert de mémoire, sans base de données)."""
-    if not url:
+def charger_precedent(source: str | None) -> tuple[dict | None, list]:
+    """Récupère l'état publié lors du dernier passage (dossier local ou URL du site) : c'est la mémoire du site."""
+    if not source:
         return None, []
-    base = url.rstrip("/") + "/"
+    dossier = Path(source)
+    if dossier.is_dir():
+        lire = lambda n: json.loads((dossier / n).read_text(encoding="utf-8")) if (dossier / n).exists() else None
+        return lire("signaux.json"), lire("journal.json") or []
+    base = source.rstrip("/") + "/"
     try:
         prec = requests.get(base + "signaux.json", timeout=20)
         jour = requests.get(base + "journal.json", timeout=20)
@@ -70,6 +74,27 @@ def charger_precedent(url: str | None) -> tuple[dict | None, list]:
     except Exception as e:
         print(f"Pas d'état précédent ({e})")
         return None, []
+
+
+def alerter_github(texte: str, url_site: str | None) -> bool:
+    """Publie l'alerte en commentaire d'un ticket GitHub : GitHub l'envoie par e-mail et sur l'appli mobile."""
+    token, depot = os.environ.get("GITHUB_TOKEN"), os.environ.get("GITHUB_REPOSITORY")
+    if not token or not depot:
+        print("Alertes GitHub non configurées (GITHUB_TOKEN / GITHUB_REPOSITORY).")
+        return False
+    api, h = f"https://api.github.com/repos/{depot}", {"Authorization": f"Bearer {token}",
+                                                       "Accept": "application/vnd.github+json"}
+    titre = "🚨 Alertes de trading"
+    tickets = requests.get(f"{api}/issues", headers=h, params={"state": "open", "per_page": 100}, timeout=20).json()
+    numero = next((t["number"] for t in tickets if isinstance(t, dict) and t.get("title") == titre), None)
+    if numero is None:
+        corps = ("Chaque nouveau signal de trading est publié ici en commentaire : GitHub vous l'envoie par e-mail "
+                 "et sur l'application GitHub.\n\n" + (f"🌐 Site : {url_site}" if url_site else ""))
+        numero = requests.post(f"{api}/issues", headers=h, json={"title": titre, "body": corps}, timeout=20).json()["number"]
+    proprietaire = os.environ.get("GITHUB_REPOSITORY_OWNER")
+    texte = (f"@{proprietaire}\n\n" if proprietaire else "") + texte
+    r = requests.post(f"{api}/issues/{numero}/comments", headers=h, json={"body": texte}, timeout=20)
+    return r.ok
 
 
 def detecter_changements(actuels: list[dict], precedent: dict | None) -> list[dict]:
@@ -85,7 +110,7 @@ def detecter_changements(actuels: list[dict], precedent: dict | None) -> list[di
 
 
 def message_alerte(changements: list[dict], signaux: dict[str, Signal], url_site: str | None) -> str:
-    lignes = ["🚨 *ALERTE SIGNAUX*", ""]
+    lignes = ["🚨 *ALERTE SIGNAUX*", ""]  # Markdown compris à la fois par Telegram et GitHub
     for c in changements:
         if c["vers"] == "NEUTRE":
             lignes.append(f"⚪ *{c['nom']}* : fin du signal {c['de']} → *sortir / alléger* (prix {c['prix']:,.2f})\n")
@@ -100,13 +125,15 @@ def message_alerte(changements: list[dict], signaux: dict[str, Signal], url_site
 def main(argv=None):
     p = argparse.ArgumentParser()
     p.add_argument("--sortie", default="site")
-    p.add_argument("--precedent", help="URL du site publié (pour détecter les changements de signal)")
+    p.add_argument("--precedent", help="dossier ou URL de la dernière version publiée (détection des changements)")
+    p.add_argument("--url-site", help="adresse publique du site, citée dans les alertes")
+    p.add_argument("--alertes-github", action="store_true", help="alertes par e-mail via un ticket GitHub")
     p.add_argument("--telegram", action="store_true")
     p.add_argument("--sans-news", action="store_true")
     a = p.parse_args(argv)
 
-    url_site = a.precedent or os.environ.get("URL_SITE")
-    precedent, journal = charger_precedent(url_site)
+    url_site = a.url_site or os.environ.get("URL_SITE")
+    precedent, journal = charger_precedent(a.precedent)
 
     macro = charger_macro()
     ctx = intermarche.contexte(macro)
@@ -136,8 +163,12 @@ def main(argv=None):
     (sortie / ".nojekyll").touch()
     print(f"✅ Site généré dans {sortie}/ — {len(changements)} changement(s) de signal")
 
-    if a.telegram and changements:
-        rapport.envoyer_telegram(message_alerte(changements, signaux, url_site))
+    if changements:
+        message = message_alerte(changements, signaux, url_site)
+        if a.alertes_github:
+            print("Alerte GitHub envoyée" if alerter_github(message.replace("*", "**"), url_site) else "Échec alerte GitHub")
+        if a.telegram:
+            rapport.envoyer_telegram(message)
 
 
 if __name__ == "__main__":

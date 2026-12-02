@@ -97,3 +97,11 @@ def test_site_detection_changements_et_json():
     chg = detecter_changements(actuels, prec)
     assert [(c["ticker"], c["de"], c["vers"]) for c in chg] == [("CL=F", "VENTE", "NEUTRE")]
     assert json.dumps(_propre({"x": float("nan"), "y": [1.0, float("inf")]}), allow_nan=False)
+
+
+def test_site_charge_etat_depuis_dossier(tmp_path):
+    import json
+    from trading.site import charger_precedent
+    (tmp_path / "signaux.json").write_text(json.dumps({"actifs": [{"ticker": "GC=F", "decision": "VENTE"}]}))
+    prec, journal = charger_precedent(str(tmp_path))
+    assert prec["actifs"][0]["decision"] == "VENTE" and journal == []

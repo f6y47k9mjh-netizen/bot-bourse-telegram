@@ -25,19 +25,16 @@ Tous ces réglages se trouvent dans `trading/config.py`.
 
 ## Le site web et les alertes (rien à installer)
 
-Toutes les 2 heures, GitHub calcule les signaux, met à jour le site et envoie une **alerte Telegram dès qu'un
-signal change** (nouvel achat, nouvelle vente, ou « sortir »).
+Toutes les 2 heures, GitHub calcule les signaux et met à jour le site :
+**https://f6y47k9mjh-netizen.github.io/bot-bourse-telegram/**
 
-- **Adresse du site** : https://f6y47k9mjh-netizen.github.io/bot-bourse-telegram/
 - Sur le site : signaux actifs avec entrée, stop et objectifs, montant à engager selon **votre** capital,
   graphique, explication du signal, actualités et journal des alertes avec le résultat depuis chaque alerte.
-- Bouton **🔔 Activer les alertes** : notifications dans le navigateur quand le site est ouvert.
+- **Alertes par e-mail** : à chaque changement de signal, un commentaire est ajouté au ticket
+  « 🚨 Alertes de trading » (onglet Issues), et GitHub vous l'envoie par e-mail et sur l'appli GitHub.
+- Bouton **🔔 Activer les alertes** sur le site : notifications dans le navigateur quand le site est ouvert.
 - Sur téléphone : ouvrir le site, puis « Partager » et « Sur l'écran d'accueil » pour l'avoir comme une appli.
-
-Mise en route, une seule fois :
-1. Le code doit être dans la branche `main`.
-2. GitHub, onglet **Settings**, puis **Pages**, puis **Source** = **GitHub Actions**.
-3. Onglet **Actions**, puis **« Site & alertes de trading »**, puis **Run workflow** pour lancer la première mise à jour.
+- Lancer une mise à jour tout de suite : onglet **Actions**, puis « Site & alertes de trading », puis **Run workflow**.
 
 ## Utilisation sur ordinateur (facultatif)
 

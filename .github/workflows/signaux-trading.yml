@@ -1,29 +1,31 @@
 name: Site & alertes de trading
 
 # Toutes les 2 heures, 7 j/7 (la crypto ne dort jamais) + bouton "Run workflow" dans l'onglet Actions.
-# Prérequis (une seule fois) : Settings > Pages > Source = "GitHub Actions".
+# Le site est publié sur la branche gh-pages (GitHub Pages) ; les alertes arrivent par e-mail
+# via les commentaires du ticket « 🚨 Alertes de trading ».
 on:
   workflow_dispatch:
   schedule:
     - cron: '17 */2 * * *'
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
+  issues: write
 
 concurrency:
-  group: pages
+  group: site-trading
   cancel-in-progress: false
 
 jobs:
-  construire:
+  site:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploiement.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Récupération de la dernière version du site (mémoire des signaux)
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: site
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -31,16 +33,17 @@ jobs:
           cache-dependency-path: requirements-trading.txt
       - run: pip install -r requirements-trading.txt
       - run: python -m pytest -q tests
-      - name: Calcul des signaux, génération du site et alertes Telegram
+      - name: Calcul des signaux, génération du site et alertes
         env:
-          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: >
-          python -m trading.site --sortie site --telegram
-          --precedent "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/"
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
-      - id: deploiement
-        uses: actions/deploy-pages@v4
+          python -m trading.site --sortie site --precedent site --alertes-github
+          --url-site "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/"
+      - name: Publication du site
+        working-directory: site
+        run: |
+          git config user.name "Site trading"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Mise à jour des signaux" || exit 0
+          git push origin HEAD:gh-pages
