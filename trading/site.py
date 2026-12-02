@@ -48,6 +48,7 @@ def signal_vers_dict(s: Signal, df) -> dict:
                   for k, (p, w) in s.votes.items()],
         "oos": _perf(s.perf_ensemble_oos), "buy_hold": _perf(s.perf_buy_hold_oos),
         "actus": [{"titre": a["titre"], "lien": a["lien"], "note": a["note"]} for a in s.news.get("top", [])],
+        "validation": s.validation.to_dict() if s.validation else None,
         "nb_actus": s.news.get("nb", 0), "evenements": s.news.get("evenements", []),
         "graphique": {
             "dates": [f"{d:%Y-%m-%d}" for d in vue.index],
@@ -110,7 +111,11 @@ def detecter_changements(actuels: list[dict], precedent: dict | None) -> list[di
 
 
 def message_alerte(changements: list[dict], signaux: dict[str, Signal], url_site: str | None) -> str:
-    lignes = ["🚨 *ALERTE SIGNAUX*", ""]  # Markdown compris à la fois par Telegram et GitHub
+    valides = [c for c in changements if c["ticker"] in signaux and signaux[c["ticker"]].validation
+               and signaux[c["ticker"]].validation.valide]
+    titre = "✅ *ORDRE VALIDÉ*" if valides else "🚨 *ALERTE SIGNAUX*"
+    lignes = [titre, ""]  # Markdown compris à la fois par Telegram et GitHub
+    changements = valides + [c for c in changements if c not in valides]
     for c in changements:
         if c["vers"] == "NEUTRE":
             lignes.append(f"⚪ *{c['nom']}* : fin du signal {c['de']} → *sortir / alléger* (prix {c['prix']:,.2f})\n")

@@ -49,6 +49,9 @@ input[type=number]{width:120px}
 .levels small{display:block;color:var(--muted);font-size:11px}
 .bar{height:6px;border-radius:3px;background:var(--surface-2);position:relative;margin-top:10px;overflow:hidden}
 .bar i{position:absolute;top:0;bottom:0;left:50%}
+.ok{background:var(--up-bg);color:var(--up);border-radius:8px;padding:6px 10px;font-size:13px;margin-top:8px}
+.card.valide{border:2px solid var(--up)}
+.ordre{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:var(--surface-2);border-radius:8px;padding:10px 12px;margin-top:10px;line-height:1.7}
 .warn{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:6px 10px;font-size:13px;margin-top:8px}
 .tablewrap{overflow-x:auto;background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow)}
 table{border-collapse:collapse;width:100%;font-size:14px}
@@ -89,13 +92,19 @@ footer{margin-top:40px;font-size:12px;color:var(--muted)}
 
   <div class="chips" id="macro"></div>
 
-  <h2>🔥 Signaux actifs</h2>
+  <h2>✅ Ordres validés</h2>
+  <p class="muted small" style="margin-top:-6px">Uniquement les signaux qui ont réussi l'examen statistique : au moins 20 trades testés sur 9 ans
+  sans connaître le futur, au moins 95 % de probabilité que le gain moyen soit positif (10 000 simulations), gains au moins 1,3 fois supérieurs aux pertes.
+  Ce n'est jamais une garantie : le stop reste obligatoire.</p>
+  <div class="cards" id="valides"></div>
+
+  <h2>🔥 Autres signaux actifs</h2>
   <div class="cards" id="actifs"></div>
 
   <h2>Tous les marchés</h2>
   <div class="row" style="margin-bottom:10px"><select id="filtre"></select></div>
   <div class="tablewrap"><table>
-    <thead><tr><th>Actif</th><th>Signal</th><th class="num">Score</th><th>Confiance</th><th class="num">Prix</th><th class="num">Stop</th><th class="num">Objectif 2</th><th class="num">Fiabilité 12 m</th></tr></thead>
+    <thead><tr><th>Actif</th><th>Signal</th><th class="num">Score</th><th>Confiance</th><th class="num">Prix</th><th class="num">Stop</th><th class="num">Objectif 2</th><th class="num">Fiabilité 12 m</th><th>Examen</th></tr></thead>
     <tbody id="tableau"></tbody>
   </table></div>
 
@@ -173,6 +182,8 @@ function barre(s){
   const w = Math.min(Math.abs(s), 1) * 50;
   return `<div class="bar"><i style="background:${couleurScore(s)};${s>=0?`left:50%;width:${w}%`:`left:${50-w}%;width:${w}%`}"></i></div>`;
 }
+const pct0 = x => Math.round(x * 100) + " %";
+const examen = a => !a.validation ? "–" : a.validation.valide ? `<span class="pos">✅ validé</span>` : `<span class="muted">non validé</span>`;
 const fiab = a => `<span class="${a.oos.sharpe >= 0.3 ? "pos" : a.oos.sharpe < 0 ? "neg" : ""}">${pct(a.oos.cagr)}</span>`;
 
 function rendre(){
@@ -185,9 +196,15 @@ function rendre(){
   ].map(([k,v]) => `<div class="chip"><span class="muted small">${k}</span><b>${v}</b></div>`).join("");
 
   const actifs = DATA.actifs.filter(a => a.decision !== "NEUTRE").sort((a,b) => Math.abs(b.score) - Math.abs(a.score));
-  $("#actifs").innerHTML = actifs.length ? actifs.map(a => {
-    const t = taille(a);
-    return `<div class="card" data-t="${esc(a.ticker)}">
+  const valides = actifs.filter(a => a.validation && a.validation.valide), autres = actifs.filter(a => !valides.includes(a));
+  $("#valides").innerHTML = valides.length ? valides.map(carte).join("")
+    : `<div class="empty">Aucun ordre ne passe l'examen en ce moment. C'est normal et fréquent : mieux vaut ne rien faire que forcer un trade.</div>`;
+  $("#actifs").innerHTML = autres.length ? autres.map(carte).join("") : `<div class="empty">Aucun autre signal.</div>`;
+  remplirTableau();
+}
+function carte(a){
+    const t = taille(a), v = a.validation;
+    return `<div class="card ${v && v.valide ? "valide" : ""}" data-t="${esc(a.ticker)}">
       <div class="top"><h3>${esc(a.nom)}</h3><span class="badge ${a.decision}">${a.decision} · ${esc(a.confiance)}</span></div>
       <div class="muted small">${esc(a.categorie)} · score ${a.score.toFixed(2)}</div>${barre(a.score)}
       <div class="levels">
@@ -195,8 +212,11 @@ function rendre(){
         <div><small>Objectif 1</small>${fmt(a.tp1)}</div><div><small>Objectif 2</small>${fmt(a.tp2)}</div>
       </div>
       <div class="small" style="margin-top:8px">💶 Engager ≈ <b>${t ? Math.round(t.montant).toLocaleString("fr-FR") : "–"} €</b> <span class="muted">(risque ${(DATA.risque*100).toFixed(0)} %)</span></div>
-      ${a.alertes.slice(0,1).map(x => `<div class="warn">⚠️ ${esc(x)}</div>`).join("")}
-    </div>`;}).join("") : `<div class="empty">Aucun signal franc pour l'instant : rester à l'écart est aussi une position.</div>`;
+      ${v && v.valide ? `<div class="ok">✅ ${pct0(v.taux_reussite)} de trades gagnants sur ${v.nb_trades} testés · probabilité ${pct0(v.proba_esperance_pos)}</div>`
+        : `<div class="warn">⛔ Non validé : ${esc(v ? v.motifs[0] : "")}</div>`}
+    </div>`;
+}
+function remplirTableau(){
 
   const cats = ["Tous", ...new Set(DATA.actifs.map(a => a.categorie))];
   const choix = $("#filtre").value || "Tous";
@@ -205,7 +225,7 @@ function rendre(){
     .sort((a,b) => Math.abs(b.score) - Math.abs(a.score)).map(a => `<tr data-t="${esc(a.ticker)}">
       <td><b>${esc(a.nom)}</b></td><td><span class="badge ${a.decision}">${a.decision}</span></td>
       <td class="num">${a.score.toFixed(2)}</td><td>${esc(a.confiance)}</td><td class="num">${fmt(a.prix)}</td>
-      <td class="num">${fmt(a.stop)}</td><td class="num">${fmt(a.tp2)}</td><td class="num">${fiab(a)}</td></tr>`).join("");
+      <td class="num">${fmt(a.stop)}</td><td class="num">${fmt(a.tp2)}</td><td class="num">${fiab(a)}</td><td>${examen(a)}</td></tr>`).join("");
 
   const prixActuel = Object.fromEntries(DATA.actifs.map(a => [a.ticker, a.prix]));
   $("#journal").innerHTML = JOURNAL.length ? JOURNAL.slice().reverse().slice(0, 60).map(j => {
@@ -235,6 +255,11 @@ function ouvrir(ticker){
       <p class="small">💶 Pour un capital de ${capital().toLocaleString("fr-FR")} € : engager ≈ <b>${Math.round(t.montant).toLocaleString("fr-FR")} €</b>
       (${fmt(t.unites)} unités), soit une perte max de ${Math.round(capital()*DATA.risque)} € si le stop est touché.<br>
       🏦 <b>Comment :</b> ${esc(a.comment)}</p>` : `<p class="small muted">Pas de position conseillée. Si vous êtes positionné, envisagez d'alléger.</p>`}
+    ${a.decision !== "NEUTRE" ? `<div class="ordre">🧾 <b>ORDRE À PASSER</b><br>
+      Sens : <b>${a.decision === "ACHAT" ? "ACHAT" : "VENTE"}</b> · Type : ordre à cours limité à <b>${fmt(a.prix)}</b><br>
+      Montant : <b>${Math.round(t.montant).toLocaleString("fr-FR")} €</b> · Stop (ordre stop) : <b>${fmt(a.stop)}</b><br>
+      Prendre 50 % du gain à <b>${fmt(a.tp1)}</b>, puis remonter le stop au prix d'entrée · Objectif final : <b>${fmt(a.tp2)}</b></div>` : ""}
+    ${validationHtml(a.validation)}
     ${a.alertes.map(x => `<div class="warn">⚠️ ${esc(x)}</div>`).join("")}
     <div class="chartbox"><canvas id="graph"></canvas></div>
     <div class="grid2">
@@ -258,6 +283,16 @@ function ouvrir(ticker){
   dessiner(a);
 }
 $("#dlg").addEventListener("click", e => { if (e.target.id === "dlg") e.target.close(); });
+
+function validationHtml(v){
+  if (!v) return "";
+  const lignes = `${v.nb_trades} trades testés sur ${v.annees_testees.toFixed(0)} ans (sans connaître le futur) ·
+    ${pct0(v.taux_reussite)} gagnants · gain moyen ${pct(v.gain_moyen)} · perte moyenne ${pct(v.perte_moyenne)} ·
+    espérance ${pct(v.esperance)} par trade · gains/pertes ${v.profit_factor.toFixed(2)} ·
+    probabilité que l'espérance soit positive : ${pct0(v.proba_esperance_pos)} (10 000 simulations)`;
+  return v.valide ? `<div class="ok">✅ <b>Ordre validé.</b> ${lignes}</div>`
+                  : `<div class="warn">⛔ <b>Ordre non validé</b> : ${v.motifs.map(esc).join(" ; ")}.<br>${lignes}</div>`;
+}
 
 function dessiner(a){
   if (chart) chart.destroy();

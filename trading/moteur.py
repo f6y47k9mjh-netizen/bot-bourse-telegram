@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 import numpy as np
 import pandas as pd
 
-from . import actualites, config, intermarche
+from . import actualites, config, intermarche, robustesse
 from . import indicateurs as ind
 from .backtest import Resultat, evaluer, rendements_strategie
 from .strategies import STRATEGIES
@@ -36,6 +36,7 @@ class Signal:
     raisons: list = field(default_factory=list)
     news: dict = field(default_factory=dict)
     alertes: list = field(default_factory=list)
+    validation: "robustesse.Validation | None" = None   # examen statistique de l'ordre (si ACHAT/VENTE)
 
 
 def calculer_positions(df: pd.DataFrame) -> dict[str, pd.Series]:
@@ -129,4 +130,8 @@ def analyser_actif(actif: config.Actif, df: pd.DataFrame, ctx_macro: dict, avec_
         sig.alertes.append(f"Seulement {nb_retenues} stratégie(s) rentable(s) sur cet actif : score technique réduit")
     if perf_oos.sharpe < 0:
         sig.alertes.append("L'ensemble a perdu de l'argent sur la dernière année sur cet actif : signal peu fiable")
+    if decision != "NEUTRE":
+        pos_wf = robustesse.ensemble_walk_forward(df, positions, poids_depuis_backtest,
+                                                  score_ensemble, positions_ensemble)
+        sig.validation = robustesse.valider(df, pos_wf, 1 if decision == "ACHAT" else -1, sig.alertes)
     return sig

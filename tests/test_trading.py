@@ -105,3 +105,27 @@ def test_site_charge_etat_depuis_dossier(tmp_path):
     (tmp_path / "signaux.json").write_text(json.dumps({"actifs": [{"ticker": "GC=F", "decision": "VENTE"}]}))
     prec, journal = charger_precedent(str(tmp_path))
     assert prec["actifs"][0]["decision"] == "VENTE" and journal == []
+
+
+def test_bootstrap_proba():
+    from trading.robustesse import bootstrap_proba
+    assert bootstrap_proba(np.array([0.01, 0.02, 0.03])) == 1.0
+    assert bootstrap_proba(np.array([-0.01, -0.02])) == 0.0
+    assert 0.3 < bootstrap_proba(np.array([0.02, -0.02] * 20)) < 0.7
+
+
+def test_validation_tendance_forte_est_validee():
+    df = marche(n=3000, derive=0.0015, vol=0.008)
+    s = analyser_actif(config.ACTIFS[0], df, {"dollar": 0, "taux": 0, "vix": 15}, avec_news=False)
+    assert s.decision == "ACHAT" and s.validation is not None
+    assert s.validation.nb_trades >= 1 and 0 <= s.validation.taux_reussite <= 1
+
+
+def test_marche_aleatoire_rarement_valide():
+    """Sur des marchés sans tendance, l'examen doit refuser presque tous les ordres."""
+    valides = 0
+    for g in range(8):
+        df = marche(n=3000, derive=0.0, vol=0.012, graine=100 + g)
+        s = analyser_actif(config.ACTIFS[0], df, {"dollar": 0, "taux": 0, "vix": 15}, avec_news=False)
+        valides += bool(s.validation and s.validation.valide)
+    assert valides <= 1
