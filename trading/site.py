@@ -12,7 +12,7 @@ from pathlib import Path
 
 import requests
 
-from . import config, donnees, intermarche, rapport
+from . import config, donnees, intermarche, intraday, rapport
 from . import indicateurs as ind
 from .__main__ import charger_macro
 from .moteur import Signal, analyser_actif
@@ -20,6 +20,7 @@ from .moteur import Signal, analyser_actif
 MODELE = Path(__file__).with_name("modele_site.html")
 STATIQUE = Path(__file__).with_name("site_statique")  # icônes, manifeste et service worker (appli mobile)
 MAX_JOURNAL = 300
+DELAI_RAPPEL_H = 6  # pas deux e-mails « maintenant » pour le même marché en moins de 6 h
 
 
 def _propre(x):
@@ -116,14 +117,21 @@ def _p(x: float) -> str:
     return texte.replace(",", " ").replace(".", ",")  # format français : 1 253,20
 
 
-def message_alerte(changements: list[dict], signaux: dict[str, Signal], url_site: str | None) -> str:
+def message_alerte(changements: list[dict], signaux: dict[str, Signal], url_site: str | None,
+                   maintenant: list[dict] | None = None) -> str:
     """E-mail d'alerte en français simple : quoi faire, à quel prix, combien on risque."""
     def valide(c):
         s = signaux.get(c["ticker"])
         return bool(s and s.validation and s.validation.valide)
 
     tries = sorted(changements, key=lambda c: not valide(c))
-    lignes = ["✅ *Nouveau conseil sûr*" if any(map(valide, tries)) else "🔔 *Du changement sur tes marchés*", ""]
+    lignes = []
+    for a in maintenant or []:
+        verbe = "ACHÈTE" if a["decision"] == "ACHAT" else "VENDS (si tu en as)"
+        lignes += [f"⚡ *C'EST LE MOMENT : {verbe} — {a['nom']}*",
+                   f"   Prix : {_p(a['prix'])} · Sécurité : {_p(a['stop'])} · Objectif : {_p(a['tp2'])}", ""]
+    if tries:
+        lignes += ["✅ *Nouveau conseil sûr*" if any(map(valide, tries)) else "🔔 *Du changement sur tes marchés*", ""]
     for c in tries:
         s, nom = signaux.get(c["ticker"]), c["nom"]
         if c["vers"] == "NEUTRE":
@@ -145,6 +153,38 @@ def message_alerte(changements: list[dict], signaux: dict[str, Signal], url_site
         lignes.append(f"👉 Tout le détail sur l'appli : {url_site}")
     lignes.append("_Aide à la décision, pas un conseil en investissement. Garde toujours ta sécurité (stop)._")
     return "\n".join(lignes)
+
+
+def appliquer_intraday(d: dict, intra: dict | None) -> dict:
+    """Met à jour prix et niveaux avec le dernier prix 15 min, et indique si c'est le moment d'agir."""
+    d["intraday"] = intra
+    v = d.get("validation") or {}
+    d["maintenant"] = bool(v.get("valide") and intra and intra["timing"] == "maintenant")
+    if intra and d["decision"] != "NEUTRE" and d.get("atr"):
+        sens = 1 if d["decision"] == "ACHAT" else -1
+        p, a = intra["prix"], d["atr"]
+        d.update(prix=p, stop=p - sens * config.MULT_ATR_STOP * a, tp1=p + sens * config.MULT_ATR_TP1 * a,
+                 tp2=p + sens * config.MULT_ATR_TP2 * a)
+    elif intra:
+        d["prix"] = intra["prix"]
+    return d
+
+
+def nouveaux_maintenant(actifs: list[dict], precedent: dict | None) -> tuple[list[dict], dict]:
+    """Marchés qui viennent de passer en « agir maintenant » (avec un délai anti-spam par marché)."""
+    rappels = dict((precedent or {}).get("rappels", {}))
+    avant = {a["ticker"] for a in (precedent or {}).get("actifs", []) if a.get("maintenant")}
+    now = dt.datetime.now(dt.timezone.utc)
+    nouveaux = []
+    for a in actifs:
+        if not a.get("maintenant") or a["ticker"] in avant:
+            continue
+        dernier = rappels.get(a["ticker"])
+        if dernier and now - dt.datetime.fromisoformat(dernier) < dt.timedelta(hours=DELAI_RAPPEL_H):
+            continue
+        rappels[a["ticker"]] = now.isoformat(timespec="minutes")
+        nouveaux.append(a)
+    return nouveaux, rappels
 
 
 def main(argv=None):
@@ -169,14 +209,18 @@ def main(argv=None):
         s = analyser_actif(actif, df, ctx, avec_news=not a.sans_news)
         if s:
             signaux[actif.ticker] = s
-            actifs.append(signal_vers_dict(s, df))
+            intra = intraday.analyser(donnees.charger_intraday(actif.ticker, "15m", 30),
+                                      donnees.charger_intraday(actif.ticker, "60m", 60), df, s.decision)
+            actifs.append(appliquer_intraday(signal_vers_dict(s, df), intra))
 
     if not actifs:
         raise SystemExit("Aucune donnée de marché : le site n'est pas mis à jour.")
 
     changements = detecter_changements(actifs, precedent)
     journal = (journal + changements)[-MAX_JOURNAL:]
+    maintenant, rappels = nouveaux_maintenant(actifs, precedent)
     data = {"genere_le": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"),
+            "intervalle_min": 15, "rappels": rappels,
             "contexte": ctx, "capital_defaut": config.CAPITAL_DEFAUT, "risque": config.RISQUE_PAR_TRADE,
             "actifs": actifs}
 
@@ -190,8 +234,8 @@ def main(argv=None):
     (sortie / ".nojekyll").touch()
     print(f"✅ Site généré dans {sortie}/ — {len(changements)} changement(s) de signal")
 
-    if changements:
-        message = message_alerte(changements, signaux, url_site)
+    if changements or maintenant:
+        message = message_alerte(changements, signaux, url_site, maintenant)
         if a.alertes_github:
             print("Alerte GitHub envoyée" if alerter_github(message.replace("*", "**"), url_site) else "Échec alerte GitHub")
         if a.telegram:

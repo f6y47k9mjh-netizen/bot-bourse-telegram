@@ -129,3 +129,41 @@ def test_marche_aleatoire_rarement_valide():
         s = analyser_actif(config.ACTIFS[0], df, {"dollar": 0, "taux": 0, "vix": 15}, avec_news=False)
         valides += bool(s.validation and s.validation.valide)
     assert valides <= 1
+
+
+def _intraday(n, freq, derive, graine=1, fin="2026-12-02 15:00"):
+    rng = np.random.default_rng(graine)
+    c = 100 * np.exp(np.cumsum(rng.normal(derive, 0.002, n)))
+    idx = pd.date_range(end=fin, periods=n, freq=freq)
+    return pd.DataFrame({"Open": c, "High": c * 1.001, "Low": c * 0.999, "Close": c, "Volume": 1}, index=idx)
+
+
+def test_intraday_reperages_et_timing():
+    from trading import intraday
+    d15, d1h, jour = _intraday(600, "15min", 0.0003), _intraday(300, "1h", 0.0006), marche(400)
+    r = intraday.analyser(d15, d1h, jour, "ACHAT", maintenant=pd.Timestamp("2026-12-02 15:05"))
+    assert r["ouvert"] and r["timing"] in ("maintenant", "attendre")
+    assert all(x["eta_min"] >= 15 for x in r["reperages"])
+    assert len({x["type"] for x in r["reperages"]}) == len(r["reperages"])  # un repérage par type
+
+
+def test_intraday_marche_ferme():
+    from trading import intraday
+    d15, d1h = _intraday(600, "15min", 0.0), _intraday(300, "1h", 0.0)
+    r = intraday.analyser(d15, d1h, marche(400), "ACHAT", maintenant=pd.Timestamp("2026-12-03 09:00"))
+    assert not r["ouvert"] and r["timing"] == "ferme" and r["reperages"] == []
+
+
+def test_eta_texte():
+    from trading.intraday import eta_texte
+    assert eta_texte(20) == "d'ici 15 min environ" and eta_texte(40) == "d'ici 30 min environ"
+    assert "plus tard" in eta_texte(10_000)
+
+
+def test_alerte_maintenant_anti_spam():
+    from trading.site import nouveaux_maintenant
+    a = [{"ticker": "GC=F", "maintenant": True}]
+    n1, rappels = nouveaux_maintenant(a, None)
+    assert len(n1) == 1
+    n2, _ = nouveaux_maintenant(a, {"actifs": [{"ticker": "GC=F", "maintenant": False}], "rappels": rappels})
+    assert n2 == []  # déjà prévenu il y a moins de 6 h

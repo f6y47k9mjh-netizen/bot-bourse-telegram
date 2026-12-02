@@ -60,3 +60,28 @@ def charger(ticker: str, stooq: str = "", annees: int = 12, max_age_h: float = 6
     elif fichier.exists():  # cache périmé plutôt que rien
         df = _normaliser(pd.read_csv(fichier, index_col=0, parse_dates=True))
     return df
+
+
+def charger_intraday(ticker: str, intervalle: str = "15m", jours: int = 30, max_age_min: float = 10) -> pd.DataFrame:
+    """Bougies intraday (15 min ou 1 h) depuis Yahoo Finance — pas de source de secours gratuite."""
+    CACHE.mkdir(parents=True, exist_ok=True)
+    fichier = CACHE / f"{ticker.replace('^', '_').replace('=', '_')}_{intervalle}.csv"
+    if fichier.exists() and time.time() - fichier.stat().st_mtime < max_age_min * 60:
+        return _normaliser(pd.read_csv(fichier, index_col=0, parse_dates=True))
+    try:
+        import yfinance as yf
+        df = yf.download(ticker, period=f"{jours}d", interval=intervalle, auto_adjust=True, progress=False,
+                         threads=False)
+        if isinstance(df.columns, pd.MultiIndex):
+            df = df.droplevel(1, axis=1)
+        if df.index.tz is not None:
+            df.index = df.index.tz_convert("UTC")
+        df = _normaliser(df)
+    except Exception as e:
+        print(f"  ⚠️ intraday indisponible pour {ticker} : {e}")
+        df = pd.DataFrame(columns=COLONNES)
+    if not df.empty:
+        df.to_csv(fichier)
+    elif fichier.exists():
+        df = _normaliser(pd.read_csv(fichier, index_col=0, parse_dates=True))
+    return df
