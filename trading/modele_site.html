@@ -150,6 +150,7 @@ footer{margin-top:40px;font-size:12.5px;color:var(--muted);text-align:center}
     <label class="small muted">Levier <select id="levier"><option value="max">Max Capital.com</option>
       <option>1</option><option>2</option><option>5</option><option>10</option><option>20</option><option>30</option></select></label>
   </div>
+  <div class="alerte" id="avert5m" style="display:none">⚠️ Les prix gratuits utilisés ont environ 10 min de retard (actions, or, pétrole). En 5 min, c'est trop : préfère <b>1 h</b> ou <b>4 h</b>.</div>
   <section class="hero rien" id="hero"><div class="quand">Chargement…</div></section>
   <div class="statut"><span class="dot"></span><span id="statut">…</span></div>
 
@@ -255,21 +256,42 @@ function plan(a){
 
 // ---------- échelle de temps et levier ----------
 const ECHELLES = [["5m", "5 min"], ["15m", "15 min"], ["1h", "1 h"], ["4h", "4 h"], ["1d", "1 jour"]];
-let TF = store.get("tf", "15m");
+let TF = store.get("tf2", "1h");
 $("#levier").value = store.get("levier", "max");
 $("#levier").onchange = () => { store.set("levier", $("#levier").value); rendre(); };
 function majEchelles(){
+  $("#avert5m").style.display = TF === "5m" ? "block" : "none";
   $("#echelles").innerHTML = ECHELLES.map(([k, l]) => `<button class="${k === TF ? "on" : ""}" data-tf="${k}">${l}</button>`).join("");
-  document.querySelectorAll("#echelles button").forEach(b => b.onclick = () => { TF = b.dataset.tf; store.set("tf", TF); rendre(); });
+  document.querySelectorAll("#echelles button").forEach(b => b.onclick = () => { TF = b.dataset.tf; store.set("tf2", TF); rendre(); });
 }
 const nomTF = () => ECHELLES.find(e => e[0] === TF)[1];
+// Séances des produits cotés en bourse. bloque = pas d'ordre hors séance ni dans les 30 dernières minutes.
+const SEANCES = {
+  "GDX": ["America/New_York", 570, 960, true], "^GSPC": ["America/New_York", 570, 960, false],
+  "^NDX": ["America/New_York", 570, 960, false], "^FCHI": ["Europe/Paris", 540, 1050, false],
+  "^GDAXI": ["Europe/Berlin", 540, 1050, false]};
+function seance(a){
+  if (a.categorie === "Crypto") return {bloque: false, msg: ""};
+  const loc = new Date(new Date().toLocaleString("en-US", {timeZone: (SEANCES[a.ticker] || ["Europe/Paris"])[0]}));
+  const jour = loc.getDay(), min = loc.getHours() * 60 + loc.getMinutes();
+  if (jour === 0 || jour === 6) return {bloque: true, msg: "Marché fermé le week-end : n'ouvre pas de position avant lundi."};
+  const s = SEANCES[a.ticker];
+  if (!s) return {bloque: false, msg: ""};
+  const [, ouv, ferm, strict] = s, avant = ferm - min;
+  if (min < ouv || min >= ferm) return {bloque: strict, msg: strict ? "Bourse fermée (séance 15 h 30 – 22 h, heure de Paris) : attends l'ouverture." : "Séance principale fermée : prix moins fiables, spreads plus larges."};
+  if (avant <= 30) return {bloque: strict, msg: `Fermeture de la bourse dans ${avant} min : ${strict ? "trop tard pour ouvrir une position." : "évite d'ouvrir une position maintenant (mouvements brusques)."}`};
+  return {bloque: false, msg: ""};
+}
 function vue(){
   return DATA.actifs.map(a => {
-    if (TF === "1d") return a;
     const e = (a.echelles || {})[TF], i = a.intraday;
     if (!e) return null;
-    return {...a, ...e, raisons: a.raisons, votes: null, maintenant: e.valide && (!i || i.ouvert),
-      intraday: i ? {...i, timing: e.valide ? (i.ouvert ? "maintenant" : "ferme") : null} : null};
+    const sc = seance(a), ok = e.valide && !sc.bloque;
+    const validation = e.validation ? {...e.validation, valide: ok} : null;
+    const alertes = (sc.msg ? [sc.msg] : []).concat(TF === "1d" ? a.alertes : e.alertes);
+    if (TF === "1d") return {...a, validation, alertes, confirme_par: e.confirme_par, maintenant: ok && a.maintenant};
+    return {...a, ...e, validation, alertes, raisons: a.raisons, votes: null, maintenant: ok && (!i || i.ouvert),
+      intraday: i ? {...i, timing: ok ? (i.ouvert ? "maintenant" : "ferme") : null} : null};
   }).filter(Boolean);
 }
 const levier = a => Math.min($("#levier").value === "max" ? 1e9 : +$("#levier").value, a.levier_max || 1);
@@ -323,7 +345,8 @@ function carte(a, prioritaire){
     etapes = `<ol class="etapes">
       <li><span class="num">1</span><div>Sur <b>Capital.com</b>, cherche <b>« ${esc(a.capital_com || a.nom)} »</b>, puis appuie sur <b>${sens}</b>.</div></li>
       <li><span class="num">2</span><div>Quantité : <b class="prix">${prix(p.unites)}</b> · levier <b>${p.levier}:1</b>
-        <div class="tiny muted">Exposition ≈ ${euros(p.montant)} · marge bloquée ≈ <b>${euros(p.marge)}</b>${p.levier < (a.levier_max || 1) ? "" : " (levier max autorisé)"}</div></div></li>
+        <div class="tiny muted">Exposition ≈ ${euros(p.montant)} · marge bloquée ≈ <b>${euros(p.marge)}</b></div>
+        <div class="tiny muted">Levier max sur Capital.com pour ce produit : ${a.levier_max || 1}:1. Vérifie que ton compte Capital.com utilise le même levier (rubrique Levier des paramètres), sinon la marge sera différente.</div></div></li>
       <li><span class="num">🛑</span><div>Active <b>Stop loss</b> à <b class="prix">${prix(a.stop)}</b><div class="tiny">Perte maximum : <span class="perte">−${euros(p.perte)}</span></div></div></li>
       <li><span class="num">🎯</span><div>Active <b>Take profit</b> à <b class="prix">${prix(a.tp2)}</b><div class="tiny">Gain visé : <span class="gain">+${euros(p.gainTotal)}</span> · option : clôturer la moitié à ${prix(a.tp1)} puis déplacer le stop au prix d'entrée</div></div></li></ol>
       <p class="tiny muted" style="margin:6px 0 0">Prix de référence ${prix(a.prix)} (cours de marché). Le prix Capital.com peut différer légèrement : garde les mêmes écarts.</p>`;
@@ -396,14 +419,22 @@ function reperages(){
   vue().forEach(a => (a.intraday ? a.intraday.reperages : []).forEach(r => out.push({a, r})));
   return out.sort((x, y) => x.r.eta_min - y.r.eta_min);
 }
+function niveauxReperage({a, r}){
+  const atr = ((a.echelles || {})["1h"] || {}).atr || a.atr;
+  if (!atr) return "";
+  const n = {prix: r.prix, stop: r.prix - r.sens * 2 * atr, tp1: r.prix + r.sens * 2 * atr, tp2: r.prix + r.sens * 4 * atr, levier_max: a.levier_max};
+  const p = plan(n);
+  return `<div class="tiny" style="margin-top:4px">Si ça arrive : <b>${r.sens > 0 ? "Acheter" : "Vendre"}</b> « ${esc(a.capital_com || a.nom)} » · quantité <b>${prix(p.unites)}</b> ·
+    stop loss <b class="perte">${prix(n.stop)}</b> · take profit <b class="gain">${prix(n.tp2)}</b> (perte max −${euros(p.perte)}, gain visé +${euros(p.gainTotal)})</div>`;
+}
 function phraseReperage({a, r}){
   const p = `<b>${prix(r.prix)}</b>`;
   if (r.sens > 0) return r.type === "rebond"
     ? `S'il descend à ${p} puis repart à la hausse → bon moment pour <b class="gain">acheter</b>.`
     : `S'il dépasse ${p} → la hausse peut accélérer : <b class="gain">achat possible</b>.`;
   return r.type === "rebond"
-    ? `S'il remonte à ${p} puis rechute → bon moment pour <b class="perte">vendre</b> (si tu en as).`
-    : `S'il passe sous ${p} → la baisse peut accélérer : <b class="perte">vends</b> si tu en as.`;
+    ? `S'il remonte à ${p} puis rechute → bon moment pour <b class="perte">vendre</b>.`
+    : `S'il passe sous ${p} → la baisse peut accélérer : <b class="perte">vente possible</b>.`;
 }
 const pourquoiNiveau = n => n.startsWith("Fibonacci") ? `${n} : un prix où le marché rebondit souvent après un mouvement`
   : n.includes("plus haut") ? "le plus haut des derniers jours : un « plafond » souvent difficile à franchir"
@@ -423,6 +454,7 @@ function rendre(){
   $("#bientot").innerHTML = reps.length ? reps.map(x => `<div class="rep">
       <div class="t"><span>${x.r.sens > 0 ? "🟢" : "🔴"} ${esc(nomCourt(x.a))} <span class="muted tiny" style="font-weight:400">à ${prix(x.a.prix)}</span></span><span class="eta">${esc(x.r.eta)}</span></div>
       <div class="q">${phraseReperage(x)}</div>
+      ${niveauxReperage(x)}
       <div class="w">Pourquoi ce prix : ${esc(pourquoiNiveau(x.r.niveau))}.</div></div>`).join("")
     : `<div class="rep muted">Rien de proche pour l'instant (ou les marchés sont fermés).</div>`;
 
@@ -438,7 +470,8 @@ function rendre(){
       : `<span class="tag wait">${a.decision === "ACHAT" ? "Monte ?" : "Baisse ?"}</span>`;
     const ferme = a.intraday && !a.intraday.ouvert ? " · fermé" : "";
     return `<div class="ligne" style="cursor:default">${etat}<div><div class="nom">${esc(nomCourt(a))}</div>
-      <div class="tiny muted">${a.decision === "NEUTRE" ? "pas de mouvement clair" : valide ? "ordre validé ✅" : "pas assez sûr : attendre"}${ferme}</div></div>
+      <div class="tiny muted">${a.decision === "NEUTRE" ? "pas de mouvement clair" : valide ? "ordre validé ✅" : "pas assez sûr : attendre"}${ferme}</div>
+      ${a.decision !== "NEUTRE" && a.stop != null ? `<div class="tiny">${esc(a.capital_com || "")} · qté ${prix(plan(a).unites)} · stop <b class="perte">${prix(a.stop)}</b> · TP <b class="gain">${prix(a.tp2)}</b></div>` : ""}</div>
       <span class="droite">${prix(a.prix)}${v == null ? "" : `<div class="tiny ${v >= 0 ? "gain" : "perte"}">${pct(v)} aujourd'hui</div>`}</span></div>`;
   }).join("");
 

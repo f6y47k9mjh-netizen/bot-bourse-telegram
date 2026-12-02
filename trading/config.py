@@ -103,7 +103,7 @@ ECHELLES_ALERTES = ("15m", "1h", "4h", "1d")   # le 5 min change trop souvent po
 
 # Nom de l'instrument sur Capital.com et levier maximum pour un client particulier (règles ESMA).
 CAPITAL_COM = {
-    "GC=F": ("Gold", 20), "SI=F": ("Silver", 10), "PL=F": ("Platinum", 10), "GDX": ("VanEck Gold Miners", 5),
+    "GC=F": ("Gold", 20), "SI=F": ("Silver", 10), "PL=F": ("Platinum", 10), "GDX": ("VanEck Vectors Gold Miners ETF", 5),
     "HG=F": ("Copper", 10), "CL=F": ("Oil - Crude", 10), "BZ=F": ("Oil - Brent", 10),
     "NG=F": ("Natural Gas", 10), "ZW=F": ("Wheat", 10), "ZC=F": ("Corn", 10),
     "^GSPC": ("US 500", 20), "^NDX": ("US Tech 100", 20), "^FCHI": ("France 40", 20), "^GDAXI": ("Germany 40", 20),
