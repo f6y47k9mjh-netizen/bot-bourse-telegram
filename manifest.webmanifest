@@ -1,0 +1,16 @@
+{
+  "name": "Mes signaux de trading",
+  "short_name": "Signaux",
+  "description": "Quoi acheter, quoi vendre, et quand : or, matières premières, indices, crypto.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f5f1",
+  "theme_color": "#b8860b",
+  "icons": [
+    {"src": "icone-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icone-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
