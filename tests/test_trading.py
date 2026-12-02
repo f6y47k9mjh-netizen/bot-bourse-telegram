@@ -89,13 +89,12 @@ def test_sentiment_news():
 def test_site_detection_changements_et_json():
     import json
     from trading.site import _propre, detecter_changements
-    actuels = [{"ticker": "GC=F", "nom": "Or", "decision": "ACHAT", "prix": 100.0, "stop": 95.0, "tp1": 105.0, "tp2": 110.0},
-               {"ticker": "CL=F", "nom": "WTI", "decision": "NEUTRE", "prix": 70.0, "stop": None, "tp1": None, "tp2": None}]
-    # premier passage : seul le signal actif déclenche une alerte
-    assert [c["ticker"] for c in detecter_changements(actuels, None)] == ["GC=F"]
-    prec = {"actifs": [{"ticker": "GC=F", "decision": "ACHAT"}, {"ticker": "CL=F", "decision": "VENTE"}]}
-    chg = detecter_changements(actuels, prec)
-    assert [(c["ticker"], c["de"], c["vers"]) for c in chg] == [("CL=F", "VENTE", "NEUTRE")]
+    e = lambda dec, ok: {"decision": dec, "valide": ok, "prix": 100.0, "stop": 95.0, "tp1": 105.0, "tp2": 110.0}
+    actuels = [{"ticker": "GC=F", "nom": "Or", "echelles": {"1h": e("ACHAT", True), "5m": e("VENTE", False)}}]
+    # premier passage : seul l'ordre validé déclenche une alerte (le 5 min non validé est ignoré)
+    assert [(c["tf"], c["vers"]) for c in detecter_changements(actuels, None)] == [("1h", "ACHAT")]
+    prec = {"actifs": [{"ticker": "GC=F", "echelles": {"1h": e("ACHAT", True), "5m": e("VENTE", True)}}]}
+    assert [(c["tf"], c["de"], c["vers"]) for c in detecter_changements(actuels, prec)] == [("5m", "VENTE", "NEUTRE")]
     assert json.dumps(_propre({"x": float("nan"), "y": [1.0, float("inf")]}), allow_nan=False)
 
 
@@ -160,10 +159,14 @@ def test_eta_texte():
     assert "plus tard" in eta_texte(10_000)
 
 
-def test_alerte_maintenant_anti_spam():
-    from trading.site import nouveaux_maintenant
-    a = [{"ticker": "GC=F", "maintenant": True}]
-    n1, rappels = nouveaux_maintenant(a, None)
-    assert len(n1) == 1
-    n2, _ = nouveaux_maintenant(a, {"actifs": [{"ticker": "GC=F", "maintenant": False}], "rappels": rappels})
-    assert n2 == []  # déjà prévenu il y a moins de 6 h
+def test_bougies_4h():
+    from trading.donnees import en_4h
+    d = en_4h(_intraday(40, "1h", 0.0))
+    assert len(d) == 10 and (d["High"] >= d["Close"]).all()
+
+
+def test_message_capital_com():
+    from trading.site import message_alerte
+    m = message_alerte([{"ticker": "GC=F", "nom": "Or", "tf": "15m", "de": "NEUTRE", "vers": "ACHAT",
+                         "prix": 3650.0, "stop": 3630.0, "tp1": 3670.0, "tp2": 3690.0}], None)
+    assert "« Gold »" in m and "Stop loss 3 630,00" in m and "20:1" in m

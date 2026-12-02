@@ -123,6 +123,12 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .rep .w{font-size:13px;color:var(--muted);margin-top:2px}
 .flash{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .3s;z-index:9}
 .flash.on{opacity:1}
+.reglages{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.seg{display:inline-flex;background:var(--surface-2);border-radius:12px;padding:3px;gap:2px}
+.seg button{border:none;background:transparent;padding:7px 11px;border-radius:9px;font-size:14px;font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+.reglages select{font:inherit;font-size:14px;padding:8px 10px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text)}
+.ticket{background:var(--surface-2);border-radius:14px;padding:4px 14px;margin-top:10px}
 footer{margin-top:40px;font-size:12.5px;color:var(--muted);text-align:center}
 </style>
 </head>
@@ -139,6 +145,11 @@ footer{margin-top:40px;font-size:12.5px;color:var(--muted);text-align:center}
     <button id="btnInstall">Installer</button>
   </div>
 
+  <div class="reglages">
+    <div class="seg" id="echelles" role="tablist" aria-label="Échelle de temps"></div>
+    <label class="small muted">Levier <select id="levier"><option value="max">Max Capital.com</option>
+      <option>1</option><option>2</option><option>5</option><option>10</option><option>20</option><option>30</option></select></label>
+  </div>
   <section class="hero rien" id="hero"><div class="quand">Chargement…</div></section>
   <div class="statut"><span class="dot"></span><span id="statut">…</span></div>
 
@@ -164,15 +175,18 @@ footer{margin-top:40px;font-size:12.5px;color:var(--muted);text-align:center}
 
   <h2 id="lexique">❓ Les mots expliqués</h2>
   <dl class="lexique">
+    <dt>Échelle de temps</dt><dd>La durée de chaque bougie analysée. <b>5 min / 15 min</b> : trades de quelques minutes à quelques heures (rapide, plus risqué, plus de faux signaux). <b>1 h / 4 h</b> : quelques heures à quelques jours. <b>1 jour</b> : plusieurs jours à semaines. Chaque échelle est testée séparément.</dd>
+    <dt>Levier</dt><dd>Sur Capital.com, le levier te permet de prendre une position plus grosse que l'argent bloqué (la « marge »). Levier 20:1 → 1 000 € de marge pour 20 000 € d'exposition. <b>La quantité conseillée ne change pas avec le levier</b> : elle est calculée pour ne risquer que 1 % de ton argent. Le levier change seulement la marge bloquée. Maximum pour un particulier : 30:1 forex, 20:1 or et indices, 10:1 autres matières premières, 2:1 crypto.</dd>
+    <dt>Stop loss / Take profit</dt><dd>Sur le ticket d'ordre Capital.com, coche ces deux cases et saisis les prix indiqués : la position se ferme toute seule en cas de perte (stop) ou de gain (take profit).</dd>
     <dt>Acheter</dt><dd>Tu achètes maintenant, en espérant revendre plus cher.</dd>
-    <dt>Vendre</dt><dd>Si tu en as, tu vends pour ne pas perdre si le prix baisse. Si tu n'en as pas, tu ne fais rien.</dd>
+    <dt>Vendre</dt><dd>Sur Capital.com (CFD), tu peux vendre sans rien posséder : tu gagnes si le prix baisse, tu perds s'il monte.</dd>
     <dt>La sécurité</dt><dd>Le prix où tu revends <b>automatiquement</b> si ça tourne mal. Tu la règles chez ta banque en même temps que l'achat (elle s'appelle « ordre stop »). C'est elle qui t'empêche de perdre beaucoup. Ne jamais l'enlever.</dd>
     <dt>L'objectif</dt><dd>Le prix où tu revends pour encaisser ton gain.</dd>
     <dt>Fibonacci</dt><dd>Après une hausse, le prix redescend souvent d'environ 38 %, 50 % ou 62 % de cette hausse avant de repartir. Ces prix-là s'appellent les niveaux de Fibonacci : beaucoup de traders les surveillent, donc le marché y réagit souvent.</dd>
     <dt>Pivot, support, résistance</dt><dd>Des prix calculés à partir de la journée d'hier. Un support est un « plancher » où le prix rebondit souvent ; une résistance est un « plafond ».</dd>
     <dt>Ordre validé</dt><dd>Un conseil rejoué sur 9 ans sans connaître l'avenir, puis 10 000 simulations. Il n'est validé que si la méthode a gagné de façon solide. Ce n'est <b>jamais une garantie</b>.</dd>
     <dt>Combien mettre</dt><dd>Calculé pour que tu ne perdes que 1 % de ton argent si la sécurité est touchée (100 € sur 10 000 €).</dd>
-    <dt>Toutes les 15 minutes</dt><dd>L'appli refait toute son analyse toutes les 15 minutes environ et se met à jour toute seule. Tu reçois un e-mail quand il faut agir.</dd>
+    <dt>Toutes les 5 minutes</dt><dd>L'appli refait toute son analyse toutes les 5 minutes environ (GitHub peut décaler de quelques minutes) et se met à jour toute seule. Tu reçois un e-mail quand il faut agir.</dd>
   </dl>
 
   <footer>Aide à la décision, pas un conseil en investissement. N'investis que l'argent que tu peux te permettre de perdre.</footer>
@@ -232,10 +246,33 @@ $("#okCapital").onclick = () => { store.set("capital", Math.max(100, +$("#capita
 function plan(a){
   if (a.stop == null) return null;
   const risque = capital() * (DATA.risque || 0.01);
-  const unites = Math.min(risque / Math.abs(a.prix - a.stop), capital() / a.prix);
+  const L = levier(a);
+  const unites = Math.min(risque / Math.abs(a.prix - a.stop), capital() * L / a.prix);
   const m = unites * a.prix, r = x => Math.abs(x / a.prix - 1);
-  return { montant: m, perte: m * r(a.stop), gain1: m / 2 * r(a.tp1), gain2: m / 2 * r(a.tp2) };
+  return { unites, levier: L, marge: m / L, montant: m, perte: m * r(a.stop), gain1: m / 2 * r(a.tp1),
+           gain2: m / 2 * r(a.tp2), gainTotal: m * r(a.tp2) };
 }
+
+// ---------- échelle de temps et levier ----------
+const ECHELLES = [["5m", "5 min"], ["15m", "15 min"], ["1h", "1 h"], ["4h", "4 h"], ["1d", "1 jour"]];
+let TF = store.get("tf", "15m");
+$("#levier").value = store.get("levier", "max");
+$("#levier").onchange = () => { store.set("levier", $("#levier").value); rendre(); };
+function majEchelles(){
+  $("#echelles").innerHTML = ECHELLES.map(([k, l]) => `<button class="${k === TF ? "on" : ""}" data-tf="${k}">${l}</button>`).join("");
+  document.querySelectorAll("#echelles button").forEach(b => b.onclick = () => { TF = b.dataset.tf; store.set("tf", TF); rendre(); });
+}
+const nomTF = () => ECHELLES.find(e => e[0] === TF)[1];
+function vue(){
+  return DATA.actifs.map(a => {
+    if (TF === "1d") return a;
+    const e = (a.echelles || {})[TF], i = a.intraday;
+    if (!e) return null;
+    return {...a, ...e, raisons: a.raisons, votes: null, maintenant: e.valide && (!i || i.ouvert),
+      intraday: i ? {...i, timing: e.valide ? (i.ouvert ? "maintenant" : "ferme") : null} : null};
+  }).filter(Boolean);
+}
+const levier = a => Math.min($("#levier").value === "max" ? 1e9 : +$("#levier").value, a.levier_max || 1);
 
 // ---------- fiabilité en clair ----------
 function fiabilite(a){
@@ -244,7 +281,7 @@ function fiabilite(a){
   const n = v.valide ? (v.proba_esperance_pos >= 0.99 && v.profit_factor >= 2 ? 4 : 3) : (v.proba_esperance_pos >= 0.8 ? 2 : 1);
   const mot = ["", "Faible", "Moyenne", "Bonne", "Très bonne"][n];
   const phrase = v.nb_trades
-    ? `Testée ${v.nb_trades} fois sur ${Math.round(v.annees_testees)} ans : gagnant ${Math.round(v.taux_reussite * 100)} fois sur 100, et en moyenne les gains ont été ${v.profit_factor.toFixed(1).replace(".", ",")} fois plus gros que les pertes.`
+    ? `Testée ${v.nb_trades} fois sur ${a.jours_testes ? (a.jours_testes > 60 ? Math.round(a.jours_testes / 30) + " mois" : a.jours_testes + " jours") : Math.round(v.annees_testees) + " ans"} : gagnant ${Math.round(v.taux_reussite * 100)} fois sur 100, et en moyenne les gains ont été ${v.profit_factor.toFixed(1).replace(".", ",")} fois plus gros que les pertes.`
     : "Pas assez d'exemples dans le passé pour juger.";
   return {n, mot, phrase};
 }
@@ -252,8 +289,8 @@ const points = n => `<span class="points">${[1,2,3,4].map(i => `<i class="${i <=
 
 // ---------- explications en clair ----------
 function pourquoi(a){
-  const fiables = a.votes.filter(v => v.poids > 0);
-  const hausse = fiables.filter(v => v.position > 0).length, baisse = fiables.filter(v => v.position < 0).length;
+  const fiables = a.votes ? a.votes.filter(v => v.poids > 0) : Array(a.fiables || 0);
+  const hausse = a.votes ? fiables.filter(v => v.position > 0).length : a.hausse, baisse = a.votes ? fiables.filter(v => v.position < 0).length : a.baisse;
   const l = [];
   if (fiables.length) l.push(`📊 Sur ${fiables.length} méthode${fiables.length > 1 ? "s" : ""} d'analyse fiable${fiables.length > 1 ? "s" : ""} pour ce marché, <b>${hausse} voi${hausse > 1 ? "ent" : "t"} une hausse</b> et <b>${baisse} une baisse</b>.`);
   a.raisons.forEach(r => l.push(esc(r)));
@@ -277,23 +314,21 @@ function carte(a, prioritaire){
   const achat = a.decision === "ACHAT", p = plan(a), f = fiabilite(a);
   const classe = prioritaire ? (achat ? "achat" : "vente") : "attente";
   const titre = prioritaire
-    ? (achat ? `Achète ${de(a)}` : `Vends ${de(a)} si tu en as`)
+    ? (achat ? `Achète ${de(a)}` : `Vends ${de(a)} (à la baisse)`)
     : (achat ? `${nomCourt(a)} : ça pourrait monter, mais attends` : `${nomCourt(a)} : ça pourrait baisser, mais attends`);
   const pastille = prioritaire ? (achat ? "🟢" : "🔴") : "🟡";
   let etapes = "";
-  if (prioritaire && achat && p) etapes = `<ol class="etapes">
-      <li><span class="num">1</span><div>Achète pour <b>${euros(p.montant)}</b> au prix de <b class="prix">${prix(a.prix)}</b> maximum.<div class="tiny muted">Avec : ${esc(a.comment)}</div></div></li>
-      <li><span class="num">🛑</span><div>Règle ta sécurité : si le prix tombe à <b class="prix">${prix(a.stop)}</b>, vends tout.<div class="tiny">Perte maximum : <span class="perte">−${euros(p.perte)}</span></div></div></li>
-      <li><span class="num">💰</span><div>S'il monte à <b class="prix">${prix(a.tp1)}</b>, vends la moitié <span class="gain">(+${euros(p.gain1)})</span>, puis remonte ta sécurité à ton prix d'achat : tu ne peux plus perdre.</div></li>
-      <li><span class="num">🏁</span><div>S'il monte à <b class="prix">${prix(a.tp2)}</b>, vends le reste <span class="gain">(+${euros(p.gain2)})</span>.</div></li></ol>`;
-  else if (prioritaire && p) etapes = `<ol class="etapes">
-      <li><span class="num">1</span><div><b>Si tu en as :</b> vends maintenant (ou au moins la moitié).</div></li>
-      <li><span class="num">2</span><div><b>Si tu n'en as pas :</b> n'achète pas, et ne fais rien d'autre.</div></li></ol>
-      <details><summary>Pour les experts : parier sur la baisse</summary>
-      <p class="small">Uniquement avec un produit « short » ou un CFD (risqué). Mise : <b>${euros(p.montant)}</b> au prix de <b>${prix(a.prix)}</b>.
-      Sécurité si le prix remonte à <b>${prix(a.stop)}</b> (<span class="perte">−${euros(p.perte)}</span>).
-      Encaisser la moitié à <b>${prix(a.tp1)}</b> (<span class="gain">+${euros(p.gain1)}</span>), le reste à <b>${prix(a.tp2)}</b> (<span class="gain">+${euros(p.gain2)}</span>).</p></details>`;
-  else etapes = `<p class="small" style="margin:10px 0 0">Le signal n'a pas passé tous les tests de fiabilité. <b>Ne fais rien pour l'instant</b> : s'il se confirme, il passera dans « À faire maintenant » et tu recevras un e-mail.</p>`;
+  if (prioritaire && p) {
+    const sens = achat ? "Acheter" : "Vendre";
+    etapes = `<ol class="etapes">
+      <li><span class="num">1</span><div>Sur <b>Capital.com</b>, cherche <b>« ${esc(a.capital_com || a.nom)} »</b>, puis appuie sur <b>${sens}</b>.</div></li>
+      <li><span class="num">2</span><div>Quantité : <b class="prix">${prix(p.unites)}</b> · levier <b>${p.levier}:1</b>
+        <div class="tiny muted">Exposition ≈ ${euros(p.montant)} · marge bloquée ≈ <b>${euros(p.marge)}</b>${p.levier < (a.levier_max || 1) ? "" : " (levier max autorisé)"}</div></div></li>
+      <li><span class="num">🛑</span><div>Active <b>Stop loss</b> à <b class="prix">${prix(a.stop)}</b><div class="tiny">Perte maximum : <span class="perte">−${euros(p.perte)}</span></div></div></li>
+      <li><span class="num">🎯</span><div>Active <b>Take profit</b> à <b class="prix">${prix(a.tp2)}</b><div class="tiny">Gain visé : <span class="gain">+${euros(p.gainTotal)}</span> · option : clôturer la moitié à ${prix(a.tp1)} puis déplacer le stop au prix d'entrée</div></div></li></ol>
+      <p class="tiny muted" style="margin:6px 0 0">Prix de référence ${prix(a.prix)} (cours de marché). Le prix Capital.com peut différer légèrement : garde les mêmes écarts.</p>`;
+  }
+  else etapes = `<p class="small" style="margin:10px 0 0">Pas assez fiable sur cette échelle. <b>Ne fais rien pour l'instant.</b></p>`;
 
   return `<article class="conseil ${classe}">
     <div class="bandeau"><span class="pastille">${pastille}</span><div>
@@ -307,7 +342,7 @@ function carte(a, prioritaire){
         <ul class="pourquoi">${pourquoi(a).map(x => `<li>${x}</li>`).join("")}</ul>
         ${a.actus.length ? `<div class="note"><b>Dernières nouvelles :</b><br>${a.actus.slice(0,3).map(n => `${n.note > 0 ? "🟢" : "🔴"} <a href="${esc(n.lien)}" target="_blank" rel="noopener" style="color:inherit">${esc(n.titre)}</a>`).join("<br>")}</div>` : ""}
         <div class="chartbox"><canvas id="g-${esc(a.ticker).replace(/[^\w]/g, "_")}"></canvas></div>
-        <p class="tiny muted">Courbe dorée : le prix sur un an. Ligne rouge : ta sécurité. Ligne verte : l'objectif final.</p>
+        <p class="tiny muted">Courbe dorée : les 150 dernières bougies de l'échelle choisie. Ligne rouge : ta sécurité. Ligne verte : l'objectif final.</p>
       </details>
     </div></article>`;
 }
@@ -318,7 +353,7 @@ const ilya = iso => { const m = Math.max(0, Math.round((Date.now() - new Date(is
   return m < 1 ? "à l'instant" : m < 60 ? `il y a ${m} min` : `il y a ${Math.round(m / 60)} h`; };
 
 function hero(){
-  const valides = DATA.actifs.filter(a => a.validation && a.validation.valide)
+  const valides = vue().filter(a => a.validation && a.validation.valide)
     .sort((a, b) => b.validation.proba_esperance_pos - a.validation.proba_esperance_pos);
   const go = valides.filter(a => a.maintenant);
   const attente = valides.filter(a => a.intraday && a.intraday.timing === "attendre");
@@ -327,10 +362,10 @@ function hero(){
   if (go.length) {
     const a = go[0], p = plan(a), achat = a.decision === "ACHAT";
     h.className = "hero " + (achat ? "go" : "goVente");
-    h.innerHTML = `<div class="quand">⚡ Maintenant</div>
-      <div class="quoi">${esc(achat ? verbe(a) : verbe(a) + " si tu en as")}</div>
-      <div class="detail">${achat ? `Mets <b>${euros(p.montant)}</b>, et règle ta sécurité tout de suite.` : "Si tu n'en as pas : ne fais rien."}</div>
-      ${achat ? `<div class="chiffres"><div>Prix<b>${prix(a.prix)}</b></div><div>Sécurité<b>${prix(a.stop)}</b></div><div>Objectif<b>${prix(a.tp2)}</b></div></div>` : ""}
+    h.innerHTML = `<div class="quand">⚡ Maintenant · échelle ${nomTF()}</div>
+      <div class="quoi">${esc(verbe(a))}</div>
+      <div class="detail">Capital.com : <b>« ${esc(a.capital_com || a.nom)} »</b> → <b>${achat ? "Acheter" : "Vendre"}</b> · quantité <b>${prix(p.unites)}</b> · levier ${p.levier}:1 (marge ≈ ${euros(p.marge)})</div>
+      <div class="chiffres"><div>Prix<b>${prix(a.prix)}</b></div><div>Stop loss<b>${prix(a.stop)}</b></div><div>Take profit<b>${prix(a.tp2)}</b></div></div>
       ${go.length > 1 ? `<p class="small" style="margin:12px 0 0">Aussi maintenant : ${go.slice(1).map(x => `<b>${esc(verbe(x))}</b>`).join(", ")}.</p>` : ""}
       <p class="tiny muted" style="margin:10px 0 0">Le plan complet est plus bas, dans « Mes ordres validés ».</p>`;
   } else if (attente.length) {
@@ -348,16 +383,16 @@ function hero(){
   } else {
     h.className = "hero rien";
     const prochain = reperages()[0];
-    h.innerHTML = `<div class="quand">😴 Maintenant</div>
+    h.innerHTML = `<div class="quand">😴 Maintenant · échelle ${nomTF()}</div>
       <div class="quoi">Rien à faire</div>
-      <div class="detail">Aucune occasion assez sûre en ce moment. Ne rien faire, c'est aussi protéger ton argent.</div>
+      <div class="detail">Aucune occasion assez sûre sur l'échelle ${nomTF()}. Essaie une autre échelle, ou attends : ne rien faire, c'est aussi protéger ton argent.</div>
       ${prochain ? `<p class="small" style="margin:12px 0 0">👀 À surveiller en premier : <b>${esc(nomCourt(prochain.a))}</b>, ${esc(prochain.r.eta)}. Voir plus bas.</p>` : ""}`;
   }
 }
 
 function reperages(){
   const out = [];
-  DATA.actifs.forEach(a => (a.intraday ? a.intraday.reperages : []).forEach(r => out.push({a, r})));
+  vue().forEach(a => (a.intraday ? a.intraday.reperages : []).forEach(r => out.push({a, r})));
   return out.sort((x, y) => x.r.eta_min - y.r.eta_min);
 }
 function phraseReperage({a, r}){
@@ -375,6 +410,7 @@ const pourquoiNiveau = n => n.startsWith("Fibonacci") ? `${n} : un prix où le m
   : `${n} : calculé à partir de la journée d'hier`;
 
 function rendre(){
+  majEchelles();
   $("#capAff").textContent = euros(capital());
   const prochaine = new Date(new Date(DATA.genere_le).getTime() + (DATA.intervalle_min || 15) * 60000);
   const reste = Math.round((prochaine - Date.now()) / 60000);
@@ -388,12 +424,12 @@ function rendre(){
       <div class="w">Pourquoi ce prix : ${esc(pourquoiNiveau(x.r.niveau))}.</div></div>`).join("")
     : `<div class="rep muted">Rien de proche pour l'instant (ou les marchés sont fermés).</div>`;
 
-  const valides = DATA.actifs.filter(a => a.validation && a.validation.valide);
+  const valides = vue().filter(a => a.validation && a.validation.valide);
   $("#ordres").innerHTML = valides.length ? valides.map(a => carte(a, true)).join("")
     : `<div class="vide"><b>Aucun ordre validé en ce moment</b>Je te préviens par e-mail dès qu'il y en a un.</div>`;
 
   const ordre = {ACHAT: 0, VENTE: 1, NEUTRE: 2};
-  $("#marches").innerHTML = DATA.actifs.slice().sort((a, b) => ordre[a.decision] - ordre[b.decision] || a.nom.localeCompare(b.nom, "fr")).map(a => {
+  $("#marches").innerHTML = vue().sort((a, b) => ordre[a.decision] - ordre[b.decision] || a.nom.localeCompare(b.nom, "fr")).map(a => {
     const v = a.intraday && a.intraday.variation_jour, valide = a.validation && a.validation.valide;
     const etat = a.decision === "NEUTRE" ? `<span class="tag wait" style="background:var(--surface-2);color:var(--muted)">Rien</span>`
       : valide ? `<span class="tag ${a.decision === "ACHAT" ? "up" : "down"}">${a.decision === "ACHAT" ? "Acheter" : "Vendre"}</span>`
@@ -411,12 +447,12 @@ function rendre(){
     const quoi = j.vers === "ACHAT" ? "Acheter" : j.vers === "VENTE" ? "Vendre" : "Sortir";
     const tag = j.vers === "ACHAT" ? "up" : j.vers === "VENTE" ? "down" : "wait";
     return `<div class="ligne" style="cursor:default"><span class="tag ${tag}">${quoi}</span>
-      <div><div class="nom">${esc(nomCourt(j))}</div><div class="tiny muted">${new Date(j.date).toLocaleDateString("fr-FR", {day: "numeric", month: "long"})} à ${prix(j.prix)}</div></div>
+      <div><div class="nom">${esc(nomCourt(j))}</div><div class="tiny muted">${j.tf ? (ECHELLES.find(e => e[0] === j.tf) || [0, j.tf])[1] + " · " : ""}${new Date(j.date).toLocaleString("fr-FR", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"})} à ${prix(j.prix)}</div></div>
       <span class="droite">${res == null ? "<span class='muted'>—</span>" : `<b class="${res >= 0 ? "gain" : "perte"}">${pct(res)}</b><div class="tiny muted">depuis</div>`}</span></div>`;
   }).join("") : `<div class="ligne muted" style="cursor:default">L'historique se remplira à chaque nouveau conseil.</div>`;
 
   document.querySelectorAll("details[data-graph]").forEach(d => d.addEventListener("toggle", () => {
-    if (d.open) dessiner(DATA.actifs.find(a => a.ticker === d.dataset.graph));
+    if (d.open) dessiner(vue().find(a => a.ticker === d.dataset.graph));
   }));
 }
 
@@ -426,9 +462,11 @@ function dessiner(a){
   if (charts[id]) charts[id].destroy();
   const css = getComputedStyle(document.documentElement), v = n => css.getPropertyValue(n).trim();
   const g = a.graphique, ds = [{data: g.cours, borderColor: v("--gold"), borderWidth: 2.2, pointRadius: 0, tension: .15, fill: false}];
-  const ligne = (val, col) => ({data: g.dates.map(() => val), borderColor: col, borderDash: [6, 4], borderWidth: 1.5, pointRadius: 0});
+  const ligne = (val, col) => ({data: g.cours.map(() => val), borderColor: col, borderDash: [6, 4], borderWidth: 1.5, pointRadius: 0});
   if (a.stop != null) ds.push(ligne(a.stop, v("--down")), ligne(a.tp2, v("--up")));
-  charts[id] = new Chart(el, {type: "line", data: {labels: g.dates.map(d => new Date(d).toLocaleDateString("fr-FR", {month: "short"})), datasets: ds},
+  charts[id] = new Chart(el, {type: "line", data: {labels: (g.dates || g.t.map(m => new Date(m * 60000).toISOString())).map(d => TF === "1d" ? new Date(d).toLocaleDateString("fr-FR", {month: "short"})
+      : TF === "4h" ? new Date(d).toLocaleDateString("fr-FR", {day: "numeric", month: "short"})
+      : new Date(d.endsWith("Z") || d.includes("+") ? d : d + "Z").toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"})), datasets: ds},
     options: {responsive: true, maintainAspectRatio: false, plugins: {legend: {display: false}, tooltip: {enabled: false}},
       scales: {x: {ticks: {color: v("--muted"), maxTicksLimit: 6, autoSkip: true}, grid: {display: false}},
                y: {ticks: {color: v("--muted"), maxTicksLimit: 5}, grid: {color: v("--border")}}}}});
@@ -447,10 +485,10 @@ $("#notif").onclick = async () => {
 };
 majNotif();
 function notifier(){
-  const vus = store.get("maintenant", null), actuels = DATA.actifs.filter(a => a.maintenant).map(a => a.ticker);
+  const vus = store.get("maintenant", null), actuels = vue().filter(a => a.maintenant).map(a => a.ticker + TF);
   if (vus && "Notification" in window && Notification.permission === "granted") {
     actuels.filter(t => !vus.includes(t)).forEach(t => {
-      const a = DATA.actifs.find(x => x.ticker === t);
+      const a = vue().find(x => x.ticker + TF === t);
       new Notification(`⚡ ${verbe(a)} maintenant`, {body: `Prix ${prix(a.prix)} · sécurité ${prix(a.stop)}`, icon: "icone-192.png", tag: t});
     });
   }
@@ -469,6 +507,12 @@ $("#btnInstall").onclick = async () => {
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 
 // ---------- données ----------
+async function verifier(){
+  try {
+    const v = await fetch("version.json", {cache: "no-store"}).then(r => r.json());
+    if (!DATA || v.genere_le !== DATA.genere_le) charger();
+  } catch (e) {}
+}
 async function charger(){
   try {
     const [d, j] = await Promise.all([fetch("signaux.json", {cache: "no-store"}).then(r => r.json()),
@@ -479,9 +523,9 @@ async function charger(){
   } catch (e) { $("#statut").textContent = "Pas de connexion : réessai dans une minute."; }
 }
 charger();
-setInterval(charger, 60 * 1000);                       // nouvelle analyse ? vérifié chaque minute
+setInterval(verifier, 60 * 1000);                      // nouvelle analyse ? (petit fichier, vérifié chaque minute)
 setInterval(() => DATA && rendre(), 30 * 1000);       // compte à rebours
-document.addEventListener("visibilitychange", () => { if (!document.hidden) charger(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) verifier(); });
 </script>
 </body>
 </html>

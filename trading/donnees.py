@@ -85,3 +85,11 @@ def charger_intraday(ticker: str, intervalle: str = "15m", jours: int = 30, max_
     elif fichier.exists():
         df = _normaliser(pd.read_csv(fichier, index_col=0, parse_dates=True))
     return df
+
+
+def en_4h(df1h: pd.DataFrame) -> pd.DataFrame:
+    """Reconstitue des bougies 4 h à partir des bougies 1 h."""
+    if df1h.empty:
+        return df1h
+    return df1h.resample("4h").agg({"Open": "first", "High": "max", "Low": "min", "Close": "last",
+                                    "Volume": "sum"}).dropna(subset=["Close"])

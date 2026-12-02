@@ -95,3 +95,17 @@ POIDS_TECHNIQUE = 0.70
 POIDS_INTERMARCHE = 0.15
 POIDS_NEWS = 0.15
 HISTORIQUE_ANNEES = 12
+
+# ---- Trading rapide : échelles de temps et Capital.com ----
+# Échelle -> (intervalle Yahoo, jours d'historique). "4h" est reconstruit à partir des bougies 1 h.
+ECHELLES = {"5m": ("5m", 25), "15m": ("15m", 60), "1h": ("60m", 730), "4h": ("60m", 730)}
+ECHELLES_ALERTES = ("15m", "1h", "4h", "1d")   # le 5 min change trop souvent pour des e-mails
+
+# Nom de l'instrument sur Capital.com et levier maximum pour un client particulier (règles ESMA).
+CAPITAL_COM = {
+    "GC=F": ("Gold", 20), "SI=F": ("Silver", 10), "PL=F": ("Platinum", 10), "GDX": ("VanEck Gold Miners", 5),
+    "HG=F": ("Copper", 10), "CL=F": ("Oil - Crude", 10), "BZ=F": ("Oil - Brent", 10),
+    "NG=F": ("Natural Gas", 10), "ZW=F": ("Wheat", 10), "ZC=F": ("Corn", 10),
+    "^GSPC": ("US 500", 20), "^NDX": ("US Tech 100", 20), "^FCHI": ("France 40", 20), "^GDAXI": ("Germany 40", 20),
+    "EURUSD=X": ("EUR/USD", 30), "JPY=X": ("USD/JPY", 30), "BTC-USD": ("Bitcoin", 2), "ETH-USD": ("Ethereum", 2),
+}

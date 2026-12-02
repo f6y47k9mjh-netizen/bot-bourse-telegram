@@ -129,7 +129,7 @@ def analyser_actif(actif: config.Actif, df: pd.DataFrame, ctx_macro: dict, avec_
     if nb_retenues < 3:
         sig.alertes.append(f"Seulement {nb_retenues} stratégie(s) rentable(s) sur cet actif : score technique réduit")
     if perf_oos.sharpe < 0:
-        sig.alertes.append("L'ensemble a perdu de l'argent sur la dernière année sur cet actif : signal peu fiable")
+        sig.alertes.append("L'ensemble a perdu de l'argent sur la période récente sur cet actif : signal peu fiable")
     if decision != "NEUTRE":
         pos_wf = robustesse.ensemble_walk_forward(df, positions, poids_depuis_backtest,
                                                   score_ensemble, positions_ensemble)

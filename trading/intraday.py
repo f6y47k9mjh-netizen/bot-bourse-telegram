@@ -9,7 +9,6 @@ Les repérages ne sont PAS des ordres validés : ils disent où regarder, pas qu
 """
 import math
 
-import numpy as np
 import pandas as pd
 
 from . import indicateurs as ind

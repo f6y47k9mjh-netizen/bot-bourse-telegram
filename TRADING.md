@@ -25,7 +25,7 @@ Tous ces réglages se trouvent dans `trading/config.py`.
 
 ## Le site web et les alertes (rien à installer)
 
-Toutes les 15 minutes environ, GitHub refait toute l’analyse (cours du jour + bougies de 15 min et 1 h) et met à jour le site :
+Toutes les 5 minutes environ, GitHub refait toute l’analyse sur 5 échelles (5 min, 15 min, 1 h, 4 h, 1 jour), avec des ordres prêts pour Capital.com (quantité, levier, stop loss, take profit), et met à jour le site :
 **https://f6y47k9mjh-netizen.github.io/bot-bourse-telegram/**
 
 - Sur le site : signaux actifs avec entrée, stop et objectifs, montant à engager selon **votre** capital,

@@ -1,13 +1,13 @@
 name: Site & alertes de trading
 
-# Toutes les 15 minutes, 7 j/7 (la crypto ne dort jamais) + bouton "Run workflow" dans l'onglet Actions.
+# Toutes les 5 minutes, 7 j/7 (la crypto ne dort jamais) + bouton "Run workflow" dans l'onglet Actions.
 # GitHub peut décaler les lancements de quelques minutes quand ses serveurs sont chargés.
 # Le site est publié sur la branche gh-pages (GitHub Pages) ; les alertes arrivent par e-mail
 # via les commentaires du ticket « 🚨 Alertes de trading ».
 on:
   workflow_dispatch:
   schedule:
-    - cron: '*/15 * * * *'
+    - cron: '*/5 * * * *'
 
 permissions:
   contents: write
