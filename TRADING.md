@@ -1,0 +1,49 @@
+# Signaux de trading : or, matières premières, indices, forex, crypto
+
+Logiciel d'aide à la décision. Il indique **quand** se positionner (achat, vente ou neutre),
+**à quel niveau sortir** (stop et objectifs), **combien** engager et **avec quel produit** depuis la France.
+
+> ⚠️ Aucun logiciel ne garantit des gains. Les marchés sont en grande partie imprévisibles, et la plupart des
+> traders particuliers perdent de l'argent, en particulier avec effet de levier (CFD). Cet outil sert à
+> appliquer une méthode disciplinée. Il ne prédit pas l'avenir, et ceci n'est pas un conseil en investissement.
+
+## Ce que fait le logiciel
+
+| Brique | Contenu |
+|---|---|
+| **18 actifs** | Or, argent, platine, mines d'or (GDX), cuivre, WTI, Brent, gaz, blé, maïs, S&P 500, Nasdaq 100, CAC 40, DAX, EUR/USD, USD/JPY, Bitcoin, Ethereum |
+| **8 stratégies reconnues** | Croisement MM 50/200, Turtle Donchian 55/20, momentum 12-1 mois (Moskowitz et al.), MACD + filtre EMA100, RSI(2) de Connors, Bollinger en retour à la moyenne (si ADX < 20), ADX directionnel, Supertrend |
+| **Sélection par backtest** | Chaque stratégie est testée sur environ 12 ans pour **chaque actif**, frais inclus. Son poids dans le vote est son ratio de Sharpe : une stratégie non rentable sur un actif est exclue pour cet actif |
+| **Validation honnête** | Les poids sont appris sans la dernière année, puis testés sur celle-ci (hors échantillon) et comparés à l'achat-conservation |
+| **Intermarché** | Tendance du dollar (DXY), des taux US 10 ans et niveau du VIX. Exemple pour l'or : dollar et taux en baisse = favorable |
+| **Actualités** | Google News sur 48 h, sentiment (anglais et français) avec des mots-clés propres à chaque actif (Fed, OPEP, guerre, flux ETF…) et détection des événements à risque (FOMC, CPI, NFP, BCE, OPEP, géopolitique) |
+| **Gestion du risque** | Stop à 2 × ATR, TP1 à 2 × ATR (on sécurise 50 %), TP2 à 4 × ATR. Taille calculée pour risquer **1 % du capital** par trade, sans levier |
+| **Alertes** | Volatilité extrême, surachat ou survente, signal porté par trop peu de stratégies, ensemble perdant sur la dernière année |
+
+Score final = 70 % technique + 15 % intermarché + 15 % actualités. ACHAT si le score est ≥ +0,30, VENTE si ≤ −0,30.
+Tous ces réglages se trouvent dans `trading/config.py`.
+
+## Utilisation
+
+```bash
+pip install -r requirements-trading.txt
+
+streamlit run app.py                  # tableau de bord web (graphiques, votes, actus, courbe de capital)
+python -m trading                     # tous les signaux en ligne de commande
+python -m trading --actif or --backtest   # détail et performance historique de chaque stratégie
+python -m trading --capital 25000     # tailles de position adaptées à votre capital
+python -m trading --telegram          # option : envoi sur Telegram (TELEGRAM_TOKEN, TELEGRAM_CHAT_ID)
+python -m pytest tests                # tests
+```
+
+Données : Yahoo Finance, avec Stooq en secours, mises en cache dans `~/.cache/trading_or`. Ce sont des cours **quotidiens** :
+l'outil vise le swing trading (quelques jours à quelques semaines), pas le scalping.
+
+## Lire un signal
+
+- **Confiance forte** : score élevé et technique, intermarché et actualités vont dans le même sens.
+- Regarder la ligne **🧪 Validation 12 derniers mois**. Si l'ensemble a fait moins bien que l'achat-conservation,
+  ou a perdu de l'argent, il faut se méfier sur cet actif.
+- **Une VENTE** signifie : sortir si vous êtes acheteur. Vendre à découvert (CFD, turbos) est réservé aux
+  traders expérimentés.
+- Respecter le stop **toujours**. C'est lui qui protège le capital, pas la justesse du signal.

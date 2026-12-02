@@ -1,0 +1,97 @@
+"""Configuration : actifs suivis, paramètres de risque et seuils de décision."""
+from dataclasses import dataclass, field
+
+
+@dataclass(frozen=True)
+class Actif:
+    ticker: str          # ticker Yahoo Finance
+    nom: str
+    categorie: str
+    requete_news: str    # requête Google News (anglais = plus de volume)
+    comment_trader: str  # comment s'exposer concrètement depuis la France
+    stooq: str = ""      # ticker de secours Stooq (si Yahoo indisponible)
+    mots_cles_haussiers: tuple = field(default_factory=tuple)
+    mots_cles_baissiers: tuple = field(default_factory=tuple)
+
+
+# Mots spécifiques aux valeurs refuges : ce qui est "mauvais" pour le monde est souvent bon pour l'or.
+OR_HAUSSIER = ("rate cut", "dovish", "baisse des taux", "geopolitical", "tensions", "war", "guerre",
+               "central bank buying", "achats des banques centrales", "safe haven", "valeur refuge",
+               "recession", "récession", "weaker dollar", "dollar falls", "dollar weakens", "inflation rises",
+               "sanctions", "crisis", "crise", "etf inflows")
+OR_BAISSIER = ("rate hike", "hawkish", "hausse des taux", "strong dollar", "dollar rallies", "dollar strengthens",
+               "ceasefire", "cessez-le-feu", "yields rise", "yields jump", "risk-on", "etf outflows",
+               "profit-taking", "prises de bénéfices")
+
+ACTIFS = [
+    Actif("GC=F", "Or (Gold)", "Métaux précieux", "gold price",
+          "ETC Amundi Physical Gold (GOLD, Euronext Paris), Xetra-Gold (4GLD) ou CFD/future XAUUSD",
+          "xauusd", OR_HAUSSIER, OR_BAISSIER),
+    Actif("SI=F", "Argent (Silver)", "Métaux précieux", "silver price",
+          "ETC WisdomTree Physical Silver (PHAG) ou CFD XAGUSD", "xagusd", OR_HAUSSIER, OR_BAISSIER),
+    Actif("PL=F", "Platine", "Métaux précieux", "platinum price",
+          "ETC WisdomTree Physical Platinum (PHPT)", "xptusd"),
+    Actif("GDX", "Mines d'or (GDX)", "Métaux précieux", "gold miners stocks",
+          "ETF VanEck Gold Miners (GDX / GDXJ, éligible CTO)", "gdx.us", OR_HAUSSIER, OR_BAISSIER),
+    Actif("HG=F", "Cuivre", "Métaux industriels", "copper price",
+          "ETC WisdomTree Copper (COPA) ou CFD", "hg.f"),
+    Actif("CL=F", "Pétrole WTI", "Énergie", "crude oil price",
+          "ETC WisdomTree WTI Crude Oil (CRUD) ou CFD", "cl.f",
+          ("opec cut", "supply disruption", "inventories fall", "draw"),
+          ("opec increase", "inventories rise", "build", "demand concerns")),
+    Actif("BZ=F", "Pétrole Brent", "Énergie", "brent oil price",
+          "ETC WisdomTree Brent Crude Oil (BRNT) ou CFD", "cb.f",
+          ("opec cut", "supply disruption", "draw"), ("opec increase", "build", "demand concerns")),
+    Actif("NG=F", "Gaz naturel", "Énergie", "natural gas price",
+          "ETC WisdomTree Natural Gas (NGAS) — très volatil", "ng.f",
+          ("cold weather", "storage draw"), ("mild weather", "storage build")),
+    Actif("ZW=F", "Blé", "Agricole", "wheat prices", "ETC WisdomTree Wheat (WEAT)", "zw.f",
+          ("drought", "sécheresse", "export ban"), ("bumper crop", "record harvest")),
+    Actif("ZC=F", "Maïs", "Agricole", "corn prices", "ETC WisdomTree Corn (CORN)", "zc.f",
+          ("drought", "sécheresse"), ("bumper crop", "record harvest")),
+    Actif("^GSPC", "S&P 500", "Indices actions", "S&P 500 stocks",
+          "ETF Amundi S&P 500 (PEA : PE500 / ESE)", "^spx",
+          ("rate cut", "dovish", "soft landing", "beats estimates"), ("rate hike", "hawkish", "recession")),
+    Actif("^NDX", "Nasdaq 100", "Indices actions", "Nasdaq tech stocks",
+          "ETF Amundi Nasdaq-100 (PEA : PUST)", "^ndx",
+          ("rate cut", "dovish", "ai demand", "beats estimates"), ("rate hike", "hawkish", "recession")),
+    Actif("^FCHI", "CAC 40", "Indices actions", "CAC 40 bourse",
+          "ETF Amundi CAC 40 (C40, PEA)", "^cac",
+          ("baisse des taux", "rebond", "rate cut"), ("hausse des taux", "récession", "crise politique")),
+    Actif("^GDAXI", "DAX", "Indices actions", "DAX Börse stocks",
+          "ETF Amundi DAX (PEA)", "^dax"),
+    Actif("EURUSD=X", "EUR/USD", "Forex", "EUR USD euro dollar",
+          "CFD/Forex EURUSD (effet de levier : prudence)", "eurusd",
+          ("ecb hawkish", "fed cut", "dollar weakens"), ("ecb cut", "fed hike", "dollar strengthens")),
+    Actif("JPY=X", "USD/JPY", "Forex", "USD JPY yen",
+          "CFD/Forex USDJPY", "usdjpy", ("boj dovish", "fed hike"), ("boj hike", "intervention")),
+    Actif("BTC-USD", "Bitcoin", "Crypto", "bitcoin price",
+          "ETP Bitcoin (ex. CoinShares BITC) ou plateforme agréée AMF/MiCA", "btcusd",
+          ("etf inflows", "adoption", "halving"), ("etf outflows", "hack", "ban", "crackdown")),
+    Actif("ETH-USD", "Ethereum", "Crypto", "ethereum price",
+          "ETP Ethereum ou plateforme agréée AMF/MiCA", "ethusd",
+          ("etf inflows", "upgrade"), ("etf outflows", "hack")),
+]
+
+# Séries macro utilisées pour le contexte intermarché (pas tradées directement).
+MACRO = {
+    "dollar": ("DX-Y.NYB", "usd_i"),   # indice dollar
+    "taux10a": ("^TNX", "10usy.b"),    # rendement US 10 ans
+    "vix": ("^VIX", "^vix"),           # volatilité implicite S&P 500
+}
+
+# ---- Gestion du risque ----
+CAPITAL_DEFAUT = 10_000.0   # € — modifiable via la variable d'env CAPITAL
+RISQUE_PAR_TRADE = 0.01     # 1 % du capital risqué par position
+MULT_ATR_STOP = 2.0         # stop = 2 × ATR
+MULT_ATR_TP1 = 2.0          # objectif 1 (R:R 1:1, on sécurise la moitié)
+MULT_ATR_TP2 = 4.0          # objectif 2 (R:R 1:2)
+COUT_TRANSACTION = 0.0005   # 5 pb par changement de position (frais + spread) en backtest
+
+# ---- Décision ----
+SEUIL_ACHAT = 0.30
+SEUIL_VENTE = -0.30
+POIDS_TECHNIQUE = 0.70
+POIDS_INTERMARCHE = 0.15
+POIDS_NEWS = 0.15
+HISTORIQUE_ANNEES = 12

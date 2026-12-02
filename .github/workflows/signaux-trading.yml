@@ -1,0 +1,26 @@
+name: Signaux de trading (or & marchés)
+
+# Lancement manuel uniquement. Pour un envoi automatique chaque jour de bourse,
+# décommenter le bloc "schedule" (08:15 et 16:45 heure de Paris environ).
+on:
+  workflow_dispatch:
+  # schedule:
+  #   - cron: '15 7 * * 1-5'
+  #   - cron: '45 15 * * 1-5'
+
+jobs:
+  signaux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-trading.txt
+      - run: python -m pytest -q tests
+      - name: Calcul et envoi des signaux
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          CAPITAL: ${{ vars.CAPITAL || '10000' }}
+        run: python -m trading --telegram
