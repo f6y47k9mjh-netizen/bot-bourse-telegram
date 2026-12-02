@@ -2,327 +2,380 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Signaux Or & Marchés</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mes signaux</title>
+<meta name="description" content="Quoi acheter, quoi vendre, et quand : or, matières premières, indices, crypto.">
+<meta name="theme-color" content="#b8860b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Signaux">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
 <style>
 :root{
-  --bg:#f6f5f1;--surface:#ffffff;--surface-2:#efede6;--text:#1c1b18;--muted:#6b6860;--border:#dedbd2;
-  --gold:#b8860b;--up:#15803d;--up-bg:#e7f5ec;--down:#b91c1c;--down-bg:#fbeaea;--neutral:#6b6860;--neutral-bg:#efede6;
-  --warn:#92400e;--warn-bg:#fdf3e1;--shadow:0 1px 2px rgba(0,0,0,.05),0 4px 16px rgba(0,0,0,.04);
+  --bg:#f6f5f1;--surface:#fff;--surface-2:#f0eee8;--text:#1c1b18;--muted:#6b6860;--border:#e2dfd6;
+  --gold:#b8860b;--gold-soft:#f7edd3;
+  --up:#15803d;--up-bg:#e8f6ed;--down:#c0262d;--down-bg:#fcebeb;--wait:#a16207;--wait-bg:#fdf5e1;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.05);
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#12110f;--surface:#1c1b18;--surface-2:#26241f;--text:#f1efe9;--muted:#a19d92;--border:#33302a;
-  --gold:#e0b040;--up:#4ade80;--up-bg:#13301f;--down:#f87171;--down-bg:#3a1717;--neutral:#a19d92;--neutral-bg:#26241f;
-  --warn:#fbbf24;--warn-bg:#3a2a0c;--shadow:none;}}
+  --bg:#12110f;--surface:#1c1b18;--surface-2:#27251f;--text:#f2f0ea;--muted:#a8a498;--border:#34312a;
+  --gold:#e3b341;--gold-soft:#3a2f12;--up:#4ade80;--up-bg:#12301e;--down:#f87171;--down-bg:#3a1818;--wait:#fbbf24;--wait-bg:#38290b;--shadow:none}}
 :root[data-theme="dark"]{
-  --bg:#12110f;--surface:#1c1b18;--surface-2:#26241f;--text:#f1efe9;--muted:#a19d92;--border:#33302a;
-  --gold:#e0b040;--up:#4ade80;--up-bg:#13301f;--down:#f87171;--down-bg:#3a1717;--neutral:#a19d92;--neutral-bg:#26241f;
-  --warn:#fbbf24;--warn-bg:#3a2a0c;--shadow:none;}
+  --bg:#12110f;--surface:#1c1b18;--surface-2:#27251f;--text:#f2f0ea;--muted:#a8a498;--border:#34312a;
+  --gold:#e3b341;--gold-soft:#3a2f12;--up:#4ade80;--up-bg:#12301e;--down:#f87171;--down-bg:#3a1818;--wait:#fbbf24;--wait-bg:#38290b;--shadow:none}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 60px}
-header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
-h1{font-size:22px;margin:0;letter-spacing:-.01em}
-h1 span{color:var(--gold)}
-h2{font-size:17px;margin:28px 0 12px}
-.muted{color:var(--muted)}
-.small{font-size:13px}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-button,select,input{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:7px 12px}
-button{cursor:pointer}button:hover{background:var(--surface-2)}
-button.primary{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:600}
-input[type=number]{width:120px}
-.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
-.chip{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 14px;box-shadow:var(--shadow)}
-.chip b{display:block;font-size:18px}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow);cursor:pointer;transition:transform .1s}
-.card:hover{transform:translateY(-2px)}
-.card .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.card h3{margin:0;font-size:16px}
-.badge{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
-.ACHAT{color:var(--up);background:var(--up-bg)}.VENTE{color:var(--down);background:var(--down-bg)}.NEUTRE{color:var(--neutral);background:var(--neutral-bg)}
-.levels{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px;font-size:13px}
-.levels div{background:var(--surface-2);border-radius:8px;padding:6px 8px}
-.levels small{display:block;color:var(--muted);font-size:11px}
-.bar{height:6px;border-radius:3px;background:var(--surface-2);position:relative;margin-top:10px;overflow:hidden}
-.bar i{position:absolute;top:0;bottom:0;left:50%}
-.ok{background:var(--up-bg);color:var(--up);border-radius:8px;padding:6px 10px;font-size:13px;margin-top:8px}
-.card.valide{border:2px solid var(--up)}
-.ordre{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:var(--surface-2);border-radius:8px;padding:10px 12px;margin-top:10px;line-height:1.7}
-.warn{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:6px 10px;font-size:13px;margin-top:8px}
-.tablewrap{overflow-x:auto;background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow)}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap}
-th{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
-tbody tr{cursor:pointer}tbody tr:hover{background:var(--surface-2)}
-tr:last-child td{border-bottom:none}
-.num{text-align:right;font-variant-numeric:tabular-nums}
-.pos{color:var(--up)}.neg{color:var(--down)}
-dialog{border:none;border-radius:16px;padding:0;width:min(980px,calc(100vw - 24px));max-height:calc(100vh - 24px);background:var(--surface);color:var(--text)}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 80px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo img{width:40px;height:40px;border-radius:10px}
+h1{font-size:21px;margin:0;line-height:1.2}
+.muted{color:var(--muted)}.small{font-size:14px}.tiny{font-size:12.5px}
+h2{font-size:19px;margin:30px 0 4px;display:flex;align-items:center;gap:8px}
+h2+p{margin:0 0 14px}
+button{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:8px 13px;cursor:pointer}
+button:active{transform:scale(.98)}
+.iconbtn{width:42px;height:42px;padding:0;font-size:19px;display:grid;place-items:center}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.toolbar button{font-size:14px}
+.install{display:none;align-items:center;gap:12px;background:var(--gold-soft);border:1px solid var(--gold);border-radius:16px;padding:12px 14px;margin-top:14px}
+.install b{display:block}
+.install button{margin-left:auto;background:var(--gold);border-color:var(--gold);color:#fff;font-weight:600;white-space:nowrap}
+
+/* cartes conseil */
+.conseil{background:var(--surface);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden}
+.conseil .bandeau{padding:16px 18px 12px;display:flex;gap:12px;align-items:flex-start}
+.conseil.achat .bandeau{background:var(--up-bg)}.conseil.vente .bandeau{background:var(--down-bg)}.conseil.attente .bandeau{background:var(--wait-bg)}
+.pastille{font-size:28px;line-height:1}
+.action{font-size:20px;font-weight:750;line-height:1.25;margin:0}
+.achat .action{color:var(--up)}.vente .action{color:var(--down)}.attente .action{color:var(--wait)}
+.sous{font-size:14px;color:var(--muted);margin-top:2px}
+.corps{padding:6px 18px 16px}
+.etapes{list-style:none;margin:8px 0 0;padding:0}
+.etapes li{display:flex;gap:12px;padding:11px 0;border-bottom:1px dashed var(--border)}
+.etapes li:last-child{border-bottom:none}
+.etapes .num{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:16px;background:var(--surface-2)}
+.etapes b.prix{font-variant-numeric:tabular-nums}
+.gain{color:var(--up);font-weight:650}.perte{color:var(--down);font-weight:650}
+.fiab{display:flex;align-items:center;gap:10px;background:var(--surface-2);border-radius:14px;padding:10px 12px;margin-top:12px;font-size:14px}
+.points{display:flex;gap:4px;flex:0 0 auto}
+.points i{width:10px;height:10px;border-radius:50%;background:var(--border)}
+.points i.on{background:var(--gold)}
+details{margin-top:10px}
+summary{cursor:pointer;color:var(--gold);font-weight:600;font-size:14.5px;padding:6px 0;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸ ";}details[open]>summary::before{content:"▾ ";}
+.pourquoi{font-size:14.5px;margin:6px 0 0;padding-left:0;list-style:none}
+.pourquoi li{padding:3px 0}
+.chartbox{position:relative;height:230px;margin-top:10px}
+.note{font-size:13.5px;background:var(--surface-2);border-radius:12px;padding:9px 12px;margin-top:10px}
+.alerte{font-size:13.5px;background:var(--wait-bg);color:var(--wait);border-radius:12px;padding:9px 12px;margin-top:10px}
+.vide{background:var(--surface);border:1px dashed var(--border);border-radius:18px;padding:20px;text-align:center;color:var(--muted)}
+.vide b{display:block;color:var(--text);font-size:17px;margin-bottom:4px}
+
+/* listes compactes */
+.liste{background:var(--surface);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.ligne{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border);cursor:pointer}
+.ligne:last-child{border-bottom:none}
+.ligne .nom{font-weight:600}
+.ligne .droite{margin-left:auto;text-align:right;font-size:14px;white-space:nowrap}
+.tag{font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px}
+.tag.up{color:var(--up);background:var(--up-bg)}.tag.down{color:var(--down);background:var(--down-bg)}.tag.wait{color:var(--wait);background:var(--wait-bg)}
+
+/* lexique */
+.lexique dt{font-weight:700;margin-top:12px}
+.lexique dd{margin:2px 0 0;color:var(--muted);font-size:15px}
+
+dialog{border:none;border-radius:22px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 32px);background:var(--surface);color:var(--text)}
 dialog::backdrop{background:rgba(0,0,0,.5)}
-.dlg{padding:18px 20px}
-.dlg .head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
-.grid2>div{min-width:0}
-@media(max-width:720px){.grid2{grid-template-columns:minmax(0,1fr)}.levels{grid-template-columns:repeat(2,1fr)}}
-.chartbox{position:relative;height:300px;margin:12px 0}
-ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:4px 0}
-a{color:var(--gold)}
-.empty{padding:20px;text-align:center;color:var(--muted)}
-footer{margin-top:40px;font-size:12px;color:var(--muted)}
+.dlg{padding:20px}
+.dlg h3{margin:0 0 8px}
+.dlg input{font:inherit;font-size:20px;width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);margin:8px 0 14px}
+.dlg ol{padding-left:22px}.dlg li{margin:6px 0}
+.primaire{background:var(--gold)!important;border-color:var(--gold)!important;color:#fff!important;font-weight:650}
+footer{margin-top:40px;font-size:12.5px;color:var(--muted);text-align:center}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div>
-      <h1>📈 Signaux <span>Or</span> & Marchés</h1>
-      <div class="muted small" id="maj">Chargement…</div>
-    </div>
-    <div class="row">
-      <label class="small muted">Capital €</label>
-      <input type="number" id="capital" min="100" step="500">
-      <button id="notif">🔔 Activer les alertes</button>
-      <button id="theme" title="Thème">◐</button>
-    </div>
+    <div class="logo"><img src="icone-192.png" alt=""><div><h1>Mes signaux</h1><div class="muted tiny" id="maj">Chargement…</div></div></div>
+    <button class="iconbtn" id="theme" title="Mode clair / sombre" aria-label="Mode clair ou sombre">◐</button>
   </header>
 
-  <div class="chips" id="macro"></div>
+  <div class="install" id="install">
+    <span style="font-size:26px">📱</span>
+    <div><b>Mettre sur mon téléphone</b><span class="tiny muted">Une icône comme une vraie appli</span></div>
+    <button id="btnInstall">Installer</button>
+  </div>
 
-  <h2>✅ Ordres validés</h2>
-  <p class="muted small" style="margin-top:-6px">Uniquement les signaux qui ont réussi l'examen statistique : au moins 20 trades testés sur 9 ans
-  sans connaître le futur, au moins 95 % de probabilité que le gain moyen soit positif (10 000 simulations), gains au moins 1,3 fois supérieurs aux pertes.
-  Ce n'est jamais une garantie : le stop reste obligatoire.</p>
-  <div class="cards" id="valides"></div>
+  <div class="toolbar">
+    <button id="btnCapital">💶 Mon argent : <b id="capAff">…</b></button>
+    <button id="notif">🔔 Me prévenir</button>
+    <button onclick="document.querySelector('#lexique').scrollIntoView({behavior:'smooth'})">❓ Comment ça marche</button>
+  </div>
 
-  <h2>🔥 Autres signaux actifs</h2>
-  <div class="cards" id="actifs"></div>
+  <h2>👉 À faire maintenant</h2>
+  <p class="muted small">Les seuls conseils qui ont réussi tous les tests. Suis les étapes dans l'ordre.</p>
+  <div id="maintenant"></div>
 
-  <h2>Tous les marchés</h2>
-  <div class="row" style="margin-bottom:10px"><select id="filtre"></select></div>
-  <div class="tablewrap"><table>
-    <thead><tr><th>Actif</th><th>Signal</th><th class="num">Score</th><th>Confiance</th><th class="num">Prix</th><th class="num">Stop</th><th class="num">Objectif 2</th><th class="num">Fiabilité 12 m</th><th>Examen</th></tr></thead>
-    <tbody id="tableau"></tbody>
-  </table></div>
+  <h2>👀 À surveiller</h2>
+  <p class="muted small">Il se passe quelque chose, mais ce n'est <b>pas assez sûr</b>. Mon conseil : attendre.</p>
+  <div id="surveiller"></div>
 
-  <h2>🧾 Journal des alertes</h2>
-  <p class="muted small" style="margin-top:-6px">Chaque changement de signal, avec la variation depuis l'alerte (dans le sens du signal).</p>
-  <div class="tablewrap"><table>
-    <thead><tr><th>Date</th><th>Actif</th><th>Changement</th><th class="num">Prix alerte</th><th class="num">Prix actuel</th><th class="num">Résultat</th></tr></thead>
-    <tbody id="journal"></tbody>
-  </table></div>
+  <h2>😴 Rien à faire</h2>
+  <p class="muted small">Pas de mouvement clair. Ne touche à rien.</p>
+  <div class="liste" id="rien"></div>
 
-  <footer>
-    Outil d'aide à la décision, pas un conseil en investissement. Aucune stratégie ne gagne à tous les coups ; respectez toujours votre stop.
-    Données : Yahoo Finance / Stooq / Google News, cours quotidiens. Mise à jour automatique toutes les 2 heures.
-  </footer>
+  <h2>🧾 Mes anciens conseils</h2>
+  <p class="muted small">Ce que chaque conseil aurait donné jusqu'à aujourd'hui.</p>
+  <div class="liste" id="journal"></div>
+
+  <h2 id="lexique">❓ Comment ça marche</h2>
+  <dl class="lexique">
+    <dt>🟢 Achète</dt><dd>Le prix a de bonnes chances de monter. Tu achètes maintenant, tu revends plus cher plus tard.</dd>
+    <dt>🔴 Vends</dt><dd>Le prix a de bonnes chances de baisser. Si tu en as, vends-en pour ne pas perdre. Si tu n'en as pas, ne fais rien.</dd>
+    <dt>🛑 La sécurité (le « stop »)</dt><dd>Un prix fixé à l'avance où tu vends <b>quoi qu'il arrive</b> si ça tourne mal. Tu le règles chez ta banque ou ton courtier en même temps que l'achat (« ordre stop »). C'est ce qui t'empêche de perdre plus que prévu. Ne jamais l'enlever.</dd>
+    <dt>💰 Les objectifs</dt><dd>Les prix où tu encaisses ton gain : la moitié au premier objectif, le reste au deuxième.</dd>
+    <dt>💶 Combien mettre</dt><dd>Calculé pour que, si la sécurité est touchée, tu ne perdes que 1 % de ton argent (100 € sur 10 000 €). Ainsi, même plusieurs erreurs d'affilée ne te ruinent pas.</dd>
+    <dt>⭐ La fiabilité</dt><dd>J'ai rejoué la méthode sur les 9 dernières années, sans lui montrer l'avenir, puis 10 000 simulations. Les points ●●●● disent à quel point elle a été solide. Un conseil n'est dans « À faire maintenant » que s'il a au moins ●●●○.</dd>
+    <dt>🎲 Est-ce garanti ?</dt><dd><b>Non, jamais.</b> Même une bonne méthode perd environ un essai sur deux. Elle gagne parce que ses gains sont plus gros que ses pertes. C'est pour ça que la sécurité est obligatoire.</dd>
+    <dt>⏰ Quand regarder ?</dt><dd>Le site se met à jour tout seul toutes les 2 heures. Tu reçois un e-mail dès qu'un conseil change.</dd>
+  </dl>
+
+  <footer>Aide à la décision, pas un conseil en investissement. Investis seulement l'argent que tu peux te permettre de perdre.</footer>
 </div>
 
-<dialog id="dlg"><div class="dlg" id="detail"></div></dialog>
+<dialog id="dlgCapital"><div class="dlg">
+  <h3>💶 Combien d'argent veux-tu consacrer au trading ?</h3>
+  <p class="muted small">Sert uniquement à calculer combien mettre sur chaque conseil. Rien n'est envoyé nulle part.</p>
+  <input type="number" id="capital" min="100" step="100" inputmode="numeric">
+  <button class="primaire" id="okCapital" style="width:100%">Enregistrer</button>
+</div></dialog>
+
+<dialog id="dlgInstall"><div class="dlg">
+  <h3>📱 Mettre l'appli sur ton téléphone</h3>
+  <p><b>Sur iPhone</b> (avec Safari) :</p>
+  <ol><li>Appuie sur le bouton <b>Partager</b> <span style="font-size:18px">⬆️</span> en bas de l'écran.</li>
+      <li>Fais défiler et choisis <b>« Sur l'écran d'accueil »</b>.</li><li>Appuie sur <b>Ajouter</b>.</li></ol>
+  <p><b>Sur Android</b> (avec Chrome) :</p>
+  <ol><li>Appuie sur les <b>⋮</b> en haut à droite.</li><li>Choisis <b>« Installer l'application »</b> ou <b>« Ajouter à l'écran d'accueil »</b>.</li></ol>
+  <button class="primaire" style="width:100%" onclick="this.closest('dialog').close()">J'ai compris</button>
+</div></dialog>
 
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fmt = x => x == null ? "–" : Math.abs(x) < 10 ? x.toLocaleString("fr-FR",{maximumFractionDigits:4}) : x.toLocaleString("fr-FR",{maximumFractionDigits:2});
-const pct = x => x == null ? "–" : (x >= 0 ? "+" : "") + (x*100).toFixed(1).replace(".",",") + " %";
-const store = { get(k,d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v);}catch(e){return d;} },
-                set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} } };
-let DATA = null, JOURNAL = [], chart = null;
+const prix = x => x == null ? "–" : x.toLocaleString("fr-FR", {maximumFractionDigits: Math.abs(x) < 10 ? 4 : 2});
+const euros = x => Math.round(x).toLocaleString("fr-FR") + " €";
+const pct = x => (x >= 0 ? "+" : "−") + Math.abs(x * 100).toFixed(1).replace(".", ",") + " %";
+const store = { get(k, d){ try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
+                set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
+let DATA = null, JOURNAL = [];
+const charts = {};
+
+// ---------- nom simple pour les phrases ----------
+const NOMS = {"GC=F":"de l'or","SI=F":"de l'argent (métal)","PL=F":"du platine","GDX":"des mines d'or","HG=F":"du cuivre",
+  "CL=F":"du pétrole (WTI)","BZ=F":"du pétrole (Brent)","NG=F":"du gaz naturel","ZW=F":"du blé","ZC=F":"du maïs",
+  "^GSPC":"du S&P 500 (bourse américaine)","^NDX":"du Nasdaq (tech américaine)","^FCHI":"du CAC 40 (bourse de Paris)",
+  "^GDAXI":"du DAX (bourse allemande)","EURUSD=X":"de l'euro contre le dollar","JPY=X":"du dollar contre le yen",
+  "BTC-USD":"du Bitcoin","ETH-USD":"de l'Ethereum"};
+const de = a => NOMS[a.ticker] || a.nom;
+const nomCourt = a => a.nom.replace(/ \(.*\)/, "");
 
 // ---------- thème ----------
-const appliquerTheme = t => { if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; };
+const appliquerTheme = t => t ? document.documentElement.dataset.theme = t : delete document.documentElement.dataset.theme;
 appliquerTheme(store.get("theme", null));
 $("#theme").onclick = () => {
-  const sombre = matchMedia("(prefers-color-scheme: dark)").matches;
-  const actuel = document.documentElement.dataset.theme || (sombre ? "dark" : "light");
-  const t = actuel === "dark" ? "light" : "dark"; appliquerTheme(t); store.set("theme", t);
-  if (DATA && $("#dlg").open) ouvrir($("#dlg").dataset.ticker);
+  const actuel = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const t = actuel === "dark" ? "light" : "dark"; appliquerTheme(t); store.set("theme", t); if (DATA) rendre();
 };
 
-// ---------- capital ----------
-const capital = () => Math.max(100, +$("#capital").value || 10000);
-$("#capital").onchange = () => { store.set("capital", capital()); rendre(); };
+// ---------- argent ----------
+const capital = () => Math.max(100, +store.get("capital", 0) || (DATA ? DATA.capital_defaut : 10000));
+$("#btnCapital").onclick = () => { $("#capital").value = capital(); $("#dlgCapital").showModal(); };
+$("#okCapital").onclick = () => { store.set("capital", Math.max(100, +$("#capital").value || 10000)); $("#dlgCapital").close(); rendre(); };
 
-function taille(a){
-  if (a.decision === "NEUTRE" || a.stop == null) return null;
+function plan(a){
+  if (a.stop == null) return null;
   const risque = capital() * (DATA.risque || 0.01);
   const unites = Math.min(risque / Math.abs(a.prix - a.stop), capital() / a.prix);
-  return { unites, montant: unites * a.prix };
+  const m = unites * a.prix, r = x => Math.abs(x / a.prix - 1);
+  return { montant: m, perte: m * r(a.stop), gain1: m / 2 * r(a.tp1), gain2: m / 2 * r(a.tp2) };
 }
 
-// ---------- notifications ----------
-function majBoutonNotif(){
-  const b = $("#notif");
-  if (!("Notification" in window)) { b.textContent = "🔔 Alertes : via Telegram"; b.disabled = true; return; }
-  b.textContent = Notification.permission === "granted" ? "🔔 Alertes activées" : "🔔 Activer les alertes";
+// ---------- fiabilité en clair ----------
+function fiabilite(a){
+  const v = a.validation;
+  if (!v) return {n: 0, mot: "", phrase: ""};
+  const n = v.valide ? (v.proba_esperance_pos >= 0.99 && v.profit_factor >= 2 ? 4 : 3) : (v.proba_esperance_pos >= 0.8 ? 2 : 1);
+  const mot = ["", "Faible", "Moyenne", "Bonne", "Très bonne"][n];
+  const phrase = v.nb_trades
+    ? `Testée ${v.nb_trades} fois sur ${Math.round(v.annees_testees)} ans : gagnant ${Math.round(v.taux_reussite * 100)} fois sur 100, et en moyenne les gains ont été ${v.profit_factor.toFixed(1).replace(".", ",")} fois plus gros que les pertes.`
+    : "Pas assez d'exemples dans le passé pour juger.";
+  return {n, mot, phrase};
 }
-$("#notif").onclick = async () => { if ("Notification" in window) await Notification.requestPermission(); majBoutonNotif(); };
-majBoutonNotif();
+const points = n => `<span class="points">${[1,2,3,4].map(i => `<i class="${i <= n ? "on" : ""}"></i>`).join("")}</span>`;
 
-function notifierChangements(){
-  const vus = store.get("decisions", null);
-  const actuelles = Object.fromEntries(DATA.actifs.map(a => [a.ticker, a.decision]));
-  if (vus) {
-    const chg = DATA.actifs.filter(a => vus[a.ticker] && vus[a.ticker] !== a.decision);
-    if (chg.length && "Notification" in window && Notification.permission === "granted") {
-      chg.forEach(a => new Notification(`${a.nom} : ${a.decision}`, {
-        body: a.decision === "NEUTRE" ? "Fin du signal : sortir ou alléger." : `Prix ${fmt(a.prix)} · Stop ${fmt(a.stop)} · Objectif ${fmt(a.tp2)}`,
-        tag: a.ticker }));
-    }
-  }
-  store.set("decisions", actuelles);
+// ---------- explications en clair ----------
+function pourquoi(a){
+  const fiables = a.votes.filter(v => v.poids > 0);
+  const hausse = fiables.filter(v => v.position > 0).length, baisse = fiables.filter(v => v.position < 0).length;
+  const l = [];
+  if (fiables.length) l.push(`📊 Sur ${fiables.length} méthode${fiables.length > 1 ? "s" : ""} d'analyse fiable${fiables.length > 1 ? "s" : ""} pour ce marché, <b>${hausse} voi${hausse > 1 ? "ent" : "t"} une hausse</b> et <b>${baisse} une baisse</b>.`);
+  a.raisons.forEach(r => l.push(esc(r)));
+  if (a.news > 0.15) l.push(`📰 Les actualités récentes sont plutôt <b>positives</b> (${a.nb_actus} articles lus).`);
+  else if (a.news < -0.15) l.push(`📰 Les actualités récentes sont plutôt <b>négatives</b> (${a.nb_actus} articles lus).`);
+  else if (a.nb_actus) l.push(`📰 Les actualités récentes sont neutres (${a.nb_actus} articles lus).`);
+  return l;
+}
+function alertesClaires(a){
+  return a.alertes.map(x => x
+    .replace(/^Volatilité.*$/, "Le prix bouge beaucoup en ce moment : mets moins que prévu.")
+    .replace(/^RSI14 = \d+ \(suracheté\).*$/, "Le prix a déjà beaucoup monté ces derniers jours : attends une petite baisse pour acheter moins cher.")
+    .replace(/^RSI14 = \d+ \(survendu\).*$/, "Le prix a déjà beaucoup baissé ces derniers jours : il peut rebondir.")
+    .replace(/^Événements dans l'actualité : (.*)$/, "Annonce importante attendue ($1) : le prix peut bouger fort.")
+    .replace(/^L'ensemble a perdu.*$/, "Sur l'année passée, cette méthode a perdu de l'argent sur ce marché.")
+    .replace(/^Seulement \d+ stratégie.*$/, "Peu de méthodes fonctionnent bien sur ce marché."));
+}
+
+// ---------- carte conseil ----------
+function carte(a, prioritaire){
+  const achat = a.decision === "ACHAT", p = plan(a), f = fiabilite(a);
+  const classe = prioritaire ? (achat ? "achat" : "vente") : "attente";
+  const titre = prioritaire
+    ? (achat ? `Achète ${de(a)}` : `Vends ${de(a)} si tu en as`)
+    : (achat ? `${nomCourt(a)} : ça pourrait monter, mais attends` : `${nomCourt(a)} : ça pourrait baisser, mais attends`);
+  const pastille = prioritaire ? (achat ? "🟢" : "🔴") : "🟡";
+  let etapes = "";
+  if (prioritaire && achat && p) etapes = `<ol class="etapes">
+      <li><span class="num">1</span><div>Achète pour <b>${euros(p.montant)}</b> au prix de <b class="prix">${prix(a.prix)}</b> maximum.<div class="tiny muted">Avec : ${esc(a.comment)}</div></div></li>
+      <li><span class="num">🛑</span><div>Règle ta sécurité : si le prix tombe à <b class="prix">${prix(a.stop)}</b>, vends tout.<div class="tiny">Perte maximum : <span class="perte">−${euros(p.perte)}</span></div></div></li>
+      <li><span class="num">💰</span><div>S'il monte à <b class="prix">${prix(a.tp1)}</b>, vends la moitié <span class="gain">(+${euros(p.gain1)})</span>, puis remonte ta sécurité à ton prix d'achat : tu ne peux plus perdre.</div></li>
+      <li><span class="num">🏁</span><div>S'il monte à <b class="prix">${prix(a.tp2)}</b>, vends le reste <span class="gain">(+${euros(p.gain2)})</span>.</div></li></ol>`;
+  else if (prioritaire && p) etapes = `<ol class="etapes">
+      <li><span class="num">1</span><div><b>Si tu en as :</b> vends maintenant (ou au moins la moitié).</div></li>
+      <li><span class="num">2</span><div><b>Si tu n'en as pas :</b> n'achète pas, et ne fais rien d'autre.</div></li></ol>
+      <details><summary>Pour les experts : parier sur la baisse</summary>
+      <p class="small">Uniquement avec un produit « short » ou un CFD (risqué). Mise : <b>${euros(p.montant)}</b> au prix de <b>${prix(a.prix)}</b>.
+      Sécurité si le prix remonte à <b>${prix(a.stop)}</b> (<span class="perte">−${euros(p.perte)}</span>).
+      Encaisser la moitié à <b>${prix(a.tp1)}</b> (<span class="gain">+${euros(p.gain1)}</span>), le reste à <b>${prix(a.tp2)}</b> (<span class="gain">+${euros(p.gain2)}</span>).</p></details>`;
+  else etapes = `<p class="small" style="margin:10px 0 0">Le signal n'a pas passé tous les tests de fiabilité. <b>Ne fais rien pour l'instant</b> : s'il se confirme, il passera dans « À faire maintenant » et tu recevras un e-mail.</p>`;
+
+  return `<article class="conseil ${classe}">
+    <div class="bandeau"><span class="pastille">${pastille}</span><div>
+      <p class="action">${esc(titre)}</p>
+      <div class="sous">Prix actuel : ${prix(a.prix)} · mis à jour le ${new Date(a.date).toLocaleDateString("fr-FR")}</div></div></div>
+    <div class="corps">
+      ${etapes}
+      ${f.n ? `<div class="fiab">${points(f.n)}<div><b>Fiabilité : ${f.mot}</b><div class="tiny muted">${f.phrase}</div></div></div>` : ""}
+      ${alertesClaires(a).map(x => `<div class="alerte">⚠️ ${esc(x)}</div>`).join("")}
+      <details data-graph="${esc(a.ticker)}"><summary>Pourquoi ce conseil ?</summary>
+        <ul class="pourquoi">${pourquoi(a).map(x => `<li>${x}</li>`).join("")}</ul>
+        ${a.actus.length ? `<div class="note"><b>Dernières nouvelles :</b><br>${a.actus.slice(0,3).map(n => `${n.note > 0 ? "🟢" : "🔴"} <a href="${esc(n.lien)}" target="_blank" rel="noopener" style="color:inherit">${esc(n.titre)}</a>`).join("<br>")}</div>` : ""}
+        <div class="chartbox"><canvas id="g-${esc(a.ticker).replace(/[^\w]/g, "_")}"></canvas></div>
+        <p class="tiny muted">Courbe dorée : le prix sur un an. Ligne rouge : ta sécurité. Ligne verte : l'objectif final.</p>
+      </details>
+    </div></article>`;
 }
 
 // ---------- rendu ----------
-function couleurScore(s){ return s > 0 ? "var(--up)" : "var(--down)"; }
-function barre(s){
-  const w = Math.min(Math.abs(s), 1) * 50;
-  return `<div class="bar"><i style="background:${couleurScore(s)};${s>=0?`left:50%;width:${w}%`:`left:${50-w}%;width:${w}%`}"></i></div>`;
-}
-const pct0 = x => Math.round(x * 100) + " %";
-const examen = a => !a.validation ? "–" : a.validation.valide ? `<span class="pos">✅ validé</span>` : `<span class="muted">non validé</span>`;
-const fiab = a => `<span class="${a.oos.sharpe >= 0.3 ? "pos" : a.oos.sharpe < 0 ? "neg" : ""}">${pct(a.oos.cagr)}</span>`;
-
 function rendre(){
-  const ctx = DATA.contexte, fl = {1:"↗ haussier", "-1":"↘ baissier", 0:"→ neutre"};
-  $("#maj").textContent = "Mis à jour le " + new Date(DATA.genere_le).toLocaleString("fr-FR", {dateStyle:"full", timeStyle:"short"});
-  $("#macro").innerHTML = [
-    ["Dollar (DXY)", fl[ctx.dollar]], ["Taux US 10 ans", fl[ctx.taux]],
-    ["VIX (peur)", ctx.vix == null ? "–" : ctx.vix.toFixed(1) + (ctx.vix > 22 ? " · stress" : ctx.vix < 16 ? " · calme" : "")],
-    ["Signaux actifs", DATA.actifs.filter(a => a.decision !== "NEUTRE").length + " / " + DATA.actifs.length],
-  ].map(([k,v]) => `<div class="chip"><span class="muted small">${k}</span><b>${v}</b></div>`).join("");
+  $("#capAff").textContent = euros(capital());
+  const minutes = Math.round((Date.now() - new Date(DATA.genere_le)) / 60000);
+  $("#maj").textContent = "Mis à jour " + (minutes < 60 ? `il y a ${minutes} min` : `le ${new Date(DATA.genere_le).toLocaleString("fr-FR", {dateStyle: "short", timeStyle: "short"})}`);
 
   const actifs = DATA.actifs.filter(a => a.decision !== "NEUTRE").sort((a,b) => Math.abs(b.score) - Math.abs(a.score));
-  const valides = actifs.filter(a => a.validation && a.validation.valide), autres = actifs.filter(a => !valides.includes(a));
-  $("#valides").innerHTML = valides.length ? valides.map(carte).join("")
-    : `<div class="empty">Aucun ordre ne passe l'examen en ce moment. C'est normal et fréquent : mieux vaut ne rien faire que forcer un trade.</div>`;
-  $("#actifs").innerHTML = autres.length ? autres.map(carte).join("") : `<div class="empty">Aucun autre signal.</div>`;
-  remplirTableau();
-}
-function carte(a){
-    const t = taille(a), v = a.validation;
-    return `<div class="card ${v && v.valide ? "valide" : ""}" data-t="${esc(a.ticker)}">
-      <div class="top"><h3>${esc(a.nom)}</h3><span class="badge ${a.decision}">${a.decision} · ${esc(a.confiance)}</span></div>
-      <div class="muted small">${esc(a.categorie)} · score ${a.score.toFixed(2)}</div>${barre(a.score)}
-      <div class="levels">
-        <div><small>Entrée</small>${fmt(a.prix)}</div><div><small>Stop</small>${fmt(a.stop)}</div>
-        <div><small>Objectif 1</small>${fmt(a.tp1)}</div><div><small>Objectif 2</small>${fmt(a.tp2)}</div>
-      </div>
-      <div class="small" style="margin-top:8px">💶 Engager ≈ <b>${t ? Math.round(t.montant).toLocaleString("fr-FR") : "–"} €</b> <span class="muted">(risque ${(DATA.risque*100).toFixed(0)} %)</span></div>
-      ${v && v.valide ? `<div class="ok">✅ ${pct0(v.taux_reussite)} de trades gagnants sur ${v.nb_trades} testés · probabilité ${pct0(v.proba_esperance_pos)}</div>`
-        : `<div class="warn">⛔ Non validé : ${esc(v ? v.motifs[0] : "")}</div>`}
-    </div>`;
-}
-function remplirTableau(){
+  const ok = actifs.filter(a => a.validation && a.validation.valide), autres = actifs.filter(a => !ok.includes(a));
+  $("#maintenant").innerHTML = ok.length ? ok.map(a => carte(a, true)).join("")
+    : `<div class="vide"><b>Rien de sûr en ce moment 👌</b>Aucun conseil n'a passé tous les tests. Ne rien faire est souvent la meilleure décision. Tu recevras un e-mail dès qu'il y a quelque chose.</div>`;
+  $("#surveiller").innerHTML = autres.length ? autres.map(a => carte(a, false)).join("") : `<div class="vide">Rien à surveiller.</div>`;
 
-  const cats = ["Tous", ...new Set(DATA.actifs.map(a => a.categorie))];
-  const choix = $("#filtre").value || "Tous";
-  $("#filtre").innerHTML = cats.map(c => `<option ${c===choix?"selected":""}>${esc(c)}</option>`).join("");
-  $("#tableau").innerHTML = DATA.actifs.filter(a => choix === "Tous" || a.categorie === choix)
-    .sort((a,b) => Math.abs(b.score) - Math.abs(a.score)).map(a => `<tr data-t="${esc(a.ticker)}">
-      <td><b>${esc(a.nom)}</b></td><td><span class="badge ${a.decision}">${a.decision}</span></td>
-      <td class="num">${a.score.toFixed(2)}</td><td>${esc(a.confiance)}</td><td class="num">${fmt(a.prix)}</td>
-      <td class="num">${fmt(a.stop)}</td><td class="num">${fmt(a.tp2)}</td><td class="num">${fiab(a)}</td><td>${examen(a)}</td></tr>`).join("");
+  const neutres = DATA.actifs.filter(a => a.decision === "NEUTRE").sort((a,b) => a.nom.localeCompare(b.nom, "fr"));
+  $("#rien").innerHTML = neutres.map(a => `<div class="ligne" style="cursor:default"><span class="nom">${esc(nomCourt(a))}</span>
+    <span class="droite muted">${prix(a.prix)}</span></div>`).join("") || `<div class="ligne">—</div>`;
 
-  const prixActuel = Object.fromEntries(DATA.actifs.map(a => [a.ticker, a.prix]));
-  $("#journal").innerHTML = JOURNAL.length ? JOURNAL.slice().reverse().slice(0, 60).map(j => {
+  const prixActuel = Object.fromEntries(DATA.actifs.map(a => [a.ticker, a]));
+  $("#journal").innerHTML = JOURNAL.length ? JOURNAL.slice().reverse().slice(0, 40).map(j => {
     const sens = j.vers === "ACHAT" ? 1 : j.vers === "VENTE" ? -1 : 0, cur = prixActuel[j.ticker];
-    const res = sens && cur ? sens * (cur / j.prix - 1) : null;
-    return `<tr data-t="${esc(j.ticker)}"><td>${new Date(j.date).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})}</td>
-      <td>${esc(j.nom)}</td><td><span class="badge ${j.de}">${j.de}</span> → <span class="badge ${j.vers}">${j.vers}</span></td>
-      <td class="num">${fmt(j.prix)}</td><td class="num">${fmt(cur)}</td>
-      <td class="num ${res == null ? "" : res >= 0 ? "pos" : "neg"}">${res == null ? "–" : pct(res)}</td></tr>`;
-  }).join("") : `<tr><td colspan="6" class="empty">Le journal se remplira à chaque changement de signal.</td></tr>`;
+    const res = sens && cur ? sens * (cur.prix / j.prix - 1) : null;
+    const quoi = j.vers === "ACHAT" ? "Acheter" : j.vers === "VENTE" ? "Vendre" : "Sortir";
+    const tag = j.vers === "ACHAT" ? "up" : j.vers === "VENTE" ? "down" : "wait";
+    return `<div class="ligne" style="cursor:default"><span class="tag ${tag}">${quoi}</span>
+      <div><div class="nom">${esc(nomCourt(j))}</div><div class="tiny muted">${new Date(j.date).toLocaleDateString("fr-FR", {day: "numeric", month: "long"})} à ${prix(j.prix)}</div></div>
+      <span class="droite">${res == null ? "<span class='muted'>—</span>" : `<b class="${res >= 0 ? "gain" : "perte"}">${pct(res)}</b><div class="tiny muted">depuis</div>`}</span></div>`;
+  }).join("") : `<div class="ligne muted" style="cursor:default">L'historique se remplira à chaque nouveau conseil.</div>`;
 
-  document.querySelectorAll("[data-t]").forEach(el => el.onclick = () => ouvrir(el.dataset.t));
-}
-$("#filtre").onchange = rendre;
-
-function ouvrir(ticker){
-  const a = DATA.actifs.find(x => x.ticker === ticker); if (!a) return;
-  const t = taille(a), dlg = $("#dlg"); dlg.dataset.ticker = ticker;
-  const pos = {"1":"Achat","-1":"Vente","0":"Neutre"};
-  $("#detail").innerHTML = `
-    <div class="head"><div><h2 style="margin:0">${esc(a.nom)} <span class="badge ${a.decision}">${a.decision}</span></h2>
-      <div class="muted small">Score ${a.score.toFixed(2)} · confiance ${esc(a.confiance)} · clôture du ${esc(a.date)}</div></div>
-      <button onclick="document.querySelector('#dlg').close()">✕</button></div>
-    ${a.decision !== "NEUTRE" ? `<div class="levels">
-      <div><small>Entrée</small>${fmt(a.prix)}</div><div><small>Stop (perte max)</small>${fmt(a.stop)}</div>
-      <div><small>Objectif 1 (vendre 50 %)</small>${fmt(a.tp1)}</div><div><small>Objectif 2</small>${fmt(a.tp2)}</div></div>
-      <p class="small">💶 Pour un capital de ${capital().toLocaleString("fr-FR")} € : engager ≈ <b>${Math.round(t.montant).toLocaleString("fr-FR")} €</b>
-      (${fmt(t.unites)} unités), soit une perte max de ${Math.round(capital()*DATA.risque)} € si le stop est touché.<br>
-      🏦 <b>Comment :</b> ${esc(a.comment)}</p>` : `<p class="small muted">Pas de position conseillée. Si vous êtes positionné, envisagez d'alléger.</p>`}
-    ${a.decision !== "NEUTRE" ? `<div class="ordre">🧾 <b>ORDRE À PASSER</b><br>
-      Sens : <b>${a.decision === "ACHAT" ? "ACHAT" : "VENTE"}</b> · Type : ordre à cours limité à <b>${fmt(a.prix)}</b><br>
-      Montant : <b>${Math.round(t.montant).toLocaleString("fr-FR")} €</b> · Stop (ordre stop) : <b>${fmt(a.stop)}</b><br>
-      Prendre 50 % du gain à <b>${fmt(a.tp1)}</b>, puis remonter le stop au prix d'entrée · Objectif final : <b>${fmt(a.tp2)}</b></div>` : ""}
-    ${validationHtml(a.validation)}
-    ${a.alertes.map(x => `<div class="warn">⚠️ ${esc(x)}</div>`).join("")}
-    <div class="chartbox"><canvas id="graph"></canvas></div>
-    <div class="grid2">
-      <div>
-        <h3 class="small muted">POURQUOI CE SIGNAL</h3>
-        <p class="small">Technique <b>${a.technique.toFixed(2)}</b> · Contexte macro <b>${a.intermarche.toFixed(2)}</b> · Actualités <b>${a.news.toFixed(2)}</b></p>
-        <ul class="plain small">${a.raisons.map(r => `<li>${esc(r)}</li>`).join("")}</ul>
-        <div class="tablewrap" style="margin-top:8px"><table class="small"><thead><tr><th>Stratégie</th><th>Vote</th><th class="num">Poids</th><th class="num">Gain/an</th><th class="num">Pire baisse</th></tr></thead><tbody>
-        ${a.votes.sort((x,y) => y.poids - x.poids).map(v => `<tr style="cursor:default"><td>${esc(v.strategie)}</td><td>${pos[String(v.position)]}</td>
-          <td class="num">${v.poids ? v.poids.toFixed(2) : "exclue"}</td><td class="num">${pct(v.cagr)}</td><td class="num">${pct(v.maxdd)}</td></tr>`).join("")}
-        </tbody></table></div>
-        <p class="small muted">Test sur les 12 derniers mois (non vus lors de l'apprentissage) : <b>${pct(a.oos.cagr)}</b> contre ${pct(a.buy_hold.cagr)} en achetant et gardant.</p>
-      </div>
-      <div>
-        <h3 class="small muted">ACTUALITÉS (${a.nb_actus} ARTICLES, 48 H)</h3>
-        <ul class="plain small">${a.actus.length ? a.actus.map(n => `<li>${n.note > 0 ? "🟢" : "🔴"} <a href="${esc(n.lien)}" target="_blank" rel="noopener">${esc(n.titre)}</a></li>`).join("") : "<li class='muted'>Rien de marquant.</li>"}</ul>
-        ${a.evenements.length ? `<p class="small">📅 Événements à surveiller : <b>${a.evenements.map(esc).join(", ")}</b></p>` : ""}
-      </div>
-    </div>`;
-  if (!dlg.open) dlg.showModal();
-  dessiner(a);
-}
-$("#dlg").addEventListener("click", e => { if (e.target.id === "dlg") e.target.close(); });
-
-function validationHtml(v){
-  if (!v) return "";
-  const lignes = `${v.nb_trades} trades testés sur ${v.annees_testees.toFixed(0)} ans (sans connaître le futur) ·
-    ${pct0(v.taux_reussite)} gagnants · gain moyen ${pct(v.gain_moyen)} · perte moyenne ${pct(v.perte_moyenne)} ·
-    espérance ${pct(v.esperance)} par trade · gains/pertes ${v.profit_factor.toFixed(2)} ·
-    probabilité que l'espérance soit positive : ${pct0(v.proba_esperance_pos)} (10 000 simulations)`;
-  return v.valide ? `<div class="ok">✅ <b>Ordre validé.</b> ${lignes}</div>`
-                  : `<div class="warn">⛔ <b>Ordre non validé</b> : ${v.motifs.map(esc).join(" ; ")}.<br>${lignes}</div>`;
+  document.querySelectorAll("details[data-graph]").forEach(d => d.addEventListener("toggle", () => {
+    if (d.open) dessiner(DATA.actifs.find(a => a.ticker === d.dataset.graph));
+  }));
 }
 
 function dessiner(a){
-  if (chart) chart.destroy();
-  if (!window.Chart) return;
+  const id = "g-" + a.ticker.replace(/[^\w]/g, "_"), el = document.getElementById(id);
+  if (!el || !window.Chart) return;
+  if (charts[id]) charts[id].destroy();
   const css = getComputedStyle(document.documentElement), v = n => css.getPropertyValue(n).trim();
-  const g = a.graphique, ligne = (val, lbl, col) => ({label: lbl, data: g.dates.map(() => val), borderColor: col, borderDash: [6,4], borderWidth: 1.2, pointRadius: 0});
-  const ds = [
-    {label: "Cours", data: g.cours, borderColor: v("--gold"), borderWidth: 2, pointRadius: 0, tension: .1},
-    {label: "MM50", data: g.mm50, borderColor: "#6b8fd6", borderWidth: 1.2, pointRadius: 0},
-    {label: "MM200", data: g.mm200, borderColor: "#9b7bd1", borderWidth: 1.2, pointRadius: 0},
-  ];
-  if (a.decision !== "NEUTRE") ds.push(ligne(a.stop, "Stop", v("--down")), ligne(a.tp2, "Objectif 2", v("--up")));
-  chart = new Chart($("#graph"), {type: "line", data: {labels: g.dates, datasets: ds},
-    options: {responsive: true, maintainAspectRatio: false, interaction: {mode: "index", intersect: false},
-      plugins: {legend: {labels: {color: v("--muted"), boxWidth: 12}}},
-      scales: {x: {ticks: {color: v("--muted"), maxTicksLimit: 8}, grid: {display: false}},
-               y: {ticks: {color: v("--muted")}, grid: {color: v("--border")}}}}});
+  const g = a.graphique, ds = [{data: g.cours, borderColor: v("--gold"), borderWidth: 2.2, pointRadius: 0, tension: .15, fill: false}];
+  const ligne = (val, col) => ({data: g.dates.map(() => val), borderColor: col, borderDash: [6, 4], borderWidth: 1.5, pointRadius: 0});
+  if (a.stop != null) ds.push(ligne(a.stop, v("--down")), ligne(a.tp2, v("--up")));
+  charts[id] = new Chart(el, {type: "line", data: {labels: g.dates.map(d => new Date(d).toLocaleDateString("fr-FR", {month: "short"})), datasets: ds},
+    options: {responsive: true, maintainAspectRatio: false, plugins: {legend: {display: false}, tooltip: {enabled: false}},
+      scales: {x: {ticks: {color: v("--muted"), maxTicksLimit: 6, autoSkip: true}, grid: {display: false}},
+               y: {ticks: {color: v("--muted"), maxTicksLimit: 5}, grid: {color: v("--border")}}}}});
 }
 
+// ---------- notifications ----------
+function majNotif(){
+  const b = $("#notif");
+  if (!("Notification" in window)) { b.style.display = "none"; return; }
+  b.textContent = Notification.permission === "granted" ? "🔔 Alertes activées" : "🔔 Me prévenir";
+}
+$("#notif").onclick = async () => {
+  if (Notification.permission !== "granted") await Notification.requestPermission();
+  majNotif();
+  if (Notification.permission === "granted") alert("C'est activé ! Tu seras prévenu quand l'appli est ouverte. Les e-mails te préviennent dans tous les cas.");
+};
+majNotif();
+function notifier(){
+  const vus = store.get("valides", null);
+  const actuels = DATA.actifs.filter(a => a.validation && a.validation.valide).map(a => a.ticker + ":" + a.decision);
+  if (vus && "Notification" in window && Notification.permission === "granted") {
+    actuels.filter(x => !vus.includes(x)).forEach(x => {
+      const a = DATA.actifs.find(y => x.startsWith(y.ticker + ":"));
+      new Notification(a.decision === "ACHAT" ? `🟢 Achète ${de(a)}` : `🔴 Vends ${de(a)}`, {body: "Ouvre l'appli pour voir quoi faire.", icon: "icone-192.png", tag: a.ticker});
+    });
+  }
+  store.set("valides", actuels);
+}
+
+// ---------- installation sur téléphone ----------
+const installee = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+let promptInstall = null;
+if (!installee && !store.get("installMasque", false)) $("#install").style.display = "flex";
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); promptInstall = e; });
+$("#btnInstall").onclick = async () => {
+  if (promptInstall) { promptInstall.prompt(); await promptInstall.userChoice; promptInstall = null; }
+  else $("#dlgInstall").showModal();
+};
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+
+// ---------- données ----------
 async function charger(){
   try {
     const [d, j] = await Promise.all([fetch("signaux.json", {cache: "no-store"}).then(r => r.json()),
-                                      fetch("journal.json", {cache: "no-store"}).then(r => r.ok ? r.json() : []).catch(() => [])]);
-    DATA = d; JOURNAL = j;
-    if (!$("#capital").value) $("#capital").value = store.get("capital", DATA.capital_defaut);
-    rendre(); notifierChangements();
-  } catch (e) { $("#maj").textContent = "Impossible de charger les signaux (" + e.message + ")"; }
+      fetch("journal.json", {cache: "no-store"}).then(r => r.ok ? r.json() : []).catch(() => [])]);
+    DATA = d; JOURNAL = j; rendre(); notifier();
+  } catch (e) { $("#maj").textContent = "Pas de connexion : réessaie dans un instant."; }
 }
 charger();
-setInterval(charger, 10 * 60 * 1000);  // vérifie les nouveaux signaux toutes les 10 minutes
+setInterval(charger, 10 * 60 * 1000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) charger(); });
 </script>
 </body>
 </html>

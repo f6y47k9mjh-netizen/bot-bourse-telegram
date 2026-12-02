@@ -18,6 +18,7 @@ from .__main__ import charger_macro
 from .moteur import Signal, analyser_actif
 
 MODELE = Path(__file__).with_name("modele_site.html")
+STATIQUE = Path(__file__).with_name("site_statique")  # icônes, manifeste et service worker (appli mobile)
 MAX_JOURNAL = 300
 
 
@@ -110,20 +111,39 @@ def detecter_changements(actuels: list[dict], precedent: dict | None) -> list[di
     return changements
 
 
+def _p(x: float) -> str:
+    texte = f"{x:,.4f}" if abs(x) < 10 else f"{x:,.2f}"
+    return texte.replace(",", " ").replace(".", ",")  # format français : 1 253,20
+
+
 def message_alerte(changements: list[dict], signaux: dict[str, Signal], url_site: str | None) -> str:
-    valides = [c for c in changements if c["ticker"] in signaux and signaux[c["ticker"]].validation
-               and signaux[c["ticker"]].validation.valide]
-    titre = "✅ *ORDRE VALIDÉ*" if valides else "🚨 *ALERTE SIGNAUX*"
-    lignes = [titre, ""]  # Markdown compris à la fois par Telegram et GitHub
-    changements = valides + [c for c in changements if c not in valides]
-    for c in changements:
+    """E-mail d'alerte en français simple : quoi faire, à quel prix, combien on risque."""
+    def valide(c):
+        s = signaux.get(c["ticker"])
+        return bool(s and s.validation and s.validation.valide)
+
+    tries = sorted(changements, key=lambda c: not valide(c))
+    lignes = ["✅ *Nouveau conseil sûr*" if any(map(valide, tries)) else "🔔 *Du changement sur tes marchés*", ""]
+    for c in tries:
+        s, nom = signaux.get(c["ticker"]), c["nom"]
         if c["vers"] == "NEUTRE":
-            lignes.append(f"⚪ *{c['nom']}* : fin du signal {c['de']} → *sortir / alléger* (prix {c['prix']:,.2f})\n")
+            lignes.append(f"⚪ *{nom}* : le signal « {c['de'].lower()} » est terminé. Si tu avais suivi ce conseil, "
+                          f"tu peux encaisser maintenant (prix {_p(c['prix'])}).")
+        elif valide(c):
+            if c["vers"] == "ACHAT":
+                lignes += [f"🟢 *Achète : {nom}* (prix actuel {_p(c['prix'])})",
+                           f"   1. Achète pour environ {s.montant:,.0f} €".replace(",", " "),
+                           f"   2. Sécurité : si le prix tombe à {_p(c['stop'])}, vends tout",
+                           f"   3. Vends la moitié à {_p(c['tp1'])}, le reste à {_p(c['tp2'])}"]
+            else:
+                lignes.append(f"🔴 *Vends : {nom}* si tu en as (prix actuel {_p(c['prix'])}). Sinon, ne fais rien.")
         else:
-            lignes.append(rapport.fiche(signaux[c["ticker"]], detail=False) + "\n")
+            sens = "pourrait monter" if c["vers"] == "ACHAT" else "pourrait baisser"
+            lignes.append(f"🟡 *{nom}* {sens}, mais ce n'est pas assez sûr : attends.")
+        lignes.append("")
     if url_site:
-        lignes.append(f"🌐 Détails et graphiques : {url_site}")
-    lignes.append("_Aide à la décision, pas un conseil en investissement._")
+        lignes.append(f"👉 Tout le détail sur l'appli : {url_site}")
+    lignes.append("_Aide à la décision, pas un conseil en investissement. Garde toujours ta sécurité (stop)._")
     return "\n".join(lignes)
 
 
@@ -165,6 +185,8 @@ def main(argv=None):
     (sortie / "signaux.json").write_text(json.dumps(_propre(data), ensure_ascii=False), encoding="utf-8")
     (sortie / "journal.json").write_text(json.dumps(_propre(journal), ensure_ascii=False), encoding="utf-8")
     shutil.copy(MODELE, sortie / "index.html")
+    for f in STATIQUE.iterdir():
+        shutil.copy(f, sortie / f.name)
     (sortie / ".nojekyll").touch()
     print(f"✅ Site généré dans {sortie}/ — {len(changements)} changement(s) de signal")
 
