@@ -25,7 +25,7 @@ Tous ces réglages se trouvent dans `trading/config.py`.
 
 ## Le site web et les alertes (rien à installer)
 
-Toutes les 2 heures, GitHub calcule les signaux et met à jour le site :
+Toutes les 5 minutes environ, GitHub refait toute l’analyse sur 5 échelles (5 min, 15 min, 1 h, 4 h, 1 jour), avec des ordres prêts pour Capital.com (quantité, levier, stop loss, take profit), et met à jour le site :
 **https://f6y47k9mjh-netizen.github.io/bot-bourse-telegram/**
 
 - Sur le site : signaux actifs avec entrée, stop et objectifs, montant à engager selon **votre** capital,
@@ -51,6 +51,24 @@ python -m pytest tests                # tests
 
 Données : Yahoo Finance, avec Stooq en secours, mises en cache dans `~/.cache/trading_or`. Ce sont des cours **quotidiens** :
 l'outil vise le swing trading (quelques jours à quelques semaines), pas le scalping.
+
+## Les ordres validés (examen statistique)
+
+Un signal ACHAT ou VENTE ne devient un **✅ ordre validé** que s'il passe un examen sévère :
+
+1. **Test sans regarder le futur (walk-forward)** : depuis 9 ans, chaque année la méthode apprend uniquement
+   sur les années précédentes, puis trade l'année suivante. On récupère ainsi des dizaines de vrais trades « à l'aveugle ».
+2. **10 000 simulations (bootstrap)** sur ces trades pour mesurer la probabilité que le gain moyen soit
+   réellement positif et non dû à la chance.
+3. Conditions : au moins 20 trades dans le même sens, probabilité ≥ 95 %, gains au moins 1,3 fois supérieurs aux pertes,
+   pas de volatilité extrême.
+
+L'ordre est alors donné prêt à saisir : sens, ordre à cours limité, montant, stop, prise de 50 % du gain
+puis stop remonté au prix d'entrée, objectif final.
+
+⚠️ « Validé » veut dire : statistiquement solide **par le passé**. Ce n'est pas une garantie. Même une bonne méthode
+perd souvent un trade sur deux : elle gagne parce que ses gains sont plus gros que ses pertes. D'où le stop obligatoire.
+Le score d'actualités et le contexte macro ne sont pas inclus dans ce test historique, faute d'archives.
 
 ## Lire un signal
 

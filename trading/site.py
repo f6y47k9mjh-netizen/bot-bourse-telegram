@@ -12,12 +12,13 @@ from pathlib import Path
 
 import requests
 
-from . import config, donnees, intermarche, rapport
+from . import config, donnees, intermarche, intraday, rapport
 from . import indicateurs as ind
 from .__main__ import charger_macro
 from .moteur import Signal, analyser_actif
 
 MODELE = Path(__file__).with_name("modele_site.html")
+STATIQUE = Path(__file__).with_name("site_statique")  # icônes, manifeste et service worker (appli mobile)
 MAX_JOURNAL = 300
 
 
@@ -48,6 +49,7 @@ def signal_vers_dict(s: Signal, df) -> dict:
                   for k, (p, w) in s.votes.items()],
         "oos": _perf(s.perf_ensemble_oos), "buy_hold": _perf(s.perf_buy_hold_oos),
         "actus": [{"titre": a["titre"], "lien": a["lien"], "note": a["note"]} for a in s.news.get("top", [])],
+        "validation": s.validation.to_dict() if s.validation else None,
         "nb_actus": s.news.get("nb", 0), "evenements": s.news.get("evenements", []),
         "graphique": {
             "dates": [f"{d:%Y-%m-%d}" for d in vue.index],
@@ -97,29 +99,85 @@ def alerter_github(texte: str, url_site: str | None) -> bool:
     return r.ok
 
 
-def detecter_changements(actuels: list[dict], precedent: dict | None) -> list[dict]:
-    avant = {a["ticker"]: a["decision"] for a in (precedent or {}).get("actifs", [])}
-    changements = []
-    for a in actuels:
-        ancien = avant.get(a["ticker"], "NEUTRE")  # 1er passage : chaque signal actif est une alerte
-        if a["decision"] != ancien:
-            changements.append({"date": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"),
-                                "ticker": a["ticker"], "nom": a["nom"], "de": ancien, "vers": a["decision"],
-                                "prix": a["prix"], "stop": a["stop"], "tp1": a["tp1"], "tp2": a["tp2"]})
-    return changements
+def echelle_vers_dict(s: Signal, df) -> dict:
+    """Résumé compact d'un signal à une échelle de temps donnée (site + alertes)."""
+    v = s.validation
+    debut = df.index[min(len(df) - 1, 756)]
+    vue = df.iloc[-150:]
+    fiables = [p for p, w in s.votes.values() if w > 0]
+    return {
+        "decision": s.decision, "prix": s.prix, "stop": s.stop, "tp1": s.tp1, "tp2": s.tp2, "atr": s.atr,
+        "valide": bool(v and v.valide), "validation": v.to_dict() if v else None,
+        "jours_testes": max(1, (df.index[-1] - debut).days), "alertes": s.alertes,
+        "hausse": sum(p > 0 for p in fiables), "baisse": sum(p < 0 for p in fiables), "fiables": len(fiables),
+        "heure": df.index[-1].isoformat(),
+        "graphique": {"t": [int(d.timestamp() // 60) for d in vue.index],  # minutes UTC (JSON compact)
+                      "cours": [float(f"{x:.6g}") for x in vue["Close"]]},
+    }
 
 
-def message_alerte(changements: list[dict], signaux: dict[str, Signal], url_site: str | None) -> str:
-    lignes = ["🚨 *ALERTE SIGNAUX*", ""]  # Markdown compris à la fois par Telegram et GitHub
-    for c in changements:
+def etat(e: dict) -> str:
+    """Ce qui déclenche une alerte : seuls les ordres validés comptent."""
+    return e["decision"] if e.get("valide") else "NEUTRE"
+
+
+def detecter_changements(actifs: list[dict], precedent: dict | None) -> list[dict]:
+    """Changements d'ordre validé, par marché et par échelle de temps."""
+    avant = {(a["ticker"], tf): etat(e) for a in (precedent or {}).get("actifs", [])
+             for tf, e in a.get("echelles", {}).items()}
+    now = dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes")
+    out = []
+    for a in actifs:
+        for tf, e in a["echelles"].items():
+            ancien, nouveau = avant.get((a["ticker"], tf), "NEUTRE"), etat(e)
+            if nouveau != ancien:
+                out.append({"date": now, "ticker": a["ticker"], "nom": a["nom"], "tf": tf, "de": ancien,
+                            "vers": nouveau, "prix": e["prix"], "stop": e["stop"], "tp1": e["tp1"], "tp2": e["tp2"]})
+    return out
+
+
+def _p(x: float) -> str:
+    texte = f"{x:,.4f}" if abs(x) < 10 else f"{x:,.2f}"
+    return texte.replace(",", " ").replace(".", ",")  # format français : 1 253,20
+
+
+NOMS_TF = {"5m": "5 min", "15m": "15 min", "1h": "1 heure", "4h": "4 heures", "1d": "1 jour"}
+
+
+def message_alerte(changements: list[dict], url_site: str | None) -> str:
+    """E-mail d'alerte : l'ordre à saisir sur Capital.com, en clair."""
+    lignes = []
+    for c in sorted(changements, key=lambda c: c["vers"] == "NEUTRE"):
+        nom_cc, levier = config.CAPITAL_COM.get(c["ticker"], (c["nom"], 1))
+        tf = NOMS_TF.get(c["tf"], c["tf"])
         if c["vers"] == "NEUTRE":
-            lignes.append(f"⚪ *{c['nom']}* : fin du signal {c['de']} → *sortir / alléger* (prix {c['prix']:,.2f})\n")
+            lignes.append(f"⚪ *{c['nom']}* ({tf}) : l'ordre {c['de'].lower()} n'est plus valable. "
+                          f"Si tu es en position, tu peux clôturer (prix {_p(c['prix'])}).")
         else:
-            lignes.append(rapport.fiche(signaux[c["ticker"]], detail=False) + "\n")
+            verbe = "ACHETER" if c["vers"] == "ACHAT" else "VENDRE"
+            lignes += [f"{'🟢' if c['vers'] == 'ACHAT' else '🔴'} *{verbe} {c['nom']}* — échelle {tf}",
+                       f"   Capital.com : « {nom_cc} » → {verbe.capitalize()} · prix {_p(c['prix'])}",
+                       f"   Stop loss {_p(c['stop'])} · Take profit {_p(c['tp2'])} (levier max {levier}:1)"]
+        lignes.append("")
     if url_site:
-        lignes.append(f"🌐 Détails et graphiques : {url_site}")
-    lignes.append("_Aide à la décision, pas un conseil en investissement._")
+        lignes.append(f"👉 Quantité et marge calculées pour ton capital : {url_site}")
+    lignes.append("_Aide à la décision, pas un conseil en investissement. Garde toujours ton stop loss._")
     return "\n".join(lignes)
+
+
+def appliquer_intraday(d: dict, intra: dict | None) -> dict:
+    """Met à jour prix et niveaux avec le dernier prix 15 min, et indique si c'est le moment d'agir."""
+    d["intraday"] = intra
+    v = d.get("validation") or {}
+    d["maintenant"] = bool(v.get("valide") and intra and intra["timing"] == "maintenant")
+    if intra and d["decision"] != "NEUTRE" and d.get("atr"):
+        sens = 1 if d["decision"] == "ACHAT" else -1
+        p, a = intra["prix"], d["atr"]
+        d.update(prix=p, stop=p - sens * config.MULT_ATR_STOP * a, tp1=p + sens * config.MULT_ATR_TP1 * a,
+                 tp2=p + sens * config.MULT_ATR_TP2 * a)
+    elif intra:
+        d["prix"] = intra["prix"]
+    return d
 
 
 def main(argv=None):
@@ -137,34 +195,48 @@ def main(argv=None):
 
     macro = charger_macro()
     ctx = intermarche.contexte(macro)
-    actifs, signaux = [], {}
+    actifs = []
     for actif in config.ACTIFS:
         print(f"⏳ {actif.nom}")
         df = donnees.charger(actif.ticker, actif.stooq, config.HISTORIQUE_ANNEES)
         s = analyser_actif(actif, df, ctx, avec_news=not a.sans_news)
         if s:
-            signaux[actif.ticker] = s
-            actifs.append(signal_vers_dict(s, df))
+            d15 = donnees.charger_intraday(actif.ticker, "15m", 60)
+            d1h = donnees.charger_intraday(actif.ticker, "60m", 730)
+            d = appliquer_intraday(signal_vers_dict(s, df), intraday.analyser(d15, d1h, df, s.decision))
+            d["capital_com"], d["levier_max"] = config.CAPITAL_COM.get(actif.ticker, (actif.nom, 1))
+            d["echelles"] = {"1d": echelle_vers_dict(s, df)}
+            sources = {"5m": donnees.charger_intraday(actif.ticker, "5m", 25), "15m": d15, "1h": d1h,
+                       "4h": donnees.en_4h(d1h)}
+            for tf, dtf in sources.items():
+                st = analyser_actif(actif, dtf, ctx, avec_news=False) if len(dtf) > 1000 else None
+                if st:
+                    d["echelles"][tf] = echelle_vers_dict(st, dtf)
+            actifs.append(d)
 
     if not actifs:
         raise SystemExit("Aucune donnée de marché : le site n'est pas mis à jour.")
 
     changements = detecter_changements(actifs, precedent)
     journal = (journal + changements)[-MAX_JOURNAL:]
-    data = {"genere_le": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"),
+    data = {"genere_le": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "intervalle_min": 5,
             "contexte": ctx, "capital_defaut": config.CAPITAL_DEFAUT, "risque": config.RISQUE_PAR_TRADE,
             "actifs": actifs}
 
     sortie = Path(a.sortie)
     sortie.mkdir(parents=True, exist_ok=True)
     (sortie / "signaux.json").write_text(json.dumps(_propre(data), ensure_ascii=False), encoding="utf-8")
+    (sortie / "version.json").write_text(json.dumps({"genere_le": data["genere_le"]}), encoding="utf-8")
     (sortie / "journal.json").write_text(json.dumps(_propre(journal), ensure_ascii=False), encoding="utf-8")
     shutil.copy(MODELE, sortie / "index.html")
+    for f in STATIQUE.iterdir():
+        shutil.copy(f, sortie / f.name)
     (sortie / ".nojekyll").touch()
     print(f"✅ Site généré dans {sortie}/ — {len(changements)} changement(s) de signal")
 
-    if changements:
-        message = message_alerte(changements, signaux, url_site)
+    a_signaler = [c for c in changements if c["tf"] in config.ECHELLES_ALERTES]
+    if a_signaler:
+        message = message_alerte(a_signaler, url_site)
         if a.alertes_github:
             print("Alerte GitHub envoyée" if alerter_github(message.replace("*", "**"), url_site) else "Échec alerte GitHub")
         if a.telegram:

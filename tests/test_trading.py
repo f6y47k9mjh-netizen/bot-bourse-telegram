@@ -89,13 +89,12 @@ def test_sentiment_news():
 def test_site_detection_changements_et_json():
     import json
     from trading.site import _propre, detecter_changements
-    actuels = [{"ticker": "GC=F", "nom": "Or", "decision": "ACHAT", "prix": 100.0, "stop": 95.0, "tp1": 105.0, "tp2": 110.0},
-               {"ticker": "CL=F", "nom": "WTI", "decision": "NEUTRE", "prix": 70.0, "stop": None, "tp1": None, "tp2": None}]
-    # premier passage : seul le signal actif déclenche une alerte
-    assert [c["ticker"] for c in detecter_changements(actuels, None)] == ["GC=F"]
-    prec = {"actifs": [{"ticker": "GC=F", "decision": "ACHAT"}, {"ticker": "CL=F", "decision": "VENTE"}]}
-    chg = detecter_changements(actuels, prec)
-    assert [(c["ticker"], c["de"], c["vers"]) for c in chg] == [("CL=F", "VENTE", "NEUTRE")]
+    e = lambda dec, ok: {"decision": dec, "valide": ok, "prix": 100.0, "stop": 95.0, "tp1": 105.0, "tp2": 110.0}
+    actuels = [{"ticker": "GC=F", "nom": "Or", "echelles": {"1h": e("ACHAT", True), "5m": e("VENTE", False)}}]
+    # premier passage : seul l'ordre validé déclenche une alerte (le 5 min non validé est ignoré)
+    assert [(c["tf"], c["vers"]) for c in detecter_changements(actuels, None)] == [("1h", "ACHAT")]
+    prec = {"actifs": [{"ticker": "GC=F", "echelles": {"1h": e("ACHAT", True), "5m": e("VENTE", True)}}]}
+    assert [(c["tf"], c["de"], c["vers"]) for c in detecter_changements(actuels, prec)] == [("5m", "VENTE", "NEUTRE")]
     assert json.dumps(_propre({"x": float("nan"), "y": [1.0, float("inf")]}), allow_nan=False)
 
 
@@ -105,3 +104,69 @@ def test_site_charge_etat_depuis_dossier(tmp_path):
     (tmp_path / "signaux.json").write_text(json.dumps({"actifs": [{"ticker": "GC=F", "decision": "VENTE"}]}))
     prec, journal = charger_precedent(str(tmp_path))
     assert prec["actifs"][0]["decision"] == "VENTE" and journal == []
+
+
+def test_bootstrap_proba():
+    from trading.robustesse import bootstrap_proba
+    assert bootstrap_proba(np.array([0.01, 0.02, 0.03])) == 1.0
+    assert bootstrap_proba(np.array([-0.01, -0.02])) == 0.0
+    assert 0.3 < bootstrap_proba(np.array([0.02, -0.02] * 20)) < 0.7
+
+
+def test_validation_tendance_forte_est_validee():
+    df = marche(n=3000, derive=0.0015, vol=0.008)
+    s = analyser_actif(config.ACTIFS[0], df, {"dollar": 0, "taux": 0, "vix": 15}, avec_news=False)
+    assert s.decision == "ACHAT" and s.validation is not None
+    assert s.validation.nb_trades >= 1 and 0 <= s.validation.taux_reussite <= 1
+
+
+def test_marche_aleatoire_rarement_valide():
+    """Sur des marchés sans tendance, l'examen doit refuser presque tous les ordres."""
+    valides = 0
+    for g in range(8):
+        df = marche(n=3000, derive=0.0, vol=0.012, graine=100 + g)
+        s = analyser_actif(config.ACTIFS[0], df, {"dollar": 0, "taux": 0, "vix": 15}, avec_news=False)
+        valides += bool(s.validation and s.validation.valide)
+    assert valides <= 1
+
+
+def _intraday(n, freq, derive, graine=1, fin="2026-12-02 15:00"):
+    rng = np.random.default_rng(graine)
+    c = 100 * np.exp(np.cumsum(rng.normal(derive, 0.002, n)))
+    idx = pd.date_range(end=fin, periods=n, freq=freq)
+    return pd.DataFrame({"Open": c, "High": c * 1.001, "Low": c * 0.999, "Close": c, "Volume": 1}, index=idx)
+
+
+def test_intraday_reperages_et_timing():
+    from trading import intraday
+    d15, d1h, jour = _intraday(600, "15min", 0.0003), _intraday(300, "1h", 0.0006), marche(400)
+    r = intraday.analyser(d15, d1h, jour, "ACHAT", maintenant=pd.Timestamp("2026-12-02 15:05"))
+    assert r["ouvert"] and r["timing"] in ("maintenant", "attendre")
+    assert all(x["eta_min"] >= 15 for x in r["reperages"])
+    assert len({x["type"] for x in r["reperages"]}) == len(r["reperages"])  # un repérage par type
+
+
+def test_intraday_marche_ferme():
+    from trading import intraday
+    d15, d1h = _intraday(600, "15min", 0.0), _intraday(300, "1h", 0.0)
+    r = intraday.analyser(d15, d1h, marche(400), "ACHAT", maintenant=pd.Timestamp("2026-12-03 09:00"))
+    assert not r["ouvert"] and r["timing"] == "ferme" and r["reperages"] == []
+
+
+def test_eta_texte():
+    from trading.intraday import eta_texte
+    assert eta_texte(20) == "d'ici 15 min environ" and eta_texte(40) == "d'ici 30 min environ"
+    assert "plus tard" in eta_texte(10_000)
+
+
+def test_bougies_4h():
+    from trading.donnees import en_4h
+    d = en_4h(_intraday(40, "1h", 0.0))
+    assert len(d) == 10 and (d["High"] >= d["Close"]).all()
+
+
+def test_message_capital_com():
+    from trading.site import message_alerte
+    m = message_alerte([{"ticker": "GC=F", "nom": "Or", "tf": "15m", "de": "NEUTRE", "vers": "ACHAT",
+                         "prix": 3650.0, "stop": 3630.0, "tp1": 3670.0, "tp2": 3690.0}], None)
+    assert "« Gold »" in m and "Stop loss 3 630,00" in m and "20:1" in m

@@ -17,7 +17,18 @@ def _fmt(x: float) -> str:
 def fiche(s: Signal, detail: bool = True) -> str:
     l = [f"{EMOJI[s.decision]} *{s.actif.nom}* : *{s.decision}* (score {s.score:+.2f}, confiance {s.confiance})",
          f"Prix {_fmt(s.prix)} au {s.date:%d/%m/%Y}"]
+    v = s.validation
+    if v is not None:
+        if v.valide:
+            l.append(f"✅ *ORDRE VALIDÉ* : {v.taux_reussite:.0%} de trades gagnants sur {v.nb_trades} testés "
+                     f"({v.annees_testees:.0f} ans sans regarder le futur), probabilité d'espérance positive "
+                     f"{v.proba_esperance_pos:.0%}")
+        else:
+            l.append("⛔ Ordre NON validé : " + " ; ".join(v.motifs))
     if s.decision != "NEUTRE":
+        sens = "ACHETER" if s.decision == "ACHAT" else "VENDRE"
+        l.append(f"🧾 Ordre : {sens} à cours limité {_fmt(s.prix)}, stop {_fmt(s.stop)}, "
+                 f"objectif {_fmt(s.tp2)} (50 % à {_fmt(s.tp1)})")
         l += [f"🛑 Stop {_fmt(s.stop)} | 🎯 TP1 {_fmt(s.tp1)} (sécuriser 50 %) | 🎯 TP2 {_fmt(s.tp2)}",
               f"📏 Taille conseillée : {s.taille:,.4f} unités ≈ {s.montant:,.0f} € (risque 1 % du capital)",
               f"🏦 Comment : {s.actif.comment_trader}"]
