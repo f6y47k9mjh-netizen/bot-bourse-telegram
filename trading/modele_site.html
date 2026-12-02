@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signaux Or & Marchés</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#f6f5f1;--surface:#ffffff;--surface-2:#efede6;--text:#1c1b18;--muted:#6b6860;--border:#dedbd2;
+  --gold:#b8860b;--up:#15803d;--up-bg:#e7f5ec;--down:#b91c1c;--down-bg:#fbeaea;--neutral:#6b6860;--neutral-bg:#efede6;
+  --warn:#92400e;--warn-bg:#fdf3e1;--shadow:0 1px 2px rgba(0,0,0,.05),0 4px 16px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12110f;--surface:#1c1b18;--surface-2:#26241f;--text:#f1efe9;--muted:#a19d92;--border:#33302a;
+  --gold:#e0b040;--up:#4ade80;--up-bg:#13301f;--down:#f87171;--down-bg:#3a1717;--neutral:#a19d92;--neutral-bg:#26241f;
+  --warn:#fbbf24;--warn-bg:#3a2a0c;--shadow:none;}}
+:root[data-theme="dark"]{
+  --bg:#12110f;--surface:#1c1b18;--surface-2:#26241f;--text:#f1efe9;--muted:#a19d92;--border:#33302a;
+  --gold:#e0b040;--up:#4ade80;--up-bg:#13301f;--down:#f87171;--down-bg:#3a1717;--neutral:#a19d92;--neutral-bg:#26241f;
+  --warn:#fbbf24;--warn-bg:#3a2a0c;--shadow:none;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
+h1{font-size:22px;margin:0;letter-spacing:-.01em}
+h1 span{color:var(--gold)}
+h2{font-size:17px;margin:28px 0 12px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button,select,input{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:7px 12px}
+button{cursor:pointer}button:hover{background:var(--surface-2)}
+button.primary{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:600}
+input[type=number]{width:120px}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.chip{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 14px;box-shadow:var(--shadow)}
+.chip b{display:block;font-size:18px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow);cursor:pointer;transition:transform .1s}
+.card:hover{transform:translateY(-2px)}
+.card .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card h3{margin:0;font-size:16px}
+.badge{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.ACHAT{color:var(--up);background:var(--up-bg)}.VENTE{color:var(--down);background:var(--down-bg)}.NEUTRE{color:var(--neutral);background:var(--neutral-bg)}
+.levels{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px;font-size:13px}
+.levels div{background:var(--surface-2);border-radius:8px;padding:6px 8px}
+.levels small{display:block;color:var(--muted);font-size:11px}
+.bar{height:6px;border-radius:3px;background:var(--surface-2);position:relative;margin-top:10px;overflow:hidden}
+.bar i{position:absolute;top:0;bottom:0;left:50%}
+.warn{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:6px 10px;font-size:13px;margin-top:8px}
+.tablewrap{overflow-x:auto;background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap}
+th{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--surface-2)}
+tr:last-child td{border-bottom:none}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.pos{color:var(--up)}.neg{color:var(--down)}
+dialog{border:none;border-radius:16px;padding:0;width:min(980px,calc(100vw - 24px));max-height:calc(100vh - 24px);background:var(--surface);color:var(--text)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.dlg{padding:18px 20px}
+.dlg .head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.grid2>div{min-width:0}
+@media(max-width:720px){.grid2{grid-template-columns:minmax(0,1fr)}.levels{grid-template-columns:repeat(2,1fr)}}
+.chartbox{position:relative;height:300px;margin:12px 0}
+ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:4px 0}
+a{color:var(--gold)}
+.empty{padding:20px;text-align:center;color:var(--muted)}
+footer{margin-top:40px;font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>📈 Signaux <span>Or</span> & Marchés</h1>
+      <div class="muted small" id="maj">Chargement…</div>
+    </div>
+    <div class="row">
+      <label class="small muted">Capital €</label>
+      <input type="number" id="capital" min="100" step="500">
+      <button id="notif">🔔 Activer les alertes</button>
+      <button id="theme" title="Thème">◐</button>
+    </div>
+  </header>
+
+  <div class="chips" id="macro"></div>
+
+  <h2>🔥 Signaux actifs</h2>
+  <div class="cards" id="actifs"></div>
+
+  <h2>Tous les marchés</h2>
+  <div class="row" style="margin-bottom:10px"><select id="filtre"></select></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Actif</th><th>Signal</th><th class="num">Score</th><th>Confiance</th><th class="num">Prix</th><th class="num">Stop</th><th class="num">Objectif 2</th><th class="num">Fiabilité 12 m</th></tr></thead>
+    <tbody id="tableau"></tbody>
+  </table></div>
+
+  <h2>🧾 Journal des alertes</h2>
+  <p class="muted small" style="margin-top:-6px">Chaque changement de signal, avec la variation depuis l'alerte (dans le sens du signal).</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Date</th><th>Actif</th><th>Changement</th><th class="num">Prix alerte</th><th class="num">Prix actuel</th><th class="num">Résultat</th></tr></thead>
+    <tbody id="journal"></tbody>
+  </table></div>
+
+  <footer>
+    Outil d'aide à la décision, pas un conseil en investissement. Aucune stratégie ne gagne à tous les coups ; respectez toujours votre stop.
+    Données : Yahoo Finance / Stooq / Google News, cours quotidiens. Mise à jour automatique toutes les 2 heures.
+  </footer>
+</div>
+
+<dialog id="dlg"><div class="dlg" id="detail"></div></dialog>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = x => x == null ? "–" : Math.abs(x) < 10 ? x.toLocaleString("fr-FR",{maximumFractionDigits:4}) : x.toLocaleString("fr-FR",{maximumFractionDigits:2});
+const pct = x => x == null ? "–" : (x >= 0 ? "+" : "") + (x*100).toFixed(1).replace(".",",") + " %";
+const store = { get(k,d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v);}catch(e){return d;} },
+                set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} } };
+let DATA = null, JOURNAL = [], chart = null;
+
+// ---------- thème ----------
+const appliquerTheme = t => { if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; };
+appliquerTheme(store.get("theme", null));
+$("#theme").onclick = () => {
+  const sombre = matchMedia("(prefers-color-scheme: dark)").matches;
+  const actuel = document.documentElement.dataset.theme || (sombre ? "dark" : "light");
+  const t = actuel === "dark" ? "light" : "dark"; appliquerTheme(t); store.set("theme", t);
+  if (DATA && $("#dlg").open) ouvrir($("#dlg").dataset.ticker);
+};
+
+// ---------- capital ----------
+const capital = () => Math.max(100, +$("#capital").value || 10000);
+$("#capital").onchange = () => { store.set("capital", capital()); rendre(); };
+
+function taille(a){
+  if (a.decision === "NEUTRE" || a.stop == null) return null;
+  const risque = capital() * (DATA.risque || 0.01);
+  const unites = Math.min(risque / Math.abs(a.prix - a.stop), capital() / a.prix);
+  return { unites, montant: unites * a.prix };
+}
+
+// ---------- notifications ----------
+function majBoutonNotif(){
+  const b = $("#notif");
+  if (!("Notification" in window)) { b.textContent = "🔔 Alertes : via Telegram"; b.disabled = true; return; }
+  b.textContent = Notification.permission === "granted" ? "🔔 Alertes activées" : "🔔 Activer les alertes";
+}
+$("#notif").onclick = async () => { if ("Notification" in window) await Notification.requestPermission(); majBoutonNotif(); };
+majBoutonNotif();
+
+function notifierChangements(){
+  const vus = store.get("decisions", null);
+  const actuelles = Object.fromEntries(DATA.actifs.map(a => [a.ticker, a.decision]));
+  if (vus) {
+    const chg = DATA.actifs.filter(a => vus[a.ticker] && vus[a.ticker] !== a.decision);
+    if (chg.length && "Notification" in window && Notification.permission === "granted") {
+      chg.forEach(a => new Notification(`${a.nom} : ${a.decision}`, {
+        body: a.decision === "NEUTRE" ? "Fin du signal : sortir ou alléger." : `Prix ${fmt(a.prix)} · Stop ${fmt(a.stop)} · Objectif ${fmt(a.tp2)}`,
+        tag: a.ticker }));
+    }
+  }
+  store.set("decisions", actuelles);
+}
+
+// ---------- rendu ----------
+function couleurScore(s){ return s > 0 ? "var(--up)" : "var(--down)"; }
+function barre(s){
+  const w = Math.min(Math.abs(s), 1) * 50;
+  return `<div class="bar"><i style="background:${couleurScore(s)};${s>=0?`left:50%;width:${w}%`:`left:${50-w}%;width:${w}%`}"></i></div>`;
+}
+const fiab = a => `<span class="${a.oos.sharpe >= 0.3 ? "pos" : a.oos.sharpe < 0 ? "neg" : ""}">${pct(a.oos.cagr)}</span>`;
+
+function rendre(){
+  const ctx = DATA.contexte, fl = {1:"↗ haussier", "-1":"↘ baissier", 0:"→ neutre"};
+  $("#maj").textContent = "Mis à jour le " + new Date(DATA.genere_le).toLocaleString("fr-FR", {dateStyle:"full", timeStyle:"short"});
+  $("#macro").innerHTML = [
+    ["Dollar (DXY)", fl[ctx.dollar]], ["Taux US 10 ans", fl[ctx.taux]],
+    ["VIX (peur)", ctx.vix == null ? "–" : ctx.vix.toFixed(1) + (ctx.vix > 22 ? " · stress" : ctx.vix < 16 ? " · calme" : "")],
+    ["Signaux actifs", DATA.actifs.filter(a => a.decision !== "NEUTRE").length + " / " + DATA.actifs.length],
+  ].map(([k,v]) => `<div class="chip"><span class="muted small">${k}</span><b>${v}</b></div>`).join("");
+
+  const actifs = DATA.actifs.filter(a => a.decision !== "NEUTRE").sort((a,b) => Math.abs(b.score) - Math.abs(a.score));
+  $("#actifs").innerHTML = actifs.length ? actifs.map(a => {
+    const t = taille(a);
+    return `<div class="card" data-t="${esc(a.ticker)}">
+      <div class="top"><h3>${esc(a.nom)}</h3><span class="badge ${a.decision}">${a.decision} · ${esc(a.confiance)}</span></div>
+      <div class="muted small">${esc(a.categorie)} · score ${a.score.toFixed(2)}</div>${barre(a.score)}
+      <div class="levels">
+        <div><small>Entrée</small>${fmt(a.prix)}</div><div><small>Stop</small>${fmt(a.stop)}</div>
+        <div><small>Objectif 1</small>${fmt(a.tp1)}</div><div><small>Objectif 2</small>${fmt(a.tp2)}</div>
+      </div>
+      <div class="small" style="margin-top:8px">💶 Engager ≈ <b>${t ? Math.round(t.montant).toLocaleString("fr-FR") : "–"} €</b> <span class="muted">(risque ${(DATA.risque*100).toFixed(0)} %)</span></div>
+      ${a.alertes.slice(0,1).map(x => `<div class="warn">⚠️ ${esc(x)}</div>`).join("")}
+    </div>`;}).join("") : `<div class="empty">Aucun signal franc pour l'instant : rester à l'écart est aussi une position.</div>`;
+
+  const cats = ["Tous", ...new Set(DATA.actifs.map(a => a.categorie))];
+  const choix = $("#filtre").value || "Tous";
+  $("#filtre").innerHTML = cats.map(c => `<option ${c===choix?"selected":""}>${esc(c)}</option>`).join("");
+  $("#tableau").innerHTML = DATA.actifs.filter(a => choix === "Tous" || a.categorie === choix)
+    .sort((a,b) => Math.abs(b.score) - Math.abs(a.score)).map(a => `<tr data-t="${esc(a.ticker)}">
+      <td><b>${esc(a.nom)}</b></td><td><span class="badge ${a.decision}">${a.decision}</span></td>
+      <td class="num">${a.score.toFixed(2)}</td><td>${esc(a.confiance)}</td><td class="num">${fmt(a.prix)}</td>
+      <td class="num">${fmt(a.stop)}</td><td class="num">${fmt(a.tp2)}</td><td class="num">${fiab(a)}</td></tr>`).join("");
+
+  const prixActuel = Object.fromEntries(DATA.actifs.map(a => [a.ticker, a.prix]));
+  $("#journal").innerHTML = JOURNAL.length ? JOURNAL.slice().reverse().slice(0, 60).map(j => {
+    const sens = j.vers === "ACHAT" ? 1 : j.vers === "VENTE" ? -1 : 0, cur = prixActuel[j.ticker];
+    const res = sens && cur ? sens * (cur / j.prix - 1) : null;
+    return `<tr data-t="${esc(j.ticker)}"><td>${new Date(j.date).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})}</td>
+      <td>${esc(j.nom)}</td><td><span class="badge ${j.de}">${j.de}</span> → <span class="badge ${j.vers}">${j.vers}</span></td>
+      <td class="num">${fmt(j.prix)}</td><td class="num">${fmt(cur)}</td>
+      <td class="num ${res == null ? "" : res >= 0 ? "pos" : "neg"}">${res == null ? "–" : pct(res)}</td></tr>`;
+  }).join("") : `<tr><td colspan="6" class="empty">Le journal se remplira à chaque changement de signal.</td></tr>`;
+
+  document.querySelectorAll("[data-t]").forEach(el => el.onclick = () => ouvrir(el.dataset.t));
+}
+$("#filtre").onchange = rendre;
+
+function ouvrir(ticker){
+  const a = DATA.actifs.find(x => x.ticker === ticker); if (!a) return;
+  const t = taille(a), dlg = $("#dlg"); dlg.dataset.ticker = ticker;
+  const pos = {"1":"Achat","-1":"Vente","0":"Neutre"};
+  $("#detail").innerHTML = `
+    <div class="head"><div><h2 style="margin:0">${esc(a.nom)} <span class="badge ${a.decision}">${a.decision}</span></h2>
+      <div class="muted small">Score ${a.score.toFixed(2)} · confiance ${esc(a.confiance)} · clôture du ${esc(a.date)}</div></div>
+      <button onclick="document.querySelector('#dlg').close()">✕</button></div>
+    ${a.decision !== "NEUTRE" ? `<div class="levels">
+      <div><small>Entrée</small>${fmt(a.prix)}</div><div><small>Stop (perte max)</small>${fmt(a.stop)}</div>
+      <div><small>Objectif 1 (vendre 50 %)</small>${fmt(a.tp1)}</div><div><small>Objectif 2</small>${fmt(a.tp2)}</div></div>
+      <p class="small">💶 Pour un capital de ${capital().toLocaleString("fr-FR")} € : engager ≈ <b>${Math.round(t.montant).toLocaleString("fr-FR")} €</b>
+      (${fmt(t.unites)} unités), soit une perte max de ${Math.round(capital()*DATA.risque)} € si le stop est touché.<br>
+      🏦 <b>Comment :</b> ${esc(a.comment)}</p>` : `<p class="small muted">Pas de position conseillée. Si vous êtes positionné, envisagez d'alléger.</p>`}
+    ${a.alertes.map(x => `<div class="warn">⚠️ ${esc(x)}</div>`).join("")}
+    <div class="chartbox"><canvas id="graph"></canvas></div>
+    <div class="grid2">
+      <div>
+        <h3 class="small muted">POURQUOI CE SIGNAL</h3>
+        <p class="small">Technique <b>${a.technique.toFixed(2)}</b> · Contexte macro <b>${a.intermarche.toFixed(2)}</b> · Actualités <b>${a.news.toFixed(2)}</b></p>
+        <ul class="plain small">${a.raisons.map(r => `<li>${esc(r)}</li>`).join("")}</ul>
+        <div class="tablewrap" style="margin-top:8px"><table class="small"><thead><tr><th>Stratégie</th><th>Vote</th><th class="num">Poids</th><th class="num">Gain/an</th><th class="num">Pire baisse</th></tr></thead><tbody>
+        ${a.votes.sort((x,y) => y.poids - x.poids).map(v => `<tr style="cursor:default"><td>${esc(v.strategie)}</td><td>${pos[String(v.position)]}</td>
+          <td class="num">${v.poids ? v.poids.toFixed(2) : "exclue"}</td><td class="num">${pct(v.cagr)}</td><td class="num">${pct(v.maxdd)}</td></tr>`).join("")}
+        </tbody></table></div>
+        <p class="small muted">Test sur les 12 derniers mois (non vus lors de l'apprentissage) : <b>${pct(a.oos.cagr)}</b> contre ${pct(a.buy_hold.cagr)} en achetant et gardant.</p>
+      </div>
+      <div>
+        <h3 class="small muted">ACTUALITÉS (${a.nb_actus} ARTICLES, 48 H)</h3>
+        <ul class="plain small">${a.actus.length ? a.actus.map(n => `<li>${n.note > 0 ? "🟢" : "🔴"} <a href="${esc(n.lien)}" target="_blank" rel="noopener">${esc(n.titre)}</a></li>`).join("") : "<li class='muted'>Rien de marquant.</li>"}</ul>
+        ${a.evenements.length ? `<p class="small">📅 Événements à surveiller : <b>${a.evenements.map(esc).join(", ")}</b></p>` : ""}
+      </div>
+    </div>`;
+  if (!dlg.open) dlg.showModal();
+  dessiner(a);
+}
+$("#dlg").addEventListener("click", e => { if (e.target.id === "dlg") e.target.close(); });
+
+function dessiner(a){
+  if (chart) chart.destroy();
+  if (!window.Chart) return;
+  const css = getComputedStyle(document.documentElement), v = n => css.getPropertyValue(n).trim();
+  const g = a.graphique, ligne = (val, lbl, col) => ({label: lbl, data: g.dates.map(() => val), borderColor: col, borderDash: [6,4], borderWidth: 1.2, pointRadius: 0});
+  const ds = [
+    {label: "Cours", data: g.cours, borderColor: v("--gold"), borderWidth: 2, pointRadius: 0, tension: .1},
+    {label: "MM50", data: g.mm50, borderColor: "#6b8fd6", borderWidth: 1.2, pointRadius: 0},
+    {label: "MM200", data: g.mm200, borderColor: "#9b7bd1", borderWidth: 1.2, pointRadius: 0},
+  ];
+  if (a.decision !== "NEUTRE") ds.push(ligne(a.stop, "Stop", v("--down")), ligne(a.tp2, "Objectif 2", v("--up")));
+  chart = new Chart($("#graph"), {type: "line", data: {labels: g.dates, datasets: ds},
+    options: {responsive: true, maintainAspectRatio: false, interaction: {mode: "index", intersect: false},
+      plugins: {legend: {labels: {color: v("--muted"), boxWidth: 12}}},
+      scales: {x: {ticks: {color: v("--muted"), maxTicksLimit: 8}, grid: {display: false}},
+               y: {ticks: {color: v("--muted")}, grid: {color: v("--border")}}}}});
+}
+
+async function charger(){
+  try {
+    const [d, j] = await Promise.all([fetch("signaux.json", {cache: "no-store"}).then(r => r.json()),
+                                      fetch("journal.json", {cache: "no-store"}).then(r => r.ok ? r.json() : []).catch(() => [])]);
+    DATA = d; JOURNAL = j;
+    if (!$("#capital").value) $("#capital").value = store.get("capital", DATA.capital_defaut);
+    rendre(); notifierChangements();
+  } catch (e) { $("#maj").textContent = "Impossible de charger les signaux (" + e.message + ")"; }
+}
+charger();
+setInterval(charger, 10 * 60 * 1000);  // vérifie les nouveaux signaux toutes les 10 minutes
+</script>
+</body>
+</html>

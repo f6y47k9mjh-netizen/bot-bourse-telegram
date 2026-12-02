@@ -1,0 +1,107 @@
+import numpy as np
+import pandas as pd
+import pytest
+
+from trading import actualites, config, intermarche
+from trading import indicateurs as ind
+from trading.backtest import evaluer, rendements_strategie
+from trading.moteur import analyser_actif
+from trading.strategies import STRATEGIES
+
+
+def marche(n=2000, derive=0.0004, vol=0.01, graine=0):
+    rng = np.random.default_rng(graine)
+    close = 100 * np.exp(np.cumsum(rng.normal(derive, vol, n)))
+    idx = pd.bdate_range("2015-01-01", periods=n)
+    hi = close * (1 + rng.uniform(0, 0.01, n))
+    lo = close * (1 - rng.uniform(0, 0.01, n))
+    return pd.DataFrame({"Open": close, "High": hi, "Low": lo, "Close": close, "Volume": 1e6}, index=idx)
+
+
+def test_rsi_bornes():
+    r = ind.rsi(marche().Close).dropna()
+    assert r.between(0, 100).all()
+
+
+def test_rsi_tendance_pure():
+    s = pd.Series(np.arange(1.0, 60.0))
+    assert ind.rsi(s).iloc[-1] == 100
+
+
+def test_atr_positif():
+    assert (ind.atr(marche()).dropna() > 0).all()
+
+
+@pytest.mark.parametrize("nom", list(STRATEGIES))
+def test_strategies_positions_valides(nom):
+    df = marche()
+    pos = STRATEGIES[nom](df)
+    assert len(pos) == len(df)
+    assert set(np.unique(pos.dropna())) <= {-1.0, 0.0, 1.0}
+
+
+def test_pas_de_biais_anticipation():
+    """Une position décidée le jour t ne doit pas capter le rendement du jour t."""
+    df = marche(300)
+    pos = pd.Series(0.0, index=df.index)
+    pos.iloc[100] = 1.0
+    r = rendements_strategie(df, pos, cout=0)
+    attendu = df.Close.pct_change().iloc[101]
+    assert r.iloc[100] == 0 and r.iloc[101] == pytest.approx(attendu)
+
+
+def test_tendance_haussiere_gagnante_pour_suivi_tendance():
+    df = marche(derive=0.002, vol=0.005)
+    pos = STRATEGIES["Croisement MM 50/200"](df)
+    assert evaluer(rendements_strategie(df, pos), pos).rendement_annuel > 0.1
+
+
+def test_moteur_tendance_haussiere_donne_achat():
+    df = marche(derive=0.002, vol=0.005)
+    actif = config.ACTIFS[0]
+    s = analyser_actif(actif, df, {"dollar": 0, "taux": 0, "vix": 15}, avec_news=False)
+    assert s.decision == "ACHAT"
+    assert s.stop < s.prix < s.tp1 < s.tp2
+    # risque = 1 % du capital
+    assert (s.prix - s.stop) * s.taille == pytest.approx(config.CAPITAL_DEFAUT * config.RISQUE_PAR_TRADE, rel=1e-6)
+
+
+def test_moteur_tendance_baissiere_donne_vente():
+    df = marche(derive=-0.002, vol=0.005)
+    s = analyser_actif(config.ACTIFS[0], df, {"dollar": 0, "taux": 0, "vix": 15}, avec_news=False)
+    assert s.decision == "VENTE" and s.stop > s.prix > s.tp2
+
+
+def test_intermarche_or_dollar_fort_negatif():
+    sc, raisons = intermarche.score("Métaux précieux", "Or", {"dollar": 1, "taux": 1, "vix": 14})
+    assert sc < 0 and raisons
+
+
+def test_sentiment_news():
+    res = actualites.analyser([{"titre": "Gold prices surge to record high as Fed signals rate cut", "lien": ""},
+                               {"titre": "Gold slips on profit-taking", "lien": ""}],
+                              config.OR_HAUSSIER, config.OR_BAISSIER)
+    assert res["score"] > 0
+    assert "FOMC / Fed" not in res["evenements"]
+    assert actualites.analyser([{"titre": "FOMC meeting this week", "lien": ""}])["evenements"] == ["FOMC / Fed"]
+
+
+def test_site_detection_changements_et_json():
+    import json
+    from trading.site import _propre, detecter_changements
+    actuels = [{"ticker": "GC=F", "nom": "Or", "decision": "ACHAT", "prix": 100.0, "stop": 95.0, "tp1": 105.0, "tp2": 110.0},
+               {"ticker": "CL=F", "nom": "WTI", "decision": "NEUTRE", "prix": 70.0, "stop": None, "tp1": None, "tp2": None}]
+    # premier passage : seul le signal actif déclenche une alerte
+    assert [c["ticker"] for c in detecter_changements(actuels, None)] == ["GC=F"]
+    prec = {"actifs": [{"ticker": "GC=F", "decision": "ACHAT"}, {"ticker": "CL=F", "decision": "VENTE"}]}
+    chg = detecter_changements(actuels, prec)
+    assert [(c["ticker"], c["de"], c["vers"]) for c in chg] == [("CL=F", "VENTE", "NEUTRE")]
+    assert json.dumps(_propre({"x": float("nan"), "y": [1.0, float("inf")]}), allow_nan=False)
+
+
+def test_site_charge_etat_depuis_dossier(tmp_path):
+    import json
+    from trading.site import charger_precedent
+    (tmp_path / "signaux.json").write_text(json.dumps({"actifs": [{"ticker": "GC=F", "decision": "VENTE"}]}))
+    prec, journal = charger_precedent(str(tmp_path))
+    assert prec["actifs"][0]["decision"] == "VENTE" and journal == []
