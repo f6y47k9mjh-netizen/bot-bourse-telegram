@@ -1,53 +1,5 @@
 [
     {
-        "lien": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNVDl6ZkhOMGVuc0ROa0ljQzRBMktMZmQ3MEMwTmtueHJvOVFmckU5aDVLbkpSMHFFN1VhSE5pVS1JN0dpSkwyX21kZWIxZDVEYzBkNEIxQzlrOEQ0bHJ4VUIzWU1oSGtZQjFiVnZUQzZOYnhmdmt2dXkwWWYwVHY2VUV4QVRTSTJUQ1JObVJUMWtFX2hMekpSUTlmdVpwdmF2bEw5WmNtR0Q0S2VNajRSTno3VQ?oc=5",
-        "titre": "L'action Netflix a chuté de 38 % : ce que le marché anticipe - WEEX"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMilAFBVV95cUxPUEtsZVNJRFdaRXdBZ0twbGhZd25jR0ttNVpDeGRXX3BhQjItX24xczBrY1ZRSUNyTFNDdWVnQjRjS2tEemthVElWZzVEVEVUVmtJSGxfN2E3ZXNRdU1xLTJpUDM2R01hY1VwUlM0Vng3R3BXWnZ6VE4wVnlkRUxjdVpCNjlwWnlYek1xWnlFU0k1YzhB?oc=5",
-        "titre": "Hô Chi Minh-Ville entre dans la haute saison des achats, avec des recettes prévues dépassant les 97 000 milliards de VND. - Vietnam.vn"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE1qVl8taWpqb3ZoZnNzWmJTVDE0c08zY2JqSGh3VFJnekVaSzg2Mm8xWThrTDBCWHFDY2cyN3o3V3hoWFU5OWVFOGFmOEN6TjQ?oc=5",
-        "titre": "MICROSOFT Cours Action MSFT, Cotation Bourse NASDAQ - Boursorama"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiVEFVX3lxTFB6clZHLUlSclJYak9MUW5vVUNROVg4WmN1Z3BOaTJMY0ZXX2xsUWRKMVhwUjJ5d1FPWGtCNVNCaWVsQXlKRFJiaTBUUzhwd2RBZlkwYg?oc=5",
-        "titre": "FORVIA Cours Action FRVIA, Cotation Bourse Euronext Paris - Boursorama"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNWk1GUDMxb09aYldwbDFIXzR6aWtiVnFtSjBiUGxYZzYySEpFdFd5NjhyWndVSm5OcXVPZl8tQmdMZm9EczBWaXRqYUZoZVVpYzVoUVcwZXZ3Mno1WTdZZmZ1UFZ0Nk1VVE5GdnEzVUduVk1jWnI4czlIMllyZV95MTNxalRrblNYUEtFX3l4Yk9NeW9DMHVOcXQ0YTVjLVRHMHcwb3FVYkdOd3ZRaGRseDhXSzRyMXEybjlEaEx6UXg0UQ?oc=5",
-        "titre": "CleanSpark se concentre sur l'infrastructure d'IA, la production de bitcoin diminue - IDNFinancials"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMi9AFBVV95cUxOcEpYMGFnYU9KMmdLelJmc1BvcXRldG5CZHZIV0ljMGtMbUxCZ0pheXkwckJ2UXNLXzBBME91QU5kdWdSYkxxb1RkSnoyZkxJblFDSzBadmoybFJKYWtPUzFQN3I5Y1dwQnFGMHNIU2hIME9TcFN2M3p4UVplQ0k5V1ZhTVdGUFF6UDk5VWhNMXNIV1pPU1VoZjRMVE45d21tZTRxeEt1Q0FUdDEteWxULWdwN05oWlBSemg3TGdIRFZqaXRzQWNBWUs5OGJ1eENiWVprYzFLazhBM3J5czdULTVSOHM3ZkVtcC1TZ2t6ZXZQdk5m?oc=5",
-        "titre": "Les bourses en direct | L'Europe termine en nette hausse, le Bel 20 quasi entièrement dans le vert, Wall Street reste fermée - L'Echo"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxQY2ltS3ZmRjZReUUzeFN3ZHEwNF9RWExQZXFvWGI1TUJETk9VSkJobUhFZWZaNllSTElwaERjMnYzZkl3MzhBVnotMWV5NFk1cHgxc3ZNSGlFR3FSMVZxNGZGei12RU9nbHBuWWVsUThWZ0VadXhXYlo1bl9mTkJKMlkxOWZlWUZmOENya3dIa2cwV3MwMkFDTG13Q05SZkZaQlNNMnJ3c0ttSW5nZV9tQlFaTXdSU1h2ZjI1MUE2TmFEbTR2Nm04VTRRQnBiRk1FR3c?oc=5",
-        "titre": "NORTH ATLANTIC ENERGIES : Communiqué normé - Dépôt du projet de note en réponse - Zonebourse"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPYmlnM0kxRkdpOEVmYXZCb242RWdnb2dfY1c2OV85aTd5M1Y0WW9tRGlXNlhPSHBZYnI3aDRuTy1LVXpkS1F2RlB6Y0pEbHZiZF9GRm5SVG51WlFyeXJIWGFqenFWQzAxSGJSWVVNeXpMakpxM2xsUHJUSmw1YUpKVmRqWWdCTGNSOG9MME5ENFFkS29xY0taaHhGeXdwYVI2VVpnT2s5Q3lKZTRzZDdIS05EVC15a3JSV3o4NVBCblpzdw?oc=5",
-        "titre": "Ces 3 titres de la distribution mieux placés pour profiter de Thanksgiving 2026 - Invezz"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFBGV3Q3TDVFSUlfR2NmSHhwcGkyUE8yT2Z6RHB1dmtnZGJhVWZWTGs5VG1XN1NCdm5CT3BGSkJDWDdMR3I3dVpEM0p5c05lUGx2UDUwRkhIeVU?oc=5",
-        "titre": "Graphique interactif du cours des capital-actions Anthropic, PBC (ANT) - Yahoo Finance France"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMi8AFBVV95cUxNRi00dGQ3Q0ZrUXp2TnEtTVhFQ3Exc29nT1oxYzltT1NrN21lNGpPdF9JZ0ZUN2U0bkgwXy1Fd0dpZDY0ZGVUbjFNTEItOXdzWGNaQ0ZYZnhCNzFVUlowa0p1Q1l6VXM0Z1poRVZjLXZhcGVDc1hqWmZuSUg3ZkdETkpJSGkxeW4yMFk0N09zY1R3QzdMM2Myd3BPSVp6cHFJM21KbTNWSUxQNDR6VmR4NGlWUkdjeHZqZkcxT1p2YmFZQmJpdlptc2w4b0NhUkRjNm9tWXFkMG84VUEzcVJwNFlMRDJOYjIycWtxMlJ4bWs?oc=5",
-        "titre": "De l'autre côté du périph' sur 6ter : Omar Sy et Laurent Lafitte, deux flics que tout oppose, jeudi 26 novembre - Serie News"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNZThCaFNTSWZYUGJudGUzdVlraEdTT1Jzc3o3d3UyZ0JVcjdEZzVWYldNNm9vc2I1Q0dram9KYVlieGdBcHlEZTJuY3p4dVhfaWJSWjFTT2hIVGctenZpa2RDWEVGLWtPZGhBaU0wOUVWc1k4aWljNlNKN1ByUmIwUmFpYjlXX1pTOWw5MQ?oc=5",
-        "titre": "Un nouvel élan institutionnel pour résoudre le problème de la collecte et du traitement des déchets. - Vietnam.vn"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMihgJBVV95cUxPWHNhS3h1dEMxUjR0d0VlRndWTmY0S194MTJCRDJJaE51OGRaNWp3WVYtaDNoWTQ0Zzg0eDhrLWJXOUdoclVQcUhwUGNsU2RfNHcyakR6VVo1ZFAxWmZSb0RDY01DTWo4dkpOWFdCMk93Yy1KQm5BZWVHZmlSUkNBMHdVcnIwbTAtN2tKbjRLQWJHcmZQaEhYYkpHSmlkZjlGS3Y3SGw4eWZJYzdGOVkweGxXZF9nVnY3UjFBUnJwU2tzY0lDVm0temZ4aWRXNXlrRjZvb2JtRWs1ZTBoZU1tdVpHckNvQ0xTaWpmUFdxVVh5UWlMRzJ2UDU5UEstaDJJUXJQSkNn?oc=5",
-        "titre": "\"Les signaux sont particulièrement inquiétants\" : l’éclatement de la bulle IA provoquera-t-il la prochaine crise financière ? - lanouvellerepublique.fr"
-    },
-    {
         "lien": "https://news.google.com/rss/articles/CBMijAFBVV95cUxObTdXaDFMU0UzSWFEc0RoZjUzS0M3d2o3ejRqb0NhN1o5NEszWFVSV0dDOHE3SlZpTWlsZUo0SXdTNVdja3NCeEFDd1hrNFJTazBTS0psUUZPX2lUQ0ZZRzlYNXItTllTMmpjT0dTOHJKV2VnTmxjMEs3enZCRXlaNlJHSUFOMllKZHprQw?oc=5",
         "titre": "Bourse. Pourquoi Laprophan a raté ses débuts - Médias24 - Numéro un de l'information économique marocaine - Medias24"
     },
@@ -1198,5 +1150,53 @@
     {
         "lien": "https://news.google.com/rss/articles/CBMilgFBVV95cUxQck5jN1BHTkJzOUVXbVhLVkNkbUNVcjRHYjlpSVZGcURCcGlHRk9GRF8tQllKS0JEXzd3QjVTWFdEdkNFN2xJaWtXU0g0TjBCYldWS0YyU1d2bXYtWHlfdlAwVWRoZ3FqVjJRcUJpcmRMNnN3bWNyRWdxdU82Q1RzZnlfTU1kVkU3X3NXbWhrVndhU1lVRGc?oc=5",
         "titre": "Joe Mansueto : Comment Warren Buffett m’a inspiré à créer Morningstar | Morningstar France - Morningstar"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMid0FVX3lxTFBhMWNFS2k1dFpfcE01ZHNhdERpS2xjblJZZjU3OEVhX3VXdS1ZWTd0bWFLb2JUTkdUMTJsOXFVeEZIU3ZNUE1tMGhSTjU0M0dyTzFidVB2dzgtQ2FQVDlvNENzMVpCM2hkaDkwLW1icUpJSHM1TlZJ?oc=5",
+        "titre": "Action Apple : faut-il encore acheter après son envolée ? - Cafédelabourse"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxQSkxmNTdMaEZoS3V4SzFIWGNGeGVjZHhrdkI3YXQtaE5Hb2k3YTdiV0E1b3M4YUdPMHBQSGxyOGZ2bGotVWRQX0tLWllSSS1oWWU4NFlJN1NHUkxqNHdLb1JkS3J6ZGI0bDZQMDlqVkFVdVJMT3EwVWhNdC0yUmlaYWJ6SHZIZEEwdm5QaXhySU9pSDM5d2NwVHdlLUl2bW85LW1CNXhFZ1IxU2Z5TW5DanBMakx2VVlITnM5MktMSVA1RU0?oc=5",
+        "titre": "Les bourses en direct | \"Le S&P 500 devrait gagner 15% d’ici la fin 2027\" - L'Echo"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxQYjJSZjRBN19KcmJ1SHJSbHNjdlh3c3k4MHZkY05mY0xMUURGQjh5RjNYSXJsTnZESnpkX3luODdXNXgtcVZjYS0tMDZVX2dmMTBsZVR3TnJkVGNYTWJMTE81dVBmRDVpRkJuZmNoelVWQzQzVDdCSlJqWTloNU12WV9aYzBxaXZvcjVZWGFwX2xEWFhyWWRnVHdWMTEzRWc4VWdjOWg2VHV4c1JEWjYzQkJabTJfYkI1TXpPYXZmNnk?oc=5",
+        "titre": "Futures Nasdaq 100 chutent de 290 pts : 5 points avant l'ouverture de Wall Street - Invezz"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMigwJBVV95cUxPZTVla2lldUpWcG1lc3hTNzNseG8wOFQtUUtILThPekp6R3Q5N2JrcEVoMk1WS0xzWHMtQy1BQ01uVFBtTkRua2dlTElIdFYxSmVQaldRNEFFYnVqbmowQkJ3UjJMTDlDNjhNcDF6alhQeHNodzJVM0dmY24xTE1MMC1yTXIyRkhjSXlCWGpqczNYSjA4Z2hJVTlraGxBZFlxX1d1Q3owNk9PTkN1b1c0dDhIaVQycUY3VXVPVEExeFlVSEVnVkZ3TlpiNGF2OGg0djdHREFkMGRBQWJoY3hnT1dwTHlzakd6dU5fU2dLOS16WEFvWkZkQWdfanI5TUt4Tk1Z0gGDAkFVX3lxTE9lNWVraWV1SlZwbWVzeFM3M2x4bzA4VC1RS0gtOE96SnpHdDk3YmtwRWgyTVZLTHNYcy1DLUFDTW5UUG1ORG5rZ2VMSUh0VjFKZVBqV1E0QUVidWpuajBCQndSMkxMOUM2OE1wMXpqWFB4c2h3MlUzR2ZjbjFMTUwwLXJNcjJGSGNJeUJYampzM1hKMDhnaElVOWtobEFkWXFfV3VDejA2T09OQ3VvVzR0OEhpVDJxRjdVdU9UQTF4WVVIRWdWRndOWmI0YXY4aDR2N0dEQWQwZEFBYmhjeGdPV3BMeXNqR3p1Tl9TZ0s5LXpYQW9aRmRBZ19qcjlNS3hOTVk?oc=5",
+        "titre": "Le style d'investissement à long terme de Buffett est aujourd'hui plus pertinent que jamais - Boursorama"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPQ0xZMnNELU1zZ2RCMHh0RVVVSm1ybURSdGNiMkpaVFIwSWxZazhwckZ1OWhZTUFuTW1FcHpna0JJQktYdVFIYlpHQzFzdmNxSXVFM1p6MHZsWTl0SElFbzU0R3dSRGp1ano0cjVPSmxCRGtSOXRteEN3czc4ZkNCTmFHN3FQRFY4eWpDN242RHVkUUkxTkxn?oc=5",
+        "titre": "Assurance vie : le Crédit Agricole ouvre son fonds de private equity 100 % France (FCPR Avenir et Territoires) aux épargnants particuliers - FranceTransactions.com"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMitgFBVV95cUxORHV0eXdrU0s4UDVIOUZPV2RiNF9sYkc5M21nOVlPb1NDS1dYRWQ1dVZiZ1ZpVkt2bE16cmdhcXFZNEZibUp5ZlRkQUZaTU93eXUxdDJWREtFOVF1QWNLVGxqZFcxbl91N2dqQTJJLXpTSC1PZ0xaNzRCektIbGFpaEJHUXN1Ri16N2VWNDNsZ3pBWkZXTV9uUjhjSG5Hakl6bDhkWEZVbHc5d3dCMVZ1MHF1NlFnUQ?oc=5",
+        "titre": "Les actions à suivre mercredi: Kering, EssilorLuxottica, Thales, Accor, Eramet, Edenred, Arkema - ABC Bourse"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxONjd4M2VVc1J6RHZnU093RTQwSHZoSGlBcU9wd09YelBON25CUF9lOEhxX3ZaV3dVS2pCVjJuWmE3N0UtQXFRWmdiRWNjVWpOSW1oMVpwNU56ekhFQmxDc0xJNW5SdmdpV09vaURiZk5CMmd4alM1c2xRdDBBTG5qd3d1SzlXUWJjU05hQTAwRmROTHdaSXZvVlBnaXNGWjRBYUNDcG9qY3dYOEtHUWhmX3N3aE9xVmdBcGNKR25KcXpDN2E3N2pOTzBKbEt2cWx0ZWc?oc=5",
+        "titre": "Singapore Airlines est prête à injecter 942 millions USD de capital dans Air India - IDNFinancials"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxNeXRqbFczLUxPT2dVek9BendHb0RyR05YQUhGR1AtX2wxZjVPbFZOLTJfYzNBRmFkZlRmOEx0MEhXQjNXWXlGY1AtNlpWU0d3cFprcnRBcGpmTXQxVjBDRHdaWWJTaFBrYzBfYjhOdXc2MGVETHlZd3JRNkozbHJZT3ZKcHFEeHZ4akN4ekVRemZGLXBHMGpiSHJpN1E2UzZEU1MyZVZxLVRUTTVhcnc2MGRVRERnbUR4NFd2UjFnNTVSaHZ5SnA4bGFmdWVZMC1F?oc=5",
+        "titre": "Le décès de Warren Buffett marque la fin d’une époque pour Berkshire Hathaway et ses actionnaires - Morningstar"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMihAJBVV95cUxPc3ZtYUZvS2hpcEJzVklMR3dXa2l5ZjZtNEFZVGtWeFYyWTFWNGlsX1NLTy0xZWRvcDZjc2J0YWNndmFKNVdqTnFveXpHVUlTd2IxMGdBZEc3UG43NWl6dmpIRjVNUk00T2EtRm1oLUUtZmk2MGtvR1prTl9idGtsdmFxRHViNm5NdXZrOUdnaFhJMTR4SVJpa1hjeGxxUWU3Rld0ei1DTEpTMF9vTFp2b1g5V0Zmei0wOThLc1h0UVBycjlzV3B6MS1haWMwMFgxcVlFcEp2cUx5a1pnN3ZSYTlBV0pSVGpRVFd0S3p5eHltTDA5cVpBYTZ5blI3bVZBc3otSg?oc=5",
+        "titre": "Aixtron met la main sur ISAC Research en Corée du Sud - Bourse Direct"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNdlBMSHVybFFVcjdzRVZOWDFIbXFQbG9wcnNBNkhBS0I1UkN1eXYtSUllSFZnaWNmVjl2ZjQtaWxialdHWWlOQ05GUjNTcmYyTUlkNXQ3Nl9IOGc2ZTFkZzRXRVFlYjZ3cmlFVGxyNy1rNzV0OUtOSXZGS1E2V3k1ejlJaEVGU0ltN1Y5TWZrMWJXY2ZpYU9nQnhGWFhRRFYwQXhDbzRWeS0xRGJoaHNJYTVaUEY?oc=5",
+        "titre": "Aixtron met la main sur ISAC Research en Corée du Sud - Zonebourse"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMieEFVX3lxTE5vWlZhQWxpZGFQdTAzM00wN3JiXzdpRlcxRUNUOGNDTEFuYy1rbzhfU0FRczhTZGwzQlU3VVRUcjc2MDZSd1RpV1dZQkZRZmZtbjl2dEZOVXNXZXpUamlRY25mb0t4MHBLcFBhWVdPa0hfZGJJbGZfYQ?oc=5",
+        "titre": "La province de Phu Tho intensifie ses efforts pour protéger l'environnement. - Vietnam.vn"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNWVJzNDVpUHR5YmdOd3NnZzJyem95Nm1WUnlnRzJOQWk0aEtQam0xRW8xenlidVU4ZUdwOENvU3hsSFZ5WS1XNmthSENUM01LNkVNMl9LRE9YVnFVY2VydXlkbDBHX1NzU2prT3lmWFdvOHJVR3FSZUVmME9PLTR2S2s4c0JvRU5RX0J2TWxEUDNRMXRvVzJ0akQxMjRZQ0V0WWxkNmlHd0xGYmNpa0NwMlZvNTBCaDNrOXc?oc=5",
+        "titre": "Le ministère de l'Agriculture et de l'Environnement a collaboré avec le Comité populaire de la province de Ninh Binh sur la gestion environnementale. - Vietnam.vn"
     }
 ]
