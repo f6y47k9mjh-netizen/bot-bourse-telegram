@@ -170,3 +170,17 @@ def test_message_capital_com():
     m = message_alerte([{"ticker": "GC=F", "nom": "Or", "tf": "15m", "de": "NEUTRE", "vers": "ACHAT",
                          "prix": 3650.0, "stop": 3630.0, "tp1": 3670.0, "tp2": 3690.0}], None)
     assert "« Gold »" in m and "Stop loss 3 630,00" in m and "20:1" in m
+
+
+def test_confirmation_multi_echelles():
+    from trading.site import confirmer_echelles
+    e = lambda d, v=True: {"decision": d, "valide": v}
+    ech = {"15m": e("ACHAT"), "1h": e("ACHAT", False), "4h": e("NEUTRE"), "1d": e("VENTE", False)}
+    confirmer_echelles(ech)
+    assert ech["15m"]["valide"] is False and ech["15m"]["contredit"]  # le 1 jour dit l'inverse
+    ech = {"15m": e("ACHAT"), "1h": e("ACHAT", False), "4h": e("NEUTRE"), "1d": e("NEUTRE")}
+    confirmer_echelles(ech)
+    assert ech["15m"]["valide"] and ech["15m"]["confirme_par"] == ["1h"]
+    ech = {"15m": e("ACHAT"), "1h": e("NEUTRE"), "1d": e("NEUTRE")}
+    confirmer_echelles(ech)
+    assert not ech["15m"]["valide"]  # personne ne confirme
