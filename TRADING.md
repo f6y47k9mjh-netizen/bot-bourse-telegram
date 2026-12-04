@@ -66,6 +66,13 @@ Un signal ACHAT ou VENTE ne devient un **✅ ordre validé** que s'il passe un e
 L'ordre est alors donné prêt à saisir : sens, ordre à cours limité, montant, stop, prise de 50 % du gain
 puis stop remonté au prix d'entrée, objectif final.
 
+Filtres supplémentaires :
+- **Frais réels** : chaque produit est testé avec son spread Capital.com typique plus 2 pb de glissement. Un produit cher à trader (crypto, gaz, GDX) doit mériter ses frais.
+- **Rentable récemment** : le dernier tiers des trades testés doit lui aussi être gagnant en moyenne. Une méthode qui marchait il y a des années mais plus aujourd'hui est rejetée.
+- **Confirmation multi-échelles** : aucune échelle plus longue ne doit aller en sens inverse, et au moins une doit aller dans le même sens.
+- **Annonces économiques** : pas de nouvel ordre en 5 min, 15 min et 1 h dans la fenêtre de 30 min avant à 45 min après une annonce à fort impact USD ou EUR (inflation, emploi, Fed, BCE…).
+- **Bilan réel** : chaque ordre envoyé est suivi sur les bougies 5 min, take profit ou stop loss touché en premier (en cas d'égalité dans la même bougie, on compte une perte).
+
 ⚠️ « Validé » veut dire : statistiquement solide **par le passé**. Ce n'est pas une garantie. Même une bonne méthode
 perd souvent un trade sur deux : elle gagne parce que ses gains sont plus gros que ses pertes. D'où le stop obligatoire.
 Le score d'actualités et le contexte macro ne sont pas inclus dans ce test historique, faute d'archives.

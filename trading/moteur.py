@@ -71,6 +71,8 @@ def analyser_actif(actif: config.Actif, df: pd.DataFrame, ctx_macro: dict, avec_
                    capital: float = config.CAPITAL_DEFAUT) -> Signal | None:
     if df is None or len(df) < 300:
         return None
+    df = df.copy()
+    df.attrs["cout"] = config.cout(actif.ticker)
     positions = calculer_positions(df)
 
     # 1) Validation honnête : poids appris sans la dernière année, testés sur celle-ci.

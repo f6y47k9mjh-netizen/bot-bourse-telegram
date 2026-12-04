@@ -24,8 +24,10 @@ class Resultat:
                 f"Trades {self.nb_trades} | Réussite {self.taux_reussite:.0%}")
 
 
-def rendements_strategie(df: pd.DataFrame, positions: pd.Series, cout: float = COUT_TRANSACTION) -> pd.Series:
-    """Position décidée à la clôture t, appliquée au rendement de t+1, frais à chaque changement."""
+def rendements_strategie(df: pd.DataFrame, positions: pd.Series, cout: float | None = None) -> pd.Series:
+    """Position décidée à la clôture t, appliquée au rendement de t+1, frais à chaque changement.
+    Sans `cout` explicite, on prend celui du produit (df.attrs["cout"], posé par le moteur)."""
+    cout = df.attrs.get("cout", COUT_TRANSACTION) if cout is None else cout
     r = df["Close"].pct_change().fillna(0.0)
     pos = positions.reindex(df.index).fillna(0.0).shift(1).fillna(0.0)
     frais = pos.diff().abs().fillna(pos.abs()) * cout

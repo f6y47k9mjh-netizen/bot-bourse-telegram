@@ -86,7 +86,21 @@ RISQUE_PAR_TRADE = 0.01     # 1 % du capital risqué par position
 MULT_ATR_STOP = 2.0         # stop = 2 × ATR
 MULT_ATR_TP1 = 2.0          # objectif 1 (R:R 1:1, on sécurise la moitié)
 MULT_ATR_TP2 = 4.0          # objectif 2 (R:R 1:2)
-COUT_TRANSACTION = 0.0005   # 5 pb par changement de position (frais + spread) en backtest
+COUT_TRANSACTION = 0.0005   # coût par défaut (5 pb) si le produit n'est pas listé dans COUTS
+GLISSEMENT = 0.0002         # 2 pb : écart de prix dû au retard des données gratuites et à l'exécution
+
+# Spread typique sur Capital.com, en fraction du prix (ordre de grandeur, heures de marché).
+# Payé à chaque changement de position dans les backtests : un produit cher à trader doit le mériter.
+COUTS = {
+    "GC=F": 0.0001, "SI=F": 0.0005, "PL=F": 0.0010, "GDX": 0.0010, "HG=F": 0.0005,
+    "CL=F": 0.0004, "BZ=F": 0.0004, "NG=F": 0.0015, "ZW=F": 0.0010, "ZC=F": 0.0010,
+    "^GSPC": 0.0001, "^NDX": 0.0001, "^FCHI": 0.0002, "^GDAXI": 0.0001,
+    "EURUSD=X": 0.0001, "JPY=X": 0.0001, "BTC-USD": 0.0010, "ETH-USD": 0.0012,
+}
+
+
+def cout(ticker: str) -> float:
+    return COUTS.get(ticker, COUT_TRANSACTION) + GLISSEMENT
 
 # ---- Décision ----
 SEUIL_ACHAT = 0.30

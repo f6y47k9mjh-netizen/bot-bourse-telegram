@@ -6,6 +6,11 @@ name: Site & alertes de trading
 # (il s'arrête tout de suite si une analyse tourne déjà).
 on:
   workflow_dispatch:
+    inputs:
+      relance:
+        description: "Relance automatique (ne pas cocher à la main)"
+        type: boolean
+        default: false
   schedule:
     - cron: '7 * * * *'
 
@@ -24,6 +29,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # Une relance automatique démarre quelques secondes AVANT la fin de la tâche qui l'a lancée :
+          # elle ne doit pas la prendre pour une analyse concurrente.
+          if [ "${{ inputs.relance }}" = "true" ]; then echo "occupe=0" >> "$GITHUB_OUTPUT"; exit 0; fi
           n=$(gh api "repos/${{ github.repository }}/actions/workflows/signaux-trading.yml/runs?status=in_progress" \
               --jq '[.workflow_runs[] | select(.id != ${{ github.run_id }})] | length')
           echo "occupe=$n" >> "$GITHUB_OUTPUT"
@@ -72,4 +80,4 @@ jobs:
         if: ${{ !cancelled() && steps.garde.outputs.occupe == '0' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh api -X POST "repos/${{ github.repository }}/actions/workflows/signaux-trading.yml/dispatches" -f ref=main
+        run: gh api -X POST "repos/${{ github.repository }}/actions/workflows/signaux-trading.yml/dispatches" -f ref=main -f "inputs[relance]=true"
