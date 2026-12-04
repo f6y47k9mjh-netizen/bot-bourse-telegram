@@ -58,11 +58,6 @@ jobs:
         if: steps.garde.outputs.occupe == '0'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # Prix temps réel Capital.com (facultatif) : secrets à créer dans Settings > Secrets and variables > Actions
-          CAPITAL_API_KEY: ${{ secrets.CAPITAL_API_KEY }}
-          CAPITAL_IDENTIFIANT: ${{ secrets.CAPITAL_IDENTIFIANT }}
-          CAPITAL_MOT_DE_PASSE: ${{ secrets.CAPITAL_MOT_DE_PASSE }}
-          CAPITAL_DEMO: ${{ vars.CAPITAL_DEMO }}
           URL_SITE: "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/"
         run: |
           git -C site config user.name "Site trading"
