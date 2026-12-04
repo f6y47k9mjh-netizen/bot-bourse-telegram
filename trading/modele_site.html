@@ -130,6 +130,20 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .reglages select{font:inherit;font-size:14px;padding:8px 10px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text)}
 .ticket{background:var(--surface-2);border-radius:14px;padding:4px 14px;margin-top:10px}
 footer{margin-top:40px;font-size:12.5px;color:var(--muted);text-align:center}
+/* mes positions */
+.pos{background:var(--surface);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);padding:14px 16px;margin-bottom:12px}
+.pos .t{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.pos .pnl{font-size:20px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.jauge{position:relative;height:8px;border-radius:4px;margin:16px 0 6px;background:linear-gradient(90deg,var(--down-bg),var(--surface-2) 50%,var(--up-bg))}
+.jauge i{position:absolute;top:-5px;width:4px;height:18px;border-radius:2px;background:var(--text);transform:translateX(-2px)}
+.jauge .e{position:absolute;top:-3px;width:2px;height:14px;background:var(--muted)}
+.bornes{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.pos .actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.pos .actions button{font-size:13.5px;padding:6px 11px}
+.pris{margin-top:12px;width:100%;font-weight:650;background:var(--gold-soft)!important;border-color:var(--gold)!important}
+.passe{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--border);font-size:14px}
+.passe:last-child{border-bottom:none}
+.passe button{margin-left:auto;font-size:13px;padding:5px 10px;white-space:nowrap}
 /* ---------- ordinateur ---------- */
 @media (min-width: 980px){
   .wrap{max-width:1240px;padding:22px 32px 80px}
@@ -203,6 +217,11 @@ footer{margin-top:40px;font-size:12.5px;color:var(--muted);text-align:center}
   <div class="col-g">
   <section class="hero rien" id="hero"><div class="quand">Chargement…</div></section>
   <div class="annonces" id="annonces"></div>
+
+  <h2>💼 Mes positions</h2>
+  <p class="muted small">Les trades que tu as vraiment pris. Enregistrés uniquement sur cet appareil.</p>
+  <div id="positions"></div>
+  <details id="passes"><summary>➕ Retrouver un conseil passé (pour l'ajouter à mes positions)</summary><div id="listePasses"></div></details>
 
   <h2>📋 Mes ordres validés</h2>
   <p class="muted small">Le plan complet, étape par étape, pour chaque conseil qui a passé tous les tests.</p>
@@ -415,6 +434,7 @@ function carte(a, prioritaire){
       <div class="sous">Prix actuel : ${prix(a.prix)}${a.intraday ? " · " + ilya(a.intraday.heure + "Z") : ""}</div></div></div>
     <div class="corps">
       ${etapes}
+      ${prioritaire && p ? `<button class="pris" data-prendre="${esc(a.ticker)}">✅ J'ai pris ce trade : le suivre dans « Mes positions »</button>` : ""}
       ${a.confirme_par && a.confirme_par.length ? `<div class="note">✅ Confirmé par l'échelle ${a.confirme_par.map(t => (ECHELLES.find(e => e[0] === t) || [0, t])[1]).join(" et ")} : même direction.</div>` : ""}
       ${f.n ? `<div class="fiab">${points(f.n)}<div><b>Fiabilité : ${f.mot}</b><div class="tiny muted">${f.phrase}</div></div></div>` : ""}
       ${alertesClaires(a).map(x => `<div class="alerte">⚠️ ${esc(x)}</div>`).join("")}
@@ -512,6 +532,7 @@ function spark(a){
 }
 function rendre(){
   majEchelles();
+  rendrePositions();
   $("#capAff").textContent = euros(capital());
   const prochaine = new Date(new Date(DATA.genere_le).getTime() + (DATA.intervalle_min || 15) * 60000);
   const reste = Math.round((prochaine - Date.now()) / 60000);
@@ -611,6 +632,87 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catc
 
 addEventListener("scroll", () => $("#barre").classList.toggle("ombre", scrollY > 140), {passive: true});
 
+// ---------- mes positions (stockées sur cet appareil) ----------
+let JOURNAL = [];
+const mesPositions = () => store.get("positions", []);
+function ajouterPosition(p){
+  const l = mesPositions();
+  if (l.some(x => x.id === p.id)) { alert("Ce trade est déjà dans tes positions."); return; }
+  l.push(p); store.set("positions", l); rendre();
+  document.getElementById("positions").scrollIntoView({behavior: "smooth", block: "center"});
+}
+function depuisOrdre(a){
+  const p = plan(a);
+  return {id: `${a.ticker}|${TF}|${a.prix}`, ticker: a.ticker, nom: nomCourt(a), cc: a.capital_com || a.nom, tf: TF,
+    sens: a.decision === "ACHAT" ? 1 : -1, entree: a.prix, stop: a.stop, tp: a.tp2, qte: p ? p.unites : null,
+    date: new Date().toISOString()};
+}
+function depuisJournal(j){
+  const a = DATA.actifs.find(x => x.ticker === j.ticker) || {};
+  const p = plan({prix: j.prix, stop: j.stop, levier_max: a.levier_max});
+  return {id: `${j.ticker}|${j.tf}|${j.prix}`, ticker: j.ticker, nom: nomCourt(j), cc: a.capital_com || j.nom, tf: j.tf || "1d",
+    sens: j.vers === "ACHAT" ? 1 : -1, entree: j.prix, stop: j.stop, tp: j.tp2, qte: p ? p.unites : null, date: j.date};
+}
+function prixActuel(t, tf){
+  const a = DATA.actifs.find(x => x.ticker === t);
+  if (!a) return null;
+  return ((a.echelles || {})[tf] || {}).prix ?? a.prix;
+}
+function extremesDepuis(p){
+  // plus haut / plus bas des clôtures depuis l'entrée, d'après la courbe de l'échelle du trade
+  const a = DATA.actifs.find(x => x.ticker === p.ticker), g = a && ((a.echelles || {})[p.tf] || {}).graphique;
+  if (!g || !g.t) return null;
+  const t0 = new Date(p.date).getTime() / 60000, c = g.cours.filter((_, i) => g.t[i] >= t0);
+  return c.length ? {haut: Math.max(...c), bas: Math.min(...c)} : null;
+}
+function etatPosition(p){
+  const cur = prixActuel(p.ticker, p.tf), x = extremesDepuis(p);
+  const tpTouche = x && (p.sens > 0 ? x.haut >= p.tp : x.bas <= p.tp) || cur != null && (p.sens > 0 ? cur >= p.tp : cur <= p.tp);
+  const slTouche = x && (p.sens > 0 ? x.bas <= p.stop : x.haut >= p.stop) || cur != null && (p.sens > 0 ? cur <= p.stop : cur >= p.stop);
+  const a = DATA.actifs.find(y => y.ticker === p.ticker), e = a && (a.echelles || {})[p.tf];
+  const retourne = e && e.decision === (p.sens > 0 ? "VENTE" : "ACHAT");
+  let msg, cls = "";
+  if (tpTouche) { msg = "🎯 Le take profit a sans doute été touché : vérifie sur Capital.com, la position devrait être clôturée en gain."; cls = "gain"; }
+  else if (slTouche) { msg = "🛑 Le stop loss a sans doute été touché : vérifie sur Capital.com, la position devrait être clôturée."; cls = "perte"; }
+  else if (retourne) { msg = `⚠️ Le signal ${nomTF2(p.tf)} s'est retourné. Tu peux clôturer maintenant pour garder le résultat actuel, ou laisser faire ton stop loss et ton take profit.`; }
+  else msg = "✋ Rien à faire : laisse ton stop loss et ton take profit travailler.";
+  return {cur, msg, cls};
+}
+const nomTF2 = tf => (ECHELLES.find(e => e[0] === tf) || [0, tf])[1];
+function rendrePositions(){
+  const l = mesPositions();
+  $("#positions").innerHTML = l.length ? l.map((p, i) => {
+    const {cur, msg, cls} = etatPosition(p);
+    const pnl = cur != null && p.qte ? p.sens * (cur - p.entree) * p.qte : null;
+    const bas = Math.min(p.stop, p.tp), haut = Math.max(p.stop, p.tp), pos = v => Math.min(100, Math.max(0, (v - bas) / (haut - bas) * 100));
+    return `<div class="pos"><div class="t"><div><span class="tag ${p.sens > 0 ? "up" : "down"}">${p.sens > 0 ? "Achat" : "Vente"}</span>
+        <b style="font-size:17px;margin-left:6px">${esc(p.nom)}</b><div class="tiny muted" style="margin-top:4px">« ${esc(p.cc)} » · ${nomTF2(p.tf)} · entrée ${prix(p.entree)} le ${new Date(p.date).toLocaleString("fr-FR", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"})}${p.qte ? ` · qté ${prix(p.qte)}` : ""}</div></div>
+        <div class="pnl ${pnl == null ? "" : pnl >= 0 ? "gain" : "perte"}">${pnl == null ? "–" : (pnl >= 0 ? "+" : "−") + euros(Math.abs(pnl))}<div class="tiny muted" style="font-weight:400">prix ${prix(cur)}</div></div></div>
+      <div class="jauge"><span class="e" style="left:${pos(p.entree)}%"></span>${cur != null ? `<i style="left:${pos(cur)}%"></i>` : ""}</div>
+      <div class="bornes"><span>${p.sens > 0 ? "🛑 stop " + prix(p.stop) : "🎯 TP " + prix(p.tp)}</span><span>${p.sens > 0 ? "🎯 TP " + prix(p.tp) : "🛑 stop " + prix(p.stop)}</span></div>
+      <div class="note ${cls}" style="margin-top:10px">${msg}</div>
+      <div class="actions"><button data-fermer="${i}">✔️ Position clôturée : la retirer</button></div></div>`;
+  }).join("") : `<div class="vide">Aucune position suivie. Appuie sur <b>« J'ai pris ce trade »</b> sous un ordre validé, ou retrouve un conseil passé ci-dessous.</div>`;
+
+  const ilYa3j = Date.now() - 3 * 86400000;
+  const passes = JOURNAL.filter(j => (j.vers === "ACHAT" || j.vers === "VENTE") && j.stop != null && new Date(j.date) > ilYa3j).reverse();
+  $("#listePasses").innerHTML = passes.length ? passes.map((j, i) => `<div class="passe"><span class="tag ${j.vers === "ACHAT" ? "up" : "down"}">${j.vers === "ACHAT" ? "Achat" : "Vente"}</span>
+      <div><b>${esc(nomCourt(j))}</b> <span class="tiny muted">${nomTF2(j.tf || "1d")} · ${new Date(j.date).toLocaleString("fr-FR", {weekday: "short", hour: "2-digit", minute: "2-digit"})} à ${prix(j.prix)}</span>
+      <div class="tiny">stop ${prix(j.stop)} · TP ${prix(j.tp2)}</div></div><button data-passe="${i}">J'ai pris ce trade</button></div>`).join("")
+    : `<p class="small muted">Aucun conseil des 3 derniers jours.</p>`;
+
+  document.querySelectorAll("[data-fermer]").forEach(b => b.onclick = () => {
+    if (!confirm("Retirer cette position de la liste ? (Ça ne touche pas à Capital.com)")) return;
+    const l2 = mesPositions(); l2.splice(+b.dataset.fermer, 1); store.set("positions", l2); rendre();
+  });
+  document.querySelectorAll("[data-passe]").forEach(b => b.onclick = () => ajouterPosition(depuisJournal(passes[+b.dataset.passe])));
+}
+// Les fiches d'ordre sont redessinées à chaque mise à jour : un seul écouteur pour tous leurs boutons.
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-prendre]");
+  if (b) ajouterPosition(depuisOrdre(vue().find(a => a.ticker === b.dataset.prendre)));
+});
+
 // ---------- données ----------
 async function verifier(){
   try {
@@ -620,7 +722,9 @@ async function verifier(){
 }
 async function charger(){
   try {
-    const d = await fetch("signaux.json", {cache: "no-store"}).then(r => r.json());
+    const [d, j] = await Promise.all([fetch("signaux.json", {cache: "no-store"}).then(r => r.json()),
+      fetch("journal.json", {cache: "no-store"}).then(r => r.ok ? r.json() : []).catch(() => [])]);
+    JOURNAL = j;
     const nouvelle = DATA && d.genere_le !== DATA.genere_le;
     DATA = d; rendre(); notifier();
     if (nouvelle) { $("#flash").classList.add("on"); setTimeout(() => $("#flash").classList.remove("on"), 2500); }
