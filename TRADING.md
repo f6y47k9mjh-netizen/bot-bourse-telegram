@@ -36,6 +36,21 @@ Toutes les 5 minutes environ, GitHub refait toute l’analyse sur 5 échelles (5
 - Sur téléphone : ouvrir le site, puis « Partager » et « Sur l'écran d'accueil » pour l'avoir comme une appli.
 - Lancer une mise à jour tout de suite : onglet **Actions**, puis « Site & alertes de trading », puis **Run workflow**.
 
+## Prix en temps réel Capital.com (recommandé)
+
+Sans configuration, l'appli utilise des prix gratuits avec environ 10 minutes de retard (actions, or, pétrole…).
+Avec l'API de Capital.com, elle utilise **les prix exacts de Capital.com** au moment de chaque analyse
+(toutes les ~5 min). Le stop loss et le take profit affichés sont alors directement au bon niveau.
+Le programme ne fait que **lire des prix** : il ne passe jamais d'ordre.
+
+1. Capital.com → Paramètres → **Intégrations API** → Générer une clé (la double authentification doit être activée).
+   Choisis un mot de passe personnalisé pour la clé. Conseil : crée-la sur ton **compte démo** si c'est possible.
+2. GitHub → dépôt → **Settings → Secrets and variables → Actions → New repository secret**, trois fois :
+   `CAPITAL_API_KEY` (la clé), `CAPITAL_IDENTIFIANT` (ton e-mail Capital.com), `CAPITAL_MOT_DE_PASSE` (le mot de passe de la clé).
+3. Si la clé est celle du compte démo : onglet **Variables** → `CAPITAL_DEMO` = `1`.
+
+L'appli affiche « prix Capital.com » dans la pastille en haut quand c'est actif.
+
 ## Utilisation sur ordinateur (facultatif)
 
 ```bash
