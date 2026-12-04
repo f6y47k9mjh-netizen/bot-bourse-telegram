@@ -187,7 +187,6 @@ footer{margin-top:40px;font-size:12.5px;color:var(--muted);text-align:center}
       <option>1</option><option>2</option><option>5</option><option>10</option><option>20</option><option>30</option></select></label>
     <button class="capbtn" id="btnCapital">💶 <b id="capAff">…</b></button>
   </div></div>
-  <div class="alerte" id="avert5m" style="display:none">⚠️ Les prix gratuits utilisés ont environ 10 min de retard (actions, or, pétrole). En 5 min, c'est trop : préfère <b>1 h</b> ou <b>4 h</b>.</div>
   <section class="hero rien" id="hero"><div class="quand">Chargement…</div></section>
   <div class="annonces" id="annonces"></div>
 
@@ -213,7 +212,7 @@ footer{margin-top:40px;font-size:12.5px;color:var(--muted);text-align:center}
 
   <h2 id="lexique">❓ Les mots expliqués</h2>
   <dl class="lexique">
-    <dt>Échelle de temps</dt><dd>La durée de chaque bougie analysée. <b>5 min / 15 min</b> : trades de quelques minutes à quelques heures (rapide, plus risqué, plus de faux signaux). <b>1 h / 4 h</b> : quelques heures à quelques jours. <b>1 jour</b> : plusieurs jours à semaines. Chaque échelle est testée séparément.</dd>
+    <dt>Échelle de temps</dt><dd>La durée de chaque bougie analysée. <b>15 min</b> : trades de quelques heures (rapide, plus risqué, plus de faux signaux). <b>1 h / 4 h</b> : quelques heures à quelques jours. <b>1 jour</b> : plusieurs jours à semaines. Chaque échelle est testée séparément.</dd>
     <dt>Levier</dt><dd>Sur Capital.com, le levier te permet de prendre une position plus grosse que l'argent bloqué (la « marge »). Levier 20:1 → 1 000 € de marge pour 20 000 € d'exposition. <b>La quantité conseillée ne change pas avec le levier</b> : elle est calculée pour ne risquer que 1 % de ton argent. Le levier change seulement la marge bloquée. Maximum pour un particulier : 30:1 forex, 20:1 or et indices, 10:1 autres matières premières, 2:1 crypto.</dd>
     <dt>Stop loss / Take profit</dt><dd>Sur le ticket d'ordre Capital.com, coche ces deux cases et saisis les prix indiqués : la position se ferme toute seule en cas de perte (stop) ou de gain (take profit).</dd>
     <dt>Acheter</dt><dd>Tu achètes maintenant, en espérant revendre plus cher.</dd>
@@ -292,12 +291,12 @@ function plan(a){
 }
 
 // ---------- échelle de temps et levier ----------
-const ECHELLES = [["5m", "5 min"], ["15m", "15 min"], ["1h", "1 h"], ["4h", "4 h"], ["1d", "1 jour"]];
+const ECHELLES = [["15m", "15 min"], ["1h", "1 h"], ["4h", "4 h"], ["1d", "1 jour"]];
 let TF = store.get("tf2", "1h");
+if (!["15m", "1h", "4h", "1d"].includes(TF)) TF = "1h";   // ancien choix « 5 min » retiré
 $("#levier").value = store.get("levier", "max");
 $("#levier").onchange = () => { store.set("levier", $("#levier").value); rendre(); };
 function majEchelles(){
-  $("#avert5m").style.display = TF === "5m" ? "block" : "none";
   $("#echelles").innerHTML = ECHELLES.map(([k, l]) => `<button class="${k === TF ? "on" : ""}" data-tf="${k}">${l}</button>`).join("");
   document.querySelectorAll("#echelles button").forEach(b => b.onclick = () => { TF = b.dataset.tf; store.set("tf2", TF); rendre(); });
 }
@@ -319,7 +318,7 @@ function seance(a){
   if (avant <= 30) return {bloque: strict, msg: `Fermeture de la bourse dans ${avant} min : ${strict ? "trop tard pour ouvrir une position." : "évite d'ouvrir une position maintenant (mouvements brusques)."}`};
   return {bloque: false, msg: ""};
 }
-const COURTES = ["5m", "15m", "1h"];
+const COURTES = ["15m", "1h"];
 function annonceEnCours(){
   const evs = (DATA.calendrier && DATA.calendrier.prochaines) || [];
   return evs.find(e => { const m = (new Date(e.date) - Date.now()) / 60000; return m >= -45 && m <= 30; });

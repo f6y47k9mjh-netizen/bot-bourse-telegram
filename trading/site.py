@@ -116,7 +116,7 @@ def echelle_vers_dict(s: Signal, df) -> dict:
     }
 
 
-ORDRE_TF = ["5m", "15m", "1h", "4h", "1d"]
+ORDRE_TF = ["15m", "1h", "4h", "1d"]
 
 
 def confirmer_echelles(echelles: dict) -> None:
@@ -141,7 +141,7 @@ def etat(e: dict) -> str:
     return e["decision"] if e.get("valide") else "NEUTRE"
 
 
-ECHELLES_COURTES = ("5m", "15m", "1h")   # bloquées autour des grandes annonces économiques
+ECHELLES_COURTES = ("15m", "1h")   # bloquées autour des grandes annonces économiques
 
 
 def detecter_changements(actifs: list[dict], precedent: dict | None,
@@ -278,8 +278,9 @@ def main(argv=None):
             d = appliquer_intraday(signal_vers_dict(s, df), intraday.analyser(d15, d1h, df, s.decision))
             d["capital_com"], d["levier_max"] = config.CAPITAL_COM.get(actif.ticker, (actif.nom, 1))
             d["echelles"] = {"1d": echelle_vers_dict(s, df)}
-            bougies_5m[actif.ticker] = d5 = donnees.charger_intraday(actif.ticker, "5m", 25)
-            sources = {"5m": d5, "15m": d15, "1h": d1h,
+            # bougies 5 min : seulement pour le bilan réel (quel niveau a été touché en premier)
+            bougies_5m[actif.ticker] = donnees.charger_intraday(actif.ticker, "5m", 25)
+            sources = {"15m": d15, "1h": d1h,
                        "4h": donnees.en_4h(d1h)}
             for tf, dtf in sources.items():
                 st = analyser_actif(actif, dtf, ctx, avec_news=False) if len(dtf) > 1000 else None
