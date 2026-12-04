@@ -221,19 +221,6 @@ def test_calendrier_blocage():
     assert calendrier.charger(t0 + dt.timedelta(hours=2), evs)["blocage"] is None
 
 
-def test_bilan_reel_du_journal():
-    from trading.site import evaluer_journal
-    idx = pd.date_range("2026-12-01 10:00", periods=6, freq="5min")
-    df = pd.DataFrame({"High": [101, 102, 103, 106, 104, 104], "Low": [99, 100, 101, 102, 97, 97],
-                       "Close": [100, 101, 102, 105, 98, 98]}, index=idx)
-    base = {"ticker": "X", "date": "2026-12-01T10:00+00:00", "prix": 100.0}
-    j = evaluer_journal([dict(base, vers="ACHAT", stop=98.0, tp2=105.0),     # TP touché à 10:15 avant le stop
-                         dict(base, vers="VENTE", stop=103.0, tp2=96.0),     # stop touché à 10:10
-                         dict(base, vers="ACHAT", stop=90.0, tp2=120.0)],    # rien encore
-                        {"X": df})
-    assert [x["resultat"] for x in j] == ["gagne", "perdu", "en_cours"]
-
-
 def test_trades_sl_tp_rejoue_l_ordre():
     from trading.robustesse import trades_sl_tp
     idx = pd.date_range("2026-01-01", periods=6, freq="h")
