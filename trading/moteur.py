@@ -71,6 +71,8 @@ def analyser_actif(actif: config.Actif, df: pd.DataFrame, ctx_macro: dict, avec_
                    capital: float = config.CAPITAL_DEFAUT) -> Signal | None:
     if df is None or len(df) < 300:
         return None
+    df = df.copy()
+    df.attrs["cout"] = config.cout(actif.ticker)
     positions = calculer_positions(df)
 
     # 1) Validation honnête : poids appris sans la dernière année, testés sur celle-ci.
@@ -133,5 +135,11 @@ def analyser_actif(actif: config.Actif, df: pd.DataFrame, ctx_macro: dict, avec_
     if decision != "NEUTRE":
         pos_wf = robustesse.ensemble_walk_forward(df, positions, poids_depuis_backtest,
                                                   score_ensemble, positions_ensemble)
-        sig.validation = robustesse.valider(df, pos_wf, 1 if decision == "ACHAT" else -1, sig.alertes)
+        sig.validation = v = robustesse.valider(df, pos_wf, 1 if decision == "ACHAT" else -1, sig.alertes)
+        if a > 0:  # mêmes distances que celles testées : l'ordre conseillé est exactement l'ordre validé
+            sens = 1 if decision == "ACHAT" else -1
+            sig.stop, sig.tp1 = prix - sens * v.k_sl * a, prix + sens * v.k_sl * a
+            sig.tp2 = prix + sens * v.k_tp * a
+            sig.taille = min(capital * config.RISQUE_PAR_TRADE / (v.k_sl * a), capital / prix)
+            sig.montant = sig.taille * prix
     return sig

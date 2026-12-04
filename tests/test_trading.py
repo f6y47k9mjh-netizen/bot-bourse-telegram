@@ -92,9 +92,12 @@ def test_site_detection_changements_et_json():
     e = lambda dec, ok: {"decision": dec, "valide": ok, "prix": 100.0, "stop": 95.0, "tp1": 105.0, "tp2": 110.0}
     actuels = [{"ticker": "GC=F", "nom": "Or", "echelles": {"1h": e("ACHAT", True), "5m": e("VENTE", False)}}]
     # premier passage : seul l'ordre validé déclenche une alerte (le 5 min non validé est ignoré)
-    assert [(c["tf"], c["vers"]) for c in detecter_changements(actuels, None)] == [("1h", "ACHAT")]
+    assert [(c["tf"], c["vers"]) for c in detecter_changements(actuels, None)[0]] == [("1h", "ACHAT")]
     prec = {"actifs": [{"ticker": "GC=F", "echelles": {"1h": e("ACHAT", True), "5m": e("VENTE", True)}}]}
-    assert [(c["tf"], c["de"], c["vers"]) for c in detecter_changements(actuels, prec)] == [("5m", "VENTE", "NEUTRE")]
+    assert [(c["tf"], c["de"], c["vers"]) for c in detecter_changements(actuels, prec)[0]] == [("5m", "VENTE", "NEUTRE")]
+    # pendant une annonce, le 5 min et le 1 h sont gelés : aucune alerte, état conservé
+    chg, etats = detecter_changements(actuels, prec, gelees=("5m", "1h"))
+    assert chg == [] and etats["GC=F|5m"] == "VENTE"
     assert json.dumps(_propre({"x": float("nan"), "y": [1.0, float("inf")]}), allow_nan=False)
 
 
@@ -184,3 +187,67 @@ def test_confirmation_multi_echelles():
     ech = {"15m": e("ACHAT"), "1h": e("NEUTRE"), "1d": e("NEUTRE")}
     confirmer_echelles(ech)
     assert not ech["15m"]["valide"]  # personne ne confirme
+
+
+def test_cout_par_produit():
+    from trading.backtest import rendements_strategie
+    df = marche(300)
+    pos = pd.Series(1.0, index=df.index)
+    df.attrs["cout"] = 0.01
+    cher = rendements_strategie(df, pos).iloc[1]
+    df.attrs["cout"] = 0.0
+    assert cher == pytest.approx(rendements_strategie(df, pos).iloc[1] - 0.01)
+    assert config.cout("BTC-USD") > config.cout("GC=F")
+
+
+def test_validation_refuse_si_recemment_perdant(monkeypatch):
+    from trading import robustesse
+    gains = [0.02] * 30 + [-0.01] * 12        # très bon par le passé, perdant sur la fin
+    monkeypatch.setattr(robustesse, "trades_sl_tp", lambda *a, **k: np.array(gains))
+    v = robustesse.valider(marche(100), None, 1, [])
+    assert not v.valide and any("récents" in m for m in v.motifs)
+
+
+def test_calendrier_blocage():
+    import datetime as dt
+    from trading import calendrier
+    t0 = dt.datetime(2026, 12, 4, 13, 0, tzinfo=dt.timezone.utc)
+    evs = [{"title": "CPI m/m", "country": "USD", "impact": "High", "date": "2026-12-04T08:30:00-05:00"},
+           {"title": "Bank Holiday", "country": "JPY", "impact": "High", "date": "2026-12-04T09:00:00-05:00"},
+           {"title": "ISM Services PMI", "country": "USD", "impact": "High", "date": "2026-12-04T15:00:00-05:00"}]
+    c = calendrier.charger(t0, evs)
+    assert c["blocage"]["nom"] == "inflation" and c["blocage"]["dans_min"] == 30
+    assert [e["nom"] for e in c["prochaines"]] == ["inflation", "activité ISM"]
+    assert calendrier.charger(t0 + dt.timedelta(hours=2), evs)["blocage"] is None
+
+
+def test_bilan_reel_du_journal():
+    from trading.site import evaluer_journal
+    idx = pd.date_range("2026-12-01 10:00", periods=6, freq="5min")
+    df = pd.DataFrame({"High": [101, 102, 103, 106, 104, 104], "Low": [99, 100, 101, 102, 97, 97],
+                       "Close": [100, 101, 102, 105, 98, 98]}, index=idx)
+    base = {"ticker": "X", "date": "2026-12-01T10:00+00:00", "prix": 100.0}
+    j = evaluer_journal([dict(base, vers="ACHAT", stop=98.0, tp2=105.0),     # TP touché à 10:15 avant le stop
+                         dict(base, vers="VENTE", stop=103.0, tp2=96.0),     # stop touché à 10:10
+                         dict(base, vers="ACHAT", stop=90.0, tp2=120.0)],    # rien encore
+                        {"X": df})
+    assert [x["resultat"] for x in j] == ["gagne", "perdu", "en_cours"]
+
+
+def test_trades_sl_tp_rejoue_l_ordre():
+    from trading.robustesse import trades_sl_tp
+    idx = pd.date_range("2026-01-01", periods=6, freq="h")
+    df = pd.DataFrame({"High": [100, 101, 103, 101, 99, 99], "Low": [100, 99.5, 100.5, 97, 96, 96],
+                       "Close": [100, 100, 102, 98, 97, 97]}, index=idx)
+    df.attrs["cout"] = 0.0
+    atr = np.ones(6)
+    pos = pd.Series([1, 1, 0, 0, 0, 0.0], index=idx)
+    # entrée à 100 : stop 99 (1 ATR) ; la bougie 1 touche 99,5 -> pas de stop ; bougie 2 touche 103 >= TP 102
+    assert trades_sl_tp(df, pos, 1, 1.0, 2.0, atr) == pytest.approx([0.02])
+    # stop serré à 0,4 ATR (99,6) : touché dès la bougie 1 -> perte
+    assert trades_sl_tp(df, pos, 1, 0.4, 2.0, atr) == pytest.approx([-0.004])
+    # vente à découvert à 100 : stop 103 touché bougie 2 (haut = 103) avant le TP 96 -> perte
+    pos_v = pd.Series([-1, 0, 0, 0, 0, 0.0], index=idx)
+    assert trades_sl_tp(df, pos_v, -1, 3.0, 4.0, atr) == pytest.approx([-0.03])
+    # stop plus large (103,5) : le TP 96 est touché bougie 4 -> gain
+    assert trades_sl_tp(df, pos_v, -1, 3.5, 4.0, atr) == pytest.approx([0.04])

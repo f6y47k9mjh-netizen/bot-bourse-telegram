@@ -12,7 +12,7 @@ from pathlib import Path
 
 import requests
 
-from . import config, donnees, intermarche, intraday, rapport
+from . import calendrier, config, donnees, intermarche, intraday, rapport
 from . import indicateurs as ind
 from .__main__ import charger_macro
 from .moteur import Signal, analyser_actif
@@ -116,7 +116,7 @@ def echelle_vers_dict(s: Signal, df) -> dict:
     }
 
 
-ORDRE_TF = ["5m", "15m", "1h", "4h", "1d"]
+ORDRE_TF = ["15m", "1h", "4h", "1d"]
 
 
 def confirmer_echelles(echelles: dict) -> None:
@@ -141,19 +141,70 @@ def etat(e: dict) -> str:
     return e["decision"] if e.get("valide") else "NEUTRE"
 
 
-def detecter_changements(actifs: list[dict], precedent: dict | None) -> list[dict]:
-    """Changements d'ordre validé, par marché et par échelle de temps."""
-    avant = {(a["ticker"], tf): etat(e) for a in (precedent or {}).get("actifs", [])
-             for tf, e in a.get("echelles", {}).items()}
+ECHELLES_COURTES = ("15m", "1h")   # bloquées autour des grandes annonces économiques
+
+
+def detecter_changements(actifs: list[dict], precedent: dict | None,
+                         gelees: tuple = ()) -> tuple[list[dict], dict]:
+    """Changements d'ordre validé, par marché et par échelle de temps.
+
+    Renvoie aussi l'état d'alerte de chaque (marché, échelle), mémorisé d'un passage à l'autre.
+    Les échelles `gelees` (pendant une annonce économique) gardent leur état : ni nouvel ordre,
+    ni fausse alerte « n'est plus valable ».
+    """
+    precedent = precedent or {}
+    avant = precedent.get("etats") or {f"{a['ticker']}|{tf}": etat(e) for a in precedent.get("actifs", [])
+                                       for tf, e in a.get("echelles", {}).items()}
     now = dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes")
-    out = []
+    out, etats = [], {}
     for a in actifs:
         for tf, e in a["echelles"].items():
-            ancien, nouveau = avant.get((a["ticker"], tf), "NEUTRE"), etat(e)
+            cle = f"{a['ticker']}|{tf}"
+            ancien = avant.get(cle, "NEUTRE")
+            if tf in gelees:
+                etats[cle] = ancien
+                continue
+            etats[cle] = nouveau = etat(e)
             if nouveau != ancien:
                 out.append({"date": now, "ticker": a["ticker"], "nom": a["nom"], "tf": tf, "de": ancien,
                             "vers": nouveau, "prix": e["prix"], "stop": e["stop"], "tp1": e["tp1"], "tp2": e["tp2"]})
-    return out
+    return out, etats
+
+
+def evaluer_journal(journal: list[dict], bougies: dict) -> list[dict]:
+    """Bilan réel : pour chaque ordre envoyé, le take profit ou le stop loss a-t-il été touché en premier ?
+
+    `bougies` : marché -> bougies 5 min. Si les deux sont touchés dans la même bougie, on compte une perte
+    (hypothèse prudente). Un ordre ni gagné ni perdu après 10 jours est « expiré »."""
+    maintenant = dt.datetime.now(dt.timezone.utc)
+    for j in journal:
+        if j.get("resultat") in ("gagne", "perdu", "expire") or j.get("vers") not in ("ACHAT", "VENTE"):
+            continue
+        if j.get("stop") is None or j.get("tp2") is None:
+            continue
+        df = bougies.get(j["ticker"])
+        debut = dt.datetime.fromisoformat(j["date"])
+        if df is None or df.empty:
+            continue
+        apres = df[df.index > debut.astimezone(dt.timezone.utc).replace(tzinfo=None)]
+        if apres.empty:
+            j["resultat"] = "en_cours"
+            continue
+        sens = 1 if j["vers"] == "ACHAT" else -1
+        touche_tp = (apres["High"] >= j["tp2"]) if sens > 0 else (apres["Low"] <= j["tp2"])
+        touche_sl = (apres["Low"] <= j["stop"]) if sens > 0 else (apres["High"] >= j["stop"])
+        i_tp = touche_tp.values.argmax() if touche_tp.any() else None
+        i_sl = touche_sl.values.argmax() if touche_sl.any() else None
+        if i_sl is not None and (i_tp is None or i_sl <= i_tp):
+            j["resultat"], j["fin"] = "perdu", apres.index[i_sl].isoformat()
+        elif i_tp is not None:
+            j["resultat"], j["fin"] = "gagne", apres.index[i_tp].isoformat()
+        elif (maintenant - debut).days >= 10:
+            j["resultat"] = "expire"
+        else:
+            j["resultat"] = "en_cours"
+        j["dernier"] = float(apres["Close"].iloc[-1])
+    return journal
 
 
 def _p(x: float) -> str:
@@ -193,8 +244,8 @@ def appliquer_intraday(d: dict, intra: dict | None) -> dict:
     if intra and d["decision"] != "NEUTRE" and d.get("atr"):
         sens = 1 if d["decision"] == "ACHAT" else -1
         p, a = intra["prix"], d["atr"]
-        d.update(prix=p, stop=p - sens * config.MULT_ATR_STOP * a, tp1=p + sens * config.MULT_ATR_TP1 * a,
-                 tp2=p + sens * config.MULT_ATR_TP2 * a)
+        k_sl, k_tp = v.get("k_sl", config.MULT_ATR_STOP), v.get("k_tp", config.MULT_ATR_TP2)
+        d.update(prix=p, stop=p - sens * k_sl * a, tp1=p + sens * k_sl * a, tp2=p + sens * k_tp * a)
     elif intra:
         d["prix"] = intra["prix"]
     return d
@@ -215,7 +266,8 @@ def main(argv=None):
 
     macro = charger_macro()
     ctx = intermarche.contexte(macro)
-    actifs = []
+    actifs, bougies_5m = [], {}
+    cal = calendrier.charger()
     for actif in config.ACTIFS:
         print(f"⏳ {actif.nom}")
         df = donnees.charger(actif.ticker, actif.stooq, config.HISTORIQUE_ANNEES)
@@ -226,7 +278,9 @@ def main(argv=None):
             d = appliquer_intraday(signal_vers_dict(s, df), intraday.analyser(d15, d1h, df, s.decision))
             d["capital_com"], d["levier_max"] = config.CAPITAL_COM.get(actif.ticker, (actif.nom, 1))
             d["echelles"] = {"1d": echelle_vers_dict(s, df)}
-            sources = {"5m": donnees.charger_intraday(actif.ticker, "5m", 25), "15m": d15, "1h": d1h,
+            # bougies 5 min : seulement pour le bilan réel (quel niveau a été touché en premier)
+            bougies_5m[actif.ticker] = donnees.charger_intraday(actif.ticker, "5m", 25)
+            sources = {"15m": d15, "1h": d1h,
                        "4h": donnees.en_4h(d1h)}
             for tf, dtf in sources.items():
                 st = analyser_actif(actif, dtf, ctx, avec_news=False) if len(dtf) > 1000 else None
@@ -238,9 +292,13 @@ def main(argv=None):
     if not actifs:
         raise SystemExit("Aucune donnée de marché : le site n'est pas mis à jour.")
 
-    changements = detecter_changements(actifs, precedent)
-    journal = (journal + changements)[-MAX_JOURNAL:]
+    gelees = ECHELLES_COURTES if cal["blocage"] else ()
+    if gelees:
+        print(f"📅 Annonce « {cal['blocage']['nom']} » : pas de nouvel ordre court terme")
+    changements, etats = detecter_changements(actifs, precedent, gelees)
+    journal = evaluer_journal((journal + changements)[-MAX_JOURNAL:], bougies_5m)
     data = {"genere_le": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "intervalle_min": 5,
+            "etats": etats, "calendrier": cal,
             "contexte": ctx, "capital_defaut": config.CAPITAL_DEFAUT, "risque": config.RISQUE_PAR_TRADE,
             "actifs": actifs}
 
