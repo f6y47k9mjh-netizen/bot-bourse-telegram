@@ -72,7 +72,6 @@ Filtres supplémentaires :
 - **Confirmation multi-échelles** : aucune échelle plus longue ne doit aller en sens inverse, et au moins une doit aller dans le même sens.
 - **Annonces économiques** : pas de nouvel ordre en 15 min et 1 h dans la fenêtre de 30 min avant à 45 min après une annonce à fort impact USD ou EUR (inflation, emploi, Fed, BCE…).
 - **L'ordre exact est testé** : le test sur le passé rejoue l'ordre tel que l'appli te le donne (entrée, stop loss, take profit). Les distances stop/objectif sont choisies pour chaque marché et chaque échelle parmi 1/2, 1,5/3, 2/3, 2/4 et 3/6 ATR, sur les deux premiers tiers des trades seulement ; le dernier tiers, jamais vu, doit rester gagnant.
-- **Bilan réel** : chaque ordre envoyé est suivi sur les bougies 5 min, take profit ou stop loss touché en premier (en cas d'égalité dans la même bougie, on compte une perte).
 
 ⚠️ « Validé » veut dire : statistiquement solide **par le passé**. Ce n'est pas une garantie. Même une bonne méthode
 perd souvent un trade sur deux : elle gagne parce que ses gains sont plus gros que ses pertes. D'où le stop obligatoire.

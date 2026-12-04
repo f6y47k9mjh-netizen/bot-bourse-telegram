@@ -130,6 +130,26 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .reglages select{font:inherit;font-size:14px;padding:8px 10px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text)}
 .ticket{background:var(--surface-2);border-radius:14px;padding:4px 14px;margin-top:10px}
 footer{margin-top:40px;font-size:12.5px;color:var(--muted);text-align:center}
+/* ---------- ordinateur ---------- */
+@media (min-width: 980px){
+  .wrap{max-width:1240px;padding:22px 32px 80px}
+  h1{font-size:24px}
+  .barre{margin:0 -32px;padding:12px 32px}
+  .barre .seg button{padding:8px 14px;font-size:14.5px}
+  .colonnes{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px;align-items:start}
+  .col-d{position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto;padding:0 4px 20px;scrollbar-width:thin}
+  .col-d h2:first-child,.col-g h2:first-of-type{margin-top:26px}
+  .hero{padding:26px 28px 24px}
+  .hero .quoi{font-size:34px}
+  .chiffres b{font-size:20px}
+  .lexique{columns:2;column-gap:48px}
+  .lexique dt{break-after:avoid}
+  .lexique dd{break-inside:avoid;margin-bottom:6px}
+  .ligne:hover,.rep:hover{background:var(--surface-2)}
+  button:hover{border-color:var(--gold)}
+}
+@media (min-width: 980px) and (hover: hover) and (pointer: fine){ .install{display:none !important} }
+@media (min-width: 1400px){ .wrap{max-width:1360px} }
 /* barre collante */
 .barre{position:sticky;top:0;z-index:5;margin:0 -16px;padding:10px 16px 10px;background:color-mix(in srgb,var(--bg) 88%,transparent);
   backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid transparent;transition:border-color .2s}
@@ -147,14 +167,6 @@ footer{margin-top:40px;font-size:12.5px;color:var(--muted);text-align:center}
 .annonce{flex:0 0 auto;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:7px 11px;font-size:13px;line-height:1.3}
 .annonce b{display:block;font-size:13.5px}
 .annonce.proche{border-color:var(--wait);background:var(--wait-bg)}
-/* bilan */
-.bilan{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.bilan .case{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:12px 14px;box-shadow:var(--shadow)}
-.bilan .case b{display:block;font-size:24px;line-height:1.2;font-variant-numeric:tabular-nums}
-.bilan .case span{font-size:12.5px;color:var(--muted)}
-.res{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
-.res.gagne{background:var(--up-bg);color:var(--up)}.res.perdu{background:var(--down-bg);color:var(--down)}
-.res.en_cours,.res.expire{background:var(--surface-2);color:var(--muted)}
 /* mini-courbes */
 .spark{flex:0 0 56px;height:26px}
 #marches .ligne{flex-wrap:wrap;row-gap:6px}
@@ -163,8 +175,8 @@ footer{margin-top:40px;font-size:12.5px;color:var(--muted);text-align:center}
 .spark path{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 /* apparition douce */
 @keyframes monte{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.conseil,.hero,.rep,.ligne,.case{animation:monte .35s ease both}
-@media (prefers-reduced-motion:reduce){.conseil,.hero,.rep,.ligne,.case,.dot{animation:none}}
+.conseil,.hero,.rep,.ligne,.x{animation:monte .35s ease both}
+@media (prefers-reduced-motion:reduce){.conseil,.hero,.rep,.ligne,.dot{animation:none}}
 </style>
 </head>
 <body>
@@ -187,24 +199,25 @@ footer{margin-top:40px;font-size:12.5px;color:var(--muted);text-align:center}
       <option>1</option><option>2</option><option>5</option><option>10</option><option>20</option><option>30</option></select></label>
     <button class="capbtn" id="btnCapital">💶 <b id="capAff">…</b></button>
   </div></div>
+  <div class="colonnes">
+  <div class="col-g">
   <section class="hero rien" id="hero"><div class="quand">Chargement…</div></section>
   <div class="annonces" id="annonces"></div>
-
-  <h2>⏳ Bientôt : à surveiller</h2>
-  <p class="muted small">Des prix importants dont le marché se rapproche. <b>Ce ne sont pas des ordres</b> : agis seulement si le prix fait vraiment ce qui est écrit.</p>
-  <div class="bientot" id="bientot"></div>
 
   <h2>📋 Mes ordres validés</h2>
   <p class="muted small">Le plan complet, étape par étape, pour chaque conseil qui a passé tous les tests.</p>
   <div id="ordres"></div>
+  </div>
+
+  <div class="col-d">
+  <h2>⏳ Bientôt : à surveiller</h2>
+  <p class="muted small">Des prix importants dont le marché se rapproche. <b>Ce ne sont pas des ordres</b> : agis seulement si le prix fait vraiment ce qui est écrit.</p>
+  <div class="bientot" id="bientot"></div>
 
   <h2>📊 Tous les marchés</h2>
   <div class="liste" id="marches"></div>
-
-  <h2>🏆 Mon bilan réel</h2>
-  <p class="muted small">Chaque ordre envoyé est suivi : a-t-il touché son <b>take profit</b> (gagné) ou son <b>stop loss</b> (perdu) en premier ?</p>
-  <div class="bilan" id="bilan"></div>
-  <div class="liste" id="journal" style="margin-top:12px"></div>
+  </div>
+  </div>
 
   <div class="toolbar" style="margin-top:22px">
     <button id="notif">🔔 Me prévenir</button>
@@ -255,7 +268,7 @@ const euros = x => Math.round(x).toLocaleString("fr-FR") + " €";
 const pct = x => (x >= 0 ? "+" : "−") + Math.abs(x * 100).toFixed(1).replace(".", ",") + " %";
 const store = { get(k, d){ try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
                 set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
-let DATA = null, JOURNAL = [];
+let DATA = null;
 const charts = {};
 
 // ---------- nom simple pour les phrases ----------
@@ -540,23 +553,6 @@ function rendre(){
       ${a.decision !== "NEUTRE" && a.stop != null ? `<div class="niv">« ${esc(a.capital_com || a.nom)} » · qté <b>${prix(plan(a).unites)}</b> · stop <b class="perte">${prix(a.stop)}</b> · TP <b class="gain">${prix(a.tp2)}</b></div>` : ""}</div>`;
   }).join("");
 
-  const ordres = JOURNAL.filter(j => j.vers === "ACHAT" || j.vers === "VENTE");
-  const g = ordres.filter(j => j.resultat === "gagne").length, p = ordres.filter(j => j.resultat === "perdu").length;
-  const enCours = ordres.filter(j => !j.resultat || j.resultat === "en_cours").length;
-  $("#bilan").innerHTML = `<div class="case"><b class="gain">${g}</b><span>gagnés (take profit)</span></div>
-    <div class="case"><b class="perte">${p}</b><span>perdus (stop loss)</span></div>
-    <div class="case"><b>${g + p ? Math.round(g / (g + p) * 100) + " %" : "–"}</b><span>réussite · ${enCours} en cours</span></div>`;
-  const LIB = {gagne: "✅ Gagné", perdu: "❌ Perdu", en_cours: "⏳ En cours", expire: "⌛ Expiré"};
-  const actuels = Object.fromEntries(DATA.actifs.map(a => [a.ticker, a]));
-  $("#journal").innerHTML = ordres.length ? ordres.slice().reverse().slice(0, 30).map(j => {
-    const sens = j.vers === "ACHAT" ? 1 : -1, cur = j.dernier ?? (actuels[j.ticker] || {}).prix;
-    const r = j.resultat === "gagne" ? sens * (j.tp2 / j.prix - 1) : j.resultat === "perdu" ? sens * (j.stop / j.prix - 1)
-      : cur ? sens * (cur / j.prix - 1) : null;
-    return `<div class="ligne" style="cursor:default"><span class="tag ${sens > 0 ? "up" : "down"}">${sens > 0 ? "Achat" : "Vente"}</span>
-      <div><div class="nom">${esc(nomCourt(j))}</div><div class="tiny muted">${j.tf ? (ECHELLES.find(e => e[0] === j.tf) || [0, j.tf])[1] + " · " : ""}${new Date(j.date).toLocaleString("fr-FR", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"})} à ${prix(j.prix)}</div></div>
-      <span class="droite"><span class="res ${j.resultat || "en_cours"}">${LIB[j.resultat] || LIB.en_cours}</span>${r == null ? "" : `<div class="tiny ${r >= 0 ? "gain" : "perte"}" style="margin-top:3px">${pct(r)}</div>`}</span></div>`;
-  }).join("") : `<div class="ligne muted" style="cursor:default">Le bilan se remplira à chaque nouvel ordre validé.</div>`;
-
   document.querySelectorAll("details[data-graph]").forEach(d => d.addEventListener("toggle", () => {
     if (d.open) dessiner(vue().find(a => a.ticker === d.dataset.graph));
   }));
@@ -624,10 +620,9 @@ async function verifier(){
 }
 async function charger(){
   try {
-    const [d, j] = await Promise.all([fetch("signaux.json", {cache: "no-store"}).then(r => r.json()),
-      fetch("journal.json", {cache: "no-store"}).then(r => r.ok ? r.json() : []).catch(() => [])]);
+    const d = await fetch("signaux.json", {cache: "no-store"}).then(r => r.json());
     const nouvelle = DATA && d.genere_le !== DATA.genere_le;
-    DATA = d; JOURNAL = j; rendre(); notifier();
+    DATA = d; rendre(); notifier();
     if (nouvelle) { $("#flash").classList.add("on"); setTimeout(() => $("#flash").classList.remove("on"), 2500); }
   } catch (e) { $("#statut").textContent = "Pas de connexion : réessai dans une minute."; }
 }
