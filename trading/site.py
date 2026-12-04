@@ -244,8 +244,8 @@ def appliquer_intraday(d: dict, intra: dict | None) -> dict:
     if intra and d["decision"] != "NEUTRE" and d.get("atr"):
         sens = 1 if d["decision"] == "ACHAT" else -1
         p, a = intra["prix"], d["atr"]
-        d.update(prix=p, stop=p - sens * config.MULT_ATR_STOP * a, tp1=p + sens * config.MULT_ATR_TP1 * a,
-                 tp2=p + sens * config.MULT_ATR_TP2 * a)
+        k_sl, k_tp = v.get("k_sl", config.MULT_ATR_STOP), v.get("k_tp", config.MULT_ATR_TP2)
+        d.update(prix=p, stop=p - sens * k_sl * a, tp1=p + sens * k_sl * a, tp2=p + sens * k_tp * a)
     elif intra:
         d["prix"] = intra["prix"]
     return d

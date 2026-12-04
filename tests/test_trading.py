@@ -203,7 +203,7 @@ def test_cout_par_produit():
 def test_validation_refuse_si_recemment_perdant(monkeypatch):
     from trading import robustesse
     gains = [0.02] * 30 + [-0.01] * 12        # très bon par le passé, perdant sur la fin
-    monkeypatch.setattr(robustesse, "extraire_trades", lambda df, pos: [(1, g) for g in gains])
+    monkeypatch.setattr(robustesse, "trades_sl_tp", lambda *a, **k: np.array(gains))
     v = robustesse.valider(marche(100), None, 1, [])
     assert not v.valide and any("récents" in m for m in v.motifs)
 
@@ -232,3 +232,22 @@ def test_bilan_reel_du_journal():
                          dict(base, vers="ACHAT", stop=90.0, tp2=120.0)],    # rien encore
                         {"X": df})
     assert [x["resultat"] for x in j] == ["gagne", "perdu", "en_cours"]
+
+
+def test_trades_sl_tp_rejoue_l_ordre():
+    from trading.robustesse import trades_sl_tp
+    idx = pd.date_range("2026-01-01", periods=6, freq="h")
+    df = pd.DataFrame({"High": [100, 101, 103, 101, 99, 99], "Low": [100, 99.5, 100.5, 97, 96, 96],
+                       "Close": [100, 100, 102, 98, 97, 97]}, index=idx)
+    df.attrs["cout"] = 0.0
+    atr = np.ones(6)
+    pos = pd.Series([1, 1, 0, 0, 0, 0.0], index=idx)
+    # entrée à 100 : stop 99 (1 ATR) ; la bougie 1 touche 99,5 -> pas de stop ; bougie 2 touche 103 >= TP 102
+    assert trades_sl_tp(df, pos, 1, 1.0, 2.0, atr) == pytest.approx([0.02])
+    # stop serré à 0,4 ATR (99,6) : touché dès la bougie 1 -> perte
+    assert trades_sl_tp(df, pos, 1, 0.4, 2.0, atr) == pytest.approx([-0.004])
+    # vente à découvert à 100 : stop 103 touché bougie 2 (haut = 103) avant le TP 96 -> perte
+    pos_v = pd.Series([-1, 0, 0, 0, 0, 0.0], index=idx)
+    assert trades_sl_tp(df, pos_v, -1, 3.0, 4.0, atr) == pytest.approx([-0.03])
+    # stop plus large (103,5) : le TP 96 est touché bougie 4 -> gain
+    assert trades_sl_tp(df, pos_v, -1, 3.5, 4.0, atr) == pytest.approx([0.04])
