@@ -251,3 +251,27 @@ def test_stop_derriere_le_creux():
     assert distances(H, L, 4, 102.0, 3.0, -1, ("creux", 3, 2.0))[0] == pytest.approx(107 - 102 + MARGE_STOP * 3)
     # distance bornée à 4 ATR
     assert distances(H, L, 4, 120.0, 2.0, 1, ("creux", 5, 2.0))[0] == pytest.approx(8.0)
+
+
+def test_break_even():
+    from trading.robustesse import trades_sl_tp
+    idx = pd.date_range("2026-01-01", periods=6, freq="h")
+    # achat à 100, stop 99, TP 103 : le prix monte à 101,5 (+1,5 R) puis redescend à 98
+    df = pd.DataFrame({"High": [100, 101.5, 101, 100, 99, 99], "Low": [100, 100.2, 99.9, 98, 98, 98],
+                       "Close": [100, 101, 100, 98, 98, 98]}, index=idx)
+    df.attrs["cout"] = 0.0
+    pos, atr = pd.Series([1, 0, 0, 0, 0, 0.0], index=idx), np.ones(6)
+    assert trades_sl_tp(df, pos, 1, ("atr", 1.0, 3.0, False), atr) == pytest.approx([-1.0])  # stop fixe : perte
+    assert trades_sl_tp(df, pos, 1, ("atr", 1.0, 3.0, True), atr) == pytest.approx([0.0])    # remonté : 0
+
+
+def test_rapport_et_monte_carlo():
+    from trading.site import monte_carlo, rapport_tests
+    from trading.robustesse import Validation
+    r = np.array([2.0, -1.0] * 30)                       # 50 % de réussite, gains 2 R : espérance +0,5 R
+    mc = monte_carlo(r, 100, nb_sim=2000)
+    assert mc["proba_gain"] > 0.9 and mc["p5"] < mc["mediane"] < mc["p95"] and mc["serie_pertes_p90"] >= 3
+    v = Validation(1, 60, .5, 2, -1, .5, 2, .99, .5, 9, True, [], regle=["atr", 2, 4, False], regle_texte="x", trades=r)
+    rap = rapport_tests([("Or", "1h", v, True), ("Or", "4h", None, False)])
+    assert rap["global"]["n"] == 60 and rap["valides"]["esperance_r"] == pytest.approx(0.5) and len(rap["simulations"]) == 2
+    assert monte_carlo(r[:5], 20) is None

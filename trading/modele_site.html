@@ -144,6 +144,16 @@ footer{margin-top:40px;font-size:12.5px;color:var(--muted);text-align:center}
 .passe{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--border);font-size:14px}
 .passe:last-child{border-bottom:none}
 .passe button{margin-left:auto;font-size:13px;padding:5px 10px;white-space:nowrap}
+/* rapport */
+.rap{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.rap .case{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow)}
+.rap .case b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.rap .case span{font-size:12.5px;color:var(--muted)}
+.simu{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 16px;margin-top:10px;font-size:14.5px;line-height:1.6}
+table.rap-t{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}
+table.rap-t th,table.rap-t td{padding:7px 8px;border-bottom:1px solid var(--border);text-align:left}
+table.rap-t td.n{text-align:right;font-variant-numeric:tabular-nums}
+.rap-scroll{overflow-x:auto;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:4px 10px;margin-top:10px}
 /* ---------- ordinateur ---------- */
 @media (min-width: 980px){
   .wrap{max-width:1240px;padding:22px 32px 80px}
@@ -241,6 +251,10 @@ footer{margin-top:40px;font-size:12.5px;color:var(--muted);text-align:center}
   <div class="toolbar" style="margin-top:22px">
     <button id="notif">🔔 Me prévenir</button>
   </div>
+
+  <h2>📑 Rapport des tests</h2>
+  <p class="muted small">Chaque ordre est rejoué sur le passé, puis 10 000 simulations au hasard. Mis à jour à chaque analyse.</p>
+  <div id="rapport"></div>
 
   <h2 id="lexique">❓ Les mots expliqués</h2>
   <dl class="lexique">
@@ -423,7 +437,9 @@ function carte(a, prioritaire){
         <div class="tiny muted">Exposition ≈ ${euros(p.montant)} · marge bloquée ≈ <b>${euros(p.marge)}</b></div>
         <div class="tiny muted">Levier max sur Capital.com pour ce produit : ${a.levier_max || 1}:1. Vérifie que ton compte Capital.com utilise le même levier (rubrique Levier des paramètres), sinon la marge sera différente.</div></div></li>
       <li><span class="num">🛑</span><div>Active <b>Stop loss</b> à <b class="prix">${prix(a.stop)}</b><div class="tiny">Perte maximum : <span class="perte">−${euros(p.perte)}</span></div>${a.validation && a.validation.regle_texte ? `<div class="tiny muted">Placement retenu après test : ${esc(a.validation.regle_texte)}.</div>` : ""}</div></li>
-      <li><span class="num">🎯</span><div>Active <b>Take profit</b> à <b class="prix">${prix(a.tp2)}</b><div class="tiny">Gain visé : <span class="gain">+${euros(p.gainTotal)}</span> · option : clôturer la moitié à ${prix(a.tp1)} puis déplacer le stop au prix d'entrée</div></div></li></ol>
+      <li><span class="num">🎯</span><div>Active <b>Take profit</b> à <b class="prix">${prix(a.tp2)}</b><div class="tiny">Gain visé : <span class="gain">+${euros(p.gainTotal)}</span></div></div></li>
+      <li><span class="num">⏳</span><div>${beDe(a) ? `<b>Pendant le trade :</b> dès que le prix atteint <b class="prix">${prix(a.tp1)}</b>, remonte ton stop loss à ton prix d'entrée (<b>${prix(a.prix)}</b>). Tu ne pourras plus perdre. Ensuite, ne touche plus à rien.`
+        : `<b>Ensuite, ne touche à rien</b> : laisse le stop loss et le take profit faire leur travail (c'est la règle qui a le mieux marché en test). Tu peux laisser tourner toute la journée.`}</div></li></ol>
       <p class="tiny muted" style="margin:6px 0 0">Prix de référence ${prix(a.prix)} (cours de marché). Le prix Capital.com peut différer légèrement : garde les mêmes écarts.</p>`;
   }
   else etapes = `<p class="small" style="margin:10px 0 0">Pas assez fiable sur cette échelle. <b>Ne fais rien pour l'instant.</b></p>`;
@@ -530,8 +546,34 @@ function spark(a){
   const d = c.map((v, i) => `${i ? "L" : "M"}${(i * w / (c.length - 1)).toFixed(1)},${(h - 2 - (v - mn) * k).toFixed(1)}`).join("");
   return `<svg class="spark" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${d}" stroke="${c[c.length - 1] >= c[0] ? "var(--up)" : "var(--down)"}"/></svg>`;
 }
+let RAPPORT = null;
+const pc = x => Math.round(x * 100) + " %";
+const rr = x => (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(2).replace(".", ",") + " R";
+function rendreRapport(){
+  const r = RAPPORT;
+  if (!r || !r.global || !r.global.n) { $("#rapport").innerHTML = `<div class="vide">Rapport disponible après la prochaine analyse.</div>`; return; }
+  const v = r.valides || {n: 0}, sims = r.simulations && r.simulations.length ? r.simulations : null;
+  const phraseSim = m => `Sur <b>${m.nb_sim.toLocaleString("fr-FR")} simulations de ${m.nb_trades} ordres</b> (1 % risqué par ordre) :
+    <b class="${m.proba_gain >= .5 ? "gain" : "perte"}">${pc(m.proba_gain)} finissent gagnantes</b> · résultat médian <b>${pct(m.mediane)}</b> ·
+    dans les 5 % pires cas <b class="${m.p5 >= 0 ? "gain" : "perte"}">${pct(m.p5)}</b>, dans les 5 % meilleurs <b class="${m.p95 >= 0 ? "gain" : "perte"}">${pct(m.p95)}</b> ·
+    baisse passagère typique ${pct(m.baisse_mediane)} · prévois jusqu'à <b>${m.serie_pertes_p90} pertes d'affilée</b>.`;
+  $("#rapport").innerHTML = `<div class="rap">
+      <div class="case"><b>${r.global.n.toLocaleString("fr-FR")}</b><span>trades rejoués au total</span></div>
+      <div class="case"><b>${v.n ? v.n.toLocaleString("fr-FR") : 0}</b><span>trades des ordres validés</span></div>
+      <div class="case"><b>${v.n ? pc(v.reussite) : "–"}</b><span>gagnants (ordres validés)</span></div>
+      <div class="case"><b class="${(v.esperance_r || 0) >= 0 ? "gain" : "perte"}">${v.n ? rr(v.esperance_r) : "–"}</b><span>gain moyen par ordre (1 R = ta mise risquée)</span></div>
+    </div>
+    ${sims ? sims.map(m => `<div class="simu">🎲 ${phraseSim(m)}</div>`).join("")
+      : `<div class="simu">Pas assez d'ordres validés en ce moment pour simuler. Sur <b>tous</b> les signaux (validés ou non) : ${r.simulations_toutes && r.simulations_toutes[0] ? phraseSim(r.simulations_toutes[0]) : "–"}</div>`}
+    <details><summary>Voir le détail par marché et par échelle</summary><div class="rap-scroll"><table class="rap-t">
+      <tr><th>Marché</th><th>Échelle</th><th>Sens</th><th class="n">Trades</th><th class="n">Gagnants</th><th class="n">Moyenne</th><th>Validé</th></tr>
+      ${r.lignes.slice(0, 40).map(l => `<tr><td>${esc(l.nom.replace(/ \(.*\)/, ""))}</td><td>${nomTF2(l.tf)}</td><td>${l.sens > 0 ? "Achat" : "Vente"}</td>
+        <td class="n">${l.n}</td><td class="n">${pc(l.reussite)}</td><td class="n ${l.esperance_r >= 0 ? "gain" : "perte"}">${rr(l.esperance_r)}</td><td>${l.valide ? "✅" : "—"}</td></tr>`).join("")}
+    </table></div><p class="tiny muted">Résultats passés : ils ne garantissent pas l'avenir. « R » = la somme que tu risques sur un ordre (perte si le stop est touché).</p></details>`;
+}
 function rendre(){
   majEchelles();
+  rendreRapport();
   rendrePositions();
   $("#capAff").textContent = euros(capital());
   const prochaine = new Date(new Date(DATA.genere_le).getTime() + (DATA.intervalle_min || 15) * 60000);
@@ -641,17 +683,19 @@ function ajouterPosition(p){
   l.push(p); store.set("positions", l); rendre();
   document.getElementById("positions").scrollIntoView({behavior: "smooth", block: "center"});
 }
+const beDe = a => !!(((a.echelles || {})[TF] || {}).be);
 function depuisOrdre(a){
   const p = plan(a);
   return {id: `${a.ticker}|${TF}|${a.prix}`, ticker: a.ticker, nom: nomCourt(a), cc: a.capital_com || a.nom, tf: TF,
-    sens: a.decision === "ACHAT" ? 1 : -1, entree: a.prix, stop: a.stop, tp: a.tp2, qte: p ? p.unites : null,
+    sens: a.decision === "ACHAT" ? 1 : -1, entree: a.prix, stop: a.stop, tp: a.tp2, qte: p ? p.unites : null, be: beDe(a),
     date: new Date().toISOString()};
 }
 function depuisJournal(j){
   const a = DATA.actifs.find(x => x.ticker === j.ticker) || {};
   const p = plan({prix: j.prix, stop: j.stop, levier_max: a.levier_max});
   return {id: `${j.ticker}|${j.tf}|${j.prix}`, ticker: j.ticker, nom: nomCourt(j), cc: a.capital_com || j.nom, tf: j.tf || "1d",
-    sens: j.vers === "ACHAT" ? 1 : -1, entree: j.prix, stop: j.stop, tp: j.tp2, qte: p ? p.unites : null, date: j.date};
+    sens: j.vers === "ACHAT" ? 1 : -1, entree: j.prix, stop: j.stop, tp: j.tp2, qte: p ? p.unites : null, date: j.date,
+    be: !!j.be};
 }
 function prixActuel(t, tf){
   const a = DATA.actifs.find(x => x.ticker === t);
@@ -675,14 +719,21 @@ function etatPosition(p){
   if (tpTouche) { msg = "🎯 Le take profit a sans doute été touché : vérifie sur Capital.com, la position devrait être clôturée en gain."; cls = "gain"; }
   else if (slTouche) { msg = "🛑 Le stop loss a sans doute été touché : vérifie sur Capital.com, la position devrait être clôturée."; cls = "perte"; }
   else if (retourne) { msg = `⚠️ Le signal ${nomTF2(p.tf)} s'est retourné. Tu peux clôturer maintenant pour garder le résultat actuel, ou laisser faire ton stop loss et ton take profit.`; }
-  else msg = "✋ Rien à faire : laisse ton stop loss et ton take profit travailler.";
+  else if (p.be && !p.stopRemonte && (cur != null && p.sens * (cur - p.entree) >= Math.abs(p.entree - p.stop)
+           || x && p.sens * ((p.sens > 0 ? x.haut : x.bas) - p.entree) >= Math.abs(p.entree - p.stop))) {
+    msg = `🔼 <b>À faire maintenant : remonte ton stop loss à ${prix(p.entree)}</b> (ton prix d'entrée). Le trade a gagné 1 fois le risque : comme ça, tu ne peux plus perdre. Puis appuie sur « C'est fait ».`;
+    cls = "gain"; return {cur, msg, cls, action: true};
+  }
+  else msg = p.be && !p.stopRemonte
+    ? `✋ Rien à faire pour l'instant. Si le prix atteint ${prix(p.entree + p.sens * Math.abs(p.entree - p.stop))}, l'appli te dira de remonter ton stop à ton prix d'entrée.`
+    : "✋ Rien à faire : laisse ton stop loss et ton take profit travailler.";
   return {cur, msg, cls};
 }
 const nomTF2 = tf => (ECHELLES.find(e => e[0] === tf) || [0, tf])[1];
 function rendrePositions(){
   const l = mesPositions();
   $("#positions").innerHTML = l.length ? l.map((p, i) => {
-    const {cur, msg, cls} = etatPosition(p);
+    const {cur, msg, cls, action} = etatPosition(p);
     const pnl = cur != null && p.qte ? p.sens * (cur - p.entree) * p.qte : null;
     const bas = Math.min(p.stop, p.tp), haut = Math.max(p.stop, p.tp), pos = v => Math.min(100, Math.max(0, (v - bas) / (haut - bas) * 100));
     return `<div class="pos"><div class="t"><div><span class="tag ${p.sens > 0 ? "up" : "down"}">${p.sens > 0 ? "Achat" : "Vente"}</span>
@@ -691,7 +742,7 @@ function rendrePositions(){
       <div class="jauge"><span class="e" style="left:${pos(p.entree)}%"></span>${cur != null ? `<i style="left:${pos(cur)}%"></i>` : ""}</div>
       <div class="bornes"><span>${p.sens > 0 ? "🛑 stop " + prix(p.stop) : "🎯 TP " + prix(p.tp)}</span><span>${p.sens > 0 ? "🎯 TP " + prix(p.tp) : "🛑 stop " + prix(p.stop)}</span></div>
       <div class="note ${cls}" style="margin-top:10px">${msg}</div>
-      <div class="actions"><button data-fermer="${i}">✔️ Position clôturée : la retirer</button></div></div>`;
+      <div class="actions">${action ? `<button data-remonte="${i}">✅ C'est fait, stop remonté</button>` : ""}<button data-fermer="${i}">✔️ Position clôturée : la retirer</button></div></div>`;
   }).join("") : `<div class="vide">Aucune position suivie. Appuie sur <b>« J'ai pris ce trade »</b> sous un ordre validé, ou retrouve un conseil passé ci-dessous.</div>`;
 
   const ilYa3j = Date.now() - 3 * 86400000;
@@ -704,6 +755,9 @@ function rendrePositions(){
   document.querySelectorAll("[data-fermer]").forEach(b => b.onclick = () => {
     if (!confirm("Retirer cette position de la liste ? (Ça ne touche pas à Capital.com)")) return;
     const l2 = mesPositions(); l2.splice(+b.dataset.fermer, 1); store.set("positions", l2); rendre();
+  });
+  document.querySelectorAll("[data-remonte]").forEach(b => b.onclick = () => {
+    const l2 = mesPositions(), q = l2[+b.dataset.remonte]; q.stopRemonte = true; q.stop = q.entree; store.set("positions", l2); rendre();
   });
   document.querySelectorAll("[data-passe]").forEach(b => b.onclick = () => ajouterPosition(depuisJournal(passes[+b.dataset.passe])));
 }
@@ -725,6 +779,7 @@ async function charger(){
     const [d, j] = await Promise.all([fetch("signaux.json", {cache: "no-store"}).then(r => r.json()),
       fetch("journal.json", {cache: "no-store"}).then(r => r.ok ? r.json() : []).catch(() => [])]);
     JOURNAL = j;
+    fetch("rapport.json", {cache: "no-store"}).then(r => r.ok ? r.json() : null).then(x => { RAPPORT = x; rendreRapport(); }).catch(() => {});
     const nouvelle = DATA && d.genere_le !== DATA.genere_le;
     DATA = d; rendre(); notifier();
     if (nouvelle) { $("#flash").classList.add("on"); setTimeout(() => $("#flash").classList.remove("on"), 2500); }

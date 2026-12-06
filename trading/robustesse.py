@@ -23,9 +23,13 @@ PROFIT_FACTOR_MIN = 1.4
 #  ("creux", n, R)      : stop juste derrière le creux (achat) ou le sommet (vente) des n dernières bougies,
 #                         + une marge de MARGE_STOP × ATR (là où les mèches viennent chercher les stops trop serrés),
 #                         objectif à R fois la distance du stop.
-REGLES_STOP = (("atr", 1.0, 2.0), ("atr", 1.5, 3.0), ("atr", 2.0, 3.0), ("atr", 2.0, 4.0), ("atr", 3.0, 6.0),
-               ("creux", 10, 1.5), ("creux", 10, 2.0), ("creux", 20, 2.0), ("creux", 20, 3.0))
-REGLE_DEFAUT = ("atr", 2.0, 4.0)
+# Chaque règle existe en deux versions : stop fixe, ou stop remonté au prix d'entrée dès que le trade
+# a gagné 1 R (« break-even »). La version retenue est celle qui a le mieux marché : c'est elle qui décide
+# si l'appli te conseille, pendant le trade, de déplacer ton stop.
+_BASES = (("atr", 1.0, 2.0), ("atr", 1.5, 3.0), ("atr", 2.0, 3.0), ("atr", 2.0, 4.0), ("atr", 3.0, 6.0),
+          ("creux", 10, 1.5), ("creux", 10, 2.0), ("creux", 20, 2.0), ("creux", 20, 3.0))
+REGLES_STOP = tuple(b + (be,) for b in _BASES for be in (False, True))
+REGLE_DEFAUT = ("atr", 2.0, 4.0, False)
 MARGE_STOP = 0.25        # × ATR au-delà du creux / sommet
 STOP_MIN, STOP_MAX = 0.5, 4.0   # distance du stop bornée (× ATR) : ni collé au prix, ni démesuré
 DUREE_MAX = 120          # bougies : au-delà, le trade est clôturé au prix du moment
@@ -50,9 +54,12 @@ class Validation:
     regle_texte: str = ""
     k_sl: float = 2.0         # distance actuelle du stop loss (× ATR), calculée par le moteur
     k_tp: float = 4.0         # distance actuelle du take profit (× ATR)
+    trades: object = None     # résultats en R de chaque trade testé (pour le rapport, non publiés)
 
     def to_dict(self):
-        return self.__dict__.copy()
+        d = self.__dict__.copy()
+        d.pop("trades", None)
+        return d
 
 
 def ensemble_walk_forward(df, positions, poids_fn, score_fn, pos_fn) -> pd.Series:
@@ -106,14 +113,21 @@ def trades_sl_tp(df, pos: pd.Series, sens: int, regle: tuple, atr=None) -> np.nd
         sl, tp = e - sens * d_sl, e + sens * d_tp
         fin = min(len(df), i + 1 + DUREE_MAX)
         hs, ls = H[i + 1:fin], L[i + 1:fin]
-        tsl = np.flatnonzero(ls <= sl if sens > 0 else hs >= sl)
-        ttp = np.flatnonzero(hs >= tp if sens > 0 else ls <= tp)
-        j_sl = tsl[0] if len(tsl) else np.inf
-        j_tp = ttp[0] if len(ttp) else np.inf
+        premier = lambda m: (np.flatnonzero(m)[0] if m.any() else np.inf)
+        j_sl = premier(ls <= sl if sens > 0 else hs >= sl)
+        j_tp = premier(hs >= tp if sens > 0 else ls <= tp)
+        perte_stop = -1.0
+        if len(regle) > 3 and regle[3]:  # break-even : à +1 R, le stop remonte au prix d'entrée
+            j_be = premier(hs >= e + d_sl if sens > 0 else ls <= e - d_sl)
+            if j_be < j_sl and j_be < j_tp:
+                k = int(j_be) + 1
+                retour = premier(ls[k:] <= e if sens > 0 else hs[k:] >= e)
+                if retour + k < j_tp:
+                    j_sl, perte_stop = retour + k, 0.0
         if j_sl == np.inf and j_tp == np.inf:
             r = sens * (C[fin - 1] - e) / d_sl
         elif j_sl <= j_tp:
-            r = -1.0
+            r = perte_stop
         else:
             r = d_tp / d_sl
         out.append(r - cout * e / d_sl)
@@ -143,9 +157,11 @@ def niveaux_actuels(df, sens: int, regle: tuple) -> tuple[float, float] | None:
 
 def decrire_regle(regle: tuple, sens: int) -> str:
     if regle[0] == "creux":
-        return (f"stop juste derrière le {'creux' if sens > 0 else 'sommet'} des {regle[1]} dernières bougies, "
-                f"objectif à {str(regle[2]).replace('.', ',')} fois le risque")
-    return f"stop à {str(regle[1]).replace('.', ',')} ATR, objectif à {str(regle[2]).replace('.', ',')} ATR"
+        t = (f"stop juste derrière le {'creux' if sens > 0 else 'sommet'} des {regle[1]} dernières bougies, "
+             f"objectif à {str(regle[2]).replace('.', ',')} fois le risque")
+    else:
+        t = f"stop à {str(regle[1]).replace('.', ',')} ATR, objectif à {str(regle[2]).replace('.', ',')} ATR"
+    return t + (", stop remonté au prix d'entrée dès +1 fois le risque" if len(regle) > 3 and regle[3] else "")
 
 
 def valider(df, pos_wf: pd.Series, sens: int, alertes: list[str]) -> Validation:
@@ -175,4 +191,4 @@ def valider(df, pos_wf: pd.Series, sens: int, alertes: list[str]) -> Validation:
         profit_factor=float(min(pf, 99.0)), proba_esperance_pos=proba,
         esperance_recente=float(recents.mean()) if len(rend) else 0.0,
         annees_testees=max(0.0, (len(df) - DEBUT_WF) / 252), valide=not motifs, motifs=motifs,
-        regle=list(regle), regle_texte=decrire_regle(regle, sens))
+        regle=list(regle), regle_texte=decrire_regle(regle, sens), trades=rend)
