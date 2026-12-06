@@ -1,49 +1,5 @@
 [
     {
-        "lien": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxOLXF6ZnhqMDNjM2N3Y0NRVC0zUER1WjNwenFSQUR2eUF2a1VPd0NmNzRRcUVtbjcwUmtHclRMdVc0eWFJUmNNM1k0QnZUMDFWMFVUSXQzOC1UWHhCSklEOS1rUC1YRV9iRzNDd3B5bUYyRmh6YVNyM3lhanJyV0tWOW5nOXhGSk0wWXNlR3pGTmc0OGVaaVBtV0UyOGRtRkF5bFNib1hkWWRRbV8wOE56Y0QtRUtsdnRVeWR4aDVDRlF1R19FR2YyVw?oc=5",
-        "titre": "BlueCrow Growth Fund I passe d'Euronext Access à Euronext Growth à Lisbonne - Idéal Investisseur"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMikwFBVV95cUxOYVpoWUxYcWlyMktqUW42WUd1VjdKMktXR2JFZm1IYWZjanl0cEpNZzgzOV9vNHhqMDR0aDlrb1dQSVFZdFZSdGVuM0gtR2dLdDR1OERrbmxKTjJpZnhDcEtoSm5kQ1BIWWZTakdUa20ySU9mcDRwWGZGdFFTenF0MGVaVFk3MHQ0dWNSMF80c1MyYTg?oc=5",
-        "titre": "GTCR clôture son Fund XV à 15,7 milliards de dollars après sept mois de levée de fonds - Securities.io"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE4taGVOMlY4NWZRS2RlZ2d0d25YUk1yMUtKZ01Ja1RkLTAwRmg5UWtkMUdHdE1pMXNTbUpPQXY1WUhLbEh1eFpGd2tyeTVHbEt2dWpVRUZzYm1xVHUyME1uWWVwMVYzYW8?oc=5",
-        "titre": "FNB Harvest annonce Distributions réinvesties annuelles estimées pour les FNB Harvest d'actions à revenu élevé pour 2026 - Business Wire"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMipgFBVV95cUxNX2xnQTZwb29tLVRucmM3c3A1YTlTNEx5dUNmOXVsZTNrN2k3NFcwQU5DOE9mREdnQkN3RXN0ZVROTFFlRmZjNHdiaTl6ZC1RalVJQ0xaV0Z0UE9EZlJpU0JGdW5CZVRvdy1iX3Nmck5xdVUtZUZUNWN6djdwX0hQc19YM1RnRmhnRnpEZVVvWC15cE8zZnFMcHFCaGxLYnZ0WlQ3VFV3?oc=5",
-        "titre": "VAM s'associe à VinaCapital pour élargir l'accès aux fonds ouverts pour les investisseurs individuels. - Vietnam.vn"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOVm5hd3ZZXzlpd095WDJyUWZ0Vm9QeGdLMmJPcFFNWndCR25EeE9nYXlyRWFySUdWT1VHeE5NdlNmeU5ITzk0M29DMkUzLTlhV0UwNFU1ekgtMmF3YUxjMkpuUFR3VDlpSkROeVN3aXZlampybXpBeDlQZ2FYUnFIR2dINlVRTDdiMFJnaWRieGRhLWxBcUNlVFZhb3A?oc=5",
-        "titre": "R4 Capital clôture un fonds californien de 234,5 millions de dollars pour le logement abordable - Securities.io"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE55N1k4Tmp6VENmWHpUNEFCVUYwc2RHTG5NUUlpRDdRdUNCYV9ubVhVSW9GTGx5Skxjb3R2YllWa1ZESHlHZmpaSUg5WkZVUGZJazNSUFBkRnF6dEZ4QkFRSktOeWxzQQ?oc=5",
-        "titre": "Actions biotech : pourquoi SMMT s'envole tandis que CADL s'effondre aujourd'hui - TradingView"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMivwFBVV95cUxNcnBYMlFOOXJxc2tyUFBSczBjMXhRTGFiaHhpNlhYNzB2NGxsMDh3VEVDc3F1MDRmV3BqNFo0VjVTbHVMWTNLYnZKNzUxTWJMdDU3RmZzaGx2QVAyT2l3dU5ma1hGVXBLb0Foc0lmWGpJX19aZWd5eHRSQ0pFVVVrYkZ5WWt6MXQwSkNOd1pqODI1QjIwd1Z0YTdDZ2hfeFlLWXJ0dncxdlNnSW1YZm93QjRrWEhDRFZoSjN2ZkJRbw?oc=5",
-        "titre": "L'action Icade recule encore, à un souffle de son plus bas historique - Idéal Investisseur"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxPTmp3Wmw5N1NObTFJcFVvLVZMRE80WWwyTXFVc1p1bkZub3BBN0ZoSVlJTjVqRlFPVjVMWDdMcVRkaVpHY3IzUlpVNHpPQjBpRm10OEZPTGJka1M3em92NC1NUVZWM093bUZkaC1PdlE2aEFocy1ZcEN1SHI2Z04wYWUzdXg3cFVXV1pQUUlNb3ptTlVST1FpQ1VyZkFTV0o1bU5NMy1WcFhCWUduUWh0T2tXeGpMTktpOFR3R09BbHVzQmlWaVhRMTAwaXVfOFpNVG5z?oc=5",
-        "titre": "Un administrateur d’Advanced Energy Industries vend des actions pour 76.357$ - Investing.com France"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMihwFBVV95cUxQLVBKS3NwWkdlNDFKbnE2THlncGk3VHdmbm43U3ctdnNOTzZoU3h0Z0xYWU1TSEdiTlBJVXMwcGtTRUoydHVma2d3VlZUblZKWERBOUo1b0hPQzN6WVpKNnpxMTV2SGxhM0liZ1Q1QkFLdWxXRHVfYVM1ZmJLVE9lVU16VDVQZ0k?oc=5",
-        "titre": "Au T3-2026, le chiffre d'affaires d’Addoha augmente de 64% - Medias24"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMitAFBVV95cUxOcUMwTGlLMXQwc1BMcW9HaDVnTGxXUEJDQUQ1c0pfZE0zYk9PYUtSVzhCSUdJY05qZExpQ3JHeDY2d3NqaXM5NFdXOHc0TUlKbnJwQnRvRWQ2X3c3WXBMWG83Z2NHZWI3b0Z6ak9RejNMVFRBX3hQRngzb0kxWmtBM3VMMDlwd1BwUmhqSXlhTWFVbk90NS0tTmxVLXZRN2pxMmpRNW0ySVpOLUV5SDlkVm9CVkU?oc=5",
-        "titre": "L'action Vicat repasse sous sa MM20, mais garde +6 % sur un mois - Idéal Investisseur"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxQTGpvbVhyeEF6WkREZ2dUMTdxOWR3VEdlTGY0SE9DYVJhNWQ2SzlDV2hfVlhFNTlnTEpraFdra3JpdjI0NGJkVkY2d1RIME10LVpYS0JRRGIzX2IwRzlWWk5RT1pPSWZJWFNBS1pnNFlGT2RLOGJYbGtnRnJfNVZnNHhLS2MxNWdXdDlwTzZZNF8zRUFyZENBY3pSRW1vdU1oeWQ1VUtSRHBfRHd4QmlXM2RjMkZhWUFs?oc=5",
-        "titre": "HP : La demande d'IA augmente rapidement alors que la vague de mise à niveau vers Windows 11 s'estompe - WEEX"
-    },
-    {
         "lien": "https://news.google.com/rss/articles/CBMixgFBVV95cUxQYm9IMVBpWUp6U3l5SEZEaC1JVmEtRzVhamR6WHk2OFA4WmdBVlo5NTFrbkE2SzJfNXBtd1lwWHUwU1VfbjNIalh1VERGM0dONkZnWWRkT0c0Yk80blVISnlpWUtGS3M4MkhDRkdHTlJndllhZ3Y4RHRfYjgxdk5fUlhjX2Z1V2lpZktmNHJkNjdORHdzQ05UckthWHkzUTA5cWo4TFhJb0lnWUVqTE1mZ2NxQ0FJR2s5OUU3R1RIZG9zVW85cmc?oc=5",
         "titre": "Barclays qualifie la vente mondiale d'actions technologiques de correction, non d'effondrement - WEEX"
     },
@@ -1198,5 +1154,49 @@
     {
         "lien": "https://news.google.com/rss/articles/CBMipwFBVV95cUxNWUJyR0dxbGtRcG1iaGotZ3hlYUZFZFE4M2Z0cjRjSGJiRXFrQkJjb21FM3pEeTVHYjIwQWJ1Q2Q0dk5NdThOdVRLV2dDMXpHdGFGenZlLXJLOFhaY1l3S3JaSzg5T2x2TUNaYy1GQUVWVDhNbkdXYkNOT2V2UmpsQm90Rkhkb0dIdWtTWS1DdzQ5b2J0ektZUWhOUnZpUHIxQ1BveXNHaw?oc=5",
         "titre": "Memoria Wake sortira le 5 février 2027 sur consoles et PC - Actualitesjeuxvideo.fr"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxNMklSWjR4cGtVOUtrQml4Mk5PRmhBWGl0bEx6RXZNbl9iSmRWcVFvcl9vWnFiSjh2LWM1M2tXakVKQ1p3MWNSOU1xMU55OHhCVmMxMFB5NWVid1YwSjNDWV9OWmN6M0FxRncyeGEySFZwdnVRVC1SV2g3cEdablhudjhmTkgwRGFqRk9pMHFtZjFiazE4ZUl0Z0NWNnMwLTRXdzQ0aDFaam9KNmNQVnY2b3l6MEFLRnNtbl9qMmVGakpqUkxMNUJiaXdEd0FGUFRzZ0E?oc=5",
+        "titre": "Bourse de Paris : Figeac Aéro, Getlink, MedinCell… les valeurs à suivre cette semaine - Le Revenu"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE1CRENKSjB5NnRNWDhkcGVkcXEtUFJTMG5FenNST21xbkltSkZVREpiVzJFLUFpd2t5ZnFveDIwT1htaXhZYnk3dU1yUkNSZFpadzZFYmlFbw?oc=5",
+        "titre": "Cours de l'action Shionogi & (SGIOY), graphique et analyse - www.debelegger.nl"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFBCbWktMUlleGZWU0ZqbUZkZjdFeFFYVDlLRy1nNGhmZDYwZi1KRnNldHBWejF1bFcwRjhHMUtwSk5Hdm5zam9iLWF3TElBTlBfcXJvdWpn?oc=5",
+        "titre": "Cours de l'action The Andersons (ANDE), graphique et analyse - www.debelegger.nl"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE1uRXdYdGpuY3ZIQ2JXbk81UE1ub2piRmdHdEJXdWR6SHhPRGVKdWc1bmlsSVBXZHNNdkk0N1RuVXNvSjRMYlkzSVg4RFgxUG93RDU0eQ?oc=5",
+        "titre": "Cours de l'action Oxford Industries (OXM), graphique et analyse - www.debelegger.nl"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE9pWUxMdGpUcVlkbWQ2T2cxNTlqWFkxSnU4MXFMcHAtcTdYcGJ0WkpjWTNYQk83V3hQVGtoNzl1V0V1d0Zjb0tHaVNLV2hVZm12MVB6RDNvQQ?oc=5",
+        "titre": "Cours de l'action Metcash (MCSHF), graphique et analyse - www.debelegger.nl"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFBqRkQ3QVZKMVpmbTVNRU1BczhwRWVBSmhac1R4bFZKS1dvNFRoSFdva3ROeTVJdjh2ZWlxall1TTlKcXIya1hGd1ItdWZ1eWs5NFZWbDNR?oc=5",
+        "titre": "Cours de l'action J.Jill (JILL), graphique et analyse - www.debelegger.nl"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE5mZTJ4SGlFOEpoVVIzb3VuNFdjMXRuQURiM1E4YUhCaTcwX0w1TjgtRl9fYV9iQUw2MW1YQmpoa1ozLVcwRnkzdm9MdGcyTXJ6eXl5LVNIdw?oc=5",
+        "titre": "Cours de l'action MS&AD Insurance Group Holdings PK (MSADY), graphique et analyse - www.debelegger.nl"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE9lSkVhVmhzMm95THFvZDhOdjl2SnlOQTZOX2JYaGk3RGhzRnp6THc2c2dPZWtZd1V4LURHN3V4V0tYQ1FybUxpdjk5UjFpZzNsQXhzMWptOA?oc=5",
+        "titre": "Cours de l'action Tokio Marine Holdings (TKOMY), graphique et analyse - www.debelegger.nl"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE52Z2pDNFhNSDJmSnBIQ21iM2tYQUNSYWQ1T1BKOXpOSVFaV2hPOHo3eWoxdFNVUjZKM3M3TFJoR21vYmItSFFPN1c4SGdRYm1pdnZ2X2lobw?oc=5",
+        "titre": "Cours de l'action Sompo Holdings (SMPNY), graphique et analyse - www.debelegger.nl"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE9zMDJfbkREbU5Oc2RBREl3Ump6aGM5enE2cGltSUNrZHkzMmkwbExsVmh3a0lYdjdVSmRDYmZjYzVfX0RmR1BMR241VTA0bkpzcENKcw?oc=5",
+        "titre": "Cours de l'action Huntsman (HUN), graphique et analyse - www.debelegger.nl"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNTlBfeXNaX2drYlNXekhwX3g3Vkh4NkdZdjlmaThaU1JFNVRBaF84WjZua1UxelZZc1BSOVI4cG8xTVRueGduWFlGem0tMDR0cE83eWpzb044MmIwVlZDQTd2bTZQZXliMW9CdXpNYXZrRjl0OExxcDlXeWxLeFdkbHdkX0pPeHlERXFQdFlRaEY2RVJoWGhFN3lqeGljczZmUHF6V1d1UEh3Zm43MEQzSncwcmp3dnpFdHNwZHRR?oc=5",
+        "titre": "George Soros and 4 Other Big Funds Bought Fervo Energy Last Quarter, While 6 Sold. Who’s Right? - TIKR.com"
     }
 ]
