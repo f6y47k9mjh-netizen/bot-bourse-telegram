@@ -18,9 +18,16 @@ N_BOOTSTRAP = 10_000
 MIN_TRADES = 25
 PROBA_MIN = 0.97
 PROFIT_FACTOR_MIN = 1.4
-# Distances (stop loss, take profit) en multiples d'ATR, essayées pour chaque marché et chaque échelle.
-GRILLE_SL_TP = ((1.0, 2.0), (1.5, 3.0), (2.0, 3.0), (2.0, 4.0), (3.0, 6.0))
-DEFAUT_SL_TP = (2.0, 4.0)
+# Règles de stop loss / take profit essayées pour chaque marché et chaque échelle :
+#  ("atr", k_sl, k_tp)  : stop à k_sl × ATR du prix d'entrée, objectif à k_tp × ATR ;
+#  ("creux", n, R)      : stop juste derrière le creux (achat) ou le sommet (vente) des n dernières bougies,
+#                         + une marge de MARGE_STOP × ATR (là où les mèches viennent chercher les stops trop serrés),
+#                         objectif à R fois la distance du stop.
+REGLES_STOP = (("atr", 1.0, 2.0), ("atr", 1.5, 3.0), ("atr", 2.0, 3.0), ("atr", 2.0, 4.0), ("atr", 3.0, 6.0),
+               ("creux", 10, 1.5), ("creux", 10, 2.0), ("creux", 20, 2.0), ("creux", 20, 3.0))
+REGLE_DEFAUT = ("atr", 2.0, 4.0)
+MARGE_STOP = 0.25        # × ATR au-delà du creux / sommet
+STOP_MIN, STOP_MAX = 0.5, 4.0   # distance du stop bornée (× ATR) : ni collé au prix, ni démesuré
 DUREE_MAX = 120          # bougies : au-delà, le trade est clôturé au prix du moment
 PART_RECENTE = 1 / 3      # le dernier tiers des trades testés doit lui aussi être gagnant en moyenne
 
@@ -39,8 +46,10 @@ class Validation:
     annees_testees: float
     valide: bool
     motifs: list
-    k_sl: float = 2.0         # stop loss retenu (× ATR)
-    k_tp: float = 4.0         # take profit retenu (× ATR)
+    regle: list = None        # règle de stop/objectif retenue (voir REGLES_STOP)
+    regle_texte: str = ""
+    k_sl: float = 2.0         # distance actuelle du stop loss (× ATR), calculée par le moteur
+    k_tp: float = 4.0         # distance actuelle du take profit (× ATR)
 
     def to_dict(self):
         return self.__dict__.copy()
@@ -64,10 +73,23 @@ def bootstrap_proba(rend: np.ndarray, n: int = N_BOOTSTRAP, graine: int = 0) -> 
     return float((moyennes > 0).mean())
 
 
-def trades_sl_tp(df, pos: pd.Series, sens: int, k_sl: float, k_tp: float, atr=None) -> np.ndarray:
+def distances(H, L, i: int, e: float, a: float, sens: int, regle: tuple) -> tuple[float, float]:
+    """Distance du stop loss et du take profit (en prix) pour une entrée à `e` sur la bougie `i`."""
+    if regle[0] == "creux":
+        n, mult = int(regle[1]), regle[2]
+        debut = max(0, i - n + 1)
+        extreme = L[debut:i + 1].min() if sens > 0 else H[debut:i + 1].max()
+        d = sens * (e - extreme) + MARGE_STOP * a
+        d = min(max(d, STOP_MIN * a), STOP_MAX * a)
+        return d, mult * d
+    return regle[1] * a, regle[2] * a
+
+
+def trades_sl_tp(df, pos: pd.Series, sens: int, regle: tuple, atr=None) -> np.ndarray:
     """Rejoue EXACTEMENT l'ordre conseillé : entrée à la clôture du signal, sortie au premier touché entre
     stop loss et take profit (les deux dans la même bougie = perte), sinon clôture après DUREE_MAX bougies.
-    Renvoie les rendements nets (frais aller-retour déduits), dans l'ordre chronologique."""
+    Renvoie les résultats en « R » (1 R = la perte si le stop est touché), frais déduits, dans l'ordre
+    chronologique. Le R est la bonne mesure : la mise est toujours calculée pour risquer 1 % au stop."""
     if pos is None or len(df) < 3:
         return np.array([])
     atr = ind.atr(df).values if atr is None else atr
@@ -80,7 +102,8 @@ def trades_sl_tp(df, pos: pd.Series, sens: int, k_sl: float, k_tp: float, atr=No
         e, a = C[i], atr[i]
         if not (a > 0) or i + 1 >= len(df):
             continue
-        sl, tp = e - sens * k_sl * a, e + sens * k_tp * a
+        d_sl, d_tp = distances(H, L, i, e, a, sens, regle)
+        sl, tp = e - sens * d_sl, e + sens * d_tp
         fin = min(len(df), i + 1 + DUREE_MAX)
         hs, ls = H[i + 1:fin], L[i + 1:fin]
         tsl = np.flatnonzero(ls <= sl if sens > 0 else hs >= sl)
@@ -88,31 +111,46 @@ def trades_sl_tp(df, pos: pd.Series, sens: int, k_sl: float, k_tp: float, atr=No
         j_sl = tsl[0] if len(tsl) else np.inf
         j_tp = ttp[0] if len(ttp) else np.inf
         if j_sl == np.inf and j_tp == np.inf:
-            r = sens * (C[fin - 1] / e - 1)
+            r = sens * (C[fin - 1] - e) / d_sl
         elif j_sl <= j_tp:
-            r = -k_sl * a / e
+            r = -1.0
         else:
-            r = k_tp * a / e
-        out.append(r - cout)
+            r = d_tp / d_sl
+        out.append(r - cout * e / d_sl)
     return np.array(out)
 
 
-def choisir_sl_tp(df, pos: pd.Series, sens: int) -> tuple[float, float]:
-    """Choisit les distances stop/take profit sur les 2 premiers tiers des trades seulement :
+def choisir_regle(df, pos: pd.Series, sens: int) -> tuple:
+    """Choisit la règle de stop/objectif sur les 2 premiers tiers des trades seulement :
     le dernier tiers reste inédit et sert au contrôle « rentable récemment »."""
     atr = ind.atr(df).values
-    meilleur, score = DEFAUT_SL_TP, -np.inf
-    for k_sl, k_tp in GRILLE_SL_TP:
-        r = trades_sl_tp(df, pos, sens, k_sl, k_tp, atr)
+    meilleure, score = REGLE_DEFAUT, -np.inf
+    for regle in REGLES_STOP:
+        r = trades_sl_tp(df, pos, sens, regle, atr)
         debut = r[: int(len(r) * (1 - PART_RECENTE))]
-        if len(debut) >= 10 and debut.mean() / max(k_sl, 1e-9) > score:
-            meilleur, score = (k_sl, k_tp), debut.mean() / k_sl  # espérance par unité de risque
-    return meilleur
+        if len(debut) >= 10 and debut.mean() > score:
+            meilleure, score = regle, debut.mean()
+    return meilleure
+
+
+def niveaux_actuels(df, sens: int, regle: tuple) -> tuple[float, float] | None:
+    """Distances (en prix) du stop et de l'objectif pour une entrée sur la dernière bougie."""
+    a = float(ind.atr(df).iloc[-1])
+    if not a > 0:
+        return None
+    return distances(df["High"].values, df["Low"].values, len(df) - 1, float(df["Close"].iloc[-1]), a, sens, regle)
+
+
+def decrire_regle(regle: tuple, sens: int) -> str:
+    if regle[0] == "creux":
+        return (f"stop juste derrière le {'creux' if sens > 0 else 'sommet'} des {regle[1]} dernières bougies, "
+                f"objectif à {str(regle[2]).replace('.', ',')} fois le risque")
+    return f"stop à {str(regle[1]).replace('.', ',')} ATR, objectif à {str(regle[2]).replace('.', ',')} ATR"
 
 
 def valider(df, pos_wf: pd.Series, sens: int, alertes: list[str]) -> Validation:
-    k_sl, k_tp = choisir_sl_tp(df, pos_wf, sens)
-    rend = trades_sl_tp(df, pos_wf, sens, k_sl, k_tp)
+    regle = choisir_regle(df, pos_wf, sens)
+    rend = trades_sl_tp(df, pos_wf, sens, regle)
     gains, pertes = rend[rend > 0], rend[rend <= 0]
     pf = gains.sum() / abs(pertes.sum()) if len(pertes) and pertes.sum() != 0 else (np.inf if len(gains) else 0.0)
     proba = bootstrap_proba(rend)
@@ -137,4 +175,4 @@ def valider(df, pos_wf: pd.Series, sens: int, alertes: list[str]) -> Validation:
         profit_factor=float(min(pf, 99.0)), proba_esperance_pos=proba,
         esperance_recente=float(recents.mean()) if len(rend) else 0.0,
         annees_testees=max(0.0, (len(df) - DEBUT_WF) / 252), valide=not motifs, motifs=motifs,
-        k_sl=k_sl, k_tp=k_tp)
+        regle=list(regle), regle_texte=decrire_regle(regle, sens))

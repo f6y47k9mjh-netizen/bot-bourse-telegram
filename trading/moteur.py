@@ -136,10 +136,12 @@ def analyser_actif(actif: config.Actif, df: pd.DataFrame, ctx_macro: dict, avec_
         pos_wf = robustesse.ensemble_walk_forward(df, positions, poids_depuis_backtest,
                                                   score_ensemble, positions_ensemble)
         sig.validation = v = robustesse.valider(df, pos_wf, 1 if decision == "ACHAT" else -1, sig.alertes)
-        if a > 0:  # mêmes distances que celles testées : l'ordre conseillé est exactement l'ordre validé
-            sens = 1 if decision == "ACHAT" else -1
-            sig.stop, sig.tp1 = prix - sens * v.k_sl * a, prix + sens * v.k_sl * a
-            sig.tp2 = prix + sens * v.k_tp * a
-            sig.taille = min(capital * config.RISQUE_PAR_TRADE / (v.k_sl * a), capital / prix)
+        sens = 1 if decision == "ACHAT" else -1
+        dist = robustesse.niveaux_actuels(df, sens, tuple(v.regle))
+        if dist:  # même règle que celle testée : l'ordre conseillé est exactement l'ordre validé
+            d_sl, d_tp = dist
+            v.k_sl, v.k_tp = d_sl / a, d_tp / a
+            sig.stop, sig.tp1, sig.tp2 = prix - sens * d_sl, prix + sens * d_sl, prix + sens * d_tp
+            sig.taille = min(capital * config.RISQUE_PAR_TRADE / d_sl, capital / prix)
             sig.montant = sig.taille * prix
     return sig

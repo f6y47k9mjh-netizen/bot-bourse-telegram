@@ -229,12 +229,25 @@ def test_trades_sl_tp_rejoue_l_ordre():
     df.attrs["cout"] = 0.0
     atr = np.ones(6)
     pos = pd.Series([1, 1, 0, 0, 0, 0.0], index=idx)
-    # entrée à 100 : stop 99 (1 ATR) ; la bougie 1 touche 99,5 -> pas de stop ; bougie 2 touche 103 >= TP 102
-    assert trades_sl_tp(df, pos, 1, 1.0, 2.0, atr) == pytest.approx([0.02])
-    # stop serré à 0,4 ATR (99,6) : touché dès la bougie 1 -> perte
-    assert trades_sl_tp(df, pos, 1, 0.4, 2.0, atr) == pytest.approx([-0.004])
-    # vente à découvert à 100 : stop 103 touché bougie 2 (haut = 103) avant le TP 96 -> perte
+    # résultats en R : entrée 100, stop 99 (1 ATR), TP 102 (2 ATR) touché bougie 2 -> +2 R
+    assert trades_sl_tp(df, pos, 1, ("atr", 1.0, 2.0), atr) == pytest.approx([2.0])
+    # stop serré à 0,4 ATR (99,6) : touché dès la bougie 1 -> −1 R
+    assert trades_sl_tp(df, pos, 1, ("atr", 0.4, 2.0), atr) == pytest.approx([-1.0])
+    # vente à 100 : stop 103 touché bougie 2 (haut = 103) avant le TP 96 -> −1 R
     pos_v = pd.Series([-1, 0, 0, 0, 0, 0.0], index=idx)
-    assert trades_sl_tp(df, pos_v, -1, 3.0, 4.0, atr) == pytest.approx([-0.03])
-    # stop plus large (103,5) : le TP 96 est touché bougie 4 -> gain
-    assert trades_sl_tp(df, pos_v, -1, 3.5, 4.0, atr) == pytest.approx([0.04])
+    assert trades_sl_tp(df, pos_v, -1, ("atr", 3.0, 4.0), atr) == pytest.approx([-1.0])
+    # stop plus large (103,5) : le TP 96 est touché bougie 4 -> +4/3,5 R
+    assert trades_sl_tp(df, pos_v, -1, ("atr", 3.5, 4.0), atr) == pytest.approx([4 / 3.5])
+
+
+def test_stop_derriere_le_creux():
+    from trading.robustesse import distances, MARGE_STOP
+    H = np.array([105, 104, 103, 106, 107.0])
+    L = np.array([100, 97, 99, 101, 103.0])
+    # achat à 106 sur la dernière bougie, creux des 5 bougies = 97 -> stop à 97 − 0,25 ATR (ATR = 3)
+    d_sl, d_tp = distances(H, L, 4, 106.0, 3.0, 1, ("creux", 5, 2.0))
+    assert d_sl == pytest.approx(106 - 97 + MARGE_STOP * 3) and d_tp == pytest.approx(2 * d_sl)
+    # vente à 102 : sommet des 3 dernières bougies = 107 -> stop à 107 + 0,25 ATR
+    assert distances(H, L, 4, 102.0, 3.0, -1, ("creux", 3, 2.0))[0] == pytest.approx(107 - 102 + MARGE_STOP * 3)
+    # distance bornée à 4 ATR
+    assert distances(H, L, 4, 120.0, 2.0, 1, ("creux", 5, 2.0))[0] == pytest.approx(8.0)

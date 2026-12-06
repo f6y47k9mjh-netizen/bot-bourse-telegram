@@ -422,7 +422,7 @@ function carte(a, prioritaire){
       <li><span class="num">2</span><div>Quantité : <b class="prix">${prix(p.unites)}</b> · levier <b>${p.levier}:1</b>
         <div class="tiny muted">Exposition ≈ ${euros(p.montant)} · marge bloquée ≈ <b>${euros(p.marge)}</b></div>
         <div class="tiny muted">Levier max sur Capital.com pour ce produit : ${a.levier_max || 1}:1. Vérifie que ton compte Capital.com utilise le même levier (rubrique Levier des paramètres), sinon la marge sera différente.</div></div></li>
-      <li><span class="num">🛑</span><div>Active <b>Stop loss</b> à <b class="prix">${prix(a.stop)}</b><div class="tiny">Perte maximum : <span class="perte">−${euros(p.perte)}</span></div></div></li>
+      <li><span class="num">🛑</span><div>Active <b>Stop loss</b> à <b class="prix">${prix(a.stop)}</b><div class="tiny">Perte maximum : <span class="perte">−${euros(p.perte)}</span></div>${a.validation && a.validation.regle_texte ? `<div class="tiny muted">Placement retenu après test : ${esc(a.validation.regle_texte)}.</div>` : ""}</div></li>
       <li><span class="num">🎯</span><div>Active <b>Take profit</b> à <b class="prix">${prix(a.tp2)}</b><div class="tiny">Gain visé : <span class="gain">+${euros(p.gainTotal)}</span> · option : clôturer la moitié à ${prix(a.tp1)} puis déplacer le stop au prix d'entrée</div></div></li></ol>
       <p class="tiny muted" style="margin:6px 0 0">Prix de référence ${prix(a.prix)} (cours de marché). Le prix Capital.com peut différer légèrement : garde les mêmes écarts.</p>`;
   }
