@@ -71,7 +71,15 @@ Filtres supplémentaires :
 - **Rentable récemment** : le dernier tiers des trades testés doit lui aussi être gagnant en moyenne. Une méthode qui marchait il y a des années mais plus aujourd'hui est rejetée.
 - **Confirmation multi-échelles** : aucune échelle plus longue ne doit aller en sens inverse, et au moins une doit aller dans le même sens.
 - **Annonces économiques** : pas de nouvel ordre en 15 min et 1 h dans la fenêtre de 30 min avant à 45 min après une annonce à fort impact USD ou EUR (inflation, emploi, Fed, BCE…).
-- **L'ordre exact est testé** : le test sur le passé rejoue l'ordre tel que l'appli te le donne (entrée, stop loss, take profit). Les distances stop/objectif sont choisies pour chaque marché et chaque échelle parmi 1/2, 1,5/3, 2/3, 2/4 et 3/6 ATR, sur les deux premiers tiers des trades seulement ; le dernier tiers, jamais vu, doit rester gagnant.
+- **L'ordre exact est testé** : le test sur le passé rejoue l'ordre tel que l'appli te le donne (entrée, stop loss, take profit). Neuf façons de placer le stop sont essayées pour chaque marché et chaque échelle : à distance fixe (1 à 3 ATR) ou **juste derrière le dernier creux (achat) ou sommet (vente)** avec une marge de 0,25 ATR, là où les mèches viennent chercher les stops trop serrés. Le choix se fait sur les deux premiers tiers des trades ; le dernier tiers, jamais vu, doit rester gagnant. Les résultats sont mesurés en « R » (1 R = la perte au stop), comme la mise réelle.
+
+**Pendant le trade** : chaque règle de stop est aussi testée avec « stop remonté au prix d'entrée dès +1 fois le risque ».
+Si cette version a mieux marché, la fiche d'ordre et « Mes positions » te disent quand remonter ton stop ; sinon, la consigne est
+de ne rien toucher et de laisser tourner.
+
+**Rapport des tests** (`rapport.json`, section « 📑 Rapport des tests ») : tous les trades rejoués sur tous les marchés et échelles,
+puis 10 000 simulations de 20 et 100 ordres validés (1 % risqué par ordre) : probabilité de finir gagnant, résultat médian,
+5 % pires et meilleurs cas, baisse passagère typique, nombre de pertes d'affilée à prévoir.
 
 ⚠️ « Validé » veut dire : statistiquement solide **par le passé**. Ce n'est pas une garantie. Même une bonne méthode
 perd souvent un trade sur deux : elle gagne parce que ses gains sont plus gros que ses pertes. D'où le stop obligatoire.

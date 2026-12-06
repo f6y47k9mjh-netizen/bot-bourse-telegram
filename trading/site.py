@@ -10,6 +10,7 @@ import os
 import shutil
 from pathlib import Path
 
+import numpy as np
 import requests
 
 from . import calendrier, config, donnees, intermarche, intraday, rapport
@@ -108,6 +109,7 @@ def echelle_vers_dict(s: Signal, df) -> dict:
     return {
         "decision": s.decision, "prix": s.prix, "stop": s.stop, "tp1": s.tp1, "tp2": s.tp2, "atr": s.atr,
         "valide": bool(v and v.valide), "validation": v.to_dict() if v else None,
+        "be": bool(v and v.regle and len(v.regle) > 3 and v.regle[3]),
         "jours_testes": max(1, (df.index[-1] - debut).days), "alertes": s.alertes,
         "hausse": sum(p > 0 for p in fiables), "baisse": sum(p < 0 for p in fiables), "fiables": len(fiables),
         "heure": df.index[-1].isoformat(),
@@ -167,8 +169,56 @@ def detecter_changements(actifs: list[dict], precedent: dict | None,
             etats[cle] = nouveau = etat(e)
             if nouveau != ancien:
                 out.append({"date": now, "ticker": a["ticker"], "nom": a["nom"], "tf": tf, "de": ancien,
-                            "vers": nouveau, "prix": e["prix"], "stop": e["stop"], "tp1": e["tp1"], "tp2": e["tp2"]})
+                            "vers": nouveau, "prix": e["prix"], "stop": e["stop"], "tp1": e["tp1"], "tp2": e["tp2"],
+                            "be": e.get("be", False)})
     return out, etats
+
+
+def _stats(r) -> dict:
+    r = np.asarray(r, dtype=float)
+    if not len(r):
+        return {"n": 0}
+    g, p = r[r > 0], r[r <= 0]
+    return {"n": int(len(r)), "reussite": float((r > 0).mean()), "esperance_r": float(r.mean()),
+            "profit_factor": float(min(g.sum() / abs(p.sum()), 99)) if p.sum() else 99.0}
+
+
+def monte_carlo(r, nb_trades: int, nb_sim: int = 10_000, risque: float = config.RISQUE_PAR_TRADE, graine: int = 1):
+    """Tire au hasard `nb_trades` trades parmi ceux testés, 10 000 fois, en risquant 1 % à chaque trade."""
+    r = np.asarray(r, dtype=float)
+    if len(r) < 10:
+        return None
+    tirages = np.random.default_rng(graine).choice(r, size=(nb_sim, nb_trades))
+    capital = np.cumprod(1 + risque * tirages, axis=1)
+    final = capital[:, -1] - 1
+    baisse = (capital / np.maximum.accumulate(capital, axis=1) - 1).min(axis=1)
+    serie, pire = np.zeros(nb_sim, int), np.zeros(nb_sim, int)
+    for k in range(nb_trades):
+        serie = np.where(tirages[:, k] < 0, serie + 1, 0)
+        pire = np.maximum(pire, serie)
+    return {"nb_trades": nb_trades, "nb_sim": nb_sim, "proba_gain": float((final > 0).mean()),
+            "mediane": float(np.median(final)), "p5": float(np.percentile(final, 5)),
+            "p95": float(np.percentile(final, 95)), "baisse_mediane": float(np.median(baisse)),
+            "serie_pertes_p90": int(np.percentile(pire, 90))}
+
+
+def rapport_tests(tests: list) -> dict:
+    """tests : (marché, échelle, validation, ordre validé ?) pour chaque analyse avec un signal."""
+    lignes, tous, valides = [], [], []
+    for nom, tf, v, ok in tests:
+        r = v.trades if v is not None and v.trades is not None else []
+        if not len(r):
+            continue
+        tous.extend(r)
+        if ok:
+            valides.extend(r)
+        lignes.append({"nom": nom, "tf": tf, "sens": v.sens, "valide": ok, "regle": v.regle_texte, **_stats(r)})
+    lignes.sort(key=lambda x: (not x["valide"], -x.get("esperance_r", 0)))
+    return {"genere_le": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"),
+            "global": _stats(tous), "valides": _stats(valides),
+            "simulations": [m for m in (monte_carlo(valides, 20), monte_carlo(valides, 100)) if m],
+            "simulations_toutes": [m for m in (monte_carlo(tous, 20), monte_carlo(tous, 100)) if m],
+            "lignes": lignes}
 
 
 def _p(x: float) -> str:
@@ -230,7 +280,7 @@ def main(argv=None):
 
     macro = charger_macro()
     ctx = intermarche.contexte(macro)
-    actifs = []
+    actifs, tests = [], []
     cal = calendrier.charger()
     for actif in config.ACTIFS:
         print(f"⏳ {actif.nom}")
@@ -242,13 +292,16 @@ def main(argv=None):
             d = appliquer_intraday(signal_vers_dict(s, df), intraday.analyser(d15, d1h, df, s.decision))
             d["capital_com"], d["levier_max"] = config.CAPITAL_COM.get(actif.ticker, (actif.nom, 1))
             d["echelles"] = {"1d": echelle_vers_dict(s, df)}
+            validations = {"1d": s.validation}
             sources = {"15m": d15, "1h": d1h,
                        "4h": donnees.en_4h(d1h)}
             for tf, dtf in sources.items():
                 st = analyser_actif(actif, dtf, ctx, avec_news=False) if len(dtf) > 1000 else None
                 if st:
                     d["echelles"][tf] = echelle_vers_dict(st, dtf)
+                    validations[tf] = st.validation
             confirmer_echelles(d["echelles"])
+            tests += [(actif.nom, tf, v, d["echelles"][tf]["valide"]) for tf, v in validations.items() if v]
             actifs.append(d)
 
     if not actifs:
@@ -267,6 +320,8 @@ def main(argv=None):
     sortie = Path(a.sortie)
     sortie.mkdir(parents=True, exist_ok=True)
     (sortie / "signaux.json").write_text(json.dumps(_propre(data), ensure_ascii=False), encoding="utf-8")
+    (sortie / "rapport.json").write_text(json.dumps(_propre(rapport_tests(tests)), ensure_ascii=False),
+                                         encoding="utf-8")
     (sortie / "version.json").write_text(json.dumps({"genere_le": data["genere_le"]}), encoding="utf-8")
     (sortie / "journal.json").write_text(json.dumps(_propre(journal), ensure_ascii=False), encoding="utf-8")
     shutil.copy(MODELE, sortie / "index.html")
