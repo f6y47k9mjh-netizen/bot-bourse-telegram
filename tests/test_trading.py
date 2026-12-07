@@ -275,3 +275,94 @@ def test_rapport_et_monte_carlo():
     rap = rapport_tests([("Or", "1h", v, True), ("Or", "4h", None, False)])
     assert rap["global"]["n"] == 60 and rap["valides"]["esperance_r"] == pytest.approx(0.5) and len(rap["simulations"]) == 2
     assert monte_carlo(r[:5], 20) is None
+
+
+def test_stabilisation_anti_clignotement():
+    from trading.site import stabiliser
+    v_ok = {"proba_esperance_pos": 0.98, "profit_factor": 2.0, "nb_trades": 30}
+    v_bof = {"proba_esperance_pos": 0.93, "profit_factor": 1.5, "nb_trades": 30}
+    v_mauvais = {"proba_esperance_pos": 0.60, "profit_factor": 0.9, "nb_trades": 30}
+    act = lambda valide, v, dec="VENTE": [{"ticker": "SI=F", "echelles": {"1h": {"decision": dec, "valide": valide, "validation": v}}}]
+    a1 = act(True, v_ok); stabiliser(a1, None)
+    e = a1[0]["echelles"]["1h"]; assert not e["valide"] and e["en_attente"]          # 1re fois : on attend
+    a2 = act(True, v_ok); stabiliser(a2, {"actifs": a1})
+    assert a2[0]["echelles"]["1h"]["valide"]                                         # 2e fois de suite : affiché
+    a3 = act(False, v_bof); stabiliser(a3, {"actifs": a2})
+    assert a3[0]["echelles"]["1h"]["valide"]                                         # léger recul : reste affiché
+    a4 = act(False, v_mauvais); stabiliser(a4, {"actifs": a3})
+    assert not a4[0]["echelles"]["1h"]["valide"]                                     # nette dégradation : retiré
+    a5 = act(False, v_ok, "ACHAT"); stabiliser(a5, {"actifs": a3})
+    assert not a5[0]["echelles"]["1h"]["valide"] and a5[0]["echelles"]["1h"]["presque"]  # sens inversé : retiré
+
+
+def test_notification_ntfy(monkeypatch):
+    from trading import site
+    envoye = {}
+    class Rep:
+        ok = True
+    monkeypatch.setattr(site.requests, "post", lambda url, json=None, timeout=None: envoye.update(url=url, **json) or Rep())
+    monkeypatch.delenv("NTFY_TOPIC", raising=False)
+    assert site.notifier_ntfy("x", None) is False
+    monkeypatch.setenv("NTFY_TOPIC", "sujet-test")
+    assert site.notifier_ntfy("🔴 *VENDRE Argent* — échelle 1 heure\nStop 45", "https://site/")
+    assert envoye["topic"] == "sujet-test" and envoye["title"] == "🔴 VENDRE Argent — échelle 1 heure" and envoye["click"] == "https://site/"
+
+
+def test_capital_conversion_et_recalage():
+    from trading import capital_api
+    prix = [{"snapshotTimeUTC": f"2026-12-04T10:0{i}:00", "openPrice": {"bid": 99 + i, "ask": 101 + i},
+             "highPrice": {"bid": 101 + i, "ask": 103 + i}, "lowPrice": {"bid": 97 + i, "ask": 99 + i},
+             "closePrice": {"bid": 99 + i, "ask": 101 + i}, "lastTradedVolume": 5} for i in range(3)]
+    recent = capital_api.convertir(prix)
+    assert list(recent["Close"]) == [100, 101, 102] and recent.index.tz is None
+    idx = pd.date_range("2026-12-04 09:55", periods=7, freq="min")
+    yahoo = pd.DataFrame({c: 50.0 for c in ("Open", "High", "Low", "Close")} | {"Volume": 1}, index=idx)
+    fusion = capital_api.recaler(yahoo, recent)
+    # l'historique Yahoo est remis à l'échelle Capital.com (50 -> 100) et les bougies récentes sont celles de Capital.com
+    assert fusion["Close"].iloc[0] == pytest.approx(100) and list(fusion["Close"].iloc[-3:]) == [100, 101, 102]
+    assert fusion.attrs["source"] == "capital"
+
+
+def test_capital_inactif_sans_secrets(monkeypatch):
+    from trading.capital_api import CapitalCom
+    for k in ("CAPITAL_API_KEY", "CAPITAL_IDENTIFIANT", "CAPITAL_MOT_DE_PASSE"):
+        monkeypatch.delenv(k, raising=False)
+    assert CapitalCom.depuis_env() is None
+
+
+def test_capital_session_et_recherche_epic(tmp_path, monkeypatch):
+    from trading import capital_api
+    monkeypatch.setattr(capital_api, "CACHE", tmp_path)
+
+    class Rep:
+        def __init__(self, ok=True, data=None, headers=None):
+            self.ok, self._d, self.headers = ok, data or {}, headers or {}
+        def json(self):
+            return self._d
+        def raise_for_status(self):
+            pass
+
+    class Session:
+        headers = {}
+        appels = []
+        def post(self, url, headers=None, json=None, timeout=None):
+            assert url.endswith("/session") and headers["X-CAP-API-KEY"] == "k"
+            return Rep(headers={"CST": "c", "X-SECURITY-TOKEN": "t"})
+        def get(self, url, params=None, timeout=None):
+            self.appels.append(url)
+            if url.endswith("/markets/GDX"):
+                return Rep(ok=False)                       # code deviné faux -> recherche par nom
+            if url.endswith("/markets"):
+                return Rep(data={"markets": [{"epic": "AUTRE", "instrumentName": "Autre"},
+                                             {"epic": "GDX.US", "instrumentName": "VanEck Vectors Gold Miners ETF"}]})
+            if "/prices/GDX.US" in url:
+                assert params["resolution"] == "MINUTE_5"
+                return Rep(data={"prices": [{"snapshotTimeUTC": "2026-12-04T15:30:00",
+                                             "closePrice": {"bid": 79.9, "ask": 80.1}, "openPrice": {"bid": 79.9, "ask": 80.1},
+                                             "highPrice": {"bid": 80.4, "ask": 80.6}, "lowPrice": {"bid": 79.4, "ask": 79.6}}]})
+            return Rep(ok=False)
+
+    c = capital_api.CapitalCom("k", "moi", "mdp", demo=True, session=Session())
+    assert c.base == capital_api.SERVEUR_DEMO and c.http.headers["CST"] == "c"
+    b = c.bougies("GDX", "5m")
+    assert b["Close"].iloc[0] == pytest.approx(80.0) and c.epic("GDX") == "GDX.US"

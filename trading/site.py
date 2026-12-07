@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 import requests
 
-from . import calendrier, config, donnees, intermarche, intraday, rapport
+from . import calendrier, capital_api, config, donnees, intermarche, intraday, rapport
 from . import indicateurs as ind
 from .__main__ import charger_macro
 from .moteur import Signal, analyser_actif
@@ -138,6 +138,37 @@ def confirmer_echelles(echelles: dict) -> None:
             e["valide"] = False
 
 
+PROBA_MAINTIEN, PF_MAINTIEN = 0.90, 1.2      # un ordre affiché reste tant qu'il ne tombe pas sous ces seuils
+PROBA_PRESQUE, TRADES_PRESQUE = 0.85, 15     # « presque validés » : à surveiller, pas à trader
+
+
+def stabiliser(actifs: list[dict], precedent: dict | None) -> None:
+    """Évite les ordres qui « clignotent » d'une analyse à l'autre.
+
+    - un nouvel ordre n'est affiché qu'après avoir été validé 2 analyses de suite ;
+    - un ordre affiché le reste tant que le signal garde le même sens et que sa fiabilité ne se dégrade
+      pas nettement (probabilité ≥ 90 %, gains/pertes ≥ 1,2) ;
+    - les signaux qui ratent l'examen de peu sont marqués « presque »."""
+    avant = {(a["ticker"], tf): e for a in (precedent or {}).get("actifs", [])
+             for tf, e in a.get("echelles", {}).items()}
+    for a in actifs:
+        for tf, e in a["echelles"].items():
+            p = avant.get((a["ticker"], tf), {})
+            meme_sens = p.get("decision") == e["decision"] and e["decision"] != "NEUTRE"
+            brut = e["valide"]
+            e["serie"] = (p.get("serie", 0) + 1) if (brut and meme_sens) else (1 if brut else 0)
+            v = e.get("validation") or {}
+            solide = v.get("proba_esperance_pos", 0) >= PROBA_MAINTIEN and v.get("profit_factor", 0) >= PF_MAINTIEN
+            if brut:
+                e["valide"] = e["serie"] >= 2 or (p.get("valide") and meme_sens)
+                e["en_attente"] = not e["valide"]          # validé une fois : confirmation à l'analyse suivante
+            else:
+                e["valide"] = bool(p.get("valide") and meme_sens and solide)
+            e["presque"] = (not e["valide"] and e["decision"] != "NEUTRE" and bool(v)
+                            and v.get("proba_esperance_pos", 0) >= PROBA_PRESQUE
+                            and v.get("nb_trades", 0) >= TRADES_PRESQUE)
+
+
 def etat(e: dict) -> str:
     """Ce qui déclenche une alerte : seuls les ordres validés comptent."""
     return e["decision"] if e.get("valide") else "NEUTRE"
@@ -250,6 +281,24 @@ def message_alerte(changements: list[dict], url_site: str | None) -> str:
     return "\n".join(lignes)
 
 
+def notifier_ntfy(texte: str, url_site: str | None) -> bool:
+    """Notification instantanée sur le téléphone via ntfy (appli gratuite, sans compte) : NTFY_TOPIC = le sujet."""
+    sujet = os.environ.get("NTFY_TOPIC")
+    if not sujet:
+        return False
+    propre = texte.replace("*", "").replace("_", "")
+    premiere = propre.strip().splitlines()[0][:120] if propre.strip() else "Signaux de trading"
+    corps = {"topic": sujet, "title": premiere, "message": propre, "priority": 4, "tags": ["chart_with_upwards_trend"]}
+    if url_site:
+        corps["click"] = url_site
+    try:  # publication JSON : accents et émojis passent sans problème
+        r = requests.post("https://ntfy.sh/", json=corps, timeout=15)
+        return r.ok
+    except Exception as e:
+        print(f"⚠️ notification ntfy impossible : {e}")
+        return False
+
+
 def appliquer_intraday(d: dict, intra: dict | None) -> dict:
     """Met à jour prix et niveaux avec le dernier prix 15 min, et indique si c'est le moment d'agir."""
     d["intraday"] = intra
@@ -282,13 +331,25 @@ def main(argv=None):
     ctx = intermarche.contexte(macro)
     actifs, tests = [], []
     cal = calendrier.charger()
+    capital = capital_api.CapitalCom.depuis_env()   # prix temps réel Capital.com si les secrets existent
+    print("💹 Prix : " + ("Capital.com en temps réel" if capital else "Yahoo (≈10 min de retard)"))
+
+    def avec_capital(ticker, echelle, historique):
+        if not capital:
+            return historique
+        try:
+            return capital_api.recaler(historique, capital.bougies(ticker, echelle))
+        except Exception as e:
+            print(f"  ⚠️ Capital.com {ticker} {echelle} : {e}")
+            return historique
+
     for actif in config.ACTIFS:
         print(f"⏳ {actif.nom}")
-        df = donnees.charger(actif.ticker, actif.stooq, config.HISTORIQUE_ANNEES)
+        df = avec_capital(actif.ticker, "1d", donnees.charger(actif.ticker, actif.stooq, config.HISTORIQUE_ANNEES))
         s = analyser_actif(actif, df, ctx, avec_news=not a.sans_news)
         if s:
-            d15 = donnees.charger_intraday(actif.ticker, "15m", 60)
-            d1h = donnees.charger_intraday(actif.ticker, "60m", 730)
+            d15 = avec_capital(actif.ticker, "15m", donnees.charger_intraday(actif.ticker, "15m", 60))
+            d1h = avec_capital(actif.ticker, "1h", donnees.charger_intraday(actif.ticker, "60m", 730))
             d = appliquer_intraday(signal_vers_dict(s, df), intraday.analyser(d15, d1h, df, s.decision))
             d["capital_com"], d["levier_max"] = config.CAPITAL_COM.get(actif.ticker, (actif.nom, 1))
             d["echelles"] = {"1d": echelle_vers_dict(s, df)}
@@ -310,10 +371,11 @@ def main(argv=None):
     gelees = ECHELLES_COURTES if cal["blocage"] else ()
     if gelees:
         print(f"📅 Annonce « {cal['blocage']['nom']} » : pas de nouvel ordre court terme")
+    stabiliser(actifs, precedent)
     changements, etats = detecter_changements(actifs, precedent, gelees)
     journal = (journal + changements)[-MAX_JOURNAL:]
-    data = {"genere_le": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "intervalle_min": 5,
-            "etats": etats, "calendrier": cal,
+    data = {"genere_le": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "intervalle_min": 3,
+            "etats": etats, "calendrier": cal, "source_prix": "capital" if capital else "yahoo",
             "contexte": ctx, "capital_defaut": config.CAPITAL_DEFAUT, "risque": config.RISQUE_PAR_TRADE,
             "actifs": actifs}
 
@@ -333,6 +395,7 @@ def main(argv=None):
     a_signaler = [c for c in changements if c["tf"] in config.ECHELLES_ALERTES]
     if a_signaler:
         message = message_alerte(a_signaler, url_site)
+        print("Notification téléphone envoyée" if notifier_ntfy(message, url_site) else "Pas de notification téléphone")
         if a.alertes_github:
             print("Alerte GitHub envoyée" if alerter_github(message.replace("*", "**"), url_site) else "Échec alerte GitHub")
         if a.telegram:
