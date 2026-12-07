@@ -275,3 +275,34 @@ def test_rapport_et_monte_carlo():
     rap = rapport_tests([("Or", "1h", v, True), ("Or", "4h", None, False)])
     assert rap["global"]["n"] == 60 and rap["valides"]["esperance_r"] == pytest.approx(0.5) and len(rap["simulations"]) == 2
     assert monte_carlo(r[:5], 20) is None
+
+
+def test_stabilisation_anti_clignotement():
+    from trading.site import stabiliser
+    v_ok = {"proba_esperance_pos": 0.98, "profit_factor": 2.0, "nb_trades": 30}
+    v_bof = {"proba_esperance_pos": 0.93, "profit_factor": 1.5, "nb_trades": 30}
+    v_mauvais = {"proba_esperance_pos": 0.60, "profit_factor": 0.9, "nb_trades": 30}
+    act = lambda valide, v, dec="VENTE": [{"ticker": "SI=F", "echelles": {"1h": {"decision": dec, "valide": valide, "validation": v}}}]
+    a1 = act(True, v_ok); stabiliser(a1, None)
+    e = a1[0]["echelles"]["1h"]; assert not e["valide"] and e["en_attente"]          # 1re fois : on attend
+    a2 = act(True, v_ok); stabiliser(a2, {"actifs": a1})
+    assert a2[0]["echelles"]["1h"]["valide"]                                         # 2e fois de suite : affiché
+    a3 = act(False, v_bof); stabiliser(a3, {"actifs": a2})
+    assert a3[0]["echelles"]["1h"]["valide"]                                         # léger recul : reste affiché
+    a4 = act(False, v_mauvais); stabiliser(a4, {"actifs": a3})
+    assert not a4[0]["echelles"]["1h"]["valide"]                                     # nette dégradation : retiré
+    a5 = act(False, v_ok, "ACHAT"); stabiliser(a5, {"actifs": a3})
+    assert not a5[0]["echelles"]["1h"]["valide"] and a5[0]["echelles"]["1h"]["presque"]  # sens inversé : retiré
+
+
+def test_notification_ntfy(monkeypatch):
+    from trading import site
+    envoye = {}
+    class Rep:
+        ok = True
+    monkeypatch.setattr(site.requests, "post", lambda url, json=None, timeout=None: envoye.update(url=url, **json) or Rep())
+    monkeypatch.delenv("NTFY_TOPIC", raising=False)
+    assert site.notifier_ntfy("x", None) is False
+    monkeypatch.setenv("NTFY_TOPIC", "sujet-test")
+    assert site.notifier_ntfy("🔴 *VENDRE Argent* — échelle 1 heure\nStop 45", "https://site/")
+    assert envoye["topic"] == "sujet-test" and envoye["title"] == "🔴 VENDRE Argent — échelle 1 heure" and envoye["click"] == "https://site/"
