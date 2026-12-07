@@ -25,7 +25,7 @@ Tous ces réglages se trouvent dans `trading/config.py`.
 
 ## Le site web et les alertes (rien à installer)
 
-Toutes les 5 minutes environ, GitHub refait toute l’analyse sur 4 échelles (15 min, 1 h, 4 h, 1 jour), avec des ordres prêts pour Capital.com (quantité, levier, stop loss, take profit), et met à jour le site :
+Toutes les 3 minutes environ, GitHub refait toute l’analyse sur 4 échelles (15 min, 1 h, 4 h, 1 jour), avec des ordres prêts pour Capital.com (quantité, levier, stop loss, take profit), et met à jour le site :
 **https://f6y47k9mjh-netizen.github.io/bot-bourse-telegram/**
 
 - Sur le site : signaux actifs avec entrée, stop et objectifs, montant à engager selon **votre** capital,
@@ -35,6 +35,29 @@ Toutes les 5 minutes environ, GitHub refait toute l’analyse sur 4 échelles (1
 - Bouton **🔔 Activer les alertes** sur le site : notifications dans le navigateur quand le site est ouvert.
 - Sur téléphone : ouvrir le site, puis « Partager » et « Sur l'écran d'accueil » pour l'avoir comme une appli.
 - Lancer une mise à jour tout de suite : onglet **Actions**, puis « Site & alertes de trading », puis **Run workflow**.
+
+## Notifications sur le téléphone (ntfy)
+
+1. Installe l'appli gratuite **ntfy** (App Store / Google Play), sans créer de compte.
+2. Dans l'appli : **+ / S'abonner à un sujet**, et saisis le sujet : `signaux-586447a8a6`.
+3. Tu reçois une notification à chaque nouvel ordre validé (échelles 15 min, 1 h, 4 h, 1 jour). Un appui ouvre le site.
+
+Pour changer de sujet : GitHub → Settings → Secrets and variables → Actions → onglet Variables → `NTFY_TOPIC`.
+
+## Prix en temps réel Capital.com (recommandé)
+
+Sans configuration, l'appli utilise des prix gratuits avec environ 10 minutes de retard (actions, or, pétrole…).
+Avec l'API de Capital.com, elle utilise **les prix exacts de Capital.com** au moment de chaque analyse
+(toutes les ~5 min). Le stop loss et le take profit affichés sont alors directement au bon niveau.
+Le programme ne fait que **lire des prix** : il ne passe jamais d'ordre.
+
+1. Capital.com → Paramètres → **Intégrations API** → Générer une clé (la double authentification doit être activée).
+   Choisis un mot de passe personnalisé pour la clé. Conseil : crée-la sur ton **compte démo** si c'est possible.
+2. GitHub → dépôt → **Settings → Secrets and variables → Actions → New repository secret**, trois fois :
+   `CAPITAL_API_KEY` (la clé), `CAPITAL_IDENTIFIANT` (ton e-mail Capital.com), `CAPITAL_MOT_DE_PASSE` (le mot de passe de la clé).
+3. Si la clé est celle du compte démo : onglet **Variables** → `CAPITAL_DEMO` = `1`.
+
+L'appli affiche « prix Capital.com » dans la pastille en haut quand c'est actif.
 
 ## Utilisation sur ordinateur (facultatif)
 

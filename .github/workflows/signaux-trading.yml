@@ -1,7 +1,7 @@
 name: Site & alertes de trading
 
 # Les lancements programmés de GitHub sont très irréguliers (souvent 1 à 3 h de retard).
-# On fait donc tourner UNE tâche en continu : elle refait l'analyse toutes les 5 minutes pendant
+# On fait donc tourner UNE tâche en continu : elle refait l'analyse toutes les 3 minutes pendant
 # ~5 h 40, puis se relance elle-même. Le lancement horaire ne sert que de filet de sécurité
 # (il s'arrête tout de suite si une analyse tourne déjà).
 on:
@@ -54,12 +54,17 @@ jobs:
       - if: steps.garde.outputs.occupe == '0'
         run: pip install -r requirements-trading.txt && python -m pytest -q tests
 
-      - name: Analyse toutes les 5 minutes
+      - name: Analyse toutes les 3 minutes
         if: steps.garde.outputs.occupe == '0'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Notifications téléphone (appli ntfy) : s'abonner à ce sujet dans l'appli. Modifiable via la variable NTFY_TOPIC.
           NTFY_TOPIC: ${{ vars.NTFY_TOPIC || 'signaux-586447a8a6' }}
+          # Prix temps réel Capital.com (facultatif) : secrets à créer dans Settings > Secrets and variables > Actions
+          CAPITAL_API_KEY: ${{ secrets.CAPITAL_API_KEY }}
+          CAPITAL_IDENTIFIANT: ${{ secrets.CAPITAL_IDENTIFIANT }}
+          CAPITAL_MOT_DE_PASSE: ${{ secrets.CAPITAL_MOT_DE_PASSE }}
+          CAPITAL_DEMO: ${{ vars.CAPITAL_DEMO }}
           URL_SITE: "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/"
         run: |
           git -C site config user.name "Site trading"
@@ -74,7 +79,7 @@ jobs:
               git commit -q --amend -m "Signaux du $(date -u '+%Y-%m-%d %H:%M') UTC" || true
               git push -q --force origin HEAD:gh-pages
             ) || echo "⚠️ publication en échec"
-            attente=$((300 - (SECONDS - debut)))
+            attente=$((180 - (SECONDS - debut)))  # une analyse toutes les ~3 min (≈ 2 min 30 de calcul)
             [ $attente -gt 0 ] && sleep $attente
           done
 

@@ -271,7 +271,7 @@ table.rap-t td.n{text-align:right;font-variant-numeric:tabular-nums}
     <dt>Pivot, support, résistance</dt><dd>Des prix calculés à partir de la journée d'hier. Un support est un « plancher » où le prix rebondit souvent ; une résistance est un « plafond ».</dd>
     <dt>Ordre validé</dt><dd>Un conseil rejoué sur 9 ans sans connaître l'avenir, puis 10 000 simulations. Il n'est validé que si la méthode a gagné de façon solide. Ce n'est <b>jamais une garantie</b>.</dd>
     <dt>Combien mettre</dt><dd>Calculé pour que tu ne perdes que 1 % de ton argent si la sécurité est touchée (100 € sur 10 000 €).</dd>
-    <dt>Toutes les 5 minutes</dt><dd>L'appli refait toute son analyse toutes les 5 minutes environ (GitHub peut décaler de quelques minutes) et se met à jour toute seule. Tu reçois un e-mail quand il faut agir.</dd>
+    <dt>Toutes les 3 minutes</dt><dd>L'appli refait toute son analyse toutes les 3 minutes environ et se met à jour toute seule. Tu reçois une notification sur ton téléphone (appli ntfy) quand il faut agir. Prix : gratuits avec ~10 min de retard (or, pétrole, indices), sauf si l'accès Capital.com est configuré (prix exacts).</dd>
   </dl>
 
   <footer>Aide à la décision, pas un conseil en investissement. N'investis que l'argent que tu peux te permettre de perdre.</footer>
@@ -443,7 +443,7 @@ function carte(a, prioritaire){
       <li><span class="num">🎯</span><div>Active <b>Take profit</b> à <b class="prix">${prix(a.tp2)}</b><div class="tiny">Gain visé : <span class="gain">+${euros(p.gainTotal)}</span></div></div></li>
       <li><span class="num">⏳</span><div>${beDe(a) ? `<b>Pendant le trade :</b> dès que le prix atteint <b class="prix">${prix(a.tp1)}</b>, remonte ton stop loss à ton prix d'entrée (<b>${prix(a.prix)}</b>). Tu ne pourras plus perdre. Ensuite, ne touche plus à rien.`
         : `<b>Ensuite, ne touche à rien</b> : laisse le stop loss et le take profit faire leur travail (c'est la règle qui a le mieux marché en test). Tu peux laisser tourner toute la journée.`}</div></li></ol>
-      <p class="tiny muted" style="margin:6px 0 0">Prix de référence ${prix(a.prix)} (cours de marché). Le prix Capital.com peut différer légèrement : garde les mêmes écarts.</p>`;
+      <p class="tiny muted" style="margin:6px 0 0">${DATA.source_prix === "capital" ? `Prix Capital.com au moment de l'analyse : ${prix(a.prix)}.` : `Prix de référence ${prix(a.prix)} (source gratuite, ~10 min de retard). Le prix Capital.com peut différer : garde les mêmes écarts.`}</p>`;
   }
   else etapes = `<p class="small" style="margin:10px 0 0">Pas assez fiable sur cette échelle. <b>Ne fais rien pour l'instant.</b></p>`;
 
@@ -596,7 +596,8 @@ function rendre(){
   const reste = Math.round((prochaine - Date.now()) / 60000);
   const retard = reste <= -10;
   $("#live").classList.toggle("retard", retard);
-  $("#statut").textContent = retard ? `En retard · analyse ${ilya(DATA.genere_le)}` : `En direct · ${ilya(DATA.genere_le)}`;
+  $("#statut").textContent = (retard ? `En retard · analyse ${ilya(DATA.genere_le)}` : `En direct · ${ilya(DATA.genere_le)}`)
+    + (DATA.source_prix === "capital" ? " · prix Capital.com" : " · prix différés");
   hero();
   if (retard) $("#hero").insertAdjacentHTML("afterbegin", `<div class="alerte" style="margin:0 0 12px">⚠️ La dernière analyse date de ${Math.round((Date.now() - new Date(DATA.genere_le)) / 60000)} min : n'agis pas sur ces conseils tant que ce n'est pas revenu « En direct ».</div>`);
 

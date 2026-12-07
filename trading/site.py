@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 import requests
 
-from . import calendrier, config, donnees, intermarche, intraday, rapport
+from . import calendrier, capital_api, config, donnees, intermarche, intraday, rapport
 from . import indicateurs as ind
 from .__main__ import charger_macro
 from .moteur import Signal, analyser_actif
@@ -331,13 +331,25 @@ def main(argv=None):
     ctx = intermarche.contexte(macro)
     actifs, tests = [], []
     cal = calendrier.charger()
+    capital = capital_api.CapitalCom.depuis_env()   # prix temps réel Capital.com si les secrets existent
+    print("💹 Prix : " + ("Capital.com en temps réel" if capital else "Yahoo (≈10 min de retard)"))
+
+    def avec_capital(ticker, echelle, historique):
+        if not capital:
+            return historique
+        try:
+            return capital_api.recaler(historique, capital.bougies(ticker, echelle))
+        except Exception as e:
+            print(f"  ⚠️ Capital.com {ticker} {echelle} : {e}")
+            return historique
+
     for actif in config.ACTIFS:
         print(f"⏳ {actif.nom}")
-        df = donnees.charger(actif.ticker, actif.stooq, config.HISTORIQUE_ANNEES)
+        df = avec_capital(actif.ticker, "1d", donnees.charger(actif.ticker, actif.stooq, config.HISTORIQUE_ANNEES))
         s = analyser_actif(actif, df, ctx, avec_news=not a.sans_news)
         if s:
-            d15 = donnees.charger_intraday(actif.ticker, "15m", 60)
-            d1h = donnees.charger_intraday(actif.ticker, "60m", 730)
+            d15 = avec_capital(actif.ticker, "15m", donnees.charger_intraday(actif.ticker, "15m", 60))
+            d1h = avec_capital(actif.ticker, "1h", donnees.charger_intraday(actif.ticker, "60m", 730))
             d = appliquer_intraday(signal_vers_dict(s, df), intraday.analyser(d15, d1h, df, s.decision))
             d["capital_com"], d["levier_max"] = config.CAPITAL_COM.get(actif.ticker, (actif.nom, 1))
             d["echelles"] = {"1d": echelle_vers_dict(s, df)}
@@ -362,8 +374,8 @@ def main(argv=None):
     stabiliser(actifs, precedent)
     changements, etats = detecter_changements(actifs, precedent, gelees)
     journal = (journal + changements)[-MAX_JOURNAL:]
-    data = {"genere_le": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "intervalle_min": 5,
-            "etats": etats, "calendrier": cal,
+    data = {"genere_le": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "intervalle_min": 3,
+            "etats": etats, "calendrier": cal, "source_prix": "capital" if capital else "yahoo",
             "contexte": ctx, "capital_defaut": config.CAPITAL_DEFAUT, "risque": config.RISQUE_PAR_TRADE,
             "actifs": actifs}
 
