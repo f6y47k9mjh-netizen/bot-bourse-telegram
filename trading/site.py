@@ -110,7 +110,9 @@ def echelle_vers_dict(s: Signal, df) -> dict:
         "decision": s.decision, "prix": s.prix, "stop": s.stop, "tp1": s.tp1, "tp2": s.tp2, "atr": s.atr,
         "valide": bool(v and v.valide), "validation": v.to_dict() if v else None,
         # mise : 1 % si très sûr (≥ 97 %), 0,5 % si sûr (95-97 %)
-        "risque": config.RISQUE_PAR_TRADE if (v and v.proba_esperance_pos >= config.PROBA_TRES_SUR) else config.RISQUE_REDUIT,
+        "risque": config.RISQUE_PAR_TRADE if (v and v.proba_esperance_pos >= config.PROBA_TRES_SUR
+                                              and len(df) and (df.index[-1] - df.index[0]).days > 120)
+                  else config.RISQUE_REDUIT,   # 15 min (historique court) : toujours mise réduite
         "be": bool(v and v.regle and len(v.regle) > 3 and v.regle[3]),
         "jours_testes": max(1, (df.index[-1] - debut).days), "alertes": s.alertes,
         "hausse": sum(p > 0 for p in fiables), "baisse": sum(p < 0 for p in fiables), "fiables": len(fiables),
@@ -169,6 +171,16 @@ def stabiliser(actifs: list[dict], precedent: dict | None) -> None:
             e["presque"] = (not e["valide"] and e["decision"] != "NEUTRE" and bool(v)
                             and v.get("proba_esperance_pos", 0) >= PROBA_PRESQUE
                             and v.get("nb_trades", 0) >= TRADES_PRESQUE)
+
+
+def durcir_15m(v) -> None:
+    """15 min : historique court, donc examen plus strict (≥ 30 trades, probabilité ≥ 97 %)."""
+    if v is None or not v.valide:
+        return
+    if v.nb_trades < config.MIN_TRADES_15M or v.proba_esperance_pos < config.PROBA_MIN_15M:
+        v.valide = False
+        v.motifs.append(f"échelle 15 min : historique court, il faut ≥ {config.MIN_TRADES_15M} trades "
+                        f"et ≥ {config.PROBA_MIN_15M:.0%} (ici {v.nb_trades} trades, {v.proba_esperance_pos:.0%})")
 
 
 def etat(e: dict) -> str:
@@ -360,6 +372,8 @@ def main(argv=None):
                        "4h": donnees.en_4h(d1h)}
             for tf, dtf in sources.items():
                 st = analyser_actif(actif, dtf, ctx, avec_news=False) if len(dtf) > 1000 else None
+                if st and tf == "15m":
+                    durcir_15m(st.validation)
                 if st:
                     d["echelles"][tf] = echelle_vers_dict(st, dtf)
                     validations[tf] = st.validation

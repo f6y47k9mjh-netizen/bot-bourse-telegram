@@ -376,3 +376,16 @@ def test_mise_selon_surete():
     d = echelle_vers_dict(s, df)
     attendu = config.RISQUE_PAR_TRADE if s.validation.proba_esperance_pos >= config.PROBA_TRES_SUR else config.RISQUE_REDUIT
     assert d["risque"] == attendu
+
+
+def test_examen_plus_strict_en_15m():
+    from trading.site import durcir_15m
+    from trading.robustesse import Validation
+    base = dict(sens=-1, taux_reussite=.5, gain_moyen=2, perte_moyenne=-1, esperance=.3, profit_factor=1.8,
+                proba_esperance_pos=.98, esperance_recente=.2, annees_testees=.2, valide=True)
+    v = Validation(nb_trades=22, motifs=[], **base)
+    durcir_15m(v)
+    assert not v.valide and "15 min" in v.motifs[-1]
+    v2 = Validation(nb_trades=35, motifs=[], **base)
+    durcir_15m(v2)
+    assert v2.valide

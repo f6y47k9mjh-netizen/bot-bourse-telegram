@@ -92,6 +92,7 @@ puis stop remonté au prix d'entrée, objectif final.
 Filtres supplémentaires :
 - **Frais réels** : chaque produit est testé avec son spread Capital.com typique plus 2 pb de glissement. Un produit cher à trader (crypto, gaz, GDX) doit mériter ses frais.
 - **Mise selon la sûreté** : 1 % du capital risqué si la probabilité est ≥ 97 %, 0,5 % entre 95 et 97 %.
+- **Échelle 15 min plus exigeante** : historique gratuit limité à ~60 jours, donc au moins 30 trades et 97 % de probabilité, et toujours une mise réduite (0,5 %).
 - **Rentable récemment** : le dernier tiers des trades testés doit lui aussi être gagnant en moyenne. Une méthode qui marchait il y a des années mais plus aujourd'hui est rejetée.
 - **Confirmation multi-échelles** : aucune échelle plus longue ne doit aller en sens inverse (celles qui vont dans le même sens sont affichées).
 - **Annonces économiques** : pas de nouvel ordre en 15 min et 1 h dans la fenêtre de 30 min avant à 45 min après une annonce à fort impact USD ou EUR (inflation, emploi, Fed, BCE…).
