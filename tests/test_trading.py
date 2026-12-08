@@ -186,7 +186,7 @@ def test_confirmation_multi_echelles():
     assert ech["15m"]["valide"] and ech["15m"]["confirme_par"] == ["1h"]
     ech = {"15m": e("ACHAT"), "1h": e("NEUTRE"), "1d": e("NEUTRE")}
     confirmer_echelles(ech)
-    assert not ech["15m"]["valide"]  # personne ne confirme
+    assert ech["15m"]["valide"] and ech["15m"]["confirme_par"] == []  # personne ne contredit : gardé
 
 
 def test_cout_par_produit():

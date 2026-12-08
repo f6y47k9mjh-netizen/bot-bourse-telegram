@@ -83,7 +83,7 @@ Un signal ACHAT ou VENTE ne devient un **✅ ordre validé** que s'il passe un e
    sur les années précédentes, puis trade l'année suivante. On récupère ainsi des dizaines de vrais trades « à l'aveugle ».
 2. **10 000 simulations (bootstrap)** sur ces trades pour mesurer la probabilité que le gain moyen soit
    réellement positif et non dû à la chance.
-3. Conditions : au moins 25 trades dans le même sens, probabilité ≥ 97 %, gains au moins 1,4 fois supérieurs aux pertes,
+3. Conditions : au moins 20 trades dans le même sens, probabilité ≥ 95 %, gains au moins 1,4 fois supérieurs aux pertes,
    pas de volatilité extrême.
 
 L'ordre est alors donné prêt à saisir : sens, ordre à cours limité, montant, stop, prise de 50 % du gain
@@ -92,7 +92,7 @@ puis stop remonté au prix d'entrée, objectif final.
 Filtres supplémentaires :
 - **Frais réels** : chaque produit est testé avec son spread Capital.com typique plus 2 pb de glissement. Un produit cher à trader (crypto, gaz, GDX) doit mériter ses frais.
 - **Rentable récemment** : le dernier tiers des trades testés doit lui aussi être gagnant en moyenne. Une méthode qui marchait il y a des années mais plus aujourd'hui est rejetée.
-- **Confirmation multi-échelles** : aucune échelle plus longue ne doit aller en sens inverse, et au moins une doit aller dans le même sens.
+- **Confirmation multi-échelles** : aucune échelle plus longue ne doit aller en sens inverse (celles qui vont dans le même sens sont affichées).
 - **Annonces économiques** : pas de nouvel ordre en 15 min et 1 h dans la fenêtre de 30 min avant à 45 min après une annonce à fort impact USD ou EUR (inflation, emploi, Fed, BCE…).
 - **L'ordre exact est testé** : le test sur le passé rejoue l'ordre tel que l'appli te le donne (entrée, stop loss, take profit). Neuf façons de placer le stop sont essayées pour chaque marché et chaque échelle : à distance fixe (1 à 3 ATR) ou **juste derrière le dernier creux (achat) ou sommet (vente)** avec une marge de 0,25 ATR, là où les mèches viennent chercher les stops trop serrés. Le choix se fait sur les deux premiers tiers des trades ; le dernier tiers, jamais vu, doit rester gagnant. Les résultats sont mesurés en « R » (1 R = la perte au stop), comme la mise réelle.
 

@@ -80,7 +80,7 @@ jobs:
               git push -q --force origin HEAD:gh-pages
             ) || echo "⚠️ publication en échec"
             attente=$((180 - (SECONDS - debut)))  # une analyse toutes les ~3 min (≈ 2 min 30 de calcul)
-            [ $attente -gt 0 ] && sleep $attente
+            if [ $attente -gt 0 ]; then sleep $attente; fi   # (sans « && » : un passage long ne doit pas finir en erreur)
           done
 
       - name: Relance pour les 6 heures suivantes
