@@ -82,7 +82,9 @@ MACRO = {
 
 # ---- Gestion du risque ----
 CAPITAL_DEFAUT = 10_000.0   # € — modifiable via la variable d'env CAPITAL
-RISQUE_PAR_TRADE = 0.01     # 1 % du capital risqué par position
+RISQUE_PAR_TRADE = 0.01     # 1 % du capital risqué par position (ordres très sûrs)
+RISQUE_REDUIT = 0.005       # 0,5 % pour les ordres « sûrs » (probabilité entre 95 et 97 %)
+PROBA_TRES_SUR = 0.97
 MULT_ATR_STOP = 2.0         # stop = 2 × ATR
 MULT_ATR_TP1 = 2.0          # objectif 1 (R:R 1:1, on sécurise la moitié)
 MULT_ATR_TP2 = 4.0          # objectif 2 (R:R 1:2)

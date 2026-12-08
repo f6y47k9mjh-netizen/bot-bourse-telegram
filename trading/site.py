@@ -109,6 +109,8 @@ def echelle_vers_dict(s: Signal, df) -> dict:
     return {
         "decision": s.decision, "prix": s.prix, "stop": s.stop, "tp1": s.tp1, "tp2": s.tp2, "atr": s.atr,
         "valide": bool(v and v.valide), "validation": v.to_dict() if v else None,
+        # mise : 1 % si très sûr (≥ 97 %), 0,5 % si sûr (95-97 %)
+        "risque": config.RISQUE_PAR_TRADE if (v and v.proba_esperance_pos >= config.PROBA_TRES_SUR) else config.RISQUE_REDUIT,
         "be": bool(v and v.regle and len(v.regle) > 3 and v.regle[3]),
         "jours_testes": max(1, (df.index[-1] - debut).days), "alertes": s.alertes,
         "hausse": sum(p > 0 for p in fiables), "baisse": sum(p < 0 for p in fiables), "fiables": len(fiables),
@@ -201,7 +203,7 @@ def detecter_changements(actifs: list[dict], precedent: dict | None,
             if nouveau != ancien:
                 out.append({"date": now, "ticker": a["ticker"], "nom": a["nom"], "tf": tf, "de": ancien,
                             "vers": nouveau, "prix": e["prix"], "stop": e["stop"], "tp1": e["tp1"], "tp2": e["tp2"],
-                            "be": e.get("be", False)})
+                            "be": e.get("be", False), "risque": e.get("risque")})
     return out, etats
 
 

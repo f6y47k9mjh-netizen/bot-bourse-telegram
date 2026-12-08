@@ -366,3 +366,13 @@ def test_capital_session_et_recherche_epic(tmp_path, monkeypatch):
     assert c.base == capital_api.SERVEUR_DEMO and c.http.headers["CST"] == "c"
     b = c.bougies("GDX", "5m")
     assert b["Close"].iloc[0] == pytest.approx(80.0) and c.epic("GDX") == "GDX.US"
+
+
+def test_mise_selon_surete():
+    from trading.site import echelle_vers_dict
+    from trading import config
+    df = marche(n=3000, derive=0.0015, vol=0.008)
+    s = analyser_actif(config.ACTIFS[0], df, {"dollar": 0, "taux": 0, "vix": 15}, avec_news=False)
+    d = echelle_vers_dict(s, df)
+    attendu = config.RISQUE_PAR_TRADE if s.validation.proba_esperance_pos >= config.PROBA_TRES_SUR else config.RISQUE_REDUIT
+    assert d["risque"] == attendu
