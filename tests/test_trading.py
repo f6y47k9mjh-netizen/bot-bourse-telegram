@@ -389,3 +389,19 @@ def test_examen_plus_strict_en_15m():
     v2 = Validation(nb_trades=35, motifs=[], **base)
     durcir_15m(v2)
     assert v2.valide
+
+
+def test_performances_reelles_du_journal():
+    from trading.site import evaluer_journal
+    idx = pd.date_range("2026-12-01 10:00", periods=6, freq="15min")
+    df = pd.DataFrame({"High": [101, 102, 103, 106, 104, 104], "Low": [99, 100, 101, 102, 97, 97],
+                       "Close": [100, 101, 102, 105, 98, 98]}, index=idx)
+    base = {"ticker": "X", "tf": "1h", "date": "2026-12-01T09:59+00:00", "prix": 100.0}
+    j = evaluer_journal([dict(base, vers="ACHAT", stop=98.0, tp2=105.0),             # TP 105 touché à 10:45 -> +2,5 R
+                         dict(base, vers="VENTE", stop=103.0, tp2=96.0),             # stop 103 touché à 10:30 -> −1 R
+                         dict(base, vers="ACHAT", stop=98.5, tp2=110.0, be=True),    # +1 R (101,5) atteint, puis retour à 100 -> 0 R
+                         dict(base, vers="ACHAT", stop=90.0, tp2=120.0),             # rien encore
+                         dict(base, tf=None, vers="ACHAT", stop=90.0, tp2=120.0)],   # ancien format : ignoré
+                        {"X": df})
+    assert [x.get("resultat") for x in j] == ["gagne", "perdu", "neutre", "en_cours", None]
+    assert j[0]["r"] == pytest.approx(2.5) and j[1]["r"] == -1.0 and j[2]["r"] == 0.0

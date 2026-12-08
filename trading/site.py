@@ -219,6 +219,55 @@ def detecter_changements(actifs: list[dict], precedent: dict | None,
     return out, etats
 
 
+def evaluer_journal(journal: list[dict], bougies: dict) -> list[dict]:
+    """Performances réelles de l'appli : pour chaque ordre validé envoyé, que s'est-il passé ensuite ?
+
+    On rejoue l'ordre sur les bougies 15 min réelles qui ont suivi : take profit ou stop loss touché en
+    premier (les deux dans la même bougie = perte, par prudence), avec le stop remonté au prix d'entrée
+    à +1 R si l'ordre le prévoyait. Résultat en R (1 R = la perte au stop). Après 10 jours sans issue :
+    « expiré », compté au prix du moment."""
+    maintenant = dt.datetime.now(dt.timezone.utc)
+    for j in journal:
+        if not j.get("tf") or j.get("vers") not in ("ACHAT", "VENTE") or j.get("stop") is None or j.get("tp2") is None:
+            continue
+        if j.get("resultat") in ("gagne", "perdu", "neutre", "expire"):
+            continue
+        df = bougies.get(j["ticker"])
+        if df is None or df.empty:
+            continue
+        debut = dt.datetime.fromisoformat(j["date"]).astimezone(dt.timezone.utc).replace(tzinfo=None)
+        apres = df[df.index > debut]
+        if apres.empty:
+            j["resultat"] = "en_cours"
+            continue
+        sens, e = (1 if j["vers"] == "ACHAT" else -1), j["prix"]
+        risque = abs(e - j["stop"])
+        if not risque:
+            continue
+        H, L = apres["High"].values, apres["Low"].values
+        premier = lambda m: int(np.flatnonzero(m)[0]) if m.any() else None
+        i_tp = premier(H >= j["tp2"] if sens > 0 else L <= j["tp2"])
+        i_sl = premier(L <= j["stop"] if sens > 0 else H >= j["stop"])
+        perte = -1.0
+        if j.get("be"):
+            i_be = premier(H >= e + risque if sens > 0 else L <= e - risque)
+            if i_be is not None and (i_sl is None or i_be < i_sl) and (i_tp is None or i_be < i_tp):
+                retour = premier(L[i_be + 1:] <= e if sens > 0 else H[i_be + 1:] >= e)
+                if retour is not None:
+                    i_sl, perte = i_be + 1 + retour, 0.0
+        if i_sl is not None and (i_tp is None or i_sl <= i_tp):
+            j.update(resultat="perdu" if perte < 0 else "neutre", r=perte, fin=apres.index[i_sl].isoformat())
+        elif i_tp is not None:
+            j.update(resultat="gagne", r=abs(j["tp2"] - e) / risque, fin=apres.index[i_tp].isoformat())
+        else:
+            dernier = float(apres["Close"].iloc[-1])
+            j["r_actuel"] = sens * (dernier - e) / risque
+            j["resultat"] = "expire" if (maintenant - dt.datetime.fromisoformat(j["date"])).days >= 10 else "en_cours"
+            if j["resultat"] == "expire":
+                j["r"] = j["r_actuel"]
+    return journal
+
+
 def _stats(r) -> dict:
     r = np.asarray(r, dtype=float)
     if not len(r):
@@ -343,7 +392,7 @@ def main(argv=None):
 
     macro = charger_macro()
     ctx = intermarche.contexte(macro)
-    actifs, tests = [], []
+    actifs, tests, bougies_15m = [], [], {}
     cal = calendrier.charger()
     capital = capital_api.CapitalCom.depuis_env()   # prix temps réel Capital.com si les secrets existent
     print("💹 Prix : " + ("Capital.com en temps réel" if capital else "Yahoo (≈10 min de retard)"))
@@ -363,6 +412,7 @@ def main(argv=None):
         s = analyser_actif(actif, df, ctx, avec_news=not a.sans_news)
         if s:
             d15 = avec_capital(actif.ticker, "15m", donnees.charger_intraday(actif.ticker, "15m", 60))
+            bougies_15m[actif.ticker] = d15
             d1h = avec_capital(actif.ticker, "1h", donnees.charger_intraday(actif.ticker, "60m", 730))
             d = appliquer_intraday(signal_vers_dict(s, df), intraday.analyser(d15, d1h, df, s.decision))
             d["capital_com"], d["levier_max"] = config.CAPITAL_COM.get(actif.ticker, (actif.nom, 1))
@@ -389,7 +439,7 @@ def main(argv=None):
         print(f"📅 Annonce « {cal['blocage']['nom']} » : pas de nouvel ordre court terme")
     stabiliser(actifs, precedent)
     changements, etats = detecter_changements(actifs, precedent, gelees)
-    journal = (journal + changements)[-MAX_JOURNAL:]
+    journal = evaluer_journal((journal + changements)[-MAX_JOURNAL:], bougies_15m)
     data = {"genere_le": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "intervalle_min": 3,
             "etats": etats, "calendrier": cal, "source_prix": "capital" if capital else "yahoo",
             "contexte": ctx, "capital_defaut": config.CAPITAL_DEFAUT, "risque": config.RISQUE_PAR_TRADE,

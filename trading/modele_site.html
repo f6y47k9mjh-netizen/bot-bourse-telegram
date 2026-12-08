@@ -144,6 +144,10 @@ footer{margin-top:40px;font-size:12.5px;color:var(--muted);text-align:center}
 .passe{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--border);font-size:14px}
 .passe:last-child{border-bottom:none}
 .passe button{margin-left:auto;font-size:13px;padding:5px 10px;white-space:nowrap}
+/* performances réelles */
+.res{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.res.gagne{background:var(--up-bg);color:var(--up)}.res.perdu{background:var(--down-bg);color:var(--down)}
+.res.en_cours,.res.expire,.res.neutre{background:var(--surface-2);color:var(--muted)}
 /* rapport */
 .rap{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .rap .case{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow)}
@@ -253,6 +257,10 @@ table.rap-t td.n{text-align:right;font-variant-numeric:tabular-nums}
   <div class="toolbar" style="margin-top:22px">
     <button id="notif">🔔 Me prévenir</button>
   </div>
+
+  <h2>📊 Performances réelles de l'appli</h2>
+  <p class="muted small">Tous les ordres validés que l'appli a conseillés, et ce qui s'est passé ensuite sur les vrais prix (take profit ou stop loss touché en premier). <b>Ce ne sont pas tes trades</b> : c'est le résultat si chaque conseil avait été suivi à la lettre.</p>
+  <div id="perf"></div>
 
   <h2>📑 Rapport des tests</h2>
   <p class="muted small">Chaque ordre est rejoué sur le passé, puis 10 000 simulations au hasard. Mis à jour à chaque analyse.</p>
@@ -586,8 +594,33 @@ function rendrePresque(){
         <span class="droite">${prix(a.prix)}<div class="tiny muted">${v.proba_esperance_pos ? Math.round(v.proba_esperance_pos * 100) + " % sûr" : ""}</div></span></div>`;
     }).join("")}</div>` : "";
 }
+function rendrePerf(){
+  const o = JOURNAL.filter(j => j.tf && (j.vers === "ACHAT" || j.vers === "VENTE") && j.stop != null);
+  if (!o.length) { $("#perf").innerHTML = `<div class="vide">Aucun ordre conseillé pour l'instant.</div>`; return; }
+  const fini = o.filter(j => ["gagne", "perdu", "neutre", "expire"].includes(j.resultat));
+  const g = fini.filter(j => j.resultat === "gagne").length, p = fini.filter(j => j.resultat === "perdu").length;
+  const totalR = fini.reduce((t, j) => t + (j.r || 0), 0);
+  const totalPct = fini.reduce((t, j) => t + (j.r || 0) * (j.risque || DATA.risque || 0.01), 0);
+  const enCours = o.length - fini.length;
+  const LIB = {gagne: "✅ Gagné", perdu: "❌ Perdu", neutre: "➖ À zéro", en_cours: "⏳ En cours", expire: "⌛ Expiré"};
+  $("#perf").innerHTML = `<div class="rap">
+      <div class="case"><b>${o.length}</b><span>ordres conseillés · ${enCours} en cours</span></div>
+      <div class="case"><b>${g} / ${p}</b><span>gagnés / perdus</span></div>
+      <div class="case"><b>${g + p ? Math.round(g / (g + p) * 100) + " %" : "–"}</b><span>de réussite</span></div>
+      <div class="case"><b class="${totalR >= 0 ? "gain" : "perte"}">${fini.length ? rr(totalR) : "–"}</b><span>résultat total (1 R = la mise risquée)</span></div>
+      <div class="case"><b class="${totalPct >= 0 ? "gain" : "perte"}">${fini.length ? pct(totalPct) : "–"}</b><span>sur le capital, si tout avait été suivi</span></div>
+    </div>
+    ${fini.length < 20 ? `<p class="tiny muted" style="margin:8px 0 0">⚠️ Moins de 20 ordres terminés : trop tôt pour juger, le hasard pèse encore beaucoup.</p>` : ""}
+    <div class="liste" style="margin-top:10px">${o.slice().reverse().slice(0, 30).map(j => {
+      const r = j.r ?? j.r_actuel;
+      return `<div class="ligne" style="cursor:default"><span class="tag ${j.vers === "ACHAT" ? "up" : "down"}">${j.vers === "ACHAT" ? "Achat" : "Vente"}</span>
+        <div class="milieu"><div class="nom">${esc(nomCourt(j))}</div><div class="tiny muted">${nomTF2(j.tf)} · ${new Date(j.date).toLocaleString("fr-FR", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"})} à ${prix(j.prix)}</div></div>
+        <span class="droite"><span class="res ${j.resultat || "en_cours"}">${LIB[j.resultat] || LIB.en_cours}</span>${r == null ? "" : `<div class="tiny ${r >= 0 ? "gain" : "perte"}" style="margin-top:3px">${rr(r)}${j.resultat === "en_cours" ? " pour l'instant" : ""}</div>`}</span></div>`;
+    }).join("")}</div>`;
+}
 function rendre(){
   majEchelles();
+  rendrePerf();
   rendrePresque();
   rendreRapport();
   rendrePositions();
