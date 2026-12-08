@@ -15,8 +15,8 @@ from .config import COUT_TRANSACTION
 DEBUT_WF = 756           # 3 ans d'apprentissage minimum avant le premier trade testé
 PAS_WF = 252             # poids réappris chaque année
 N_BOOTSTRAP = 10_000
-MIN_TRADES = 25
-PROBA_MIN = 0.97
+MIN_TRADES = 20
+PROBA_MIN = 0.95
 PROFIT_FACTOR_MIN = 1.4
 # Règles de stop loss / take profit essayées pour chaque marché et chaque échelle :
 #  ("atr", k_sl, k_tp)  : stop à k_sl × ATR du prix d'entrée, objectif à k_tp × ATR ;

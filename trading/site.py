@@ -109,6 +109,8 @@ def echelle_vers_dict(s: Signal, df) -> dict:
     return {
         "decision": s.decision, "prix": s.prix, "stop": s.stop, "tp1": s.tp1, "tp2": s.tp2, "atr": s.atr,
         "valide": bool(v and v.valide), "validation": v.to_dict() if v else None,
+        # mise : 1 % si très sûr (≥ 97 %), 0,5 % si sûr (95-97 %)
+        "risque": config.RISQUE_PAR_TRADE if (v and v.proba_esperance_pos >= config.PROBA_TRES_SUR) else config.RISQUE_REDUIT,
         "be": bool(v and v.regle and len(v.regle) > 3 and v.regle[3]),
         "jours_testes": max(1, (df.index[-1] - debut).days), "alertes": s.alertes,
         "hausse": sum(p > 0 for p in fiables), "baisse": sum(p < 0 for p in fiables), "fiables": len(fiables),
@@ -122,8 +124,8 @@ ORDRE_TF = ["15m", "1h", "4h", "1d"]
 
 
 def confirmer_echelles(echelles: dict) -> None:
-    """Filtre de précision : un ordre validé n'est gardé que si les échelles plus longues ne le contredisent
-    pas et qu'au moins l'une d'elles va dans le même sens (sauf pour l'échelle 1 jour, la plus longue)."""
+    """Filtre de précision : un ordre validé n'est gardé que si aucune échelle plus longue ne va dans le sens
+    opposé. Les échelles qui vont dans le même sens sont affichées (« confirmé par… »)."""
     for i, tf in enumerate(ORDRE_TF):
         e = echelles.get(tf)
         if not e:
@@ -134,7 +136,7 @@ def confirmer_echelles(echelles: dict) -> None:
         avis = [{"ACHAT": 1, "VENTE": -1}.get(x["decision"], 0) for x in plus_longues]
         e["contredit"] = any(a == -sens for a in avis) if sens else False
         e["confirme_par"] = [t for t, a in zip([t for t in ORDRE_TF[i + 1:] if t in echelles], avis) if sens and a == sens]
-        if e["valide"] and plus_longues and (e["contredit"] or not e["confirme_par"]):
+        if e["valide"] and e["contredit"]:   # refusé seulement si une échelle plus longue va dans l'autre sens
             e["valide"] = False
 
 
@@ -201,7 +203,7 @@ def detecter_changements(actifs: list[dict], precedent: dict | None,
             if nouveau != ancien:
                 out.append({"date": now, "ticker": a["ticker"], "nom": a["nom"], "tf": tf, "de": ancien,
                             "vers": nouveau, "prix": e["prix"], "stop": e["stop"], "tp1": e["tp1"], "tp2": e["tp2"],
-                            "be": e.get("be", False)})
+                            "be": e.get("be", False), "risque": e.get("risque")})
     return out, etats
 
 
