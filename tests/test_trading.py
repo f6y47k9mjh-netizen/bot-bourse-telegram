@@ -405,3 +405,28 @@ def test_performances_reelles_du_journal():
                         {"X": df})
     assert [x.get("resultat") for x in j] == ["gagne", "perdu", "neutre", "en_cours", None]
     assert j[0]["r"] == pytest.approx(2.5) and j[1]["r"] == -1.0 and j[2]["r"] == 0.0
+
+
+def test_crypto_coinbase_pagination_et_cache(tmp_path, monkeypatch):
+    from trading import donnees
+    monkeypatch.setattr(donnees, "CACHE", tmp_path)
+    monkeypatch.setattr(donnees.time, "sleep", lambda s: None)
+    appels = []
+
+    class Session:
+        def get(self, url, params=None, timeout=None):
+            appels.append(params)
+            d, f = pd.Timestamp(params["start"][:-1]), pd.Timestamp(params["end"][:-1])
+            ts = pd.date_range(d, f, freq="15min", inclusive="left")
+            class R:
+                def raise_for_status(self): pass
+                def json(self):   # du plus récent au plus ancien, comme Coinbase
+                    return [[int(t.timestamp()), 99, 101, 100, 100.5, 3] for t in reversed(ts)]
+            return R()
+
+    df = donnees.charger_crypto("ETH-USD", 15, 10, session=Session())
+    assert len(appels) == 4 and 900 <= len(df) <= 962 and df.index.is_monotonic_increasing   # 10 jours = 960 bougies
+    n = len(appels)
+    df2 = donnees.charger_crypto("ETH-USD", 15, 10, session=Session())
+    assert len(appels) - n == 1 and len(df2) >= len(df) - 1                                  # ensuite : 1 seule requête
+    assert donnees.charger_crypto("GC=F", 15, 10, session=Session()).empty

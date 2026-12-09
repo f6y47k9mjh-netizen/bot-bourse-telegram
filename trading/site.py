@@ -411,7 +411,12 @@ def main(argv=None):
         df = avec_capital(actif.ticker, "1d", donnees.charger(actif.ticker, actif.stooq, config.HISTORIQUE_ANNEES))
         s = analyser_actif(actif, df, ctx, avec_news=not a.sans_news)
         if s:
-            d15 = avec_capital(actif.ticker, "15m", donnees.charger_intraday(actif.ticker, "15m", 60))
+            if actif.ticker in donnees.PRODUITS_COINBASE:   # crypto : 1 an d'historique 15 min, en temps réel
+                d15 = donnees.charger_crypto(actif.ticker, 15, 365)
+                if len(d15) < 5000:
+                    d15 = donnees.charger_intraday(actif.ticker, "15m", 60)
+            else:
+                d15 = avec_capital(actif.ticker, "15m", donnees.charger_intraday(actif.ticker, "15m", 60))
             bougies_15m[actif.ticker] = d15
             d1h = avec_capital(actif.ticker, "1h", donnees.charger_intraday(actif.ticker, "60m", 730))
             d = appliquer_intraday(signal_vers_dict(s, df), intraday.analyser(d15, d1h, df, s.decision))
