@@ -32,7 +32,18 @@ REGLES_STOP = tuple(b + (be,) for b in _BASES for be in (False, True))
 REGLE_DEFAUT = ("atr", 2.0, 4.0, False)
 MARGE_STOP = 0.25        # × ATR au-delà du creux / sommet
 STOP_MIN, STOP_MAX = 0.5, 4.0   # distance du stop bornée (× ATR) : ni collé au prix, ni démesuré
-DUREE_MAX = 120          # bougies : au-delà, le trade est clôturé au prix du moment
+DUREE_MAX_H = 48         # heures : au-delà, le trade est clôturé au prix du moment (objectif : ≤ 48 h)
+DUREE_MAX = 120          # bougies, pour les séries dont on ne connaît pas l'intervalle
+
+
+def duree_max_bougies(df) -> int:
+    """Nombre de bougies correspondant à DUREE_MAX_H, d'après l'intervalle des bougies."""
+    if len(df) < 3 or not isinstance(df.index, pd.DatetimeIndex):
+        return DUREE_MAX
+    pas = pd.Series(df.index[-200:]).diff().median()
+    if pd.isna(pas) or pas <= pd.Timedelta(0):
+        return DUREE_MAX
+    return max(1, int(pd.Timedelta(hours=DUREE_MAX_H) / pas))
 PART_RECENTE = 1 / 3      # le dernier tiers des trades testés doit lui aussi être gagnant en moyenne
 
 
@@ -95,7 +106,7 @@ def distances(H, L, i: int, e: float, a: float, sens: int, regle: tuple) -> tupl
 
 def trades_sl_tp(df, pos: pd.Series, sens: int, regle: tuple, atr=None) -> np.ndarray:
     """Rejoue EXACTEMENT l'ordre conseillé : entrée à la clôture du signal, sortie au premier touché entre
-    stop loss et take profit (les deux dans la même bougie = perte), sinon clôture après DUREE_MAX bougies.
+    stop loss et take profit (les deux dans la même bougie = perte), sinon clôture après 48 h.
     Renvoie les résultats en « R » (1 R = la perte si le stop est touché), frais déduits, dans l'ordre
     chronologique. Le R est la bonne mesure : la mise est toujours calculée pour risquer 1 % au stop."""
     if pos is None or len(df) < 3:
@@ -105,6 +116,7 @@ def trades_sl_tp(df, pos: pd.Series, sens: int, regle: tuple, atr=None) -> np.nd
     p = pos.reindex(df.index).fillna(0.0).values
     H, L, C = df["High"].values, df["Low"].values, df["Close"].values
     entrees = np.flatnonzero((p == sens) & (np.r_[0.0, p[:-1]] != sens))
+    duree = duree_max_bougies(df)
     out = []
     for i in entrees:
         e, a = C[i], atr[i]
@@ -112,7 +124,7 @@ def trades_sl_tp(df, pos: pd.Series, sens: int, regle: tuple, atr=None) -> np.nd
             continue
         d_sl, d_tp = distances(H, L, i, e, a, sens, regle)
         sl, tp = e - sens * d_sl, e + sens * d_tp
-        fin = min(len(df), i + 1 + DUREE_MAX)
+        fin = min(len(df), i + 1 + duree)
         hs, ls = H[i + 1:fin], L[i + 1:fin]
         premier = lambda m: (np.flatnonzero(m)[0] if m.any() else np.inf)
         j_sl = premier(ls <= sl if sens > 0 else hs >= sl)

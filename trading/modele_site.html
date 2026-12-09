@@ -268,7 +268,7 @@ table.rap-t td.n{text-align:right;font-variant-numeric:tabular-nums}
 
   <h2 id="lexique">❓ Les mots expliqués</h2>
   <dl class="lexique">
-    <dt>Échelle de temps</dt><dd>La durée de chaque bougie analysée. <b>15 min</b> : trades de quelques heures (rapide, plus risqué, plus de faux signaux). <b>1 h / 4 h</b> : quelques heures à quelques jours. <b>1 jour</b> : plusieurs jours à semaines. Chaque échelle est testée séparément.</dd>
+    <dt>Échelle de temps</dt><dd>La durée de chaque bougie analysée. <b>15 min</b> : trades de quelques heures (rapide, plus risqué, plus de faux signaux). <b>1 h / 4 h</b> : quelques heures, jamais plus de 48 h. Chaque échelle est testée séparément, et chaque trade est limité à 48 h.</dd>
     <dt>Levier</dt><dd>Sur Capital.com, le levier te permet de prendre une position plus grosse que l'argent bloqué (la « marge »). Levier 20:1 → 1 000 € de marge pour 20 000 € d'exposition. <b>La quantité conseillée ne change pas avec le levier</b> : elle est calculée pour ne risquer que 1 % de ton argent. Le levier change seulement la marge bloquée. Maximum pour un particulier : 30:1 forex, 20:1 or et indices, 10:1 autres matières premières, 2:1 crypto.</dd>
     <dt>Stop loss / Take profit</dt><dd>Sur le ticket d'ordre Capital.com, coche ces deux cases et saisis les prix indiqués : la position se ferme toute seule en cas de perte (stop) ou de gain (take profit).</dd>
     <dt>Acheter</dt><dd>Tu achètes maintenant, en espérant revendre plus cher.</dd>
@@ -347,9 +347,9 @@ function plan(a){
 }
 
 // ---------- échelle de temps et levier ----------
-const ECHELLES = [["15m", "15 min"], ["1h", "1 h"], ["4h", "4 h"], ["1d", "1 jour"]];
+const ECHELLES = [["15m", "15 min"], ["1h", "1 h"], ["4h", "4 h"]];   // trades limités à 48 h
 let TF = store.get("tf2", "1h");
-if (!["15m", "1h", "4h", "1d"].includes(TF)) TF = "1h";   // ancien choix « 5 min » retiré
+if (!["15m", "1h", "4h"].includes(TF)) TF = "1h";   // anciens choix « 5 min » / « 1 jour » retirés
 $("#levier").value = store.get("levier", "max");
 $("#levier").onchange = () => { store.set("levier", $("#levier").value); rendre(); };
 function majEchelles(){
@@ -449,6 +449,7 @@ function carte(a, prioritaire){
         <div class="tiny muted">Levier max sur Capital.com pour ce produit : ${a.levier_max || 1}:1. Vérifie que ton compte Capital.com utilise le même levier (rubrique Levier des paramètres), sinon la marge sera différente.</div></div></li>
       <li><span class="num">🛑</span><div>Active <b>Stop loss</b> à <b class="prix">${prix(a.stop)}</b><div class="tiny">Perte maximum : <span class="perte">−${euros(p.perte)}</span>${a.risque && a.risque < (DATA.risque || 0.01) ? ` · <b>mise réduite de moitié</b> (ordre sûr mais pas « très sûr »)` : ""}</div>${a.validation && a.validation.regle_texte ? `<div class="tiny muted">Placement retenu après test : ${esc(a.validation.regle_texte)}.</div>` : ""}</div></li>
       <li><span class="num">🎯</span><div>Active <b>Take profit</b> à <b class="prix">${prix(a.tp2)}</b><div class="tiny">Gain visé : <span class="gain">+${euros(p.gainTotal)}</span></div></div></li>
+      <li><span class="num">⏱️</span><div><b>Durée maximale : 48 h.</b> Si ni le stop loss ni le take profit n'est touché d'ici le ${new Date(Date.now() + 48 * 3600000).toLocaleString("fr-FR", {weekday: "long", hour: "2-digit", minute: "2-digit"})}, clôture la position au prix du moment (c'est la règle testée).</div></li>
       <li><span class="num">⏳</span><div>${beDe(a) ? `<b>Pendant le trade :</b> dès que le prix atteint <b class="prix">${prix(a.tp1)}</b>, remonte ton stop loss à ton prix d'entrée (<b>${prix(a.prix)}</b>). Tu ne pourras plus perdre. Ensuite, ne touche plus à rien.`
         : `<b>Ensuite, ne touche à rien</b> : laisse le stop loss et le take profit faire leur travail (c'est la règle qui a le mieux marché en test). Tu peux laisser tourner toute la journée.`}</div></li></ol>
       <p class="tiny muted" style="margin:6px 0 0">${DATA.source_prix === "capital" ? `Prix Capital.com au moment de l'analyse : ${prix(a.prix)}.` : `Prix de référence ${prix(a.prix)} (source gratuite, ~10 min de retard). Le prix Capital.com peut différer : garde les mêmes écarts.`}</p>`;
@@ -765,7 +766,12 @@ function etatPosition(p){
   const slTouche = x && (p.sens > 0 ? x.bas <= p.stop : x.haut >= p.stop) || cur != null && (p.sens > 0 ? cur <= p.stop : cur >= p.stop);
   const a = DATA.actifs.find(y => y.ticker === p.ticker), e = a && (a.echelles || {})[p.tf];
   const retourne = e && e.decision === (p.sens > 0 ? "VENTE" : "ACHAT");
+  const heures = (Date.now() - new Date(p.date)) / 3600000;
   let msg, cls = "";
+  if (!tpTouche && !slTouche && heures >= 48)
+    return {cur, cls: "", msg: `⏱️ <b>48 h écoulées : clôture la position maintenant</b>, au prix du moment (${prix(cur)}). C'est la règle testée : au-delà, le trade n'a plus d'avantage. Puis appuie sur « Position clôturée ».`};
+  if (!tpTouche && !slTouche && heures >= 40)
+    msg = `⏱️ Encore ${Math.max(0, Math.round(48 - heures))} h avant la clôture obligatoire (48 h). `;
   if (tpTouche) { msg = "🎯 Le take profit a sans doute été touché : vérifie sur Capital.com, la position devrait être clôturée en gain."; cls = "gain"; }
   else if (slTouche) { msg = "🛑 Le stop loss a sans doute été touché : vérifie sur Capital.com, la position devrait être clôturée."; cls = "perte"; }
   else if (retourne) { msg = `⚠️ Le signal ${nomTF2(p.tf)} s'est retourné. Tu peux clôturer maintenant pour garder le résultat actuel, ou laisser faire ton stop loss et ton take profit.`; }
@@ -786,7 +792,7 @@ function etatPosition(p){
   }
   else msg = p.be && !p.stopRemonte
     ? `✋ Rien à faire pour l'instant. Si le prix atteint ${prix(p.entree + p.sens * Math.abs(p.entree - p.stop))}, l'appli te dira de remonter ton stop à ton prix d'entrée.`
-    : "✋ Rien à faire : laisse ton stop loss et ton take profit travailler.";
+    : (msg || "") + "✋ Rien à faire : laisse ton stop loss et ton take profit travailler.";
   return {cur, msg, cls};
 }
 const nomTF2 = tf => (ECHELLES.find(e => e[0] === tf) || [0, tf])[1];

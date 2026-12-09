@@ -120,7 +120,8 @@ HISTORIQUE_ANNEES = 12
 # Échelle -> (intervalle Yahoo, jours d'historique). "4h" est reconstruit à partir des bougies 1 h.
 # Le 5 min a été retiré : avec des prix gratuits différés d'environ 10 min, il ne peut pas être précis.
 ECHELLES = {"15m": ("15m", 60), "1h": ("60m", 730), "4h": ("60m", 730)}
-ECHELLES_ALERTES = ("15m", "1h", "4h", "1d")   # le 5 min change trop souvent pour des e-mails
+ECHELLES_ALERTES = ("15m", "1h", "4h")   # 1 jour : plus d'ordres (trades limités à 48 h)
+ECHELLES_ORDRES = ("15m", "1h", "4h")    # l'échelle 1 jour ne sert plus qu'à confirmer la tendance de fond
 
 # Nom de l'instrument sur Capital.com et levier maximum pour un client particulier (règles ESMA).
 CAPITAL_COM = {

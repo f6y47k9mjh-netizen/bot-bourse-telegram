@@ -430,3 +430,16 @@ def test_crypto_coinbase_pagination_et_cache(tmp_path, monkeypatch):
     df2 = donnees.charger_crypto("ETH-USD", 15, 10, session=Session())
     assert len(appels) - n == 1 and len(df2) >= len(df) - 1                                  # ensuite : 1 seule requête
     assert donnees.charger_crypto("GC=F", 15, 10, session=Session()).empty
+
+
+def test_trades_limites_a_48h():
+    from trading.robustesse import duree_max_bougies, trades_sl_tp
+    for freq, attendu in (("15min", 192), ("1h", 48), ("4h", 12)):
+        assert duree_max_bougies(pd.DataFrame(index=pd.date_range("2026-01-01", periods=300, freq=freq))) == attendu
+    # achat à 100, ni stop (90) ni TP (120) touchés : clôture au bout de 48 h (bougie 48) à 103 -> +0,3 R
+    idx = pd.date_range("2026-01-01", periods=80, freq="1h")
+    c = np.full(80, 100.0); c[48] = 103.0; c[49:] = 110.0
+    df = pd.DataFrame({"High": c + 0.5, "Low": c - 0.5, "Close": c}, index=idx)
+    df.attrs["cout"] = 0.0
+    pos = pd.Series(0.0, index=idx); pos.iloc[0] = 1
+    assert trades_sl_tp(df, pos, 1, ("atr", 10.0, 20.0), np.ones(80)) == pytest.approx([0.3])
