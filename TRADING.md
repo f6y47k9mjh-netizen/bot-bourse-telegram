@@ -25,7 +25,7 @@ Tous ces réglages se trouvent dans `trading/config.py`.
 
 ## Le site web et les alertes (rien à installer)
 
-Toutes les 3 minutes environ, GitHub refait toute l’analyse sur 4 échelles (15 min, 1 h, 4 h, 1 jour), avec des ordres prêts pour Capital.com (quantité, levier, stop loss, take profit), et met à jour le site :
+Toutes les 3 minutes environ, GitHub refait toute l’analyse sur 3 échelles d'ordres (15 min, 1 h, 4 h ; le 1 jour ne sert plus qu'à confirmer la tendance de fond), avec des ordres prêts pour Capital.com (quantité, levier, stop loss, take profit), et met à jour le site :
 **https://f6y47k9mjh-netizen.github.io/bot-bourse-telegram/**
 
 - Sur le site : signaux actifs avec entrée, stop et objectifs, montant à engager selon **votre** capital,
@@ -91,6 +91,7 @@ puis stop remonté au prix d'entrée, objectif final.
 
 Filtres supplémentaires :
 - **Frais réels** : chaque produit est testé avec son spread Capital.com typique plus 2 pb de glissement. Un produit cher à trader (crypto, gaz, GDX) doit mériter ses frais.
+- **Trades de 48 h maximum** : chaque ordre est testé avec une clôture forcée au bout de 48 h si ni le stop ni le take profit n'est touché, et l'appli dit de clôturer à ce moment-là. Plus d'ordres sur 1 jour.
 - **Mise selon la sûreté** : 1 % du capital risqué si la probabilité est ≥ 97 %, 0,5 % entre 95 et 97 %.
 - **Performances réelles de l'appli** : chaque ordre validé conseillé est rejoué sur les bougies 15 min réelles qui ont suivi (take profit ou stop loss touché en premier, égalité = perte, stop remonté si l'ordre le prévoyait). Résultat en R et en % du capital, section « 📊 Performances réelles de l'appli ». Ce ne sont pas les trades de l'utilisateur.
 - **Crypto en 15 min : 1 an d'historique en temps réel** (API publique Coinbase, sans compte) au lieu de 60 jours : environ 6 fois plus de trades pour tester chaque ordre. Historique gardé en cache, seules les nouvelles bougies sont redemandées.

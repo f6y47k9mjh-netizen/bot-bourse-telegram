@@ -433,6 +433,9 @@ def main(argv=None):
                     d["echelles"][tf] = echelle_vers_dict(st, dtf)
                     validations[tf] = st.validation
             confirmer_echelles(d["echelles"])
+            for tf, e in d["echelles"].items():   # 1 jour : sert à confirmer, jamais d'ordre (trades ≤ 48 h)
+                if tf not in config.ECHELLES_ORDRES:
+                    e["valide"] = False
             tests += [(actif.nom, tf, v, d["echelles"][tf]["valide"]) for tf, v in validations.items() if v]
             actifs.append(d)
 
