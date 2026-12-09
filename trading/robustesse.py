@@ -65,10 +65,11 @@ class Validation:
 def ensemble_walk_forward(df, positions, poids_fn, score_fn, pos_fn) -> pd.Series:
     """Positions de l'ensemble où les poids de chaque année n'utilisent QUE les années précédentes."""
     pos = pd.Series(0.0, index=df.index)
-    for debut in range(DEBUT_WF, len(df), PAS_WF):
+    pas = max(PAS_WF, (len(df) - DEBUT_WF) // 30)   # longues séries (crypto 15 min sur 1 an) : ~30 réapprentissages
+    for debut in range(DEBUT_WF, len(df), pas):
         poids, _ = poids_fn(df, positions, debut)
         p = pos_fn(score_fn(positions, poids))
-        pos.iloc[debut:debut + PAS_WF] = p.iloc[debut:debut + PAS_WF].values
+        pos.iloc[debut:debut + pas] = p.iloc[debut:debut + pas].values
     return pos
 
 

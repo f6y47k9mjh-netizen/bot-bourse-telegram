@@ -93,3 +93,53 @@ def en_4h(df1h: pd.DataFrame) -> pd.DataFrame:
         return df1h
     return df1h.resample("4h").agg({"Open": "first", "High": "max", "Low": "min", "Close": "last",
                                     "Volume": "sum"}).dropna(subset=["Close"])
+
+
+# ---- Crypto : historique long et temps réel via l'API publique de Coinbase (sans compte, sans clé) ----
+COINBASE = "https://api.exchange.coinbase.com/products/{produit}/candles"
+PRODUITS_COINBASE = {"BTC-USD": "BTC-USD", "ETH-USD": "ETH-USD"}
+MAX_BOUGIES = 300   # limite de Coinbase par requête
+
+
+def _coinbase_page(produit: str, debut: pd.Timestamp, fin: pd.Timestamp, granularite: int, session=None) -> pd.DataFrame:
+    http = session or requests
+    r = http.get(COINBASE.format(produit=produit), timeout=20,
+                 params={"granularity": granularite, "start": debut.isoformat() + "Z", "end": fin.isoformat() + "Z"})
+    r.raise_for_status()
+    lignes = r.json()  # [[temps, bas, haut, ouverture, clôture, volume], ...] du plus récent au plus ancien
+    if not lignes:
+        return pd.DataFrame(columns=COLONNES)
+    df = pd.DataFrame(lignes, columns=["t", "Low", "High", "Open", "Close", "Volume"])
+    df.index = pd.to_datetime(df.pop("t"), unit="s")
+    return df[COLONNES]
+
+
+def charger_crypto(ticker: str, minutes: int = 15, jours: int = 365, session=None) -> pd.DataFrame:
+    """Bougies crypto en temps réel sur `jours` jours. L'historique est gardé en cache : après le premier
+    téléchargement (~120 requêtes pour un an en 15 min), seules les bougies récentes sont redemandées."""
+    produit = PRODUITS_COINBASE.get(ticker)
+    if not produit:
+        return pd.DataFrame(columns=COLONNES)
+    CACHE.mkdir(parents=True, exist_ok=True)
+    fichier = CACHE / f"coinbase_{produit}_{minutes}m.csv"
+    df = _normaliser(pd.read_csv(fichier, index_col=0, parse_dates=True)) if fichier.exists() else \
+        pd.DataFrame(columns=COLONNES)
+    pas = pd.Timedelta(minutes=minutes)
+    fin = pd.Timestamp.now("UTC").tz_localize(None).floor(f"{minutes}min")
+    debut = max(fin - pd.Timedelta(days=jours), df.index[-1] - 2 * pas) if len(df) else fin - pd.Timedelta(days=jours)
+    morceaux = [df]
+    try:
+        t = debut
+        while t < fin:
+            t2 = min(t + pas * MAX_BOUGIES, fin + pas)
+            morceaux.append(_coinbase_page(produit, t, t2, minutes * 60, session))
+            t = t2
+            time.sleep(0.12)   # Coinbase : ~10 requêtes par seconde au maximum
+    except Exception as e:
+        print(f"  ⚠️ Coinbase {produit} : {e}")
+    tout = pd.concat([m for m in morceaux if len(m)]) if any(len(m) for m in morceaux) else df
+    tout = _normaliser(tout)
+    tout = tout[tout.index >= fin - pd.Timedelta(days=jours)]
+    if len(tout):
+        tout.to_csv(fichier)
+    return tout
