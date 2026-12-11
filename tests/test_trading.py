@@ -393,10 +393,13 @@ def test_examen_plus_strict_en_15m():
 
 def test_performances_reelles_du_journal():
     from trading.site import evaluer_journal
-    idx = pd.date_range("2026-12-01 10:00", periods=6, freq="15min")
+    # dates relatives à aujourd'hui : un ordre de moins de 10 jours reste « en cours » (pas « expiré »)
+    debut = pd.Timestamp.now("UTC").floor("15min") - pd.Timedelta(hours=2)
+    idx = pd.date_range(debut.tz_localize(None), periods=6, freq="15min")
     df = pd.DataFrame({"High": [101, 102, 103, 106, 104, 104], "Low": [99, 100, 101, 102, 97, 97],
                        "Close": [100, 101, 102, 105, 98, 98]}, index=idx)
-    base = {"ticker": "X", "tf": "1h", "date": "2026-12-01T09:59+00:00", "prix": 100.0}
+    base = {"ticker": "X", "tf": "1h", "date": (debut - pd.Timedelta(minutes=1)).isoformat(timespec="minutes"),
+            "prix": 100.0}
     j = evaluer_journal([dict(base, vers="ACHAT", stop=98.0, tp2=105.0),             # TP 105 touché à 10:45 -> +2,5 R
                          dict(base, vers="VENTE", stop=103.0, tp2=96.0),             # stop 103 touché à 10:30 -> −1 R
                          dict(base, vers="ACHAT", stop=98.5, tp2=110.0, be=True),    # +1 R (101,5) atteint, puis retour à 100 -> 0 R

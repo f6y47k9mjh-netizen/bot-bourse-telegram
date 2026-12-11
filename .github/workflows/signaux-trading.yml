@@ -55,6 +55,7 @@ jobs:
         run: pip install -r requirements-trading.txt && python -m pytest -q tests
 
       - name: Analyse toutes les 3 minutes
+        id: analyse
         if: steps.garde.outputs.occupe == '0'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -84,7 +85,9 @@ jobs:
           done
 
       - name: Relance pour les 6 heures suivantes
-        if: ${{ !cancelled() && steps.garde.outputs.occupe == '0' }}
+        # Relance seulement si l'analyse a vraiment tourné : si les tests échouent, pas de relance en boucle
+        # (le lancement horaire de secours réessaiera).
+        if: ${{ !cancelled() && steps.garde.outputs.occupe == '0' && steps.analyse.outcome != 'skipped' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh api -X POST "repos/${{ github.repository }}/actions/workflows/signaux-trading.yml/dispatches" -f ref=main -f "inputs[relance]=true"
