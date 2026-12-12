@@ -25,7 +25,7 @@ Tous ces réglages se trouvent dans `trading/config.py`.
 
 ## Le site web et les alertes (rien à installer)
 
-Toutes les 3 minutes environ, GitHub refait toute l’analyse sur 3 échelles d'ordres (15 min, 1 h, 4 h ; le 1 jour ne sert plus qu'à confirmer la tendance de fond), avec des ordres prêts pour Capital.com (quantité, levier, stop loss, take profit), et met à jour le site :
+Toutes les 2 minutes environ, GitHub refait l’analyse sur 3 échelles d'ordres (15 min, 1 h, 4 h ; le 1 jour ne sert plus qu'à confirmer la tendance de fond), avec des ordres prêts pour Capital.com (quantité, levier, stop loss, take profit), et met à jour le site :
 **https://f6y47k9mjh-netizen.github.io/bot-bourse-telegram/**
 
 - Sur le site : signaux actifs avec entrée, stop et objectifs, montant à engager selon **votre** capital,
@@ -92,6 +92,7 @@ puis stop remonté au prix d'entrée, objectif final.
 Filtres supplémentaires :
 - **Frais réels** : chaque produit est testé avec son spread Capital.com typique plus 2 pb de glissement. Un produit cher à trader (crypto, gaz, GDX) doit mériter ses frais.
 - **Trades de 48 h maximum** : chaque ordre est testé avec une clôture forcée au bout de 48 h si ni le stop ni le take profit n'est touché, et l'appli dit de clôturer à ce moment-là. Plus d'ordres sur 1 jour.
+- **Analyse rapide** : les calculs lourds (tests sur l'historique, choix du stop) sont gardés en cache environ une heure et recalculés de façon étalée ; le signal du moment est recalculé à chaque passage (≈ 15 s une fois le cache rempli). Prix et actualités téléchargés en parallèle. Cryptos en 15 min : 3 ans d'historique Coinbase.
 - **Cryptos alignées sur le Bitcoin** : pas d'achat d'une autre crypto quand le Bitcoin est vendeur sur la même échelle (et inversement).
 - **Actualités et contexte macro sur toutes les échelles** (et plus seulement en 1 jour).
 - **Courbe détaillée** : un appui sur un ordre, une position ou un ancien conseil ouvre la courbe du prix avec l'entrée, le stop, le take profit et la sortie.

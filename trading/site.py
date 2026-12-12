@@ -8,13 +8,14 @@ import json
 import math
 import os
 import shutil
+import time
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import requests
 
-from . import calendrier, capital_api, config, donnees, intermarche, intraday, rapport
+from . import actualites, calendrier, capital_api, config, donnees, intermarche, intraday, rapport
 from . import indicateurs as ind
 from .__main__ import charger_macro
 from .moteur import Signal, analyser_actif
@@ -446,6 +447,41 @@ def appliquer_intraday(d: dict, intra: dict | None) -> dict:
     return d
 
 
+JOURS_CRYPTO_15M = 3 * 365   # 3 ans d'historique 15 min pour les cryptos (Coinbase), gardé en cache
+
+
+def precharger(actifs, avec_news: bool = True) -> dict:
+    """Télécharge tous les prix (et les actualités) EN PARALLÈLE avant l'analyse : quelques secondes au lieu
+    d'une à deux minutes. Les cryptos passent par Coinbase une par une (limite de requêtes)."""
+    from concurrent.futures import ThreadPoolExecutor
+    t0 = time.time()
+
+    def prix(actif):
+        donnees.charger(actif.ticker, actif.stooq, config.HISTORIQUE_ANNEES)
+        donnees.charger_intraday(actif.ticker, "60m", 730)
+        if actif.ticker not in donnees.PRODUITS_COINBASE:
+            donnees.charger_intraday(actif.ticker, "15m", 60)
+
+    def cryptos():
+        for t in donnees.PRODUITS_COINBASE:
+            donnees.charger_crypto(t, 15, JOURS_CRYPTO_15M)
+
+    def nouvelles(actif):
+        return actif.ticker, actualites.analyser(actualites.recuperer(actif.requete_news),
+                                                 actif.mots_cles_haussiers, actif.mots_cles_baissiers)
+
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        attente = [ex.submit(cryptos)] + [ex.submit(prix, x) for x in actifs]
+        res_news = list(ex.map(nouvelles, actifs)) if avec_news else []
+        for f in attente:
+            try:
+                f.result()
+            except Exception as e:
+                print(f"  ⚠️ préchargement : {e}")
+    print(f"⚡ Prix et actualités préchargés en {time.time() - t0:.0f} s")
+    return dict(res_news)
+
+
 def main(argv=None):
     p = argparse.ArgumentParser()
     p.add_argument("--sortie", default="site")
@@ -478,13 +514,15 @@ def main(argv=None):
             print(f"  ⚠️ Capital.com {ticker} {echelle} : {e}")
             return historique
 
+    news_pre = precharger(config.ACTIFS, avec_news=not a.sans_news)
     for actif in config.ACTIFS:
         print(f"⏳ {actif.nom}")
         df = avec_capital(actif.ticker, "1d", donnees.charger(actif.ticker, actif.stooq, config.HISTORIQUE_ANNEES))
-        s = analyser_actif(actif, df, ctx, avec_news=not a.sans_news)
+        s = analyser_actif(actif, df, ctx, avec_news=False, news=news_pre.get(actif.ticker),
+                           cle_cache=f"{actif.ticker}|1d")
         if s:
             if actif.ticker in donnees.PRODUITS_COINBASE:   # crypto : 1 an d'historique 15 min, en temps réel
-                d15 = donnees.charger_crypto(actif.ticker, 15, 365)
+                d15 = donnees.charger_crypto(actif.ticker, 15, JOURS_CRYPTO_15M)
                 if len(d15) < 5000:
                     d15 = donnees.charger_intraday(actif.ticker, "15m", 60)
             else:
@@ -499,7 +537,8 @@ def main(argv=None):
                        "4h": donnees.en_4h(d1h)}
             for tf, dtf in sources.items():
                 # même lecture des actualités et du contexte macro qu'en 1 jour, pour chaque échelle
-                st = analyser_actif(actif, dtf, ctx, avec_news=False, news=s.news) if len(dtf) > 1000 else None
+                st = analyser_actif(actif, dtf, ctx, avec_news=False, news=s.news,
+                                    cle_cache=f"{actif.ticker}|{tf}") if len(dtf) > 1000 else None
                 if st and tf == "15m":
                     durcir_15m(st.validation)
                 if st:
@@ -523,7 +562,7 @@ def main(argv=None):
     stabiliser(actifs, precedent)
     changements, etats = detecter_changements(actifs, precedent, gelees)
     journal = evaluer_journal((journal + changements)[-MAX_JOURNAL:], bougies_15m)
-    data = {"genere_le": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "intervalle_min": 5,
+    data = {"genere_le": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "intervalle_min": 2,
             "etats": etats, "calendrier": cal, "source_prix": "capital" if capital else "yahoo",
             "contexte": ctx, "capital_defaut": config.CAPITAL_DEFAUT, "risque": config.RISQUE_PAR_TRADE,
             "actifs": actifs}
