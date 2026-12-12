@@ -167,7 +167,7 @@ def stabiliser(actifs: list[dict], precedent: dict | None) -> None:
                 e["valide"] = e["serie"] >= 2 or (p.get("valide") and meme_sens)
                 e["en_attente"] = not e["valide"]          # validé une fois : confirmation à l'analyse suivante
             else:
-                e["valide"] = bool(p.get("valide") and meme_sens and solide)
+                e["valide"] = bool(p.get("valide") and meme_sens and solide and not e.get("pause"))
             e["presque"] = (not e["valide"] and e["decision"] != "NEUTRE" and bool(v)
                             and v.get("proba_esperance_pos", 0) >= PROBA_PRESQUE
                             and v.get("nb_trades", 0) >= TRADES_PRESQUE)
@@ -266,6 +266,37 @@ def evaluer_journal(journal: list[dict], bougies: dict) -> list[dict]:
             if j["resultat"] == "expire":
                 j["r"] = j["r_actuel"]
     return journal
+
+
+PAUSE_JOURS, PAUSE_MIN_ORDRES, PAUSE_SEUIL_R = 14, 4, -2.0
+
+
+def pauses_reelles(journal: list[dict]) -> dict:
+    """Apprentissage sur les résultats RÉELS : une combinaison (marché, échelle, sens) dont les ordres conseillés
+    des 14 derniers jours ont perdu au moins 2 R (sur au moins 4 ordres terminés) est mise en pause.
+    La pause se lève d'elle-même quand ces ordres sortent de la fenêtre de 14 jours."""
+    limite = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=PAUSE_JOURS)
+    bilan = {}
+    for j in journal:
+        if j.get("resultat") not in ("gagne", "perdu", "neutre", "expire") or not j.get("tf"):
+            continue
+        if dt.datetime.fromisoformat(j["date"]) < limite:
+            continue
+        cle = (j["ticker"], j["tf"], j["vers"])
+        n, r = bilan.get(cle, (0, 0.0))
+        bilan[cle] = (n + 1, r + (j.get("r") or 0.0))
+    return {cle: v for cle, v in bilan.items() if v[0] >= PAUSE_MIN_ORDRES and v[1] <= PAUSE_SEUIL_R}
+
+
+def appliquer_pauses(ticker: str, echelles: dict, pauses: dict) -> None:
+    for tf, e in echelles.items():
+        p = pauses.get((ticker, tf, e.get("decision")))
+        if p and e.get("valide"):
+            e["valide"] = False
+            e["pause"] = True
+            v = e.get("validation") or {}
+            v.setdefault("motifs", []).insert(0, f"en pause : ses {p[0]} derniers ordres réels ont perdu "
+                                                f"{abs(p[1]):.1f} R (14 jours)".replace(".", ","))
 
 
 def _stats(r) -> dict:
@@ -393,6 +424,9 @@ def main(argv=None):
     macro = charger_macro()
     ctx = intermarche.contexte(macro)
     actifs, tests, bougies_15m = [], [], {}
+    pauses = pauses_reelles(journal)
+    if pauses:
+        print("⏸️ En pause (résultats réels) :", ", ".join(f"{t} {tf} {s}" for t, tf, s in pauses))
     cal = calendrier.charger()
     capital = capital_api.CapitalCom.depuis_env()   # prix temps réel Capital.com si les secrets existent
     print("💹 Prix : " + ("Capital.com en temps réel" if capital else "Yahoo (≈10 min de retard)"))
@@ -433,6 +467,7 @@ def main(argv=None):
                     d["echelles"][tf] = echelle_vers_dict(st, dtf)
                     validations[tf] = st.validation
             confirmer_echelles(d["echelles"])
+            appliquer_pauses(actif.ticker, d["echelles"], pauses)
             for tf, e in d["echelles"].items():   # 1 jour : sert à confirmer, jamais d'ordre (trades ≤ 48 h)
                 if tf not in config.ECHELLES_ORDRES:
                     e["valide"] = False
