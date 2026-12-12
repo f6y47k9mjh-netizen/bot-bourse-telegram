@@ -302,6 +302,13 @@ a{color:inherit}
 .compteur.on{display:inline-block;animation:none}
 .onglets button .compteur{position:absolute;top:6px;left:calc(50% + 8px);margin:0}
 @media (min-width:980px){.onglets button .compteur{position:static}}
+/* fenêtre courbe */
+#dlgCourbe{width:min(860px,calc(100vw - 16px))}
+.courbe-tete{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.courbe-zone{position:relative;height:min(52vh,380px);margin:14px 0 4px}
+.cliquable{cursor:pointer}
+#cbChiffres{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+.voir{margin-top:10px;width:100%;background:transparent;border:1px solid var(--border);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;padding:9px}
 /* animations discrètes */
 .panneau.on{animation:entre .45s ease both}
 @keyframes entre{from{opacity:0}to{opacity:1}}
@@ -407,6 +414,14 @@ a{color:inherit}
   <footer>Aide à la décision, pas un conseil en investissement. N'investis que l'argent que tu peux te permettre de perdre.</footer>
 </div>
 <div class="flash" id="flash">🔄 Nouvelle analyse</div>
+
+<dialog id="dlgCourbe"><div class="dlg courbe-dlg">
+  <div class="courbe-tete"><div><div class="tiny muted" id="cbSous"></div><h3 id="cbTitre" style="margin:2px 0 0"></h3></div>
+    <button class="iconbtn" onclick="this.closest('dialog').close()" aria-label="Fermer">×</button></div>
+  <div class="courbe-zone"><canvas id="cbCanvas"></canvas></div>
+  <div class="chiffres" id="cbChiffres"></div>
+  <p class="tiny muted" id="cbNote" style="margin:12px 0 0"></p>
+</div></dialog>
 
 <dialog id="dlgCapital"><div class="dlg">
   <h3>💶 Combien d'argent veux-tu consacrer au trading ?</h3>
@@ -584,6 +599,7 @@ function carte(a, prioritaire){
       <div class="sous">Prix actuel : ${prix(a.prix)}${a.intraday ? " · " + ilya(a.intraday.heure + "Z") : ""}</div></div></div>
     <div class="corps">
       ${etapes}
+      ${prioritaire && p ? `<button class="voir" data-courbe-ordre="${esc(a.ticker)}">Voir la courbe détaillée</button>` : ""}
       ${prioritaire && p ? `<button class="pris" data-prendre="${esc(a.ticker)}">✅ J'ai pris ce trade : le suivre dans « Mes positions »</button>` : ""}
       ${a.confirme_par && a.confirme_par.length ? `<div class="note">✅ Confirmé par l'échelle ${a.confirme_par.map(t => (ECHELLES.find(e => e[0] === t) || [0, t])[1]).join(" et ")} : même direction.</div>` : ""}
       ${f.n ? `<div class="fiab">${points(f.n)}<div><b>Fiabilité : ${f.mot}</b><div class="tiny muted">${f.phrase}</div></div></div>` : ""}
@@ -734,9 +750,9 @@ function rendrePerf(){
       <div class="case"><b class="${totalPct >= 0 ? "gain" : "perte"}">${fini.length ? pct(totalPct) : "–"}</b><span>sur le capital, si tout avait été suivi</span></div>
     </div>
     ${fini.length < 20 ? `<p class="tiny muted" style="margin:8px 0 0">⚠️ Moins de 20 ordres terminés : trop tôt pour juger, le hasard pèse encore beaucoup.</p>` : ""}
-    <div class="liste" style="margin-top:10px">${o.slice().reverse().slice(0, 30).map(j => {
+    <div class="liste" style="margin-top:10px">${(PERF_LISTE = o.slice().reverse().slice(0, 30)).map((j, i) => {
       const r = j.r ?? j.r_actuel;
-      return `<div class="ligne" style="cursor:default"><span class="tag ${j.vers === "ACHAT" ? "up" : "down"}">${j.vers === "ACHAT" ? "Achat" : "Vente"}</span>
+      return `<div class="ligne cliquable" data-courbe-journal="${i}" title="Voir la courbe"><span class="tag ${j.vers === "ACHAT" ? "up" : "down"}">${j.vers === "ACHAT" ? "Achat" : "Vente"}</span>
         <div class="milieu"><div class="nom">${esc(nomCourt(j))}</div><div class="tiny muted">${nomTF2(j.tf)} · ${new Date(j.date).toLocaleString("fr-FR", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"})} à ${prix(j.prix)}</div></div>
         <span class="droite"><span class="res ${j.resultat || "en_cours"}">${LIB[j.resultat] || LIB.en_cours}</span>${r == null ? "" : `<div class="tiny ${r >= 0 ? "gain" : "perte"}" style="margin-top:3px">${rr(r)}${j.resultat === "en_cours" ? " pour l'instant" : ""}</div>`}</span></div>`;
     }).join("")}</div>`;
@@ -941,7 +957,7 @@ function rendrePositions(){
       <div class="jauge"><span class="e" style="left:${pos(p.entree)}%"></span>${cur != null ? `<i style="left:${pos(cur)}%"></i>` : ""}</div>
       <div class="bornes"><span>${p.sens > 0 ? "🛑 stop " + prix(p.stop) : "🎯 TP " + prix(p.tp)}</span><span>${p.sens > 0 ? "🎯 TP " + prix(p.tp) : "🛑 stop " + prix(p.stop)}</span></div>
       <div class="note ${cls}" style="margin-top:10px">${msg}</div>
-      <div class="actions">${action ? `<button data-remonte="${i}">✅ C'est fait, stop remonté</button>` : ""}<button data-fermer="${i}">✔️ Position clôturée : la retirer</button></div></div>`;
+      <div class="actions"><button data-courbe-pos="${i}">Voir la courbe</button>${action ? `<button data-remonte="${i}">✅ C'est fait, stop remonté</button>` : ""}<button data-fermer="${i}">✔️ Position clôturée : la retirer</button></div></div>`;
   }).join("") : `<div class="vide">Aucune position suivie. Appuie sur <b>« J'ai pris ce trade »</b> sous un ordre validé, ou retrouve un conseil passé ci-dessous.</div>`;
 
   const ilYa3j = Date.now() - 3 * 86400000;
@@ -960,6 +976,65 @@ function rendrePositions(){
   });
   document.querySelectorAll("[data-passe]").forEach(b => b.onclick = () => ajouterPosition(depuisJournal(passes[+b.dataset.passe])));
 }
+// ---------- courbe détaillée d'un trade ----------
+let PERF_LISTE = [], chartCourbe = null;
+const LIB_RES = {gagne: "Gagné", perdu: "Perdu", neutre: "À zéro", en_cours: "En cours", expire: "Expiré"};
+function ouvrirCourbe(o){
+  if (!o || !o.t || o.t.length < 2) { alert("Pas encore assez de données de prix pour ce trade."); return; }
+  const css = getComputedStyle(document.documentElement), v = n => css.getPropertyValue(n).trim();
+  $("#cbSous").textContent = `${o.sens > 0 ? "Achat" : "Vente"} · ${nomTF2(o.tf)} · ${new Date(o.date).toLocaleString("fr-FR", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"})}`;
+  $("#cbTitre").textContent = o.nom + (o.resultat ? " — " + (LIB_RES[o.resultat] || "") : "");
+  const r = o.r ?? o.r_actuel;
+  $("#cbChiffres").innerHTML = `<div>Entrée<b>${prix(o.entree)}</b></div><div>Stop loss<b class="perte">${prix(o.stop)}</b></div>
+    <div>Take profit<b class="gain">${prix(o.tp)}</b></div>${r != null ? `<div>Résultat<b class="${r >= 0 ? "gain" : "perte"}">${rr(r)}</b></div>` : ""}`;
+  $("#cbNote").textContent = o.fin ? `Trade terminé le ${new Date(o.fin).toLocaleString("fr-FR", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"})}. Ligne pointillée : moment de l'entrée et de la sortie.`
+    : "Ligne pointillée verticale : moment de l'entrée.";
+  const dlg = $("#dlgCourbe"); if (!dlg.open) dlg.showModal();
+  if (!window.Chart) { $("#cbNote").textContent += " (graphique indisponible : connexion à la bibliothèque de graphiques impossible)"; return; }
+  const labels = o.t.map(m => new Date(m * 60000)), plat = val => o.t.map(() => val);
+  const idx = iso => { if (!iso) return -1; const m = new Date(iso).getTime() / 60000; let k = 0; o.t.forEach((x, i) => { if (Math.abs(x - m) < Math.abs(o.t[k] - m)) k = i; }); return k; };
+  const iE = idx(o.date), iF = idx(o.fin);
+  const reperes = {id: "reperes", afterDatasetsDraw(c){ const {ctx, chartArea: z, scales: {x}} = c;
+    ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = v("--muted"); ctx.lineWidth = 1;
+    [iE, iF].filter(i => i >= 0).forEach(i => { const px = x.getPixelForValue(i); ctx.beginPath(); ctx.moveTo(px, z.top); ctx.lineTo(px, z.bottom); ctx.stroke(); });
+    ctx.restore(); }};
+  if (chartCourbe) chartCourbe.destroy();
+  chartCourbe = new Chart($("#cbCanvas"), {type: "line", plugins: [reperes],
+    data: {labels: labels.map(d => d.toLocaleString("fr-FR", {day: "2-digit", hour: "2-digit", minute: "2-digit"})), datasets: [
+      {label: "Prix", data: o.c, borderColor: v("--text"), borderWidth: 1.6, pointRadius: 0, tension: .15},
+      {label: "Entrée", data: plat(o.entree), borderColor: v("--muted"), borderWidth: 1, borderDash: [2, 3], pointRadius: 0},
+      {label: "Stop loss", data: plat(o.stop), borderColor: v("--down"), borderWidth: 1.2, borderDash: [6, 4], pointRadius: 0},
+      {label: "Take profit", data: plat(o.tp), borderColor: v("--up"), borderWidth: 1.2, borderDash: [6, 4], pointRadius: 0}]},
+    options: {responsive: true, maintainAspectRatio: false, animation: {duration: 500}, interaction: {mode: "index", intersect: false},
+      plugins: {legend: {labels: {color: v("--muted"), boxWidth: 14, boxHeight: 1}}, tooltip: {callbacks: {label: c => `${c.dataset.label} : ${prix(c.parsed.y)}`}}},
+      scales: {x: {ticks: {color: v("--muted"), maxTicksLimit: 6}, grid: {display: false}},
+               y: {ticks: {color: v("--muted"), maxTicksLimit: 6}, grid: {color: v("--border")}}}}});
+}
+function courbeDepuisEchelle(a, tf){
+  const e = (a.echelles || {})[tf] || {}, g = e.graphique || {};
+  return {t: g.t, c: g.cours};
+}
+function courbeJournal(j){
+  const a = DATA.actifs.find(x => x.ticker === j.ticker) || {};
+  const g = j.courbe || courbeDepuisEchelle(a, j.tf);
+  return {...g, nom: nomCourt(j), tf: j.tf, sens: j.vers === "ACHAT" ? 1 : -1, date: j.date, fin: j.fin,
+          entree: j.prix, stop: j.stop, tp: j.tp2, resultat: j.resultat || "en_cours", r: j.r, r_actuel: j.r_actuel};
+}
+document.addEventListener("click", e => {
+  const bj = e.target.closest("[data-courbe-journal]");
+  if (bj) return ouvrirCourbe(courbeJournal(PERF_LISTE[+bj.dataset.courbeJournal]));
+  const bo = e.target.closest("[data-courbe-ordre]");
+  if (bo) { const a = vue().find(x => x.ticker === bo.dataset.courbeOrdre);
+    return ouvrirCourbe({...courbeDepuisEchelle(a, TF), nom: nomCourt(a), tf: TF, sens: a.decision === "ACHAT" ? 1 : -1,
+      date: new Date().toISOString(), entree: a.prix, stop: a.stop, tp: a.tp2}); }
+  const bp = e.target.closest("[data-courbe-pos]");
+  if (bp) { const p = mesPositions()[+bp.dataset.courbePos];
+    const j = JOURNAL.find(x => x.ticker === p.ticker && x.tf === p.tf && Math.abs(x.prix - p.entree) < 1e-9);
+    const base = j ? courbeJournal(j) : {...courbeDepuisEchelle(DATA.actifs.find(x => x.ticker === p.ticker) || {}, p.tf), date: p.date};
+    return ouvrirCourbe({...base, nom: p.nom, tf: p.tf, sens: p.sens, entree: p.entree, stop: p.stop, tp: p.tp}); }
+});
+$("#dlgCourbe").addEventListener("click", e => { if (e.target.id === "dlgCourbe") e.target.close(); });
+
 // Les fiches d'ordre sont redessinées à chaque mise à jour : un seul écouteur pour tous leurs boutons.
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-prendre]");

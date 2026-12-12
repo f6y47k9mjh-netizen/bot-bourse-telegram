@@ -68,7 +68,8 @@ def positions_ensemble(score: pd.Series, seuil: float = config.SEUIL_ACHAT) -> p
 
 
 def analyser_actif(actif: config.Actif, df: pd.DataFrame, ctx_macro: dict, avec_news: bool = True,
-                   capital: float = config.CAPITAL_DEFAUT) -> Signal | None:
+                   capital: float = config.CAPITAL_DEFAUT, news: dict | None = None) -> Signal | None:
+    """`news` : actualités déjà analysées (réutilisées pour toutes les échelles d'un même marché)."""
     if df is None or len(df) < 300:
         return None
     df = df.copy()
@@ -92,8 +93,9 @@ def analyser_actif(actif: config.Actif, df: pd.DataFrame, ctx_macro: dict, avec_
     votes = {k: (float(positions[k].iloc[-1]), poids[k]) for k in positions}
 
     s_inter, raisons = intermarche.score(actif.categorie, actif.nom, ctx_macro)
-    news = {"score": 0.0, "nb": 0, "top": [], "evenements": []}
-    if avec_news:
+    news_fournies = news
+    news = news_fournies or {"score": 0.0, "nb": 0, "top": [], "evenements": []}
+    if avec_news and news_fournies is None:
         news = actualites.analyser(actualites.recuperer(actif.requete_news),
                                    actif.mots_cles_haussiers, actif.mots_cles_baissiers)
 
