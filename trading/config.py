@@ -74,17 +74,8 @@ ACTIFS = [
     Actif("SOL-USD", "Solana", "Crypto", "solana price",
           "CFD Solana sur Capital.com (levier max 2:1)", "solusd",
           ("etf inflows", "adoption", "partnership", "upgrade"), ("hack", "exploit", "outflows", "lawsuit", "delisting")),
-    Actif("XRP-USD", "XRP", "Crypto", "xrp price",
-          "CFD XRP sur Capital.com (levier max 2:1)", "xrpusd",
-          ("etf inflows", "adoption", "partnership", "upgrade"), ("hack", "exploit", "outflows", "lawsuit", "delisting")),
     Actif("DOGE-USD", "Dogecoin", "Crypto", "dogecoin price",
           "CFD Dogecoin sur Capital.com (levier max 2:1)", "dogeusd",
-          ("etf inflows", "adoption", "partnership", "upgrade"), ("hack", "exploit", "outflows", "lawsuit", "delisting")),
-    Actif("ADA-USD", "Cardano", "Crypto", "cardano price",
-          "CFD Cardano sur Capital.com (levier max 2:1)", "adausd",
-          ("etf inflows", "adoption", "partnership", "upgrade"), ("hack", "exploit", "outflows", "lawsuit", "delisting")),
-    Actif("LINK-USD", "Chainlink", "Crypto", "chainlink price",
-          "CFD Chainlink sur Capital.com (levier max 2:1)", "linkusd",
           ("etf inflows", "adoption", "partnership", "upgrade"), ("hack", "exploit", "outflows", "lawsuit", "delisting")),
 ]
 
@@ -117,7 +108,7 @@ COUTS = {
     "CL=F": 0.0004, "BZ=F": 0.0004, "NG=F": 0.0015, "ZW=F": 0.0010, "ZC=F": 0.0010,
     "^GSPC": 0.0001, "^NDX": 0.0001, "^FCHI": 0.0002, "^GDAXI": 0.0001,
     "EURUSD=X": 0.0001, "JPY=X": 0.0001, "BTC-USD": 0.0010, "ETH-USD": 0.0012,
-    "SOL-USD": 0.0015, "XRP-USD": 0.0015, "DOGE-USD": 0.0020, "ADA-USD": 0.0020, "LINK-USD": 0.0020,
+    "SOL-USD": 0.0015, "DOGE-USD": 0.0020,
 }
 
 
@@ -146,6 +137,5 @@ CAPITAL_COM = {
     "NG=F": ("Natural Gas", 10), "ZW=F": ("Wheat", 10), "ZC=F": ("Corn", 10),
     "^GSPC": ("US 500", 20), "^NDX": ("US Tech 100", 20), "^FCHI": ("France 40", 20), "^GDAXI": ("Germany 40", 20),
     "EURUSD=X": ("EUR/USD", 30), "JPY=X": ("USD/JPY", 30), "BTC-USD": ("Bitcoin", 2), "ETH-USD": ("Ethereum", 2),
-    "SOL-USD": ("Solana", 2), "XRP-USD": ("XRP", 2), "DOGE-USD": ("Dogecoin", 2), "ADA-USD": ("Cardano", 2),
-    "LINK-USD": ("Chainlink", 2),
+    "SOL-USD": ("Solana", 2), "DOGE-USD": ("Dogecoin", 2),
 }

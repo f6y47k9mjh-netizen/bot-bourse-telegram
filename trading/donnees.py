@@ -97,7 +97,7 @@ def en_4h(df1h: pd.DataFrame) -> pd.DataFrame:
 
 # ---- Crypto : historique long et temps réel via l'API publique de Coinbase (sans compte, sans clé) ----
 COINBASE = "https://api.exchange.coinbase.com/products/{produit}/candles"
-PRODUITS_COINBASE = {t: t for t in ("BTC-USD", "ETH-USD", "SOL-USD", "XRP-USD", "DOGE-USD", "ADA-USD", "LINK-USD")}
+PRODUITS_COINBASE = {t: t for t in ("BTC-USD", "ETH-USD", "SOL-USD", "DOGE-USD")}
 MAX_BOUGIES = 300   # limite de Coinbase par requête
 
 

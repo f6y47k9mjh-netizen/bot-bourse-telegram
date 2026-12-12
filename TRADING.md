@@ -11,7 +11,7 @@ Logiciel d'aide à la décision. Il indique **quand** se positionner (achat, ven
 
 | Brique | Contenu |
 |---|---|
-| **23 actifs** | Solana, XRP, Dogecoin, Cardano, Chainlink, Or, argent, platine, mines d'or (GDX), cuivre, WTI, Brent, gaz, blé, maïs, S&P 500, Nasdaq 100, CAC 40, DAX, EUR/USD, USD/JPY, Bitcoin, Ethereum |
+| **20 actifs** | Solana, Dogecoin, Or, argent, platine, mines d'or (GDX), cuivre, WTI, Brent, gaz, blé, maïs, S&P 500, Nasdaq 100, CAC 40, DAX, EUR/USD, USD/JPY, Bitcoin, Ethereum |
 | **12 stratégies reconnues** | Croisement MM 50/200, Turtle Donchian 55/20, momentum 12-1, MACD + filtre EMA100, RSI(2) de Connors, Bollinger en retour à la moyenne (si ADX < 20), ADX directionnel, Supertrend, **retracement de Fibonacci (zone 50-61,8 %)**, **Ichimoku**, **EMA 9/21**, **cassure après compression de Bollinger**. Leur poids dans le vote est leur ratio de Sharpe sur chaque marché et chaque échelle : les stratégies perdantes sont exclues automatiquement. |
 | **Sélection par backtest** | Chaque stratégie est testée sur environ 12 ans pour **chaque actif**, frais inclus. Son poids dans le vote est son ratio de Sharpe : une stratégie non rentable sur un actif est exclue pour cet actif |
 | **Validation honnête** | Les poids sont appris sans la dernière année, puis testés sur celle-ci (hors échantillon) et comparés à l'achat-conservation |
