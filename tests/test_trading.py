@@ -446,3 +446,28 @@ def test_trades_limites_a_48h():
     df.attrs["cout"] = 0.0
     pos = pd.Series(0.0, index=idx); pos.iloc[0] = 1
     assert trades_sl_tp(df, pos, 1, ("atr", 10.0, 20.0), np.ones(80)) == pytest.approx([0.3])
+
+
+def test_pause_sur_resultats_reels():
+    import datetime as dt
+    from trading.site import appliquer_pauses, pauses_reelles
+    maint = dt.datetime.now(dt.timezone.utc)
+    o = lambda jours, r, tick="ETH-USD": {"ticker": tick, "tf": "15m", "vers": "VENTE", "resultat": "perdu" if r < 0 else "gagne",
+                                          "r": r, "date": (maint - dt.timedelta(days=jours)).isoformat()}
+    j = [o(1, -1), o(2, -1), o(3, -1), o(4, 2), o(5, -1), o(30, -1), o(1, -1, "BTC-USD")]
+    p = pauses_reelles(j)
+    assert p == {("ETH-USD", "15m", "VENTE"): (5, -2.0)}        # BTC : 1 seul ordre ; l'ordre de 30 jours ne compte pas
+    ech = {"15m": {"decision": "VENTE", "valide": True, "validation": {"motifs": []}},
+           "1h": {"decision": "VENTE", "valide": True, "validation": {"motifs": []}}}
+    appliquer_pauses("ETH-USD", ech, p)
+    assert not ech["15m"]["valide"] and ech["15m"]["pause"] and "en pause" in ech["15m"]["validation"]["motifs"][0]
+    assert ech["1h"]["valide"]
+
+
+def test_pause_prime_sur_anti_clignotement():
+    from trading.site import stabiliser
+    v = {"proba_esperance_pos": 0.98, "profit_factor": 2.0, "nb_trades": 30}
+    avant = [{"ticker": "X", "echelles": {"1h": {"decision": "VENTE", "valide": True, "validation": v}}}]
+    apres = [{"ticker": "X", "echelles": {"1h": {"decision": "VENTE", "valide": False, "pause": True, "validation": v}}}]
+    stabiliser(apres, {"actifs": avant})
+    assert not apres[0]["echelles"]["1h"]["valide"]

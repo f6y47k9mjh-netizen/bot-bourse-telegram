@@ -7,6 +7,8 @@
 <meta name="description" content="Quoi acheter, quoi vendre, et quand : or, matières premières, indices, crypto.">
 <meta name="theme-color" content="#b8860b">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" href="icone-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -205,6 +207,81 @@ table.rap-t td.n{text-align:right;font-variant-numeric:tabular-nums}
 @keyframes monte{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .conseil,.hero,.rep,.ligne,.x{animation:monte .35s ease both}
 @media (prefers-reduced-motion:reduce){.conseil,.hero,.rep,.ligne,.dot{animation:none}}
+
+/* ================= Refonte « appli » ================= */
+:root{
+  --bg:#f4f5f7;--surface:#fff;--surface-2:#eef0f3;--text:#0f1419;--muted:#5f6b7a;--border:#e3e6eb;
+  --gold:#c8961e;--gold-soft:#fbf1d9;--up:#0e9f6e;--up-bg:#e6f7f0;--down:#e0383e;--down-bg:#fdecec;
+  --wait:#b7791f;--wait-bg:#fdf3e0;--accent:#4f46e5;
+  --shadow:0 1px 2px rgba(15,20,25,.04),0 8px 24px rgba(15,20,25,.06);--rayon:20px;--verre:rgba(244,245,247,.78);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0b0e13;--surface:#141922;--surface-2:#1c2330;--text:#eef2f7;--muted:#8b97a8;--border:#252d3a;
+  --gold:#f2c14e;--gold-soft:#33290f;--up:#34d399;--up-bg:#0f2a22;--down:#f87171;--down-bg:#331a1d;
+  --wait:#fbbf24;--wait-bg:#33280f;--accent:#818cf8;--shadow:0 1px 0 rgba(255,255,255,.03) inset,0 10px 30px rgba(0,0,0,.35);--verre:rgba(11,14,19,.72)}}
+:root[data-theme="dark"]{
+  --bg:#0b0e13;--surface:#141922;--surface-2:#1c2330;--text:#eef2f7;--muted:#8b97a8;--border:#252d3a;
+  --gold:#f2c14e;--gold-soft:#33290f;--up:#34d399;--up-bg:#0f2a22;--down:#f87171;--down-bg:#331a1d;
+  --wait:#fbbf24;--wait-bg:#33280f;--accent:#818cf8;--shadow:0 1px 0 rgba(255,255,255,.03) inset,0 10px 30px rgba(0,0,0,.35);--verre:rgba(11,14,19,.72)}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-feature-settings:"tnum" 1,"cv11" 1;letter-spacing:-.005em;
+  background:radial-gradient(1200px 600px at 10% -10%,color-mix(in srgb,var(--gold) 10%,transparent),transparent 60%),
+             radial-gradient(900px 500px at 110% 0%,color-mix(in srgb,var(--accent) 9%,transparent),transparent 60%),var(--bg);background-attachment:fixed}
+.wrap{padding-bottom:110px}
+h1{font-weight:800;letter-spacing:-.02em}
+h2{font-weight:750;letter-spacing:-.015em;font-size:18px}
+header{padding:4px 0 8px}
+.logo img{box-shadow:0 6px 18px color-mix(in srgb,var(--gold) 35%,transparent)}
+.iconbtn,button{transition:transform .15s ease,background .2s,border-color .2s,box-shadow .2s}
+button:hover{border-color:color-mix(in srgb,var(--gold) 60%,var(--border))}
+.barre{background:var(--verre)}
+.seg{background:var(--surface-2);border:1px solid var(--border)}
+.seg button.on{background:var(--surface);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.conseil,.liste,.bientot,.pos,.rap .case,.simu,.annonce,.vide{border-radius:var(--rayon);border-color:var(--border)}
+.conseil{transition:transform .2s ease,box-shadow .2s ease}
+.conseil:hover{transform:translateY(-2px);box-shadow:0 14px 40px rgba(0,0,0,.10)}
+.hero{position:relative;overflow:hidden;border-radius:26px;padding:24px 22px 20px;border:1px solid var(--border);background:var(--surface)}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.9;
+  background:radial-gradient(500px 220px at 100% 0%,color-mix(in srgb,var(--gold) 14%,transparent),transparent 70%)}
+.hero.go{background:linear-gradient(160deg,var(--up-bg),var(--surface) 70%);border-color:color-mix(in srgb,var(--up) 55%,var(--border));
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--up) 25%,transparent),0 18px 50px color-mix(in srgb,var(--up) 22%,transparent)}
+.hero.goVente{background:linear-gradient(160deg,var(--down-bg),var(--surface) 70%);border-color:color-mix(in srgb,var(--down) 55%,var(--border));
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--down) 25%,transparent),0 18px 50px color-mix(in srgb,var(--down) 20%,transparent)}
+.hero.presque{background:linear-gradient(160deg,var(--wait-bg),var(--surface) 70%)}
+.hero .quoi{font-size:clamp(26px,6vw,36px);font-weight:800;letter-spacing:-.025em}
+.chiffres div{background:color-mix(in srgb,var(--surface) 80%,transparent);backdrop-filter:blur(6px);border:1px solid var(--border)}
+.squelette{height:22px;border-radius:10px;margin-top:12px;background:linear-gradient(90deg,var(--surface-2),var(--border),var(--surface-2));
+  background-size:200% 100%;animation:brille 1.3s infinite linear}
+.squelette.court{width:60%}
+@keyframes brille{to{background-position:-200% 0}}
+.tag{letter-spacing:.01em}
+.ligne{transition:background .15s}
+/* panneaux (onglets) */
+.panneau{display:none}
+.panneau.on{display:block;animation:entre .32s cubic-bezier(.2,.8,.2,1) both}
+@keyframes entre{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* barre de navigation : en bas sur téléphone */
+.onglets{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;
+  display:flex;gap:4px;padding:6px;border-radius:22px;background:var(--verre);backdrop-filter:blur(18px) saturate(1.4);
+  -webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid var(--border);box-shadow:0 12px 40px rgba(0,0,0,.18);width:min(520px,calc(100vw - 24px))}
+.onglets button{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px 7px;border:none;
+  background:transparent;border-radius:16px;color:var(--muted);font-size:11.5px;font-weight:600}
+.onglets svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.onglets button.on{color:var(--text);background:var(--surface);box-shadow:0 2px 10px rgba(0,0,0,.10)}
+.onglets button.on svg{stroke:var(--gold)}
+.onglets button:active{transform:scale(.95)}
+.compteur{position:absolute;top:3px;right:calc(50% - 22px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;font-style:normal;
+  font-size:11px;font-weight:800;line-height:18px;background:var(--gold);color:#1a1300;display:none}
+.compteur.on{display:block;animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.4)}to{transform:none}}
+@media (min-width:980px){
+  .onglets{position:sticky;top:10px;bottom:auto;left:auto;transform:none;margin:4px 0 14px;width:auto;display:inline-flex;z-index:6}
+  .onglets button{flex-direction:row;gap:8px;padding:9px 16px;font-size:14px}
+  .onglets svg{width:18px;height:18px}
+  .compteur{position:static;margin-left:2px}
+  .wrap{padding-bottom:60px}
+  .panneau[data-panneau="marches"] .liste,.panneau[data-panneau="positions"]>#positions{max-width:900px}
+}
+@media (prefers-reduced-motion:reduce){.panneau.on,.compteur.on,.squelette{animation:none}}
 </style>
 </head>
 <body>
@@ -227,46 +304,53 @@ table.rap-t td.n{text-align:right;font-variant-numeric:tabular-nums}
       <option>1</option><option>2</option><option>5</option><option>10</option><option>20</option><option>30</option></select></label>
     <button class="capbtn" id="btnCapital">💶 <b id="capAff">…</b></button>
   </div></div>
-  <div class="colonnes">
-  <div class="col-g">
-  <section class="hero rien" id="hero"><div class="quand">Chargement…</div></section>
-  <div class="annonces" id="annonces"></div>
+  <nav class="onglets" id="onglets" aria-label="Navigation">
+    <button data-onglet="maintenant" class="on"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span>Maintenant</span><i class="compteur" id="nOrdres"></i></button>
+    <button data-onglet="positions"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>Positions</span><i class="compteur" id="nPos"></i></button>
+    <button data-onglet="marches"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Marchés</span></button>
+    <button data-onglet="resultats"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Résultats</span></button>
+  </nav>
+  <main>
+  <section class="panneau on" data-panneau="maintenant">
+    <div class="colonnes">
+      <div class="col-g">
+        <section class="hero rien" id="hero"><div class="quand">Chargement…</div><div class="squelette"></div><div class="squelette court"></div></section>
+        <div class="annonces" id="annonces"></div>
+        <div id="presqueBloc"></div>
+        <h2>📋 Ordres validés</h2>
+        <p class="muted small">Le plan complet, étape par étape, pour chaque conseil qui a passé tous les tests.</p>
+        <div id="ordres"></div>
+      </div>
+      <div class="col-d">
+        <h2>⏳ Bientôt : à surveiller</h2>
+        <p class="muted small">Des prix importants dont le marché se rapproche. <b>Ce ne sont pas des ordres</b> : agis seulement si le prix fait vraiment ce qui est écrit.</p>
+        <div class="bientot" id="bientot"></div>
+      </div>
+    </div>
+  </section>
 
-  <h2>💼 Mes positions</h2>
-  <p class="muted small">Les trades que tu as vraiment pris. Enregistrés uniquement sur cet appareil.</p>
-  <div id="positions"></div>
-  <details id="passes"><summary>➕ Retrouver un conseil passé (pour l'ajouter à mes positions)</summary><div id="listePasses"></div></details>
+  <section class="panneau" data-panneau="positions">
+    <h2>💼 Mes positions</h2>
+    <p class="muted small">Les trades que tu as vraiment pris. Enregistrés uniquement sur cet appareil.</p>
+    <div id="positions"></div>
+    <details id="passes"><summary>➕ Retrouver un conseil passé (pour l'ajouter à mes positions)</summary><div id="listePasses"></div></details>
+  </section>
 
-  <div id="presqueBloc"></div>
+  <section class="panneau" data-panneau="marches">
+    <h2>📈 Tous les marchés</h2>
+    <p class="muted small">Chaque marché sur l'échelle choisie en haut : signal, prix, mini-courbe et niveaux.</p>
+    <div class="liste" id="marches"></div>
+  </section>
 
-  <h2>📋 Mes ordres validés</h2>
-  <p class="muted small">Le plan complet, étape par étape, pour chaque conseil qui a passé tous les tests.</p>
-  <div id="ordres"></div>
-  </div>
-
-  <div class="col-d">
-  <h2>⏳ Bientôt : à surveiller</h2>
-  <p class="muted small">Des prix importants dont le marché se rapproche. <b>Ce ne sont pas des ordres</b> : agis seulement si le prix fait vraiment ce qui est écrit.</p>
-  <div class="bientot" id="bientot"></div>
-
-  <h2>📊 Tous les marchés</h2>
-  <div class="liste" id="marches"></div>
-  </div>
-  </div>
-
-  <div class="toolbar" style="margin-top:22px">
-    <button id="notif">🔔 Me prévenir</button>
-  </div>
-
-  <h2>📊 Performances réelles de l'appli</h2>
-  <p class="muted small">Tous les ordres validés que l'appli a conseillés, et ce qui s'est passé ensuite sur les vrais prix (take profit ou stop loss touché en premier). <b>Ce ne sont pas tes trades</b> : c'est le résultat si chaque conseil avait été suivi à la lettre.</p>
-  <div id="perf"></div>
-
-  <h2>📑 Rapport des tests</h2>
-  <p class="muted small">Chaque ordre est rejoué sur le passé, puis 10 000 simulations au hasard. Mis à jour à chaque analyse.</p>
-  <div id="rapport"></div>
-
-  <h2 id="lexique">❓ Les mots expliqués</h2>
+  <section class="panneau" data-panneau="resultats">
+    <h2>📊 Performances réelles de l'appli</h2>
+    <p class="muted small">Tous les ordres validés que l'appli a conseillés, et ce qui s'est passé ensuite sur les vrais prix (take profit ou stop loss touché en premier). <b>Ce ne sont pas tes trades</b> : c'est le résultat si chaque conseil avait été suivi à la lettre.</p>
+    <div id="perf"></div>
+    <h2>📑 Rapport des tests</h2>
+    <p class="muted small">Chaque ordre est rejoué sur le passé, puis 10 000 simulations au hasard. Mis à jour à chaque analyse.</p>
+    <div id="rapport"></div>
+    <div class="toolbar" style="margin-top:22px"><button id="notif">🔔 Me prévenir</button></div>
+    <h2 id="lexique">❓ Les mots expliqués</h2>
   <dl class="lexique">
     <dt>Échelle de temps</dt><dd>La durée de chaque bougie analysée. <b>15 min</b> : trades de quelques heures (rapide, plus risqué, plus de faux signaux). <b>1 h / 4 h</b> : quelques heures, jamais plus de 48 h. Chaque échelle est testée séparément, et chaque trade est limité à 48 h.</dd>
     <dt>Levier</dt><dd>Sur Capital.com, le levier te permet de prendre une position plus grosse que l'argent bloqué (la « marge »). Levier 20:1 → 1 000 € de marge pour 20 000 € d'exposition. <b>La quantité conseillée ne change pas avec le levier</b> : elle est calculée pour ne risquer que 1 % de ton argent. Le levier change seulement la marge bloquée. Maximum pour un particulier : 30:1 forex, 20:1 or et indices, 10:1 autres matières premières, 2:1 crypto.</dd>
@@ -281,7 +365,8 @@ table.rap-t td.n{text-align:right;font-variant-numeric:tabular-nums}
     <dt>Combien mettre</dt><dd>Calculé pour que tu ne perdes que 1 % de ton argent si la sécurité est touchée (100 € sur 10 000 €).</dd>
     <dt>Toutes les 3 minutes</dt><dd>L'appli refait toute son analyse toutes les 3 minutes environ et se met à jour toute seule. Tu reçois une notification sur ton téléphone (appli ntfy) quand il faut agir. Prix : gratuits avec ~10 min de retard (or, pétrole, indices), sauf si l'accès Capital.com est configuré (prix exacts).</dd>
   </dl>
-
+  </section>
+  </main>
   <footer>Aide à la décision, pas un conseil en investissement. N'investis que l'argent que tu peux te permettre de perdre.</footer>
 </div>
 <div class="flash" id="flash">🔄 Nouvelle analyse</div>
@@ -619,8 +704,19 @@ function rendrePerf(){
         <span class="droite"><span class="res ${j.resultat || "en_cours"}">${LIB[j.resultat] || LIB.en_cours}</span>${r == null ? "" : `<div class="tiny ${r >= 0 ? "gain" : "perte"}" style="margin-top:3px">${rr(r)}${j.resultat === "en_cours" ? " pour l'instant" : ""}</div>`}</span></div>`;
     }).join("")}</div>`;
 }
+function ouvrirOnglet(nom){
+  if (!document.querySelector(`.panneau[data-panneau="${nom}"]`)) nom = "maintenant";
+  document.querySelectorAll(".panneau").forEach(p => p.classList.toggle("on", p.dataset.panneau === nom));
+  document.querySelectorAll("#onglets button").forEach(b => b.classList.toggle("on", b.dataset.onglet === nom));
+  store.set("onglet", nom);
+  scrollTo({top: 0, behavior: "smooth"});
+}
+document.querySelectorAll("#onglets button").forEach(b => b.onclick = () => ouvrirOnglet(b.dataset.onglet));
+function compteur(id, n){ const c = $(id); c.textContent = n; c.classList.toggle("on", n > 0); }
 function rendre(){
   majEchelles();
+  compteur("#nOrdres", vue().filter(a => a.validation && a.validation.valide).length);
+  compteur("#nPos", mesPositions().length);
   rendrePerf();
   rendrePresque();
   rendreRapport();
@@ -732,7 +828,7 @@ function ajouterPosition(p){
   const l = mesPositions();
   if (l.some(x => x.id === p.id)) { alert("Ce trade est déjà dans tes positions."); return; }
   l.push(p); store.set("positions", l); rendre();
-  document.getElementById("positions").scrollIntoView({behavior: "smooth", block: "center"});
+  ouvrirOnglet("positions");
 }
 const beDe = a => !!(((a.echelles || {})[TF] || {}).be);
 function depuisOrdre(a){
@@ -832,6 +928,8 @@ document.addEventListener("click", e => {
   const b = e.target.closest("[data-prendre]");
   if (b) ajouterPosition(depuisOrdre(vue().find(a => a.ticker === b.dataset.prendre)));
 });
+
+ouvrirOnglet(store.get("onglet", "maintenant"));
 
 // ---------- données ----------
 async function verifier(){
