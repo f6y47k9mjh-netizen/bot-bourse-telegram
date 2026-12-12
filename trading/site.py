@@ -11,6 +11,7 @@ import shutil
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import requests
 
 from . import calendrier, capital_api, config, donnees, intermarche, intraday, rapport
@@ -183,6 +184,23 @@ def durcir_15m(v) -> None:
                         f"et ≥ {config.PROBA_MIN_15M:.0%} (ici {v.nb_trades} trades, {v.proba_esperance_pos:.0%})")
 
 
+def filtre_bitcoin(actifs: list[dict]) -> None:
+    """Les autres cryptos suivent le Bitcoin : pas d'achat d'une crypto quand le Bitcoin est vendeur sur la même
+    échelle (ni l'inverse)."""
+    btc = next((a for a in actifs if a["ticker"] == "BTC-USD"), None)
+    if not btc:
+        return
+    for a in actifs:
+        if a.get("categorie") != "Crypto" or a["ticker"] == "BTC-USD":
+            continue
+        for tf, e in a["echelles"].items():
+            b = btc["echelles"].get(tf, {}).get("decision")
+            if e.get("valide") and b in ("ACHAT", "VENTE") and b != e["decision"]:
+                e["valide"] = False
+                v = e.get("validation") or {}
+                v.setdefault("motifs", []).insert(0, f"contre la tendance du Bitcoin ({b.lower()} en {tf})")
+
+
 def etat(e: dict) -> str:
     """Ce qui déclenche une alerte : seuls les ordres validés comptent."""
     return e["decision"] if e.get("valide") else "NEUTRE"
@@ -219,6 +237,20 @@ def detecter_changements(actifs: list[dict], precedent: dict | None,
     return out, etats
 
 
+POINTS_COURBE = 120
+
+
+def courbe_trade(df, debut, fin) -> dict | None:
+    """Prix de clôture de 2 h avant l'entrée à 2 h après la fin du trade (≤ 120 points), pour la page."""
+    marge = pd.Timedelta(hours=2)
+    c = df[(df.index >= debut - marge) & (df.index <= fin + marge)]["Close"]
+    if len(c) < 2:
+        return None
+    if len(c) > POINTS_COURBE:
+        c = c.iloc[::-(-len(c) // POINTS_COURBE)]
+    return {"t": [int(t.timestamp() // 60) for t in c.index], "c": [float(f"{x:.6g}") for x in c]}
+
+
 def evaluer_journal(journal: list[dict], bougies: dict) -> list[dict]:
     """Performances réelles de l'appli : pour chaque ordre validé envoyé, que s'est-il passé ensuite ?
 
@@ -230,12 +262,15 @@ def evaluer_journal(journal: list[dict], bougies: dict) -> list[dict]:
     for j in journal:
         if not j.get("tf") or j.get("vers") not in ("ACHAT", "VENTE") or j.get("stop") is None or j.get("tp2") is None:
             continue
-        if j.get("resultat") in ("gagne", "perdu", "neutre", "expire"):
-            continue
         df = bougies.get(j["ticker"])
+        debut = dt.datetime.fromisoformat(j["date"]).astimezone(dt.timezone.utc).replace(tzinfo=None)
+        if j.get("resultat") in ("gagne", "perdu", "neutre", "expire"):
+            if "courbe" not in j and df is not None and not df.empty:   # anciens trades : courbe rattrapée
+                fin = pd.Timestamp(j["fin"]).tz_localize(None) if j.get("fin") else debut + pd.Timedelta(hours=48)
+                j["courbe"] = courbe_trade(df, pd.Timestamp(debut), fin)
+            continue
         if df is None or df.empty:
             continue
-        debut = dt.datetime.fromisoformat(j["date"]).astimezone(dt.timezone.utc).replace(tzinfo=None)
         apres = df[df.index > debut]
         if apres.empty:
             j["resultat"] = "en_cours"
@@ -255,6 +290,9 @@ def evaluer_journal(journal: list[dict], bougies: dict) -> list[dict]:
                 retour = premier(L[i_be + 1:] <= e if sens > 0 else H[i_be + 1:] >= e)
                 if retour is not None:
                     i_sl, perte = i_be + 1 + retour, 0.0
+        fin_t = apres.index[i_sl] if i_sl is not None and (i_tp is None or i_sl <= i_tp) else \
+            (apres.index[i_tp] if i_tp is not None else apres.index[-1])
+        j["courbe"] = courbe_trade(df, pd.Timestamp(debut), fin_t)
         if i_sl is not None and (i_tp is None or i_sl <= i_tp):
             j.update(resultat="perdu" if perte < 0 else "neutre", r=perte, fin=apres.index[i_sl].isoformat())
         elif i_tp is not None:
@@ -460,7 +498,8 @@ def main(argv=None):
             sources = {"15m": d15, "1h": d1h,
                        "4h": donnees.en_4h(d1h)}
             for tf, dtf in sources.items():
-                st = analyser_actif(actif, dtf, ctx, avec_news=False) if len(dtf) > 1000 else None
+                # même lecture des actualités et du contexte macro qu'en 1 jour, pour chaque échelle
+                st = analyser_actif(actif, dtf, ctx, avec_news=False, news=s.news) if len(dtf) > 1000 else None
                 if st and tf == "15m":
                     durcir_15m(st.validation)
                 if st:
@@ -480,10 +519,11 @@ def main(argv=None):
     gelees = ECHELLES_COURTES if cal["blocage"] else ()
     if gelees:
         print(f"📅 Annonce « {cal['blocage']['nom']} » : pas de nouvel ordre court terme")
+    filtre_bitcoin(actifs)
     stabiliser(actifs, precedent)
     changements, etats = detecter_changements(actifs, precedent, gelees)
     journal = evaluer_journal((journal + changements)[-MAX_JOURNAL:], bougies_15m)
-    data = {"genere_le": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "intervalle_min": 3,
+    data = {"genere_le": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "intervalle_min": 5,
             "etats": etats, "calendrier": cal, "source_prix": "capital" if capital else "yahoo",
             "contexte": ctx, "capital_defaut": config.CAPITAL_DEFAUT, "risque": config.RISQUE_PAR_TRADE,
             "actifs": actifs}

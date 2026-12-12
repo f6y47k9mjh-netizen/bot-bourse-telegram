@@ -24,7 +24,8 @@ RESOLUTIONS = {"5m": "MINUTE_5", "15m": "MINUTE_15", "1h": "HOUR", "1d": "DAY"}
 EPICS = {"GC=F": "GOLD", "SI=F": "SILVER", "PL=F": "PLATINUM", "HG=F": "COPPER", "CL=F": "OIL_CRUDE",
          "BZ=F": "OIL_BRENT", "NG=F": "NATURALGAS", "ZW=F": "WHEAT", "ZC=F": "CORN", "^GSPC": "US500",
          "^NDX": "US100", "^FCHI": "FR40", "^GDAXI": "DE40", "EURUSD=X": "EURUSD", "JPY=X": "USDJPY",
-         "BTC-USD": "BTCUSD", "ETH-USD": "ETHUSD", "GDX": "GDX"}
+         "BTC-USD": "BTCUSD", "ETH-USD": "ETHUSD", "GDX": "GDX",
+         "SOL-USD": "SOLUSD", "XRP-USD": "XRPUSD", "DOGE-USD": "DOGEUSD", "ADA-USD": "ADAUSD", "LINK-USD": "LINKUSD"}
 
 
 class CapitalCom:

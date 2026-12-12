@@ -408,6 +408,7 @@ def test_performances_reelles_du_journal():
                         {"X": df})
     assert [x.get("resultat") for x in j] == ["gagne", "perdu", "neutre", "en_cours", None]
     assert j[0]["r"] == pytest.approx(2.5) and j[1]["r"] == -1.0 and j[2]["r"] == 0.0
+    assert len(j[0]["courbe"]["t"]) == len(j[0]["courbe"]["c"]) == 6 and "courbe" not in j[4]   # courbe pour la page
 
 
 def test_crypto_coinbase_pagination_et_cache(tmp_path, monkeypatch):
@@ -471,3 +472,14 @@ def test_pause_prime_sur_anti_clignotement():
     apres = [{"ticker": "X", "echelles": {"1h": {"decision": "VENTE", "valide": False, "pause": True, "validation": v}}}]
     stabiliser(apres, {"actifs": avant})
     assert not apres[0]["echelles"]["1h"]["valide"]
+
+
+def test_filtre_bitcoin():
+    from trading.site import filtre_bitcoin
+    e = lambda d, v=True: {"decision": d, "valide": v, "validation": {"motifs": []}}
+    act = [{"ticker": "BTC-USD", "categorie": "Crypto", "echelles": {"1h": e("VENTE", False), "4h": e("ACHAT", False)}},
+           {"ticker": "SOL-USD", "categorie": "Crypto", "echelles": {"1h": e("ACHAT"), "4h": e("ACHAT")}},
+           {"ticker": "GC=F", "categorie": "Métaux précieux", "echelles": {"1h": e("ACHAT")}}]
+    filtre_bitcoin(act)
+    assert not act[1]["echelles"]["1h"]["valide"] and "Bitcoin" in act[1]["echelles"]["1h"]["validation"]["motifs"][0]
+    assert act[1]["echelles"]["4h"]["valide"] and act[2]["echelles"]["1h"]["valide"]

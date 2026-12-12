@@ -11,8 +11,8 @@ Logiciel d'aide à la décision. Il indique **quand** se positionner (achat, ven
 
 | Brique | Contenu |
 |---|---|
-| **18 actifs** | Or, argent, platine, mines d'or (GDX), cuivre, WTI, Brent, gaz, blé, maïs, S&P 500, Nasdaq 100, CAC 40, DAX, EUR/USD, USD/JPY, Bitcoin, Ethereum |
-| **8 stratégies reconnues** | Croisement MM 50/200, Turtle Donchian 55/20, momentum 12-1 mois (Moskowitz et al.), MACD + filtre EMA100, RSI(2) de Connors, Bollinger en retour à la moyenne (si ADX < 20), ADX directionnel, Supertrend |
+| **23 actifs** | Solana, XRP, Dogecoin, Cardano, Chainlink, Or, argent, platine, mines d'or (GDX), cuivre, WTI, Brent, gaz, blé, maïs, S&P 500, Nasdaq 100, CAC 40, DAX, EUR/USD, USD/JPY, Bitcoin, Ethereum |
+| **12 stratégies reconnues** | Croisement MM 50/200, Turtle Donchian 55/20, momentum 12-1, MACD + filtre EMA100, RSI(2) de Connors, Bollinger en retour à la moyenne (si ADX < 20), ADX directionnel, Supertrend, **retracement de Fibonacci (zone 50-61,8 %)**, **Ichimoku**, **EMA 9/21**, **cassure après compression de Bollinger**. Leur poids dans le vote est leur ratio de Sharpe sur chaque marché et chaque échelle : les stratégies perdantes sont exclues automatiquement. |
 | **Sélection par backtest** | Chaque stratégie est testée sur environ 12 ans pour **chaque actif**, frais inclus. Son poids dans le vote est son ratio de Sharpe : une stratégie non rentable sur un actif est exclue pour cet actif |
 | **Validation honnête** | Les poids sont appris sans la dernière année, puis testés sur celle-ci (hors échantillon) et comparés à l'achat-conservation |
 | **Intermarché** | Tendance du dollar (DXY), des taux US 10 ans et niveau du VIX. Exemple pour l'or : dollar et taux en baisse = favorable |
@@ -92,6 +92,9 @@ puis stop remonté au prix d'entrée, objectif final.
 Filtres supplémentaires :
 - **Frais réels** : chaque produit est testé avec son spread Capital.com typique plus 2 pb de glissement. Un produit cher à trader (crypto, gaz, GDX) doit mériter ses frais.
 - **Trades de 48 h maximum** : chaque ordre est testé avec une clôture forcée au bout de 48 h si ni le stop ni le take profit n'est touché, et l'appli dit de clôturer à ce moment-là. Plus d'ordres sur 1 jour.
+- **Cryptos alignées sur le Bitcoin** : pas d'achat d'une autre crypto quand le Bitcoin est vendeur sur la même échelle (et inversement).
+- **Actualités et contexte macro sur toutes les échelles** (et plus seulement en 1 jour).
+- **Courbe détaillée** : un appui sur un ordre, une position ou un ancien conseil ouvre la courbe du prix avec l'entrée, le stop, le take profit et la sortie.
 - **Pause sur résultats réels** : si les ordres conseillés d'un même marché, échelle et sens ont perdu au moins 2 R sur 14 jours (≥ 4 ordres terminés), cette combinaison est mise en pause ; la pause se lève toute seule quand ces ordres sortent de la fenêtre.
 - **Mise selon la sûreté** : 1 % du capital risqué si la probabilité est ≥ 97 %, 0,5 % entre 95 et 97 %.
 - **Performances réelles de l'appli** : chaque ordre validé conseillé est rejoué sur les bougies 15 min réelles qui ont suivi (take profit ou stop loss touché en premier, égalité = perte, stop remonté si l'ordre le prévoyait). Résultat en R et en % du capital, section « 📊 Performances réelles de l'appli ». Ce ne sont pas les trades de l'utilisateur.
