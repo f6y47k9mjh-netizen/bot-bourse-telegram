@@ -1,4 +1,8 @@
 """Moteur de décision : combine stratégies pondérées par backtest, intermarché et actualités."""
+import copy
+import hashlib
+import pickle
+import time
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -7,6 +11,7 @@ import pandas as pd
 from . import actualites, config, intermarche, robustesse
 from . import indicateurs as ind
 from .backtest import Resultat, evaluer, rendements_strategie
+from .donnees import CACHE
 from .strategies import STRATEGIES
 
 JOURS_VALIDATION = 252  # dernière année = hors échantillon pour mesurer honnêtement l'ensemble
@@ -67,25 +72,59 @@ def positions_ensemble(score: pd.Series, seuil: float = config.SEUIL_ACHAT) -> p
     return pd.Series(np.where(score > seuil, 1.0, np.where(score < -seuil, -1.0, 0.0)), index=score.index)
 
 
-def analyser_actif(actif: config.Actif, df: pd.DataFrame, ctx_macro: dict, avec_news: bool = True,
-                   capital: float = config.CAPITAL_DEFAUT, news: dict | None = None) -> Signal | None:
-    """`news` : actualités déjà analysées (réutilisées pour toutes les échelles d'un même marché)."""
-    if df is None or len(df) < 300:
-        return None
-    df = df.copy()
-    df.attrs["cout"] = config.cout(actif.ticker)
-    positions = calculer_positions(df)
+CACHE_LOURD_MIN = 60   # le calcul lourd (tests sur l'historique) est refait environ une fois par heure
 
-    # 1) Validation honnête : poids appris sans la dernière année, testés sur celle-ci.
+
+def _calcul_lourd(df, positions) -> dict:
+    """Tout ce qui dépend de l'historique et change lentement : poids des stratégies, validation hors
+    échantillon, et examen de l'ordre exact dans les deux sens."""
     fin = len(df) - JOURS_VALIDATION
     poids_train, _ = poids_depuis_backtest(df, positions, fin)
     pos_ens = positions_ensemble(score_ensemble(positions, poids_train))
     oos = df.index[fin:]
     perf_oos = evaluer(rendements_strategie(df, pos_ens).loc[oos], pos_ens.loc[oos])
     perf_bh = evaluer(df["Close"].pct_change().loc[oos], pd.Series(1.0, index=df.index).loc[oos])
-
-    # 2) Décision du jour : poids appris sur tout l'historique.
     poids, perfs = poids_depuis_backtest(df, positions)
+    pos_wf = robustesse.ensemble_walk_forward(df, positions, poids_depuis_backtest, score_ensemble, positions_ensemble)
+    validations = {sens: robustesse.valider(df, pos_wf, sens, []) for sens in (1, -1)}
+    return {"poids": poids, "perfs": perfs, "perf_oos": perf_oos, "perf_bh": perf_bh, "validations": validations,
+            "calcule_le": time.time()}
+
+
+def _lourd_en_cache(cle: str | None, df, positions) -> dict:
+    """Lit le calcul lourd en cache s'il a moins d'une heure (avec un décalage propre à chaque marché, pour
+    étaler les recalculs dans le temps), sinon le refait et l'enregistre."""
+    if not cle:
+        return _calcul_lourd(df, positions)
+    fichier = CACHE / "lourd" / (hashlib.md5(cle.encode()).hexdigest() + ".pkl")
+    duree = (CACHE_LOURD_MIN + int(hashlib.md5(cle.encode()).hexdigest(), 16) % 20) * 60
+    try:
+        lourd = pickle.loads(fichier.read_bytes())
+        if time.time() - lourd["calcule_le"] < duree:
+            return lourd
+    except Exception:
+        pass
+    lourd = _calcul_lourd(df, positions)
+    try:
+        fichier.parent.mkdir(parents=True, exist_ok=True)
+        fichier.write_bytes(pickle.dumps(lourd))
+    except Exception:
+        pass
+    return lourd
+
+
+def analyser_actif(actif: config.Actif, df: pd.DataFrame, ctx_macro: dict, avec_news: bool = True,
+                   capital: float = config.CAPITAL_DEFAUT, news: dict | None = None,
+                   cle_cache: str | None = None) -> Signal | None:
+    """`news` : actualités déjà analysées (réutilisées pour toutes les échelles d'un même marché).
+    `cle_cache` : active le cache du calcul lourd (signal du moment recalculé à chaque fois)."""
+    if df is None or len(df) < 300:
+        return None
+    df = df.copy()
+    df.attrs["cout"] = config.cout(actif.ticker)
+    positions = calculer_positions(df)
+    lourd = _lourd_en_cache(cle_cache, df, positions)
+    perf_oos, perf_bh, poids, perfs = lourd["perf_oos"], lourd["perf_bh"], lourd["poids"], lourd["perfs"]
     tech = float(score_ensemble(positions, poids).iloc[-1])
     nb_retenues = sum(w > 0 for w in poids.values())
     if nb_retenues < 3:  # signal fragile : il repose sur trop peu de stratégies rentables
@@ -135,10 +174,11 @@ def analyser_actif(actif: config.Actif, df: pd.DataFrame, ctx_macro: dict, avec_
     if perf_oos.sharpe < 0:
         sig.alertes.append("L'ensemble a perdu de l'argent sur la période récente sur cet actif : signal peu fiable")
     if decision != "NEUTRE":
-        pos_wf = robustesse.ensemble_walk_forward(df, positions, poids_depuis_backtest,
-                                                  score_ensemble, positions_ensemble)
-        sig.validation = v = robustesse.valider(df, pos_wf, 1 if decision == "ACHAT" else -1, sig.alertes)
         sens = 1 if decision == "ACHAT" else -1
+        sig.validation = v = copy.deepcopy(lourd["validations"][sens])
+        if any("Volatilité" in x for x in sig.alertes):   # condition du moment, vérifiée à chaque passage
+            v.motifs.append("volatilité extrême en ce moment")
+            v.valide = False
         dist = robustesse.niveaux_actuels(df, sens, tuple(v.regle))
         if dist:  # même règle que celle testée : l'ordre conseillé est exactement l'ordre validé
             d_sl, d_tp = dist

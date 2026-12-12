@@ -45,6 +45,13 @@ jobs:
         with:
           ref: gh-pages
           path: site
+      - name: Données et calculs lourds gardés d'un cycle à l'autre (historique crypto 3 ans, tests)
+        if: steps.garde.outputs.occupe == '0'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/trading_or
+          key: donnees-${{ github.run_id }}
+          restore-keys: donnees-
       - uses: actions/setup-python@v5
         if: steps.garde.outputs.occupe == '0'
         with:
@@ -54,7 +61,7 @@ jobs:
       - if: steps.garde.outputs.occupe == '0'
         run: pip install -r requirements-trading.txt && python -m pytest -q tests
 
-      - name: Analyse toutes les 3 minutes
+      - name: Analyse en continu (environ toutes les 2 minutes)
         id: analyse
         if: steps.garde.outputs.occupe == '0'
         env:
@@ -80,7 +87,7 @@ jobs:
               git commit -q --amend -m "Signaux du $(date -u '+%Y-%m-%d %H:%M') UTC" || true
               git push -q --force origin HEAD:gh-pages
             ) || echo "⚠️ publication en échec"
-            attente=$((180 - (SECONDS - debut)))  # une analyse toutes les ~3 min (≈ 2 min 30 de calcul)
+            attente=$((120 - (SECONDS - debut)))  # une analyse toutes les ~2 min (calcul lourd en cache ; Pages limite les publications)
             if [ $attente -gt 0 ]; then sleep $attente; fi   # (sans « && » : un passage long ne doit pas finir en erreur)
           done
 
