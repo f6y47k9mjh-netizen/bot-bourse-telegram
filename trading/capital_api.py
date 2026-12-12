@@ -25,7 +25,7 @@ EPICS = {"GC=F": "GOLD", "SI=F": "SILVER", "PL=F": "PLATINUM", "HG=F": "COPPER",
          "BZ=F": "OIL_BRENT", "NG=F": "NATURALGAS", "ZW=F": "WHEAT", "ZC=F": "CORN", "^GSPC": "US500",
          "^NDX": "US100", "^FCHI": "FR40", "^GDAXI": "DE40", "EURUSD=X": "EURUSD", "JPY=X": "USDJPY",
          "BTC-USD": "BTCUSD", "ETH-USD": "ETHUSD", "GDX": "GDX",
-         "SOL-USD": "SOLUSD", "XRP-USD": "XRPUSD", "DOGE-USD": "DOGEUSD", "ADA-USD": "ADAUSD", "LINK-USD": "LINKUSD"}
+         "SOL-USD": "SOLUSD", "DOGE-USD": "DOGEUSD"}
 
 
 class CapitalCom:
