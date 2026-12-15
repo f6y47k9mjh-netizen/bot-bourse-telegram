@@ -1,53 +1,5 @@
 [
     {
-        "lien": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE50aEdVR1RKdDMyaW5mbzVJUlVoSWhzU0d2VUZCZHZkRjdjVlVzQkptT0FVdkp4MVFwUzNwSXFMRS1SNThZSXFkTkxtVDRISkV0Tkh3Ng?oc=5",
-        "titre": "STMICROELECTRONICS Cours Action STMPA, Cotation Bourse Euronext Paris - Boursorama"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOQlR4akpXYnU2Z3lINWlyVXJBUlljTHotRUlKQ290RzBhb09oOTFScU9jZ2VQMlV3OEt6TGZjTG5oaGI5MTI1dUpWMjIwR25WdXF2Wno2X3YyUVdZcUowdVp6bm1vYVFTekpraTQyd0lOM0h0QzRCMVo4UEpvOFRuMVBlWWdVZF9nZ1hlV1JpSWxlNkY0eE95MWw1dDB2dU1RTWhZYWJ3ZlY1S21PY2tCMW1IdjUxaTJMdFRnZUZR?oc=5",
-        "titre": "Orange retenu comme fournisseur officiel des services télécoms des Jeux Alpes 2030 - ABC Bourse"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxPbDdyeF9GZFlLWWJZMzUzUzI2VGZOWEFNRnAxV29KMENPanp5cTcweW1nUktBbWtNR2lFQkZKNGJCSG9TUlNXVDZkTm14LU90eUU1S0FSMGtGYkp6eTNJczJjdU9fcEVDTjBhc1VQWkdPQlVWU25MME9MTEt0Tm1WbWlzUnowb0dCUlkxYVhMUHZ2OFVBRHBOSHE1RExvajdYUmxwUldDdzltVTFRYWFEX3NhaDkybmdZREF6bk9PVjVXS19pb3VuZ04tUk5QMnpM?oc=5",
-        "titre": "INEA prend 21,7 % de SerenySun Energies pour achever la solarisation de ses bureaux - Idéal Investisseur"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPSWpTTTlKbVUzd28wZDNkdDEyazVGSlNVazZfSFlkRG5ERTF2dHlzejA4U2piMkFVcmoxSTBhSVpyZVFWaUVTaDdSS1E4Wi0wMkQ4N3pvR3VuTTZqelRKa3pfZkdydzNuV2dsaEotSDdhRjRLVG02LTZuUnlpSHFFanotc0R1blctS2o5YU5ab0Y2YnZCa3J0MFhyU3NTSDlZZUE?oc=5",
-        "titre": "China Telecom Xing4.1 : modèle d'IA sans Nvidia et NVDA - Admirals"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxPbU1qRTJBUDFvT25mdVZSaFVqQ1Q5MnRtUlloNlR2S1E2Zl8wd2dXTUNIb2ZILUEteE5CcndzU3hGZjJWUVloaDJwUHpxcnVpX1FGMmtxV3hZaWpIWU8yczNfeERwZ1AwcnNoNnl1QTNpR2lxekJ1cGRsZmRCRHg5U0NHelE5UERzSW8yODFQYzlwcWJ6Z0ZLQmhvcmJILWxnOWxJaS16TlcyOWxpQUZiRjQ5RzBONGYtUHlNNmpyMUNwVEVqOUJnSVpuV0UycG9hcWNmUG1hU25Pdw?oc=5",
-        "titre": "Inditex (Zara)-Le T4 commence plus fort que prévu après un T3 résilient - Les Echos"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMivgFBVV95cUxPdFVHUjVkOGxqZTlrU2hUV1NDa2p2Q2FVeUZVZlNSejVVT3FMRFA0MUZZLWFiNHVqTy1fUWkybWkwaDczVGxFRGJGMGRLZXlDbzF4dFIzaC1jcVRGdWhScnpCYjE3cjhzLUxWOGh6dXBIdXZqcEJ5cUpyVk1fSHRWM1pieVkycjFZNU1zZDBYQmZkbDlTMDZfNC12UUJmSzEtd2c5OUFHYTBIRFpNR2xTVXRnZzFjYkdqT0ZDS09R?oc=5",
-        "titre": "La compagnie Seagull Airlines a changé de nom pour devenir Masterise Air, et la belle-fille d'un milliardaire américain, née en 1995, en est devenue la présidente. - Vietnam.vn"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxOWGxuNmNudVE2R2d2N0JqZXEzQlA2QVJ3cWI3UVdkX0dNMTlkVS1pbXdrRUdzTWVBenE0R01Xb1FrcWRta3RTQ3BGcHdFLWF4Y3djQ29qeGx0b1VVWWZ3QUNucEJ3c3UwLXhVd1pjU0RiN1p3c0JrRVlIOVk1UWljOG8wUldnQ0FCeUkwRC1yYWRCSEFJeGhJTUJsRlY3U09pQmtjOVhVaDJydG14NjF5aVRRUXZnWkJlLUFsWHJaY0d5T216T2RmbExfZEdpeEJJdE1xRA?oc=5",
-        "titre": "Mieux que l’OAT : 9 actions à dividendes françaises sous-évaluées et à gros rendement - Investing.com France"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE5xbmc4M190bm42S2JJRXBNNW9RdndWY09pU0ZXOU1FMC1wdksyT0hIeVlGU1h0aTZKSGFTOHA0MlhCS2tYSkZSeUpwblJnX2l0Z0E?oc=5",
-        "titre": "ORANGE Cours Action ORA, Cotation Bourse Euronext Paris - Boursorama"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxPV243cmxuZDFoSTM3a3JWOS1OeERNb1ZYNk9ZbHVlMTgzYkU5R2M4RGlaeUp4aHJQOWN2Q1ZSOVNESWVMN01Td3dyZWZIRWhJNFVrN19uQmJaZjY5aHFLY2tJTDFqRkRvWTZsVGt6SDFoZlhTMDNQRGxyckNiRlNKWnNCNE5xaFd4b0IyYWpyeEZKWXJTdHlrZzRva1Jpd3dmd0dXTm51YTM5Wi02ekRhOGJXSW5VaUZZY1dfM241MUtqcG92OWZfWlZTX1Awa3Ba?oc=5",
-        "titre": "Warren Buffett : les grandes leçons d’investissement de ses lettres aux actionnaires - Le Revenu"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiygFBVV95cUxQNmFVVVBXOHYwV3VfeVJFdVl1Y0RVdGdobHdJaHd6TEJNN1F4U0xzZC1CY0FCY1dxYXN4a01yWXdZN1M0U29DNU1oY2h5QVAwWkI4RVh6SjltNllLbnBXSXdJMlhqOVpWLWRFckZzNGwxdzlXMW5TTlBiTmRRWC1xX3hOWlhzMktVREQxZjZtenk4eEFjb2VSdmxuWElRaWoxWmlMZC1LczVZSmxfcVN2cGlFT2VYM3BfMFJpQk44NjVmbVdDWnNadGdB?oc=5",
-        "titre": "ABL Diagnostics : Alumni Capital cède toute sa participation à 2,80 € par action - Idéal Investisseur"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMilgFBVV95cUxQck5jN1BHTkJzOUVXbVhLVkNkbUNVcjRHYjlpSVZGcURCcGlHRk9GRF8tQllKS0JEXzd3QjVTWFdEdkNFN2xJaWtXU0g0TjBCYldWS0YyU1d2bXYtWHlfdlAwVWRoZ3FqVjJRcUJpcmRMNnN3bWNyRWdxdU82Q1RzZnlfTU1kVkU3X3NXbWhrVndhU1lVRGc?oc=5",
-        "titre": "Joe Mansueto : Comment Warren Buffett m’a inspiré à créer Morningstar | Morningstar France - Morningstar"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMid0FVX3lxTFBhMWNFS2k1dFpfcE01ZHNhdERpS2xjblJZZjU3OEVhX3VXdS1ZWTd0bWFLb2JUTkdUMTJsOXFVeEZIU3ZNUE1tMGhSTjU0M0dyTzFidVB2dzgtQ2FQVDlvNENzMVpCM2hkaDkwLW1icUpJSHM1TlZJ?oc=5",
-        "titre": "Action Apple : faut-il encore acheter après son envolée ? - Cafédelabourse"
-    },
-    {
         "lien": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxQSkxmNTdMaEZoS3V4SzFIWGNGeGVjZHhrdkI3YXQtaE5Hb2k3YTdiV0E1b3M4YUdPMHBQSGxyOGZ2bGotVWRQX0tLWllSSS1oWWU4NFlJN1NHUkxqNHdLb1JkS3J6ZGI0bDZQMDlqVkFVdVJMT3EwVWhNdC0yUmlaYWJ6SHZIZEEwdm5QaXhySU9pSDM5d2NwVHdlLUl2bW85LW1CNXhFZ1IxU2Z5TW5DanBMakx2VVlITnM5MktMSVA1RU0?oc=5",
         "titre": "Les bourses en direct | \"Le S&P 500 devrait gagner 15% d’ici la fin 2027\" - L'Echo"
     },
@@ -1198,5 +1150,53 @@
     {
         "lien": "https://news.google.com/rss/articles/CBMizwFBVV95cUxPOGNndTc4QjVIMGhYX0d0SGVLRWp4R3dXb2UybVMyNEl6eHpwOE1nYWVPZVpPQ01lTzBhS21Ba3dOdnZWc2hKb25CZGNPOC1Ic0VwbEhUUzNPSG1CcHJ5eGpnbUZOUHFzMGtDYTY5VFEyMzJKX1Vja2ZvUDZUcWl5VzFzeTVDR20yTi1MQ3BCYXRSMC1oZEdLamh2S0lLT3h4SXE4Y2FabjExNE11OGtFeG1YbERKLVA1S0d4elBLdU5BMFB6VkY5VHlmRmZjT3M?oc=5",
         "titre": "NCB (NVB) prévoit d'émettre 3,3 milliards d'actions pour augmenter son capital à 62 280 milliards de VND, rejoignant ainsi le groupe des 8 plus grandes banques en termes de capital. - Vietnam.vn"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPck9RdkdOQjk4aHFnbmNiMG5iTDNmelJTUk9Cd09LckJ4VDBFbnVtc3pGSl9nZmtYQ3FTbGwtc1ZuWTEtYTJHS1NtQnpBLVdhNWhiRDhhUTJBT0JyRWNPNE5tSXhvYkE1RW9pU1JGT1Z6UlBycGtxTkRacE51WDNxMHJGSkFORFpI?oc=5",
+        "titre": "Résultats d'Oracle : l'action monte de 3 %, l'OCI bondit de 146 % 🔼 - XTB.com"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxOWmppLUROTDdIYnhpU2czSGk0RFBLOWNvVEZ2WVlkRms0eHB2UWx0Z2VmYXgydE5kRlFGR0c3b3JydTA5RXRvTmtPZ1lBZTZic2YyeFlSRjFZOHRyQ29lMVZBdzIwWUFzMnotQ3llMG5lRnI3RXVCdlIxOF9BbEpwUDBkWUtmUmZhc0ppc0hJR05DbEVZU3JWemlja3NGaEF1OExLa0UxMGx1Q2lQTTd0RXljdkdQdmlMQnpkSDRYeFF1enFMeWJzWkdJcGNBLVlET0N5RTEwVjNocjg?oc=5",
+        "titre": "Mouvements avant séance : Oracle en hausse ; Kodak, Cloudflare et Dave & Buster’s bondissent - Investing.com France"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMifEFVX3lxTE5CYVNoVXA1YTRjdVNRX2pUdk13TkFsbnBqX2xkTlhaWTRXbFFWeXpyTHMwRkJPREIwNmU0RElKbmtJWnY1aG5CZWk3ZWhHMDZsbVFiMUt6OGp3NE5mNnJJRTlObl9fdUd3eW95ckZET1ZlWHh5Rm5ZUnNtWEI?oc=5",
+        "titre": "Action Broadcom : faut-il acheter en 2027 ? Notre avis - Cafédelabourse"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxOUmFBMUZQNE91NmtyQ1pBbDFCa19MTzVaX0c2WWdMZnJJS29feWVheFN1QVU0R0c3NjhkOEdXMjkyNHB2QWVkSUJnT25zb1V3aFl2a1NpTndvN3FNTmwtaGtxRkEzX2k5LUpzekc0bVRSalo1VG1oYlhoM05reFRBYTQ5WElOX3hRSWtqQUkxWnJKb29PWW1QVEdmeVRTQXFwd2V5VzRQVUFBckFXRTFXdlNuem9TWjlGcGJWMnBQVDdQLVRBQ09VMC0tQVBMbUtNMHVzLU8zcE9CUQ?oc=5",
+        "titre": "L'action Mercialys cède 2,7 % et repasse sous 10,38 €, parmi les plus fortes baisses du SBF 120 - Idéal Investisseur"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMimgFBVV95cUxPaFRlMWNqSzFqQUstdzRiS2NOdGx4aDI2dGlMTWxGMExwcXltTnhlVHluSkJ2VTREQlpJNjZPdHoxbkJqNUpNQjlTTlJ4UngyMmJBdnBZZ1ZVcFRDdWFyaTZ0dUNONmtVZTZZdU1IcUEtYnpWQmlybzk5eXBIVzF5NHFXSGdDSFRkR0YyOUxZWDEyWnJRWDlhQmR3?oc=5",
+        "titre": "Derrière les résultats financiers éclatants d’Oracle : des data centers IA à 200 milliards et à haut effet de levier, a… - 深潮TechFlow"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPR0tJMXJtQmdIYUpTclR3UlpXRl9xeFJPemNGVWZsX0FUSmRmZGdwZ0JmQmhva1R1Zm9JUHg2S1JLcFJBeW5YS0V5ZGxHNEQxZGlxaExMbmY5OUd1X1FXanNBV0xVWGl0M2hvQ2IzTUp2LXNPckUxRDk2M3Z1OTlFUUZ2X0hyNkcxMVFQRWVWcHprUlI0VmhkZWtxZy1LX2pZSHc?oc=5",
+        "titre": "Le ministère de l'Industrie et du Commerce renforce la protection des consommateurs dans le secteur pétrolier. - Vietnam.vn"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiugFBVV95cUxQT2NQZDRBd1M3bGtVTjRTZGdCS19NQUpiMEpfTm9mUlVTNk1XX0ZvaVR3cWZTRWNIWGxzT3hCTlFIdDdkYnVjcDhtNXoza2dyZXJGbFlPRWlPRk5fai0yUlFPUGFNdEltME9Mb0Z4WUhQdTRrN3lCa3ozYWdIa2c0NmFqZElQMGM5NHVsRzFGeFVOSDBKUUdkYnRKaU1LVWZJTGFBdHJSNi00dkVoWlo1WExOZkJmMlRIdmc?oc=5",
+        "titre": "Transport maritime et Logistique pour 2027 : le classement d’UBS - Investing.com France"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiowFBVV95cUxOX0RKVURzNGFQelp0c2V5TXh4UGt1X2NvN0tsTkgyaU1NX2o2VUVRLUl1T2s1bUpSVFU2NkRsbk1fbTZjSGtuak9QbWJycXVMSXZERjRJbVF3WXpnZkJIdlhpZ3Vza3A0VFZLcG9uVmR4RnIxSmR4VEZZUE41RDZ1b1h1S0stWjgyTkVncmZSU0czNmUtVDRIUzhIVXdLdjVxTjNN?oc=5",
+        "titre": "Dong Nai saisit l'opportunité de devenir une plateforme logistique aérienne régionale dans le Sud. - Vietnam.vn"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiV0FVX3lxTFBWSlFaR0sxbFNYNGdueU1Kc3A2cFotOFE3NXlycXluTG1SbFppM05tV1Yxc05lUmF4QU82LWV0eFN1d3htTW9KQ3lDY3JOdjdVZWEtTGYxQQ?oc=5",
+        "titre": "Cours de l'action Dixons Carphone (DSITF), graphique et analyse - www.debelegger.nl"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE1DZGhzUmhfdGNRUjk4RlFTR09pTnFDbnVkUGRHQUJxbU1vUmN1ZlNlZElVd0tsM0lxd3FsYmIzVXYzclJmaGxCX0pxbkhuMFd2aWFlUnV3?oc=5",
+        "titre": "Cours de l'action Dave & Buster’s Entertainment (PLAY), graphique et analyse - www.debelegger.nl"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFBVVERsbmFsNTNkUmszcDRWbDdGT19aMWROUHFVWHlTLVpJMklleTQ5dUh3bFEzVjZmU3BBeHVqeVdRQk1OaUd4VmV4c2liYjhqdEtUaER2dkt3UQ?oc=5",
+        "titre": "Cours de l'action Oracle Corp FR PRF PERPETUAL USD - DpSh 1/2000 Prf Sr D (ORCL-PD), graphique et analyse - www.debelegger.nl"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE1VbGhiUG5zRFdhYTN4c29ZZXQ1akU1aVR5Z1BsMFh4XzNVdU83VmVTWENvYVNQUUdnWXV1RlQxQllHWGliT053eTJBdU81ZVNOaHJDUg?oc=5",
+        "titre": "Cours de l'action Evolution Petroleum (EPM), graphique et analyse - www.debelegger.nl"
     }
 ]
