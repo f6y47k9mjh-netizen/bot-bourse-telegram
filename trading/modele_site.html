@@ -364,6 +364,7 @@ a{color:inherit}
         <h2>📋 Ordres validés</h2>
         <p class="muted small">Le plan complet, étape par étape, pour chaque conseil qui a passé tous les tests.</p>
         <div id="ordres"></div>
+        <div id="jouesBloc"></div>
       </div>
       <div class="col-d">
         <h2>⏳ Bientôt : à surveiller</h2>
@@ -522,7 +523,7 @@ function vue(){
     if (!e) return null;
     const ann = COURTES.includes(TF) && a.categorie !== "Crypto" ? annonceEnCours() : null;
     const sc = ann ? {bloque: true, msg: `Annonce importante (${ann.nom}) : pas de nouvelle position sur ${nomTF()} avant ${new Date(new Date(ann.date).getTime() + 45 * 60000).toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"})}.`} : seance(a);
-    const ok = e.valide && !sc.bloque;
+    const ok = e.valide && !sc.bloque && !e.trop_tard;
     const validation = e.validation ? {...e.validation, valide: ok} : null;
     const alertes = (sc.msg ? [sc.msg] : []).concat(TF === "1d" ? a.alertes : e.alertes);
     if (TF === "1d") return {...a, validation, alertes, confirme_par: e.confirme_par, maintenant: ok && a.maintenant,
@@ -586,7 +587,7 @@ function carte(a, prioritaire){
         <div class="tiny muted">Levier max sur Capital.com pour ce produit : ${a.levier_max || 1}:1. Vérifie que ton compte Capital.com utilise le même levier (rubrique Levier des paramètres), sinon la marge sera différente.</div></div></li>
       <li><span class="num">🛑</span><div>Active <b>Stop loss</b> à <b class="prix">${prix(a.stop)}</b><div class="tiny">Perte maximum : <span class="perte">−${euros(p.perte)}</span>${a.risque && a.risque < (DATA.risque || 0.01) ? ` · <b>mise réduite de moitié</b> (ordre sûr mais pas « très sûr »)` : ""}</div>${a.validation && a.validation.regle_texte ? `<div class="tiny muted">Placement retenu après test : ${esc(a.validation.regle_texte)}.</div>` : ""}</div></li>
       <li><span class="num">🎯</span><div>Active <b>Take profit</b> à <b class="prix">${prix(a.tp2)}</b><div class="tiny">Gain visé : <span class="gain">+${euros(p.gainTotal)}</span></div></div></li>
-      <li><span class="num">⏱️</span><div><b>Durée maximale : 48 h.</b> Si ni le stop loss ni le take profit n'est touché d'ici le ${new Date(Date.now() + 48 * 3600000).toLocaleString("fr-FR", {weekday: "long", hour: "2-digit", minute: "2-digit"})}, clôture la position au prix du moment (c'est la règle testée).</div></li>
+      <li><span class="num">⏱️</span><div><b>Durée maximale : 48 h.</b> Si ni le stop loss ni le take profit n'est touché d'ici le ${new Date((a.ouvert ? new Date(a.ouvert).getTime() : Date.now()) + 48 * 3600000).toLocaleString("fr-FR", {weekday: "long", hour: "2-digit", minute: "2-digit"})}, clôture la position au prix du moment (c'est la règle testée).</div></li>
       <li><span class="num">⏳</span><div>${beDe(a) ? `<b>Pendant le trade :</b> dès que le prix atteint <b class="prix">${prix(a.tp1)}</b>, remonte ton stop loss à ton prix d'entrée (<b>${prix(a.prix)}</b>). Tu ne pourras plus perdre. Ensuite, ne touche plus à rien.`
         : `<b>Ensuite, ne touche à rien</b> : laisse le stop loss et le take profit faire leur travail (c'est la règle qui a le mieux marché en test). Tu peux laisser tourner toute la journée.`}</div></li></ol>
       <p class="tiny muted" style="margin:6px 0 0">${DATA.source_prix === "capital" ? `Prix Capital.com au moment de l'analyse : ${prix(a.prix)}.` : `Prix de référence ${prix(a.prix)} (source gratuite, ~10 min de retard). Le prix Capital.com peut différer : garde les mêmes écarts.`}</p>`;
@@ -596,7 +597,7 @@ function carte(a, prioritaire){
   return `<article class="conseil ${classe}">
     <div class="bandeau"><span class="pastille">${pastille}</span><div>
       <p class="action">${esc(titre)}</p>
-      <div class="sous">Prix actuel : ${prix(a.prix)}${a.intraday ? " · " + ilya(a.intraday.heure + "Z") : ""}</div></div></div>
+      <div class="sous">Prix actuel : ${prix(a.prix)}${a.intraday ? " · " + ilya(a.intraday.heure + "Z") : ""}${a.ouvert ? ` · ordre donné ${heureFr(a.ouvert)} à ${prix(a.entree)}` : ""}</div></div></div>
     <div class="corps">
       ${etapes}
       ${prioritaire && p ? `<button class="voir" data-courbe-ordre="${esc(a.ticker)}">Voir la courbe détaillée</button>` : ""}
@@ -721,6 +722,23 @@ function rendreRapport(){
         <td class="n">${l.n}</td><td class="n">${pc(l.reussite)}</td><td class="n ${l.esperance_r >= 0 ? "gain" : "perte"}">${rr(l.esperance_r)}</td><td>${l.valide ? "✅" : "—"}</td></tr>`).join("")}
     </table></div><p class="tiny muted">Résultats passés : ils ne garantissent pas l'avenir. « R » = la somme que tu risques sur un ordre (perte si le stop est touché).</p></details>`;
 }
+const heureFr = iso => { const d = new Date(/[Z+]/.test(iso.slice(10)) ? iso : iso + "Z");
+  return (d.toDateString() === new Date().toDateString() ? "à " : d.toLocaleDateString("fr-FR", {weekday: "long"}) + " à ")
+    + d.toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"}); };
+const ISSUE = {gagne: "objectif atteint", perdu: "stop touché", neutre: "sorti à zéro", expire: "clôturé après 48 h"};
+function rendreJoues(){
+  const l = vue().filter(a => a.decision !== "NEUTRE" && ((a.joue && a.joue.sens === a.decision) || (a.trop_tard && a.valide)));
+  $("#jouesBloc").innerHTML = l.length ? `<h2>⏹️ Déjà donnés : ne les reprends pas</h2>
+    <p class="muted small">Un ordre = un seul trade. Quand il est terminé, ou quand le prix est déjà trop loin, on ne rentre pas une deuxième fois : on attend un nouveau signal.</p>
+    <div class="liste">${l.map(a => {
+      const fini = a.joue && a.joue.sens === a.decision;
+      const txt = fini ? `Ordre ${heureFr(a.joue.date)} à ${prix(a.joue.prix)} : ${ISSUE[a.joue.resultat] || "terminé"} ${heureFr(a.joue.fin)}. J'attends un nouveau signal.`
+        : `Ordre ${heureFr(a.ouvert)} à ${prix(a.entree)} : le prix est déjà trop loin, trop tard pour entrer. Si tu l'as pris, garde le stop ${prix(a.stop)} et le take profit ${prix(a.tp2)}.`;
+      return `<div class="ligne" style="cursor:default"><span class="tag wait">${a.decision === "ACHAT" ? "Achat" : "Vente"}</span>
+        <div class="milieu"><div class="nom">${esc(nomCourt(a))}</div><div class="tiny muted">${esc(txt)}</div></div>
+        <span class="droite">${prix(a.prix)}</span></div>`;
+    }).join("")}</div>` : "";
+}
 function rendrePresque(){
   const l = vue().filter(a => a.presque || a.en_attente);
   $("#presqueBloc").innerHTML = l.length ? `<h2>🟡 Presque validés</h2>
@@ -772,6 +790,7 @@ function rendre(){
   compteur("#nPos", mesPositions().length);
   rendrePerf();
   rendrePresque();
+  rendreJoues();
   rendreRapport();
   rendrePositions();
   $("#capAff").textContent = euros(capital());
@@ -811,7 +830,7 @@ function rendre(){
       : `<span class="tag wait">${a.decision === "ACHAT" ? "Monte ?" : "Baisse ?"}</span>`;
     const ferme = a.intraday && !a.intraday.ouvert ? " · fermé" : "";
     return `<div class="ligne" style="cursor:default">${etat}<div class="milieu"><div class="nom">${esc(nomCourt(a))}</div>
-      <div class="tiny muted">${a.decision === "NEUTRE" ? "rien de clair" : valide ? "ordre validé ✅" : "pas assez sûr"}${ferme}</div></div>
+      <div class="tiny muted">${a.decision === "NEUTRE" ? "rien de clair" : valide ? "ordre validé ✅" : a.joue && a.joue.sens === a.decision ? "ordre déjà joué, attendre un nouveau signal" : a.trop_tard && a.valide ? "ordre en cours, trop tard pour entrer" : "pas assez sûr"}${ferme}</div></div>
       ${spark(a)}<span class="droite">${prix(a.prix)}${v == null ? "" : `<div class="tiny ${v >= 0 ? "gain" : "perte"}">${pct(v)} auj.</div>`}</span>
       ${a.decision !== "NEUTRE" && a.stop != null ? `<div class="niv">« ${esc(a.capital_com || a.nom)} » · qté <b>${prix(plan(a).unites)}</b> · stop <b class="perte">${prix(a.stop)}</b> · TP <b class="gain">${prix(a.tp2)}</b></div>` : ""}</div>`;
   }).join("");
