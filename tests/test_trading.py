@@ -393,7 +393,7 @@ def test_examen_plus_strict_en_15m():
 
 def test_performances_reelles_du_journal():
     from trading.site import evaluer_journal
-    # dates relatives à aujourd'hui : un ordre de moins de 10 jours reste « en cours » (pas « expiré »)
+    # dates relatives à aujourd'hui : un ordre de moins de 48 h reste « en cours » (pas « expiré »)
     debut = pd.Timestamp.now("UTC").floor("15min") - pd.Timedelta(hours=2)
     idx = pd.date_range(debut.tz_localize(None), periods=6, freq="15min")
     df = pd.DataFrame({"High": [101, 102, 103, 106, 104, 104], "Low": [99, 100, 101, 102, 97, 97],
@@ -483,3 +483,71 @@ def test_filtre_bitcoin():
     filtre_bitcoin(act)
     assert not act[1]["echelles"]["1h"]["valide"] and "Bitcoin" in act[1]["echelles"]["1h"]["validation"]["motifs"][0]
     assert act[1]["echelles"]["4h"]["valide"] and act[2]["echelles"]["1h"]["valide"]
+
+
+def test_ordre_expire_apres_48h():
+    from trading.site import evaluer_journal
+    debut = pd.Timestamp.now("UTC").floor("15min").tz_localize(None) - pd.Timedelta(hours=60)
+    idx = pd.date_range(debut, periods=240, freq="15min")     # 60 h de bougies, le stop n'est touché qu'à 50 h
+    low = np.full(240, 99.5); low[200] = 97.0
+    df = pd.DataFrame({"High": 100.5, "Low": low, "Close": 100.2}, index=idx)
+    j = evaluer_journal([{"ticker": "X", "tf": "4h", "date": (debut - pd.Timedelta(minutes=1)).isoformat() + "+00:00",
+                          "vers": "ACHAT", "prix": 100.0, "stop": 98.0, "tp1": 102.0, "tp2": 104.0}], {"X": df})[0]
+    assert j["resultat"] == "expire" and j["r"] == pytest.approx(0.1)   # clôturé à 48 h, pas compté perdu à 50 h
+    assert pd.Timestamp(j["fin"]) <= debut + pd.Timedelta(hours=48)
+
+
+def _echelle(decision="VENTE", valide=True, prix=83.84):
+    return {"decision": decision, "valide": valide, "prix": prix, "stop": prix + 1.1, "tp1": prix - 1.1,
+            "tp2": prix - 2.2, "be": False, "validation": {"motifs": []}}
+
+
+def test_ordre_termine_ne_revient_pas():
+    """Cas réel (Brent 4 h, 16/12) : vente à 82,32, stop touché, mais le marché reste « vente ».
+    L'ordre ne doit pas être reproposé avec de nouveaux niveaux."""
+    import datetime as dt
+    from trading.site import suivre_ordres, detecter_changements, message_alerte
+    t0 = dt.datetime(2026, 12, 16, 13, 0, tzinfo=dt.timezone.utc)
+    journal = [{"date": "2026-12-16T05:28+00:00", "ticker": "BZ=F", "nom": "Brent", "tf": "4h", "de": "NEUTRE",
+                "vers": "VENTE", "prix": 82.32, "stop": 83.41, "tp1": 81.23, "tp2": 80.13, "resultat": "perdu",
+                "r": -1.0, "fin": "2026-12-16T12:45:00"}]
+    prec = {"etats": {"BZ=F|4h": "VENTE"}, "actifs": [{"ticker": "BZ=F", "echelles": {"4h": _echelle()}}]}
+    act = [{"ticker": "BZ=F", "nom": "Brent", "echelles": {"4h": _echelle()}}]
+    suivre_ordres(act, journal, prec, t0)
+    e = act[0]["echelles"]["4h"]
+    assert not e["valide"] and e["joue"]["resultat"] == "perdu" and "déjà joué" in e["validation"]["motifs"][0]
+    chg, etats = detecter_changements(act, prec)
+    assert etats["BZ=F|4h"] == "NEUTRE" and chg[0]["joue"] == "stop touché"
+    assert "Ne le reprends pas" in message_alerte(chg, None)
+    # passes suivantes : toujours « vente » sur le marché -> toujours bloqué (le verrou est mémorisé)
+    journal2 = journal + chg
+    for h in (1, 30):
+        act2 = [{"ticker": "BZ=F", "nom": "Brent", "echelles": {"4h": _echelle(prix=84.5)}}]
+        suivre_ordres(act2, journal2, {"actifs": act}, t0 + dt.timedelta(hours=h))
+        assert not act2[0]["echelles"]["4h"]["valide"]
+        act = act2
+    # la direction change trop tôt (< 4 bougies après la fin) puis revient : toujours bloqué
+    act3 = [{"ticker": "BZ=F", "nom": "Brent", "echelles": {"4h": _echelle("NEUTRE", False)}}]
+    suivre_ordres(act3, journal2, {"actifs": act}, t0 + dt.timedelta(hours=2))
+    act4 = [{"ticker": "BZ=F", "nom": "Brent", "echelles": {"4h": _echelle()}}]
+    suivre_ordres(act4, journal2, {"actifs": act3}, t0 + dt.timedelta(hours=3))
+    assert not act4[0]["echelles"]["4h"]["valide"]
+    # direction changée ET 16 h passées (4 bougies de 4 h) : un nouveau signal de vente est de nouveau permis
+    act5 = [{"ticker": "BZ=F", "nom": "Brent", "echelles": {"4h": _echelle("NEUTRE", False)}}]
+    suivre_ordres(act5, journal2, {"actifs": act4}, t0 + dt.timedelta(hours=17))
+    act6 = [{"ticker": "BZ=F", "nom": "Brent", "echelles": {"4h": _echelle()}}]
+    suivre_ordres(act6, journal2, {"actifs": act5}, t0 + dt.timedelta(hours=18))
+    assert act6[0]["echelles"]["4h"]["valide"] and "joue" not in act6[0]["echelles"]["4h"]
+
+
+def test_ordre_en_cours_garde_ses_niveaux():
+    import datetime as dt
+    from trading.site import suivre_ordres
+    journal = [{"date": "2026-12-16T05:28+00:00", "ticker": "BZ=F", "tf": "4h", "vers": "VENTE", "prix": 82.32,
+                "stop": 83.41, "tp1": 81.23, "tp2": 80.13, "resultat": "en_cours"}]
+    for prix, tard in ((82.50, False), (81.70, True), (82.90, True)):
+        act = [{"ticker": "BZ=F", "echelles": {"4h": _echelle(prix=prix)}}]
+        suivre_ordres(act, journal, None, dt.datetime(2026, 12, 16, 9, tzinfo=dt.timezone.utc))
+        e = act[0]["echelles"]["4h"]
+        assert (e["stop"], e["tp2"], e["entree"]) == (83.41, 80.13, 82.32)   # niveaux de l'ordre, pas recalculés
+        assert e["valide"] and e["trop_tard"] is tard

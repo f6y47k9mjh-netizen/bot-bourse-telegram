@@ -92,6 +92,9 @@ puis stop remonté au prix d'entrée, objectif final.
 Filtres supplémentaires :
 - **Frais réels** : chaque produit est testé avec son spread Capital.com typique plus 2 pb de glissement. Un produit cher à trader (crypto, gaz, GDX) doit mériter ses frais.
 - **Trades de 48 h maximum** : chaque ordre est testé avec une clôture forcée au bout de 48 h si ni le stop ni le take profit n'est touché, et l'appli dit de clôturer à ce moment-là. Plus d'ordres sur 1 jour.
+- **Un ordre = un seul trade** : quand un ordre est terminé (stop, objectif ou 48 h), il n'est plus reproposé même si le marché garde la même direction ; il faut un nouveau signal (la direction change, et au moins 4 bougies passent). Il apparaît dans « Déjà donnés : ne les reprends pas ».
+- **Niveaux fixes** : tant qu'un ordre est en cours, le site affiche ses niveaux d'origine (stop, objectif) au lieu de les recalculer sur le prix du moment. Si le prix s'est éloigné de plus de 0,4 R du prix de l'ordre : « trop tard pour entrer ».
+- **Bilan réel sur 48 h** : les ordres conseillés sont clôturés à 48 h dans les performances réelles (comme la règle testée).
 - **Analyse rapide** : les calculs lourds (tests sur l'historique, choix du stop) sont gardés en cache environ une heure et recalculés de façon étalée ; le signal du moment est recalculé à chaque passage (≈ 15 s une fois le cache rempli). Prix et actualités téléchargés en parallèle. Cryptos en 15 min : 3 ans d'historique Coinbase.
 - **Cryptos alignées sur le Bitcoin** : pas d'achat d'une autre crypto quand le Bitcoin est vendeur sur la même échelle (et inversement).
 - **Actualités et contexte macro sur toutes les échelles** (et plus seulement en 1 jour).
