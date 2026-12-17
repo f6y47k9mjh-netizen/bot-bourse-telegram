@@ -1,45 +1,5 @@
 [
     {
-        "lien": "https://news.google.com/rss/articles/CBMizAFBVV95cUxNOVFiR2V1dXBTanZsRmFMM0J1VHNMRDZnaEZiOTU1QTdXYTZtSW5CclRRVWdkaGdrOHpyRnRVZWFwanh6VnBBajVkTG8zMWwxNVhRaENlSkJ4dG9CWC1QdU1vMklyOGhMSTNSVGJvRFEwOUluajg1NEh4aVd0OV9xSlNjX3VIUE9EZ2FHakowNlpTc0k2TzR4ZHl4cXFJUVFuYmp1UjNja1lLUjZmZnlhdnR6WjJMYVlXc3VISkVFYS1QZjJfOVVHUTJxQ1g?oc=5",
-        "titre": "Pourquoi l'action Salesforce a chuté de 11% après sa révision annuelle à la hausse - Invezz"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPMmJOSHhsN0YyUHVmMTFWaGZXU2F4S2FXQmZmc2N4WDVrVlFQZm93dFBCZVJaWHpnaUZLWVpfVU5nSHZ5cUdnc3lUYzJrMVZ3X0lkNTFyVnZ1YXBQUjhLNE9pRGNPcDMtRkR6RS1GYnpoQWNvMGpUSHA3dndqZThTd1JFYzhhVDFnd2VQN2FFZlBnNVFyQVVvNEFwRm5UbWNsNzcyUC1PekdBWlFLRFE?oc=5",
-        "titre": "BVMAC : l’action Renaprov Finance gagne 2,38% pour sa première cotation - Financial Afrik"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMihwFBVV95cUxQNG51cFE5aXRObUFYUm55MVRTSjNraTZZN2Q3S3BuRU1FY1ZxQzdQWlM4VTl1Q1JidzJxQnRYeUkwMTdPZUhaT210QTF3ZzRVSk93d3owRm0wUlRoM1ByRGY5ZFJnXzRVeDZncm9LT3RBTUlkbmFVZFZTSmt0SlNlRGNkOXNiX1U?oc=5",
-        "titre": "Pourquoi Warren Buffett n’a jamais aimé l’or — et ce que les traders sur l’or peuvent retenir du débat - VT Markets"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE4yelBQSjVyWUQ4akcwX05xdmJGM2RBWlMySTEzRGsxWlQzSEJuOFdRNm5MMDlhZE5GVGZuYWU4OEFGS2Ixa0FCeEJJU2owRTduVlE?oc=5",
-        "titre": "SAINT-GOBAIN Cours Action SGO, Cotation Bourse Euronext Paris - Boursorama"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE16NnFKLUNBb0tJNklRWHRTMjZ6Mmkwekx1T2NNSlU4SmRGNVg4VUZzVlloRGxDdmRVTkJTX2NScFdLUFNrX1F2TktWNzYtWHZYUjhN?oc=5",
-        "titre": "COFACE Cours Action COFA, Cotation Bourse Euronext Paris - Boursorama"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE90ZzVod2I0UkczbkNGZnVDSWV4WGhKLURFbVU1dVRSVGNPY3hYZ1Fnb096aG1MZFB0aWFDYXdSRTRKZWRveUU3TnVHdmxVSEpUMDVF?oc=5",
-        "titre": "ENGIE Cours Action ENGI, Cotation Bourse Euronext Paris - Boursorama"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE9oX1NuMnp3Q1Ezd2xRVlIzdFlYNm1xSS1JYVB4YWhHSlBKSUpGZ0stcTF3MEhfWnpVTW52TjhLSlpfYWsxRVdIUzFZSlFIa2Jz?oc=5",
-        "titre": "VINCI Cours Action DG, Cotation Bourse Euronext Paris - Boursorama"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE9vcmRTeE9nVWlNRVMtRTlucjdHZnVSZF9jbGllNUE4NlllQVJhaW53VW8wZURSWjJ1VU00WFJPc1phdEphdEpuQksxaVZGTlZOeVZr?oc=5",
-        "titre": "FDJ UNITED Cours Action FDJU, Cotation Bourse Euronext Paris - Boursorama"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxNZ2dheWRFeG8xZXYxX01lYng3RzBBMjhkNzY5SEQ0a29CRHg4T2RubmNULWs4MXZMREVyU3BseW4wRGoxeHZfV3ZqX0NqbkZqbS1kOHZRWEV0c21KcWRJWVJqVGFobGRqd2xlZG1CTDJ4Ykc5NGI1MUg3Nm5BTDJZdzlRY0VOUWpkeEdFZGV1MWlncU4tYTl0czM2ZmlrOHhZWHVaTnNLMmFrX3d2YVFQVmIybENPTm9Wc09vaHgyLXE4YmNOU0J1NnZPUzFIaFNoT0ZjWHhFOXNNVDI1M1pOdg?oc=5",
-        "titre": "Crédit Agricole Assurances ouvre un fonds de PME françaises à son assurance-vie, sans minimum - Idéal Investisseur"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMia0FVX3lxTE56X1B3T0pZcGdrWFFfMTJPVlR0UGxfcmhmMTAxd3NFV0VFN3NPdWdHUGFZcVBVRUFsVHQ3Qy1yb2xJaUdWOHlmYmlUS0hiWVptR3hERFNsLVFnU08wMUg1bTRIR1dQdC1xUHdB?oc=5",
-        "titre": "Warren Buffett est mort : vie, succès et échecs de l’Oracle d’Omaha - business-times.fr"
-    },
-    {
         "lien": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxQTlJvRXpnMnctSlZfd2lNZXJxdzJZN2cyem55YnhiUVVvZXI5VjZJakJmZ3RhS3pPV0t5VGtrUVk4elpKa0JqZW9fNHV4YTdpTDBEUG41amc0amRQU3JDQWhyYzIxdzR1ZEViaGxtaTFVczZ4NF9kOGFSRTczSEN3TVVlYkZDdlliTjNZZ3p6d2UzUER0UkwxamVtS2tDd1F6OUlOUHlfTmIzTU54Zy0yUmNNdnROZUx4ZE1j?oc=5",
         "titre": "Relire Buffett : Le secret du capital permanent et six études de cas classiques d'investissement financier - 深潮TechFlow"
     },
@@ -1198,5 +1158,45 @@
     {
         "lien": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE9TS2lYSjF3ZzNoMHZMR214bWdUbHp6cDB2S3M2NDMxZjhLY2JJNjR3eExxNnIyYlliWkFReC1QaWdRdVVtRjJqX1gtSlFyVDN1OVRkaw?oc=5",
         "titre": "Cours de l'action Eaton Vance Floating Rate Income Closed Fund (EFT), graphique et analyse - www.debelegger.nl"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOV2JZd1IySm5RZ19CN3BPZGxXaFRhcGNfdExWb2pkOWZQQ0laVmNZbHpmT2h5N2xoOUx4ZTFGX1M2NnZLRUkySXp6a1BYTmZJR3lnQmw2a2RoZXNFemxtZWdvRkR2UUtQTUhrb200cWoxZm9qUVNGSnBHUTlwbXlDQ3pDR1VtYUpuTGRkcGd3ZlJUOHcyNE1iVW9jUExFQkw4Z1FUZU5PZV82WnJCSXBMUmp3?oc=5",
+        "titre": "Wall Street : le Nasdaq bondit de près de 3 %, Nvidia s'envole - Le Revenu"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMivgFBVV95cUxQa1BCeW1meEZmb0hPbF9wV0pFT1pSUzlMSEthNEZBY24wWG45cHVqaGI2dkpra1FCT1FZU0s5ak9zcV9kdEd5Y25LT3Z4d3hLMnRhR3F1YXNXd1o2MXJTQ3Q5V3BpOTYxUF9FRlZFbmRyMTdZMDRlNmF0V1NZM1JKa1RQZFNCaE5MZnFUek4zUWoyNTBwR0Z6X2VBOEtMUUNGT2pxa1ZUMXVtYlExM2VBNWhlNlVHQWhUUEN0VEJB?oc=5",
+        "titre": "Le Dow Jones progresse, porté par les semi-conducteurs ; Nvidia gagne 7 % - Invezz"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxNM0h4dUp1YXdtbVVPSDE5M296MldUN2U2TEwxb2c5bVFsU0p3MDRTQUpGejF3UnFRWEQ3ZDNiSWRDRjk0QmkxaUpMeXpySENTejRKQnRrOHU0Q3NFUFhYc2htUUR5SHJuWWR2NkxmdUFkNW1TX080TzZxMlE3N2J2YjR1dlVMakwzWGNsTzhvNWpHamRFaGYzZ1gzOG5qbzZkdjhyc2xmTUJyUGJYRGhwb0l2bjN4Q0tYTGxFNGdCZjlSQnY2YllDY2J2dElhMncxVTljeXJDQ19JRTE3U285NkJB?oc=5",
+        "titre": "Les actions progressent après le maintien inattendu des taux par la Banque d’Angleterre - Zonebourse Suisse"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMirwFBVV95cUxQQWtNY3lwV0pzNHNzZDNXeGpFbThCbmFRQkwtOVJJOEY2TzlaOTJpTXN5c21CMWJNREpIY1YxNXhxZWJKZ1VUOXdVOXpKTWtGSktwd2gtWlUxMGhfM2ZHcWI3YjN0LWhRZ0NLV1FOalJ2RFdwVFhvNzNTM0oxS2J5VThwLWNOOEFHRkJBalE2UUxWNTVOMnI0ODBmdjI1UlhFMm1Qb1NiYlV2ZW1GdFlR?oc=5",
+        "titre": "Contre toute attente, la Banque d’Angleterre maintient son taux d’intérêt à 4 pour cent - Business AM"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNb3BBRzY1dU5qam04WUlJNU1jOVRjWER5Nm9qTzkzLXZVbU11OTFmQy1jYVl4bncxQnV5MFJBUXBPTWcxUmVOYnBHWFdPN0xWVnRxc2lwMzcyUlRJcmVGN3g5N2M3OTl0dERxS3oxOUN3NEI0R2dnbERGSGVmLXZhTHZNN0FmR1ROSTZ2M2tRRDg5Y1dWS2FTUWhSNXZfaU1ZblRMaU13QjFTRnBfUElld21n?oc=5",
+        "titre": "Siparex Entrepreneurs revient au capital d’Antarès Diffusion - Les Echos"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMingFBVV95cUxQN21aaWVmZHFPb09FeGlpcGd5b1FqOW9zWHVVbE91V3NTOHhiWlR4bDk0b2l4ZzUxTkdZYTdIaDZXaHQ4S0NLcmlPdV84ZXRfTUtCT3Z0NV9UNmFLc05xNnlZX0dLck9JeE95Q0FHTkJIRlNpTldhaENucU96aDBjblIyNXkwcElqTGQ5VTN4cFh3XzhMRnMxQlNBcXlJdw?oc=5",
+        "titre": "Global X revoit l’objectif de cinq FNB - Finance et Investissement"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiigFBVV95cUxPT2JPMWI1OHpmdmFoU285b2F4cmlBb0M3bGlEc295UUt4dzZIRjY0TkpqT0hRQkRIcllfeWR3TTRUbTdTRHVKMEIxcUFDdHRiT0RjZ2hGNktZXzBoRHBNRWxsQjc4QkVNV28zeVVmVk82MkRyRFZuSV92a0cwaEx1QXdwbTdHS3dHQVE?oc=5",
+        "titre": "Investir dans Reflection AI | Comment acheter des actions avant l’introduction en bourse - Securities.io"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiowFBVV95cUxQSnJWSDk4SXduWHNrRUtvU0t5emdmNWpwSFJkc183ckhBLUhfUEJBc3FtaFo0amhkOVQ3djRLOEgwZzRSeTZ2Mll0bW44ZnZDdlc5ZWE0X212YXhZMUhSbHY3RFpVUUFtbUpVX3ZwYVZXbjFxbFlYa2ZTWEctZjNNS1VrRnlma1NhRmpMWTF4TTBhM3lOcmFFMkpwOEhtam1QTmIw?oc=5",
+        "titre": "9 Big Funds Bought Celestica Last Quarter. It’s Down 44% Since. Time to Buy? - TIKR.com"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMilwFBVV95cUxNVzNpOWdDTEFmWUx5b18ya2g2aWpqUDVmSy12cjhKelBGNFo5N3Njd01OSGdpS0dYbEJKdGoxN1hLNXliLWo3OGtZMjg4djVaRmJ6dk9COXlIcmFWNUhQSVdTRllxUU4yaEVKUjE1dkM4Snh6WGhfNW5sbndoX1NvYjRVVjFEWUlPelVCZ3o3NHEyTjV6U3Rr?oc=5",
+        "titre": "Inspection des ICPE 2027 : les visites sur le terrain comme priorité - Actu-Environnement"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxPREVDZlYxTW9tM2pYYkVqeWhPc3ZwNG4yNFRkLU5ydFFBVUdIUExaLVA3Tm5CWHlfMHJJNGxud3FSbHFrZ2xmYjY4VFU5TkNwUlJ4MVFBN1c3VFdBUW9sYm5PbHVLNVlnQktUNzZDaVRVWHd2T1FqaGZ3cWRZUU1vQ05jMlNkaFAwQVJMSHl4cmp1aDJIWWREUXN2MG9Vb0JsUlBhRFlhVkxmN0tfUHlkYjE5Y3ljLUtDZFpJRy1JcWhncXpqSkVjQ2FSVzhhbk42N1FELUlEVzBfdXBmYVJkOGUxeGF3UQ?oc=5",
+        "titre": "Payward, maison mère de Kraken, lance xPO, une plateforme dédiée aux actions non cotées tokenisées et à l’investissement avant l’introduction en Bourse - CoinDesk"
     }
 ]
