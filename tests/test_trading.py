@@ -551,3 +551,34 @@ def test_ordre_en_cours_garde_ses_niveaux():
         e = act[0]["echelles"]["4h"]
         assert (e["stop"], e["tp2"], e["entree"]) == (83.41, 80.13, 82.32)   # niveaux de l'ordre, pas recalculés
         assert e["valide"] and e["trop_tard"] is tard
+
+
+def test_signaux_sur_bougies_fermees():
+    """Cas réel (Brent 4 h, 17/12) : signal de vente affiché puis retiré 2 min après, car décidé sur une bougie
+    pas encore fermée. Les signaux ne se décident plus que sur des bougies fermées."""
+    from trading.site import bougies_fermees
+    idx = pd.date_range("2026-12-17 00:00", periods=6, freq="1h")
+    df = pd.DataFrame({"Close": range(6)}, index=idx)
+    assert len(bougies_fermees(df, 60, pd.Timestamp("2026-12-17 05:30"))) == 5   # bougie de 5 h en cours : retirée
+    assert len(bougies_fermees(df, 60, pd.Timestamp("2026-12-17 06:00"))) == 6   # fermée : gardée
+    d4 = pd.DataFrame({"Close": range(2)}, index=pd.date_range("2026-12-17 00:00", periods=2, freq="4h"))
+    assert len(bougies_fermees(d4, 240, pd.Timestamp("2026-12-17 05:03"))) == 1  # la 4 h de 4 h-8 h n'est pas finie
+
+
+def test_ordre_au_prix_actuel_et_trop_tard():
+    import datetime as dt
+    from trading.site import au_prix_actuel, suivre_ordres
+    e = _echelle(prix=100.0); e.update(stop=101.0, tp1=99.0, tp2=98.0)
+    au_prix_actuel(e, 100.2)                     # le prix a bougé de 0,2 R depuis la clôture : mêmes écarts
+    assert (e["prix"], e["cloture"]) == (100.2, 100.0) and e["stop"] == pytest.approx(101.2) and not e["parti"]
+    e2 = _echelle(prix=100.0); e2.update(stop=101.0, tp1=99.0, tp2=98.0)
+    au_prix_actuel(e2, 99.4)                     # déjà parti de 0,6 R vers l'objectif : pas de nouvel ordre
+    act = [{"ticker": "X", "echelles": {"4h": e2}}]
+    suivre_ordres(act, [], None, dt.datetime(2026, 12, 17, tzinfo=dt.timezone.utc))
+    assert e2["parti"] and not e2["valide"] and "trop tard" in e2["validation"]["motifs"][0]
+    # mais un ordre DÉJÀ donné n'est pas retiré pour autant : il reste suivi avec ses niveaux
+    e3 = _echelle(prix=100.0); e3.update(stop=101.0, tp1=99.0, tp2=98.0); au_prix_actuel(e3, 99.4)
+    j = [{"date": "2026-12-17T04:00+00:00", "ticker": "X", "tf": "4h", "vers": "VENTE", "prix": 100.0, "stop": 101.0,
+          "tp1": 99.0, "tp2": 98.0, "resultat": "en_cours"}]
+    suivre_ordres([{"ticker": "X", "echelles": {"4h": e3}}], j, None, dt.datetime(2026, 12, 17, 5, tzinfo=dt.timezone.utc))
+    assert e3["valide"] and e3["trop_tard"] and e3["stop"] == 101.0

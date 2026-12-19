@@ -26,7 +26,9 @@ MAX_JOURNAL = 300
 
 
 def _propre(x):
-    """Remplace NaN/inf par None pour produire un JSON valide."""
+    """Remplace NaN/inf par None pour produire un JSON valide (et les types numpy par des types Python)."""
+    if isinstance(x, np.generic):
+        x = x.item()
     if isinstance(x, float):
         return None if math.isnan(x) or math.isinf(x) else round(x, 6)
     if isinstance(x, dict):
@@ -318,6 +320,30 @@ ATTENTE_BOUGIES = 4     # après un ordre terminé : au moins 4 bougies avant d'
 TROP_TARD_R = 0.4       # ordre en cours : au-delà de 0,4 R d'écart avec le prix de l'ordre, on n'entre plus
 
 
+def bougies_fermees(df, minutes: int, maintenant=None):
+    """Retire la bougie encore en formation : un signal ne se décide que sur des bougies FERMÉES, comme dans les
+    tests. Sinon une bougie 4 h à moitié formée peut donner un signal qui disparaît 2 minutes plus tard."""
+    if df is None or df.empty:
+        return df
+    now = maintenant if maintenant is not None else pd.Timestamp.now("UTC").tz_localize(None)
+    return df.iloc[:-1] if df.index[-1] + pd.Timedelta(minutes=minutes) > now else df
+
+
+def au_prix_actuel(e: dict, actuel: float) -> None:
+    """Le signal est décidé à la clôture de la dernière bougie fermée ; l'ordre se passe au prix actuel, avec les
+    mêmes écarts de stop et d'objectif. Si le prix est déjà parti de plus de 0,4 R depuis cette clôture, on note
+    « parti » : pas de nouvel ordre (trop tard), voir suivre_ordres."""
+    cloture = e.get("prix")
+    if not cloture or not actuel:
+        return
+    e["cloture"], e["prix"] = cloture, actuel
+    if e.get("stop") is None:
+        return
+    d, risque = actuel - cloture, abs(cloture - e["stop"])
+    e.update(stop=e["stop"] + d, tp1=e["tp1"] + d, tp2=e["tp2"] + d)
+    e["parti"] = bool(risque and abs(d) / risque > TROP_TARD_R)
+
+
 def _utc(iso: str) -> dt.datetime:
     d = dt.datetime.fromisoformat(iso)
     return d.replace(tzinfo=dt.timezone.utc) if d.tzinfo is None else d.astimezone(dt.timezone.utc)
@@ -362,7 +388,11 @@ def suivre_ordres(actifs: list[dict], journal: list[dict], precedent: dict | Non
                 e.update(stop=ordre["stop"], tp1=ordre["tp1"], tp2=ordre["tp2"], be=ordre.get("be", e.get("be")),
                          entree=ordre["prix"], ouvert=ordre["date"])
                 e["avance_r"] = round(sens * (e["prix"] - ordre["prix"]) / risque, 3) if risque else 0.0
-                e["trop_tard"] = abs(e["avance_r"]) > TROP_TARD_R
+                e["trop_tard"] = bool(abs(e["avance_r"]) > TROP_TARD_R)
+            elif e.get("parti") and e.get("valide"):
+                e.update(valide=False, en_attente=False)
+                (e.get("validation") or {}).setdefault("motifs", []).insert(
+                    0, "le prix est déjà parti depuis la clôture de la bougie : trop tard pour ce signal")
 
 
 PAUSE_JOURS, PAUSE_MIN_ORDRES, PAUSE_SEUIL_R = 14, 4, -2.0
@@ -595,8 +625,10 @@ def main(argv=None):
             d["echelles"] = {"1d": echelle_vers_dict(s, df)}
             validations = {"1d": s.validation}
             sources = {"15m": d15, "1h": d1h,
-                       "4h": donnees.en_4h(d1h)}
+                       "4h": donnees.en_4h(bougies_fermees(d1h, 60))}
+            actuel = float((d15 if len(d15) else d1h)["Close"].iloc[-1]) if len(d15) or len(d1h) else None
             for tf, dtf in sources.items():
+                dtf = bougies_fermees(dtf, MINUTES_TF[tf])   # signaux sur bougies fermées uniquement
                 # même lecture des actualités et du contexte macro qu'en 1 jour, pour chaque échelle
                 st = analyser_actif(actif, dtf, ctx, avec_news=False, news=s.news,
                                     cle_cache=f"{actif.ticker}|{tf}") if len(dtf) > 1000 else None
@@ -604,6 +636,7 @@ def main(argv=None):
                     durcir_15m(st.validation)
                 if st:
                     d["echelles"][tf] = echelle_vers_dict(st, dtf)
+                    au_prix_actuel(d["echelles"][tf], actuel)
                     validations[tf] = st.validation
             confirmer_echelles(d["echelles"])
             appliquer_pauses(actif.ticker, d["echelles"], pauses)
