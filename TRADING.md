@@ -31,7 +31,9 @@ Toutes les 2 minutes environ, GitHub refait l’analyse sur 3 échelles d'ordres
 - **Maintenant** : la consigne du moment en grand (« Achète l'or », « Rien à faire »), le compte à rebours jusqu'à la
   prochaine clôture de bougie, l'agenda des annonces économiques, chaque ordre validé avec sa règle risque / gain,
   quantité, marge, perte max, gain visé, le plan pas à pas pour Capital.com, et les boutons « J'ai pris ce trade »,
-  graphique et copier les niveaux. Puis les presque validés, les ordres déjà donnés et les prix à surveiller.
+  graphique et copier les niveaux. **Trades en cours** : chaque ordre donné par l'appli et pas encore terminé,
+  suivi en direct (résultat en € pour ton capital et en R, jauge stop → objectif, distance restante, courbe).
+  Puis les presque validés, les ordres déjà donnés et les prix à surveiller.
 - **Positions** : tes trades suivis en direct (résultat en €, jauge stop → objectif, conseil du moment : remonter le
   stop, signal retourné…), le résumé (résultat en cours, risque engagé), **ton bilan** (chaque position clôturée
   enregistrée avec son prix de sortie, courbe de tes gains) et une **calculatrice de position**.
@@ -49,6 +51,12 @@ Toutes les 2 minutes environ, GitHub refait l’analyse sur 3 échelles d'ordres
   « Alertes de trading » (onglet Issues), et GitHub vous l'envoie par e-mail et sur l'appli GitHub.
 - Sur téléphone : ouvrir le site, puis « Partager » et « Sur l'écran d'accueil » pour l'avoir comme une appli.
 - Lancer une mise à jour tout de suite : onglet **Actions**, puis « Site & alertes de trading », puis **Run workflow**.
+
+## Notification Claude (toutes les heures)
+
+Une tâche planifiée Claude vérifie toutes les heures s'il y a eu un nouvel ordre et envoie une notification sur le
+téléphone (appli Claude) avec le marché, le sens, le prix, le stop et l'objectif. Pour être prévenu **tout de suite**,
+utiliser ntfy (ci-dessous).
 
 ## Notifications sur le téléphone (ntfy)
 

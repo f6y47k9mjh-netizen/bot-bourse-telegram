@@ -506,6 +506,7 @@ dialog.palette::backdrop{background:var(--voile);backdrop-filter:blur(3px)}
         <div>
           <section class="hero" id="hero"><div class="eyebrow">Chargement</div><div class="sq" style="height:56px;width:70%;margin-top:22px"></div><div class="sq" style="width:45%"></div></section>
           <div class="agenda" id="agenda"></div>
+          <div id="enCours"></div>
           <div class="titre"><h2>Ordres validés</h2><span class="aside" id="asideOrdres"></span></div>
           <p class="chapo">Le plan complet, étape par étape, pour chaque conseil qui a passé tous les tests.</p>
           <div id="ordres"></div>
@@ -1122,6 +1123,7 @@ const pourquoiNiveau = n => n.startsWith("Fibonacci") ? `${n} : un prix où le m
 const ISSUE = {gagne: "objectif atteint", perdu: "stop touché", neutre: "sorti à zéro", expire: "expiré"};
 function rendreMaintenant(anim){
   hero();
+  rendreEnCours();
   const evs = ((DATA.calendrier && DATA.calendrier.prochaines) || []).filter(e => utc(e.date) > Date.now() - 45 * 60000).slice(0, 8);
   $("#agenda").innerHTML = evs.map(e => {
     const m = Math.round((utc(e.date) - Date.now()) / 60000);
@@ -1157,6 +1159,34 @@ function rendreMaintenant(anim){
   const ap = DATA.actifs.slice().sort((a, b) => Math.abs((b.intraday || {}).variation_jour || 0) - Math.abs((a.intraday || {}).variation_jour || 0)).slice(0, 6);
   $("#apercu").innerHTML = ap.map(a => ligneMarche(a, true)).join("");
 }
+/* trades en cours de l'appli : chaque ordre donné et pas encore terminé, suivi en direct */
+let EN_COURS = [];
+function rendreEnCours(){
+  EN_COURS = JOURNAL.filter(j => j.resultat === "en_cours" && (j.vers === "ACHAT" || j.vers === "VENTE") && j.stop != null && j.tp2 != null)
+    .sort((a, b) => utc(b.date) - utc(a.date));
+  if (!EN_COURS.length) { $("#enCours").innerHTML = ""; return; }
+  $("#enCours").innerHTML = `<div class="titre"><h2>Trades en cours</h2><span class="aside">ordres donnés par l'appli, pas encore terminés</span></div>
+    <p class="chapo">Suivis en direct jusqu'au stop loss ou au take profit. Touche un trade pour voir sa courbe.</p>
+    ${EN_COURS.map((j, i) => {
+      const s = j.vers === "ACHAT" ? 1 : -1, cur = prixActuel(j.ticker, j.tf) ?? j.prix, R = Math.abs(j.prix - j.stop);
+      const r = R ? s * (cur - j.prix) / R : 0, eurosR = r * (j.risque || (DATA && DATA.risque) || 0.01) * capital();
+      const bas = Math.min(j.stop, j.tp2), haut = Math.max(j.stop, j.tp2), pos = v => Math.min(100, Math.max(0, (v - bas) / (haut - bas) * 100));
+      const pe = pos(j.prix), pcur = pos(cur);
+      const resteTP = Math.abs(j.tp2 - cur) / cur, resteSL = Math.abs(cur - j.stop) / cur;
+      return `<article class="carte pos clic" data-en-cours="${i}" style="cursor:pointer;--i:${i}">
+        <div class="t"><div style="min-width:0"><span class="tag plein ${s > 0 ? "up" : "down"}">${s > 0 ? "Achat" : "Vente"}</span>
+            <h3>${esc(nomCourt(j))}</h3><div class="meta">${nomTF(j.tf)} · donné ${heureFr(j.date)} à ${prix(j.prix)} · depuis ${ilya(j.date).replace("il y a ", "")}</div></div>
+          <div class="pnl num ${r >= 0 ? "gain" : "perte"}" data-k="ec-${esc(j.ticker)}-${esc(j.date)}" data-v="${eurosR}" data-fmt="euros">${eurosS(eurosR)}<small>${rr(r)} · prix ${prix(cur)}</small></div></div>
+        <div class="jauge">
+          <span class="rail" style="background:linear-gradient(90deg,var(${s > 0 ? "--down" : "--up"}) ${pe}%,var(${s > 0 ? "--up" : "--down"}) ${pe}%)"></span>
+          <span class="rempli" style="left:${Math.min(pe, pcur)}%;width:${Math.abs(pcur - pe)}%"></span>
+          <span class="e" style="left:${pe}%"></span><span class="c" style="left:${pcur}%"></span>
+          <div class="bornes"><span>${s > 0 ? `Stop ${prix(j.stop)}` : `Objectif ${prix(j.tp2)}`}</span><span>${s > 0 ? `Objectif ${prix(j.tp2)}` : `Stop ${prix(j.stop)}`}</span></div>
+        </div>
+        <p class="sous-note" style="margin-top:18px">Objectif à ${pct(resteTP).replace("+", "")} · stop à ${pct(resteSL).replace("+", "")} du prix actuel. En euros : pour ton capital de ${euros(capital())}, avec la mise conseillée.</p>
+      </article>`; }).join("")}`;
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-en-cours]"); if (b && !e.target.closest("button,a")) { vibrer(); ouvrirCourbe(courbeJournal(EN_COURS[+b.dataset.enCours])); } });
 function autresEchelles(){
   if (!DATA) return "";
   const autres = ECHELLES.filter(([k]) => k !== TF).map(([k, l]) => [l, DATA.actifs.map(a => vueActif(a, k)).filter(a => a && a.ok).length]).filter(x => x[1]);
