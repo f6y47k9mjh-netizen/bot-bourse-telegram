@@ -1,9 +1,11 @@
 name: Site & alertes de trading
 
 # Les lancements programmés de GitHub sont très irréguliers (souvent 1 à 3 h de retard).
-# On fait donc tourner UNE tâche en continu : elle refait l'analyse toutes les 3 minutes pendant
+# On fait donc tourner UNE tâche en continu : elle refait l'analyse toutes les 2 minutes pendant
 # ~5 h 40, puis se relance elle-même. Le lancement horaire ne sert que de filet de sécurité
 # (il s'arrête tout de suite si une analyse tourne déjà).
+# Mise à jour automatique : dès qu'une nouvelle version du code est fusionnée sur main, l'analyse
+# termine proprement son passage, sauvegarde ses calculs et se relance sur la nouvelle version.
 on:
   workflow_dispatch:
     inputs:
@@ -47,7 +49,7 @@ jobs:
           path: site
       - name: Données et calculs lourds gardés d'un cycle à l'autre (historique crypto 3 ans, tests)
         if: steps.garde.outputs.occupe == '0'
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: ~/.cache/trading_or
           key: donnees-${{ github.run_id }}
@@ -79,6 +81,13 @@ jobs:
           git -C site config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           fin=$((SECONDS + 340 * 60))
           while [ $SECONDS -lt $fin ]; do
+            # Nouvelle version du code de trading fusionnée ? On s'arrête proprement pour se relancer dessus
+            # (les mises à jour de l'ancien bot, qui touchent main chaque heure, sont ignorées).
+            if git fetch -q --depth=1 origin main 2>/dev/null && \
+               ! git diff --quiet "$GITHUB_SHA" FETCH_HEAD -- trading .github/workflows/signaux-trading.yml requirements-trading.txt tests; then
+              echo "🆕 Nouvelle version sur main : relance automatique."
+              break
+            fi
             debut=$SECONDS
             python -m trading.site --sortie site --precedent site --alertes-github || echo "⚠️ passage en échec, nouvel essai dans 5 min"
             (
@@ -91,7 +100,14 @@ jobs:
             if [ $attente -gt 0 ]; then sleep $attente; fi   # (sans « && » : un passage long ne doit pas finir en erreur)
           done
 
-      - name: Relance pour les 6 heures suivantes
+      - name: Sauvegarde des données et calculs (reprise rapide à la relance)
+        if: ${{ !cancelled() && steps.garde.outputs.occupe == '0' && steps.analyse.outcome != 'skipped' }}
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/trading_or
+          key: donnees-${{ github.run_id }}
+
+      - name: Relance pour les 6 heures suivantes (ou sur la nouvelle version)
         # Relance seulement si l'analyse a vraiment tourné : si les tests échouent, pas de relance en boucle
         # (le lancement horaire de secours réessaiera).
         if: ${{ !cancelled() && steps.garde.outputs.occupe == '0' && steps.analyse.outcome != 'skipped' }}
