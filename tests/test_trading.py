@@ -641,3 +641,39 @@ def test_ordre_donne_marche_ferme_annule():
     j2 = evaluer_journal([{"ticker": "GC=F", "tf": "4h", "date": "2026-12-18T21:55+00:00", "vers": "VENTE", "prix": 3677.9,
                            "stop": 3709.0, "tp1": 3646.8, "tp2": 3615.6}], {"GC=F": df})
     assert j2[0]["resultat"] != "annule"
+
+
+def test_un_seul_ordre_ouvert_par_marche():
+    """Leçon des trades réels : ordres « empilés » sur le même marché = −1,8 R, ordres seuls = +0,8 R."""
+    from trading.site import un_ordre_par_marche
+    v = lambda p: {"proba_esperance_pos": p, "motifs": []}
+    ouvert = {"date": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(timespec="minutes"), "ticker": "ETH-USD", "tf": "15m", "vers": "VENTE", "prix": 1400.0,
+              "stop": 1460.0, "tp2": 1280.0, "resultat": "en_cours"}
+    neutre = {"date": "2026-12-05T12:40+00:00", "ticker": "ETH-USD", "tf": "15m", "de": "VENTE", "vers": "NEUTRE"}
+    # 1) l'ordre en cours est toujours affiché ; 2) un nouveau signal (après un passage à neutre) ou une autre échelle : bloqués
+    act = [{"ticker": "ETH-USD", "echelles": {"15m": {"decision": "VENTE", "valide": True, "validation": v(.99)},
+                                               "1h": {"decision": "VENTE", "valide": True, "validation": v(.99)}}}]
+    un_ordre_par_marche(act, [ouvert])
+    assert act[0]["echelles"]["15m"]["valide"] and not act[0]["echelles"]["1h"]["valide"]
+    assert "déjà en cours" in act[0]["echelles"]["1h"]["validation"]["motifs"][0]
+    act2 = [{"ticker": "ETH-USD", "echelles": {"15m": {"decision": "VENTE", "valide": True, "validation": v(.99)}}}]
+    un_ordre_par_marche(act2, [ouvert, neutre])          # 5/12 : nouvelle vente alors que la 1re court encore
+    assert not act2[0]["echelles"]["15m"]["valide"]
+    # 3) ordre terminé : un nouveau est permis ; deux échelles en même temps : la plus sûre seulement
+    fini = dict(ouvert, resultat="perdu")
+    act3 = [{"ticker": "ETH-USD", "echelles": {"15m": {"decision": "VENTE", "valide": True, "validation": v(.97)},
+                                                "4h": {"decision": "VENTE", "valide": True, "validation": v(.995)}}}]
+    un_ordre_par_marche(act3, [fini, neutre])
+    assert act3[0]["echelles"]["4h"]["valide"] and not act3[0]["echelles"]["15m"]["valide"]
+    # 4) un autre marché n'est pas concerné
+    act4 = [{"ticker": "BTC-USD", "echelles": {"1h": {"decision": "VENTE", "valide": True, "validation": v(.99)}}}]
+    un_ordre_par_marche(act4, [ouvert])
+    assert act4[0]["echelles"]["1h"]["valide"]
+
+
+def test_contexte_du_signal_memorise():
+    from trading.site import detecter_changements
+    e = {"decision": "VENTE", "valide": True, "prix": 100.0, "stop": 101.0, "tp1": 99.0, "tp2": 98.0, "hausse": 0,
+         "baisse": 4, "validation": {"proba_esperance_pos": .98, "profit_factor": 2.1, "nb_trades": 40, "regle_texte": "x"}}
+    chg, _ = detecter_changements([{"ticker": "X", "nom": "X", "news": -.2, "echelles": {"4h": e}}], None)
+    assert chg[0]["contexte"]["proba"] == .98 and chg[0]["contexte"]["baisse"] == 4

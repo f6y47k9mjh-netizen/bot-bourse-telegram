@@ -252,6 +252,13 @@ def detecter_changements(actifs: list[dict], precedent: dict | None,
                 out.append({"date": now, "ticker": a["ticker"], "nom": a["nom"], "tf": tf, "de": ancien,
                             "vers": nouveau, "prix": e["prix"], "stop": e["stop"], "tp1": e["tp1"], "tp2": e["tp2"],
                             "be": e.get("be", False), "risque": e.get("risque")})
+                if nouveau in ("ACHAT", "VENTE"):           # contexte du signal, pour analyser les résultats plus tard
+                    v = e.get("validation") or {}
+                    out[-1]["contexte"] = {
+                        "proba": v.get("proba_esperance_pos"), "pf": v.get("profit_factor"), "tests": v.get("nb_trades"),
+                        "regle": v.get("regle_texte"), "hausse": e.get("hausse"), "baisse": e.get("baisse"),
+                        "confirme_par": e.get("confirme_par"), "alertes": e.get("alertes"), "serie": e.get("serie"),
+                        "rsi15": (a.get("intraday") or {}).get("rsi15"), "news": a.get("news")}
                 if nouveau == "NEUTRE" and e.get("annule"):
                     out[-1]["joue"] = "annulé : il avait été donné marché fermé"
                 if nouveau == "NEUTRE" and e.get("joue") and e["joue"]["sens"] == ancien:
@@ -367,6 +374,44 @@ def au_prix_actuel(e: dict, actuel: float) -> None:
     d, risque = actuel - cloture, abs(cloture - e["stop"])
     e.update(stop=e["stop"] + d, tp1=e["tp1"] + d, tp2=e["tp2"] + d)
     e["parti"] = bool(risque and abs(d) / risque > TROP_TARD_R)
+
+
+def un_ordre_par_marche(actifs: list[dict], journal: list[dict]) -> None:
+    """Leçon de tous les trades réels (4-17/12) : la moitié des ordres ont été donnés alors qu'un ordre sur le même
+    marché était encore ouvert (Ethereum ×4 le 5/12, gaz ×3 le 9/12, argent ×2, Brent ×2…) : une seule erreur coûtait
+    2 à 4 fois la mise. Ordres « empilés » : −1,8 R ; ordres seuls : +0,8 R.
+    Règle : un seul ordre ouvert par marché, toutes échelles confondues. Tant qu'il n'est pas terminé (stop ou
+    objectif), pas de nouvel ordre sur ce marché ; et si plusieurs échelles valident en même temps, on garde la plus sûre."""
+    dernier = {(j["ticker"], j["tf"]): j for j in journal if j.get("tf")}
+    ouverts, limite = {}, dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=14)
+    for j in journal:
+        if j.get("tf") and j.get("vers") in ("ACHAT", "VENTE") and j.get("stop") is not None \
+                and j.get("resultat") in (None, "en_cours") and _utc(j["date"]) > limite:
+            ouverts.setdefault(j["ticker"], []).append(j)
+    noms = {"15m": "15 min", "1h": "1 h", "4h": "4 h", "1d": "1 jour"}
+    for a in actifs:
+        candidats = []
+        for tf, e in a["echelles"].items():
+            if not e.get("valide"):
+                continue
+            d = dernier.get((a["ticker"], tf))
+            suivi = d is not None and d.get("vers") == e["decision"] and d.get("resultat") in (None, "en_cours")
+            if suivi:
+                continue                                    # c'est l'ordre en cours lui-même : il reste affiché
+            autre = next((o for o in ouverts.get(a["ticker"], [])), None)
+            if autre:
+                e.update(valide=False, en_attente=False)
+                (e.get("validation") or {}).setdefault("motifs", []).insert(
+                    0, f"un ordre est déjà en cours sur ce marché ({noms.get(autre['tf'], autre['tf'])}) : "
+                       "on ne double pas le risque")
+            else:
+                candidats.append((tf, e))
+        if len(candidats) > 1:                              # nouveaux ordres simultanés : le plus sûr seulement
+            candidats.sort(key=lambda x: -((x[1].get("validation") or {}).get("proba_esperance_pos", 0)))
+            for tf, e in candidats[1:]:
+                e.update(valide=False, en_attente=False)
+                (e.get("validation") or {}).setdefault("motifs", []).insert(
+                    0, f"ordre déjà donné sur l'échelle {noms.get(candidats[0][0], candidats[0][0])} pour ce marché")
 
 
 def _utc(iso: str) -> dt.datetime:
@@ -718,6 +763,7 @@ def main(argv=None):
     stabiliser(actifs, precedent)
     journal = evaluer_journal(journal[-MAX_JOURNAL:], bougies_15m)   # issue à jour des ordres déjà donnés
     suivre_ordres(actifs, journal, precedent)
+    un_ordre_par_marche(actifs, journal)
     changements, etats = detecter_changements(actifs, precedent, gelees)
     journal = evaluer_journal((journal + changements)[-MAX_JOURNAL:], bougies_15m)
     data = {"genere_le": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "intervalle_min": 2,
