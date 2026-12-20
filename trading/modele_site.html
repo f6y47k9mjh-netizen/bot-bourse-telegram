@@ -555,6 +555,17 @@ dialog.palette::backdrop{background:var(--voile);backdrop-filter:blur(3px)}
       <p class="chapo">Ce ne sont pas tes trades : c'est le résultat si chaque conseil avait été suivi à la lettre (stop loss ou take profit touché en premier).</p>
       <div id="enCoursRes"></div>
       <div id="perf"></div>
+      <div class="titre"><h2>Ce que l'appli a appris</h2><span class="aside">de ses vrais trades</span></div>
+      <p class="chapo">Chaque perte réelle est analysée. Quand une erreur se répète, elle devient une règle.</p>
+      <ol class="etapes">
+        <li><div><b>Un seul ordre ouvert par marché.</b> La moitié des ordres avaient été donnés alors qu'un autre ordre sur le même marché courait encore (Ethereum quatre fois le 5/12, gaz trois fois le 9/12). Ordres empilés : −1,8 R ; ordres seuls : +0,8 R.</div></li>
+        <li><div><b>Signaux décidés sur bougies fermées.</b> Des ordres apparaissaient puis disparaissaient en 2 minutes (Brent, 17/12) : ils étaient décidés sur une bougie pas encore finie.</div></li>
+        <li><div><b>Un ordre, un seul trade.</b> Après un stop, le même ordre était reproposé avec de nouveaux niveaux (Brent, 16/12).</div></li>
+        <li><div><b>Au moins deux méthodes d'accord.</b> Les ventes Brent perdantes ne reposaient que sur une seule méthode d'analyse.</div></li>
+        <li><div><b>Coupe-circuit.</b> Deux pertes réelles de suite sur un même marché et un même sens : pause de 14 jours.</div></li>
+        <li><div><b>Jamais d'ordre marché fermé.</b> Une vente d'or donnée un dimanche, au prix du vendredi, a été annulée (20/12).</div></li>
+        <li><div><b>Mise réduite de moitié</b> quand une grosse actualité touche le marché (géopolitique, OPEP, banques centrales).</div></li>
+      </ol>
       <div class="titre"><h2>Rapport des tests</h2><span class="aside">10 000 simulations</span></div>
       <p class="chapo">Chaque ordre est rejoué sur le passé, puis tiré au hasard 10 000 fois. Mis à jour à chaque analyse.</p>
       <div id="rapport"></div>
