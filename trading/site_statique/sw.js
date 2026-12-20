@@ -1,5 +1,5 @@
 // Service worker : l'appli s'ouvre même sans réseau (dernière version connue des signaux).
-const CACHE = "signaux-v1";
+const CACHE = "signaux-v2";
 const COQUILLE = ["./", "index.html", "manifest.webmanifest", "icone-192.png", "icone-512.png", "apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
