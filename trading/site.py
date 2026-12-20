@@ -396,15 +396,17 @@ def suivre_ordres(actifs: list[dict], journal: list[dict], precedent: dict | Non
 
 
 PAUSE_JOURS, PAUSE_MIN_ORDRES, PAUSE_SEUIL_R = 14, 4, -2.0
+PERTES_DE_SUITE = 2      # coupe-circuit : 2 pertes réelles d'affilée = pause
 
 
 def pauses_reelles(journal: list[dict]) -> dict:
     """Apprentissage sur les résultats RÉELS : une combinaison (marché, échelle, sens) dont les ordres conseillés
     des 14 derniers jours ont perdu au moins 2 R (sur au moins 4 ordres terminés) est mise en pause.
+    Coupe-circuit (leçon du Brent, 16-17/12) : 2 pertes réelles D'AFFILÉE suffisent aussi à la mettre en pause.
     La pause se lève d'elle-même quand ces ordres sortent de la fenêtre de 14 jours."""
     limite = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=PAUSE_JOURS)
-    bilan = {}
-    for j in journal:
+    bilan, suites = {}, {}
+    for j in sorted(journal, key=lambda j: j.get("fin") or j["date"]):
         if j.get("resultat") not in ("gagne", "perdu", "neutre", "expire") or not j.get("tf"):
             continue
         if dt.datetime.fromisoformat(j["date"]) < limite:
@@ -412,7 +414,36 @@ def pauses_reelles(journal: list[dict]) -> dict:
         cle = (j["ticker"], j["tf"], j["vers"])
         n, r = bilan.get(cle, (0, 0.0))
         bilan[cle] = (n + 1, r + (j.get("r") or 0.0))
-    return {cle: v for cle, v in bilan.items() if v[0] >= PAUSE_MIN_ORDRES and v[1] <= PAUSE_SEUIL_R}
+        suites.setdefault(cle, []).append(j.get("r") or 0.0)
+    pauses = {cle: v for cle, v in bilan.items() if v[0] >= PAUSE_MIN_ORDRES and v[1] <= PAUSE_SEUIL_R}
+    for cle, rs in suites.items():
+        if cle not in pauses and len(rs) >= PERTES_DE_SUITE and all(r < 0 for r in rs[-PERTES_DE_SUITE:]):
+            pauses[cle] = (PERTES_DE_SUITE, sum(rs[-PERTES_DE_SUITE:]))
+    return pauses
+
+
+MIN_METHODES = 2   # leçon du Brent : un ordre ne repose jamais sur une seule méthode d'analyse
+
+
+def lecons(d: dict) -> None:
+    """Garde-fous tirés des pertes réelles :
+    - marché fermé (week-end, hors séance) : pas de NOUVEL ordre (leçon de l'or, dimanche 20/12) ;
+    - au moins 2 méthodes d'analyse fiables dans le sens de l'ordre (leçon du Brent, 16-17/12 : une seule) ;
+    - grosse actualité sur le marché (géopolitique, OPEP, banque centrale…) : mise réduite de moitié.
+    Un ordre déjà donné n'est pas retiré pour autant (voir stabiliser)."""
+    ouvert = (d.get("intraday") or {}).get("ouvert", True)
+    for tf, e in d["echelles"].items():
+        if any(str(a).startswith("Événements dans l'actualité") for a in e.get("alertes") or []):
+            e["risque"] = min(e.get("risque") or config.RISQUE_REDUIT, config.RISQUE_REDUIT)
+        if not e.get("valide"):
+            continue
+        dans_le_sens = e.get("hausse", 0) if e["decision"] == "ACHAT" else e.get("baisse", 0)
+        motif = ("marché fermé : pas de nouvel ordre avant la réouverture" if not ouvert else
+                 f"seulement {dans_le_sens} méthode d'analyse dans ce sens : trop fragile (il en faut {MIN_METHODES})"
+                 if dans_le_sens < MIN_METHODES else None)
+        if motif:
+            e["valide"] = False
+            (e.get("validation") or {}).setdefault("motifs", []).insert(0, motif)
 
 
 def appliquer_pauses(ticker: str, echelles: dict, pauses: dict) -> None:
@@ -640,6 +671,7 @@ def main(argv=None):
                     validations[tf] = st.validation
             confirmer_echelles(d["echelles"])
             appliquer_pauses(actif.ticker, d["echelles"], pauses)
+            lecons(d)
             for tf, e in d["echelles"].items():   # 1 jour : sert à confirmer, jamais d'ordre
                 if tf not in config.ECHELLES_ORDRES:
                     e["valide"] = False
