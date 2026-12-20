@@ -322,7 +322,7 @@ button.ligne,a.ligne{width:100%;text-align:left;text-decoration:none}
 .kpis b{display:block;font-family:var(--display);font-weight:300;font-size:32px;letter-spacing:-.03em;margin-top:6px}
 .kpis em{font-style:normal;font-size:11.5px;color:var(--muted)}
 .res{font-size:9.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase}
-.res.gagne{color:var(--up)}.res.perdu{color:var(--down)}.res.en_cours,.res.neutre,.res.expire{color:var(--muted)}
+.res.gagne{color:var(--up)}.res.perdu{color:var(--down)}.res.en_cours,.res.neutre,.res.expire,.res.annule{color:var(--muted)}
 table.t{width:100%;border-collapse:collapse;font-size:13px}
 table.t th{font-size:9.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);text-align:left;padding:10px 8px 10px 0;border-bottom:1px solid var(--ink)}
 table.t td{padding:10px 8px 10px 0;border-bottom:1px solid var(--line)}
@@ -1534,13 +1534,13 @@ function rendrePerf(){
   const fini = o.filter(j => ["gagne", "perdu", "neutre", "expire"].includes(j.resultat)).sort((a, b) => utc(a.fin || a.date) - utc(b.fin || b.date));
   const g = fini.filter(j => j.resultat === "gagne").length, p = fini.filter(j => j.resultat === "perdu").length;
   const totalR = fini.reduce((t, j) => t + (j.r || 0), 0), totalPct = fini.reduce((t, j) => t + (j.r || 0) * (j.risque || DATA.risque || 0.01), 0);
-  const enCours = o.length - fini.length;
-  const LIB = {gagne: "Gagné", perdu: "Perdu", neutre: "À zéro", en_cours: "En cours", expire: "Expiré"};
+  const enCours = o.filter(j => !j.resultat || j.resultat === "en_cours").length, annules = o.filter(j => j.resultat === "annule").length;
+  const LIB = {gagne: "Gagné", perdu: "Perdu", neutre: "À zéro", en_cours: "En cours", expire: "Expiré", annule: "Annulé"};
   const parMarche = {};
   fini.forEach(j => { const k = nomCourt(j) + " · " + nomTF(j.tf); const x = parMarche[k] || (parMarche[k] = {n: 0, g: 0, r: 0}); x.n++; x.g += j.resultat === "gagne"; x.r += j.r || 0; });
   PERF_LISTE = o.slice().reverse().slice(0, 40);
   $("#perf").innerHTML = `<div class="kpis">
-      <div><span>Ordres conseillés</span><b class="num">${o.length}</b><em>${enCours} en cours</em></div>
+      <div><span>Ordres conseillés</span><b class="num">${o.length - annules}</b><em>${enCours} en cours${annules ? `, ${annules} annulé${annules > 1 ? "s" : ""}` : ""}</em></div>
       <div><span>Réussite</span><b class="num">${g + p ? pc(g / (g + p)) : "–"}</b><em>${g} gagnés, ${p} perdus</em></div>
       <div><span>Résultat total</span><b class="num ${totalR >= 0 ? "gain" : "perte"}">${fini.length ? rr(totalR) : "–"}</b><em>1 R = la mise risquée</em></div>
       <div><span>Avec ${euros(capital())}</span><b class="num ${totalPct >= 0 ? "gain" : "perte"}">${fini.length ? eurosS(totalPct * capital()) : "–"}</b><em>${fini.length ? pct(totalPct) + " si tout avait été suivi" : ""}</em></div></div>
@@ -1548,10 +1548,10 @@ function rendrePerf(){
     ${fini.length > 1 ? `<div class="zone-graphe" id="zgPerf" style="height:220px;margin-top:22px"></div><div class="info-graphe" id="infoPerf"></div>` : ""}
     <div class="deux" style="margin-top:8px">
       <div><div class="titre"><h2>Tous les ordres</h2><span class="aside">touche pour voir la courbe</span></div>
-        <div class="liste">${PERF_LISTE.map((j, i) => { const r = j.r ?? (j.resultat === "en_cours" || !j.resultat ? etatTrade(j).r : j.r_actuel);
+        <div class="liste">${PERF_LISTE.map((j, i) => { const r = j.resultat === "annule" ? null : j.r ?? (j.resultat === "en_cours" || !j.resultat ? etatTrade(j).r : j.r_actuel);
           return `<button class="ligne clic" data-courbe-journal="${i}"><span class="tag ${j.vers === "ACHAT" ? "up" : "down"}">${j.vers === "ACHAT" ? "Achat" : "Vente"}</span>
             <div style="min-width:0"><div class="nom"><span>${esc(nomCourt(j))}</span></div><div class="sous">${nomTF(j.tf)} · ${jourHeure(j.date)} à ${prix(j.prix)}</div></div>
-            <div class="droite"><span class="res ${j.resultat || "en_cours"}">${LIB[j.resultat] || LIB.en_cours}</span>${r == null ? "" : `<small class="num ${r >= 0 ? "gain" : "perte"}">${rr(r)}${j.resultat === "en_cours" ? " pour l'instant" : ""}</small>`}</div></button>`; }).join("")}</div></div>
+            <div class="droite"><span class="res ${j.resultat || "en_cours"}">${LIB[j.resultat] || LIB.en_cours}</span>${j.resultat === "annule" ? `<small class="muted">marché fermé</small>` : ""}${r == null ? "" : `<small class="num ${r >= 0 ? "gain" : "perte"}">${rr(r)}${j.resultat === "en_cours" ? " pour l'instant" : ""}</small>`}</div></button>`; }).join("")}</div></div>
       <div><div class="titre"><h2>Par marché</h2></div>
         <div class="defile"><table class="t"><tr><th>Marché</th><th class="n">Ordres</th><th class="n">Gagnés</th><th class="n">Résultat</th></tr>
         ${Object.entries(parMarche).sort((a, b) => b[1].r - a[1].r).map(([k, x]) => `<tr><td>${esc(k)}</td><td class="n num">${x.n}</td><td class="n num">${x.g}</td><td class="n num ${x.r >= 0 ? "gain" : "perte"}">${rr(x.r)}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">Aucun ordre terminé.</td></tr>`}</table></div></div>

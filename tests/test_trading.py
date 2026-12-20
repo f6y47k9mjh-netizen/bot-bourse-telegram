@@ -618,3 +618,26 @@ def test_ordre_deja_donne_reste_quand_le_marche_ferme():
     lecons(d)
     stabiliser([d], {"actifs": avant})
     assert d["echelles"]["4h"]["valide"]       # déjà donné vendredi : toujours suivi pendant le week-end
+
+
+def test_ordre_donne_marche_ferme_annule():
+    """Leçon de l'or (dimanche 20/12) : un ordre donné longtemps après la dernière bougie (marché fermé) est annulé,
+    n'est pas compté dans les résultats, et n'est plus affiché."""
+    import datetime as dt
+    from trading.site import evaluer_journal, suivre_ordres, detecter_changements
+    idx = pd.date_range("2026-12-18 18:00", "2026-12-18 21:45", freq="15min")   # vendredi, puis week-end
+    df = pd.DataFrame({"High": 3680.0, "Low": 3670.0, "Close": 3677.9}, index=idx)
+    j = evaluer_journal([{"ticker": "GC=F", "tf": "4h", "date": "2026-12-20T08:32+00:00", "vers": "VENTE", "prix": 3677.9,
+                          "stop": 3709.0, "tp1": 3646.8, "tp2": 3615.6, "resultat": "en_cours"}], {"GC=F": df})
+    assert j[0]["resultat"] == "annule" and "marché fermé" in j[0]["motif"]
+    e = _echelle(prix=3677.9)
+    act = [{"ticker": "GC=F", "nom": "Or", "echelles": {"4h": e}}]
+    prec = {"etats": {"GC=F|4h": "VENTE"}, "actifs": [{"ticker": "GC=F", "echelles": {"4h": _echelle(prix=3677.9)}}]}
+    suivre_ordres(act, j, prec, dt.datetime(2026, 12, 20, 13, tzinfo=dt.timezone.utc))
+    assert not e["valide"] and e["annule"] and "annulé" in e["validation"]["motifs"][0]
+    chg, _ = detecter_changements(act, prec)
+    assert chg[0]["vers"] == "NEUTRE" and "marché fermé" in chg[0]["joue"]
+    # un ordre donné marché ouvert (dernière bougie 10 min avant) n'est pas annulé
+    j2 = evaluer_journal([{"ticker": "GC=F", "tf": "4h", "date": "2026-12-18T21:55+00:00", "vers": "VENTE", "prix": 3677.9,
+                           "stop": 3709.0, "tp1": 3646.8, "tp2": 3615.6}], {"GC=F": df})
+    assert j2[0]["resultat"] != "annule"

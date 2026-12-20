@@ -252,6 +252,8 @@ def detecter_changements(actifs: list[dict], precedent: dict | None,
                 out.append({"date": now, "ticker": a["ticker"], "nom": a["nom"], "tf": tf, "de": ancien,
                             "vers": nouveau, "prix": e["prix"], "stop": e["stop"], "tp1": e["tp1"], "tp2": e["tp2"],
                             "be": e.get("be", False), "risque": e.get("risque")})
+                if nouveau == "NEUTRE" and e.get("annule"):
+                    out[-1]["joue"] = "annulé : il avait été donné marché fermé"
                 if nouveau == "NEUTRE" and e.get("joue") and e["joue"]["sens"] == ancien:
                     out[-1]["joue"] = {"gagne": "objectif atteint", "perdu": "stop touché", "neutre": "sorti à zéro",
                                        "expire": "expiré"}.get(e["joue"]["resultat"], "terminé")
@@ -259,6 +261,7 @@ def detecter_changements(actifs: list[dict], precedent: dict | None,
 
 
 POINTS_COURBE = 120
+MARCHE_FERME_MIN = 90     # ordre donné plus de 90 min après la dernière bougie : marché fermé, ordre annulé
 DUREE_MAX_H = None        # plus de limite de durée : un ordre va jusqu'au stop loss ou au take profit
 
 
@@ -286,12 +289,19 @@ def evaluer_journal(journal: list[dict], bougies: dict) -> list[dict]:
             continue
         df = bougies.get(j["ticker"])
         debut = dt.datetime.fromisoformat(j["date"]).astimezone(dt.timezone.utc).replace(tzinfo=None)
+        if j.get("resultat") == "annule":
+            continue
         if j.get("resultat") in ("gagne", "perdu", "neutre", "expire"):
             if "courbe" not in j and df is not None and not df.empty:   # anciens trades : courbe rattrapée
                 fin = pd.Timestamp(j["fin"]).tz_localize(None) if j.get("fin") else debut + pd.Timedelta(hours=48)
                 j["courbe"] = courbe_trade(df, pd.Timestamp(debut), fin)
             continue
         if df is None or df.empty:
+            continue
+        avant = df[df.index <= debut]
+        if not avant.empty and (debut - avant.index[-1]) > dt.timedelta(minutes=MARCHE_FERME_MIN):
+            # dernière bougie bien avant l'ordre : il a été donné marché fermé (leçon de l'or, dimanche 20/12)
+            j.update(resultat="annule", motif="donné marché fermé, au prix de la dernière séance")
             continue
         limite = debut + dt.timedelta(hours=DUREE_MAX_H) if DUREE_MAX_H else None
         apres = df[(df.index > debut) & (df.index <= limite)] if limite else df[df.index > debut]
@@ -388,6 +398,11 @@ def suivre_ordres(actifs: list[dict], journal: list[dict], precedent: dict | Non
                 pause = dt.timedelta(minutes=ATTENTE_BOUGIES * MINUTES_TF.get(tf, 60))
                 if maintenant >= _utc(verrou["fin"]) + pause:
                     verrou = None
+            if ordre and ordre.get("resultat") == "annule" and e["decision"] == ordre["vers"] and not verrou:
+                e.update(valide=False, en_attente=False, annule=True)
+                (e.get("validation") or {}).setdefault("motifs", []).insert(
+                    0, "ordre annulé : donné marché fermé ; un nouvel ordre sera donné au vrai prix après la réouverture")
+                continue
             if verrou:
                 e["joue"] = verrou
                 if e["decision"] == verrou["sens"]:
