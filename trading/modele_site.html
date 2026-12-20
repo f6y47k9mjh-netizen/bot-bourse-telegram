@@ -638,8 +638,6 @@ dialog.veille::backdrop{background:#000}
 /* ---------- alertes de prix ---------- */
 .alerte-ligne{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
 .alerte-ligne button{font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid currentColor}
-.ecoute{display:inline-flex;align-items:center;gap:8px}
-.ecoute svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-delay:0s!important;transition-duration:.001ms!important}}
 </style>
 </head>
@@ -842,7 +840,6 @@ const SVG = {
   fermer: `<svg viewBox="0 0 14 14"><path d="M1 1l12 12M13 1 1 13"/></svg>`,
   courbe: `<svg viewBox="0 0 24 24"><path d="M3 17l5.5-5.5 4 4L21 7"/></svg>`,
   copier: `<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12"/><path d="M16 8V4H4v12h4"/></svg>`,
-  son: `<svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>`,
   etoile: `<svg class="etoile" viewBox="0 0 24 24"><path d="m12 2.5 2.9 6.2 6.6.7-5 4.5 1.4 6.6L12 17.2l-5.9 3.3 1.4-6.6-5-4.5 6.6-.7z"/></svg>`,
 };
 let DATA = null, JOURNAL = [], RAPPORT = null;
@@ -1259,7 +1256,7 @@ function hero(){
         <div><span>Perte max</span><b class="num" data-odo="h-perte">${euros(p.perte)}</b></div>
       </div>
       <div class="zone-graphe hero-graphe" id="zgHero"></div><div class="info-graphe" id="infoHero"></div>
-      <div class="actions"><button class="btn plein" data-guide="${esc(a.ticker)}" data-tf="${a.tf}">Passer l'ordre pas à pas</button><button class="btn" data-plan="${esc(a.ticker)}">Voir le plan complet</button><button class="btn leger ecoute" data-ecouter="hero">${SVG.son}Écouter</button>${go.length > 1 ? `<span class="petit muted" style="align-self:center">Aussi maintenant : ${go.slice(1).map(x => esc(verbe(x))).join(", ")}.</span>` : ""}</div>`;
+      <div class="actions"><button class="btn plein" data-guide="${esc(a.ticker)}" data-tf="${a.tf}">Passer l'ordre pas à pas</button><button class="btn" data-plan="${esc(a.ticker)}">Voir le plan complet</button>${go.length > 1 ? `<span class="petit muted" style="align-self:center">Aussi maintenant : ${go.slice(1).map(x => esc(verbe(x))).join(", ")}.</span>` : ""}</div>`;
   } else if (COURTES.includes(TF) && DATA && annonceEnCours()) {
     const e = annonceEnCours();
     h.className = "hero prudence";
@@ -1283,7 +1280,7 @@ function hero(){
         <div><span>À surveiller</span><b class="num">${reperages().length}</b></div>
       </div>
       ${prochain ? `<p class="detail petit">À surveiller en premier : <b>${esc(nomCourt(prochain.a))}</b>, ${esc(prochain.r.eta)}.</p>` : ""}
-      <div class="actions"><button class="btn plein" data-veille>Mode veille : il te prévient</button><button class="btn leger ecoute" data-ecouter="hero">${SVG.son}Écouter</button></div>`;
+      <div class="actions"><button class="btn plein" data-veille>Mode veille : il te prévient</button></div>`;
   }
   if (GP.hero) { GP.hero.detruire(); GP.hero = null; }
   const z = $("#zgHero");
@@ -1984,30 +1981,6 @@ function surveillerNouveaux(){
 }
 
 /* =====================================================================
-   Lecture à voix haute
-   ===================================================================== */
-const texteDe = el => { const c = el.cloneNode(true);
-  c.querySelectorAll("x-odo").forEach(x => x.replaceWith(document.createTextNode(x.getAttribute("aria-label") || "")));   // chiffres à rouleaux
-  c.querySelectorAll("button,svg,.eyebrow,.info-graphe,.zone-graphe,canvas").forEach(x => x.remove());
-  c.querySelectorAll(".chiffres > div > span, .g-recap > div > span").forEach(x => x.append(document.createTextNode(" : ")));
-  c.querySelectorAll(".chiffres > div, .g-recap > div").forEach(x => x.append(document.createTextNode(". ")));
-  return c.textContent.replace(/\s+/g, " ").replace(/«|»/g, "").replace(/ \./g, ".").trim(); };
-function parler(texte){
-  if (!("speechSynthesis" in window)) { toast("La lecture à voix haute n'est pas disponible sur cet appareil."); return; }
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(texte.replace(/(\d) (\d)/g, "$1$2")); u.lang = "fr-FR"; u.rate = 1.02;
-  const v = speechSynthesis.getVoices().find(x => /^fr/i.test(x.lang) && /Amelie|Thomas|Google|Audrey|Marie/i.test(x.name)) || speechSynthesis.getVoices().find(x => /^fr/i.test(x.lang));
-  if (v) u.voice = v;
-  speechSynthesis.speak(u);
-}
-document.addEventListener("click", e => {
-  const b = e.target.closest("[data-ecouter]"); if (!b) return;
-  vibrer();
-  if (b.dataset.ecouter === "guide") { G.voix = true; parler(texteDe($("#gCorps"))); return; }
-  const h = $("#hero"); parler(texteDe(h).replace(/Écouter|Passer l'ordre pas à pas|Voir le plan complet|Mode veille : il te prévient/g, ""));
-});
-
-/* =====================================================================
    Alertes de prix personnalisées
    ===================================================================== */
 const alertesPrix = () => store.get("alertesPrix", []);
@@ -2198,8 +2171,6 @@ function etapeGuide(i, sens){
   c.className = "g-corps " + (sens > 0 ? "entre-d" : "entre-g");
   c.innerHTML = `<span class="eyebrow">${esc(nomCourt(G.a))} · ${nomTF(G.a.tf)}</span>${et.h}${et.copie ? `<button class="btn leger g-copier" data-copie="${esc(et.copie)}">${SVG.copier}Copier</button>` : ""}`;
   $("#gEtape").textContent = `Étape ${String(i + 1).padStart(2, "0")} / ${String(G.etapes.length).padStart(2, "0")} · ${et.e}`;
-  c.insertAdjacentHTML("beforeend", `<button class="lien ecoute" style="margin-top:22px;align-self:flex-start" data-ecouter="guide">${SVG.son}Écouter cette étape</button>`);
-  if (G.voix) parler(texteDe(c));
   $$("#gBarres span").forEach((b, k) => b.classList.toggle("on", k <= i));
   $("#gPrec").style.visibility = i ? "visible" : "hidden";
   $("#gSuiv").textContent = et.fin ? "C'est fait : suivre ce trade" : "Suivant";

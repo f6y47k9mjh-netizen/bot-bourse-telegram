@@ -64,7 +64,6 @@ Toutes les 2 minutes environ, GitHub refait l’analyse sur 3 échelles d'ordres
   « Passer l'ordre ».
 - **Alertes de prix** : depuis la fiche d'un marché, « M'alerter à un prix » ; l'appli prévient (son, vibration,
   notification) dès que le prix franchit le niveau, quand elle est ouverte ou en mode veille.
-- **Lecture à voix haute** de la consigne et de chaque étape du pas-à-pas (bouton « Écouter »).
 - **Le point du jour** : résumé rédigé (marchés ouverts, plus forte hausse et baisse, ordres, prochaine annonce,
   résultats des 7 derniers jours).
 - Ordinateur : recherche rapide avec ⌘K (ou Ctrl+K, ou « / »), touches 1 à 4 pour changer d'onglet.
