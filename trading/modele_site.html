@@ -609,6 +609,37 @@ dialog.tour::backdrop{background:var(--bg)}
 /* ---------- simulateur ---------- */
 .sim-ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
 .sim-ctrl .tfs{margin-top:0}
+/* ---------- mode veille ---------- */
+dialog.veille{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#000;color:#f3f2ee;overflow:hidden;
+  --ink:#f3f2ee;--muted:#8d8a84;--line:#1f1f1f;--line2:#2d2d2d;--up:#41cf8f;--down:#ff6b5d;--bg:#000}
+dialog.veille[open]{display:flex;flex-direction:column;animation:fondu .6s ease both}
+dialog.veille::backdrop{background:#000}
+.v-cadre{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 22px) 26px calc(env(safe-area-inset-bottom) + 22px);transition:transform 2s var(--ease)}
+.v-haut{display:flex;justify-content:space-between;align-items:center}
+.v-haut .eyebrow{color:#8d8a84}
+.v-haut .fermer{border-color:#2d2d2d}.v-haut .fermer svg{stroke:#f3f2ee}
+.v-heure{font-family:var(--display);font-weight:200;font-size:clamp(96px,30vw,260px);letter-spacing:-.05em;line-height:.9;font-variant-numeric:tabular-nums}
+.v-etat{font-family:var(--display);font-weight:300;font-size:clamp(22px,6vw,40px);letter-spacing:-.02em;margin-top:18px;max-width:22ch}
+.v-sous{font-size:13px;color:#8d8a84;margin-top:12px;letter-spacing:.02em}
+.v-bas{display:grid;grid-template-columns:repeat(2,1fr);border-top:1px solid #1f1f1f}
+.v-bas div{padding:14px 0 0}
+.v-bas span{display:block;font-size:9.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#8d8a84}
+.v-bas b{display:block;font-family:var(--display);font-weight:300;font-size:22px;margin-top:6px}
+.v-alerte{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:28px;cursor:pointer}
+.v-alerte.on{display:flex;animation:vAlerte 1.6s ease-in-out infinite alternate}
+.v-alerte.up{background:#0c3b26}.v-alerte.down{background:#4a1410}
+.v-alerte b{font-family:var(--display);font-weight:300;font-size:clamp(44px,13vw,110px);letter-spacing:-.04em;line-height:1}
+@keyframes vAlerte{from{filter:brightness(.85)}to{filter:brightness(1.2)}}
+/* ---------- le point du jour ---------- */
+.point{margin-top:28px;padding:22px 0 6px;border-top:1px solid var(--line)}
+.point p{margin:10px 0 0;font-size:15.5px;line-height:1.7;color:var(--ink2);max-width:66ch}
+.point p:first-of-type::first-letter{font-family:var(--display);font-weight:300;font-size:3.1em;float:left;line-height:.9;margin:4px 10px 0 0;color:var(--ink)}
+.point b{color:var(--ink);font-weight:600}
+/* ---------- alertes de prix ---------- */
+.alerte-ligne{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+.alerte-ligne button{font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid currentColor}
+.ecoute{display:inline-flex;align-items:center;gap:8px}
+.ecoute svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-delay:0s!important;transition-duration:.001ms!important}}
 </style>
 </head>
@@ -657,6 +688,7 @@ dialog.tour::backdrop{background:var(--bg)}
         <div>
           <section class="hero" id="hero"><div class="eyebrow">Chargement</div><div class="sq" style="height:56px;width:70%;margin-top:22px"></div><div class="sq" style="width:45%"></div></section>
           <div class="agenda" id="agenda"></div>
+          <div id="point" class="point"></div>
           <div id="horloge" class="horloge"></div>
           <div id="enCours"></div>
           <div class="titre"><h2>Ordres validés</h2><span class="aside" id="asideOrdres"></span></div>
@@ -753,6 +785,14 @@ dialog.tour::backdrop{background:var(--bg)}
   <label class="champ"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="paletteTexte" placeholder="Rechercher un marché…" autocomplete="off"></label>
   <div class="resultats" id="paletteRes"></div>
 </dialog>
+<dialog class="veille" id="veille" aria-label="Mode veille">
+  <div class="v-cadre" id="vCadre">
+    <div class="v-haut"><span class="eyebrow">Signaux · mode veille</span><button class="fermer" id="vFermer" aria-label="Quitter le mode veille"><svg viewBox="0 0 14 14"><path d="M1 1l12 12M13 1 1 13"/></svg></button></div>
+    <div><div class="v-heure" id="vHeure">--:--</div><div class="v-etat" id="vEtat"></div><div class="v-sous" id="vSous"></div></div>
+    <div class="v-bas" id="vBas"></div>
+  </div>
+  <div class="v-alerte" id="vAlerte"></div>
+</dialog>
 <dialog class="tour" id="tour" aria-label="Salle des marchés">
   <div class="t-tete"><div><span class="eyebrow" id="tCompteur"></span><br><b>Salle des marchés</b></div><button class="fermer" id="tFermer" aria-label="Fermer"><svg viewBox="0 0 14 14"><path d="M1 1l12 12M13 1 1 13"/></svg></button></div>
   <div class="t-piste" id="tPiste"></div>
@@ -802,6 +842,7 @@ const SVG = {
   fermer: `<svg viewBox="0 0 14 14"><path d="M1 1l12 12M13 1 1 13"/></svg>`,
   courbe: `<svg viewBox="0 0 24 24"><path d="M3 17l5.5-5.5 4 4L21 7"/></svg>`,
   copier: `<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12"/><path d="M16 8V4H4v12h4"/></svg>`,
+  son: `<svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>`,
   etoile: `<svg class="etoile" viewBox="0 0 24 24"><path d="m12 2.5 2.9 6.2 6.6.7-5 4.5 1.4 6.6L12 17.2l-5.9 3.3 1.4-6.6-5-4.5 6.6-.7z"/></svg>`,
 };
 let DATA = null, JOURNAL = [], RAPPORT = null;
@@ -1218,7 +1259,7 @@ function hero(){
         <div><span>Perte max</span><b class="num" data-odo="h-perte">${euros(p.perte)}</b></div>
       </div>
       <div class="zone-graphe hero-graphe" id="zgHero"></div><div class="info-graphe" id="infoHero"></div>
-      <div class="actions"><button class="btn plein" data-guide="${esc(a.ticker)}" data-tf="${a.tf}">Passer l'ordre pas à pas</button><button class="btn" data-plan="${esc(a.ticker)}">Voir le plan complet</button>${go.length > 1 ? `<span class="petit muted" style="align-self:center">Aussi maintenant : ${go.slice(1).map(x => esc(verbe(x))).join(", ")}.</span>` : ""}</div>`;
+      <div class="actions"><button class="btn plein" data-guide="${esc(a.ticker)}" data-tf="${a.tf}">Passer l'ordre pas à pas</button><button class="btn" data-plan="${esc(a.ticker)}">Voir le plan complet</button><button class="btn leger ecoute" data-ecouter="hero">${SVG.son}Écouter</button>${go.length > 1 ? `<span class="petit muted" style="align-self:center">Aussi maintenant : ${go.slice(1).map(x => esc(verbe(x))).join(", ")}.</span>` : ""}</div>`;
   } else if (COURTES.includes(TF) && DATA && annonceEnCours()) {
     const e = annonceEnCours();
     h.className = "hero prudence";
@@ -1241,7 +1282,8 @@ function hero(){
         <div class="clic" style="cursor:pointer" data-voir-en-cours><span>Trades en cours</span><b class="num">${JOURNAL.filter(j => j.resultat === "en_cours").length}</b></div>
         <div><span>À surveiller</span><b class="num">${reperages().length}</b></div>
       </div>
-      ${prochain ? `<p class="detail petit">À surveiller en premier : <b>${esc(nomCourt(prochain.a))}</b>, ${esc(prochain.r.eta)}.</p>` : ""}`;
+      ${prochain ? `<p class="detail petit">À surveiller en premier : <b>${esc(nomCourt(prochain.a))}</b>, ${esc(prochain.r.eta)}.</p>` : ""}
+      <div class="actions"><button class="btn plein" data-veille>Mode veille : il te prévient</button><button class="btn leger ecoute" data-ecouter="hero">${SVG.son}Écouter</button></div>`;
   }
   if (GP.hero) { GP.hero.detruire(); GP.hero = null; }
   const z = $("#zgHero");
@@ -1474,7 +1516,7 @@ $("#filtreTexte").addEventListener("input", () => rendreMarches(false));
 /* fiche d'un marché */
 function ouvrirMarche(ticker, tf){
   const a = DATA.actifs.find(x => x.ticker === ticker); if (!a) return;
-  tf = tf || TF;
+  tf = tf || TF; G_FICHE = ticker;
   const fav = favoris().has(ticker), v = a.intraday && a.intraday.variation_jour, vu = vueActif(a, tf) || {}, e = (a.echelles || {})[tf] || {};
   const tete = `<div class="eyebrow">${esc(cat(a))} · « ${esc(a.capital_com || a.nom)} » · levier max ${a.levier_max || 1}:1</div>
     <h3>${esc(nomCourt(a))} <span class="num" style="font-size:.7em;color:var(--muted);font-family:var(--display)">${prix(e.prix ?? a.prix)}</span>${v == null ? "" : ` <span class="petit ${v >= 0 ? "gain" : "perte"}" style="font-family:Inter;letter-spacing:0">${pct(v)}</span>`}</h3>`;
@@ -1499,6 +1541,12 @@ function ouvrirMarche(ticker, tf){
     ${votes.length ? `<div class="section-f"><span class="eyebrow">Les méthodes d'analyse (1 jour)</span>${votes.map(x => `<div class="vote"><span>${esc(x.strategie)}</span>
       <span class="bar"><i style="width:${Math.round(x.poids / maxP * 100)}%"></i></span><span class="tag ${x.position > 0 ? "up" : x.position < 0 ? "down" : "neutre"}" style="justify-self:end">${x.position > 0 ? "Hausse" : x.position < 0 ? "Baisse" : "Neutre"}</span></div>`).join("")}</div>` : ""}
     ${a.actus && a.actus.length ? `<div class="section-f"><span class="eyebrow">Actualités (${a.nb_actus || a.actus.length} lues)</span><ul class="pourquoi">${a.actus.slice(0, 6).map(n => `<li><span class="${n.note > 0 ? "gain" : n.note < 0 ? "perte" : "muted"}">●</span> <a href="${esc(n.lien)}" target="_blank" rel="noopener">${esc(net(n.titre))}</a></li>`).join("")}</ul></div>` : ""}
+    <div class="section-f"><span class="eyebrow">M'alerter à un prix</span>
+      <div class="formulaire" style="display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end">
+        <label style="margin-top:12px"><span>Prix (actuel : ${prix(e.prix ?? a.prix)})</span><input type="number" step="any" inputmode="decimal" id="alPrix" value="${+(+(e.prix ?? a.prix)).toPrecision(6)}"></label>
+        <button class="btn plein" id="alCreer" style="min-height:46px">Créer l'alerte</button></div>
+      <p class="sous-note">L'appli te prévient (son, vibration, notification) dès que le prix franchit ce niveau, à chaque mise à jour, quand l'appli est ouverte ou en mode veille.</p>
+      <div id="alListe">${listeAlertes(ticker)}</div></div>
     ${a.comment ? `<p class="sous-note" style="margin-top:22px">Autres façons de l'acheter : ${esc(net(a.comment))}.</p>` : ""}`;
   ouvrirFeuille(tete, corps, () => {
     const g = new Graphe($("#zgM"), {info: $("#infoM")}); grapheFeuille.push(g);
@@ -1507,6 +1555,10 @@ function ouvrirMarche(ticker, tf){
     const series = tf === "1d" && gr.mm50 ? [{v: gr.mm50, couleur: "", pointille: true}, {v: gr.mm200, couleur: ""}] : [];
     g.donner({t: gr.t, o: gr.o, h: gr.h, l: gr.l, c: gr.cours, niveaux: nv, series, type: gr.o ? "bougies" : "ligne"});
     $$("[data-tf-fiche]").forEach(b => b.onclick = () => { vibrer(); ouvrirMarche(ticker, b.dataset.tfFiche); });
+    $("#alCreer").onclick = () => { const v = +$("#alPrix").value, cur = +(e.prix ?? a.prix); if (!v || v === cur) { toast("Indique un prix différent du prix actuel."); return; }
+      const l = alertesPrix(); l.push({id: Date.now() + "", ticker, nom: nomCourt(a), prix: v, sens: v > cur ? "dessus" : "dessous", cree: new Date().toISOString()});
+      store.set("alertesPrix", l); vibrer(14); $("#alListe").innerHTML = listeAlertes(ticker);
+      toast(`Alerte créée : ${esc(nomCourt(a))} ${v > cur ? "au-dessus de" : "en dessous de"} ${prix(v)}`); };
     $("#btnFav").onclick = () => { const f = favoris(); f.has(ticker) ? f.delete(ticker) : f.add(ticker); store.set("favoris", [...f]); vibrer(12);
       toast(f.has(ticker) ? `${esc(nomCourt(a))} ajouté aux favoris` : `${esc(nomCourt(a))} retiré des favoris`); ouvrirMarche(ticker, tf); rendreMarches(false); };
   });
@@ -1851,6 +1903,10 @@ function ouvrirReglages(){
        <div class="reglage"><div><b>Notifications sur le téléphone</b><small>Avec l'appli gratuite ntfy : tu es prévenu même appli fermée.</small></div><a class="btn leger" style="min-height:36px" href="https://ntfy.sh/signaux-586447a8a6" target="_blank" rel="noopener">S'abonner</a></div>
        <div class="reglage"><div><b>Notifications du navigateur</b><small>${notif === "granted" ? "Activées quand l'appli est ouverte." : notif === "absent" ? "Non disponibles sur cet appareil." : "Prévenu quand l'appli est ouverte."}</small></div>${notif === "default" ? `<button class="btn leger" style="min-height:36px" id="rNotif">Activer</button>` : ""}</div>
        <div class="reglage"><div><b>Son à chaque nouvel ordre</b><small>Un carillon discret quand l'appli est ouverte.</small></div><button class="interrupteur ${son ? "on" : ""}" id="rSon" aria-label="Son"></button></div></div>
+     <div class="section-f"><span class="eyebrow">Mes alertes de prix</span><div id="alListeTout">${listeAlertes()}</div>
+       <p class="sous-note">Pour en créer une : ouvre un marché, puis « M'alerter à un prix ».</p></div>
+     <div class="section-f"><span class="eyebrow">Mode veille</span><button class="btn leger large" style="margin-top:14px" data-veille>Lancer le mode veille</button>
+       <p class="sous-note">Écran noir toujours allumé, horloge, état des marchés ; il s'illumine et sonne dès qu'un ordre tombe.</p></div>
      <div class="section-f"><span class="eyebrow">Transférer mes données</span>
        <p class="sous-note">Tes positions et ton bilan sont enregistrés sur cet appareil. Pour les retrouver sur un autre (téléphone, ordinateur), copie le code ici puis colle-le là-bas.</p>
        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px"><button class="btn leger" id="rExport">Copier mon code</button><button class="btn leger" id="rImport">Coller un code</button></div>
@@ -1919,10 +1975,134 @@ function surveillerNouveaux(){
       if ("Notification" in window && Notification.permission === "granted" && document.hidden)
         try { new Notification(`${verbe(a)} (${nomTF(tf)})`, {body: `Prix ${prix(a.prix)} · stop ${prix(a.stop)} · objectif ${prix(a.tp2)}`, icon: "icone-192.png", tag: k}); } catch(e){}
     });
-    if (nouveaux.length) { carillon(); vibrer([12, 60, 12]); }
+    if (nouveaux.length) { carillon(); vibrer([12, 60, 12]);
+      if (veille.open) { const [t, tf] = nouveaux[0].split("|"), a = vueActif(DATA.actifs.find(x => x.ticker === t), tf);
+        alerteVeille(a.decision === "ACHAT" ? "up" : "down", `Nouvel ordre · ${nomTF(tf)}`, verbe(a), () => { fermerVeille(); setTimeout(() => ouvrirGuide(a), 350); }); } }
   }
   store.set("vus3", cles);
   try { cles.length ? navigator.setAppBadge && navigator.setAppBadge(cles.length) : navigator.clearAppBadge && navigator.clearAppBadge(); } catch(e){}
+}
+
+/* =====================================================================
+   Lecture à voix haute
+   ===================================================================== */
+const texteDe = el => { const c = el.cloneNode(true);
+  c.querySelectorAll("x-odo").forEach(x => x.replaceWith(document.createTextNode(x.getAttribute("aria-label") || "")));   // chiffres à rouleaux
+  c.querySelectorAll("button,svg,.eyebrow,.info-graphe,.zone-graphe,canvas").forEach(x => x.remove());
+  c.querySelectorAll(".chiffres > div > span, .g-recap > div > span").forEach(x => x.append(document.createTextNode(" : ")));
+  c.querySelectorAll(".chiffres > div, .g-recap > div").forEach(x => x.append(document.createTextNode(". ")));
+  return c.textContent.replace(/\s+/g, " ").replace(/«|»/g, "").replace(/ \./g, ".").trim(); };
+function parler(texte){
+  if (!("speechSynthesis" in window)) { toast("La lecture à voix haute n'est pas disponible sur cet appareil."); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(texte.replace(/(\d) (\d)/g, "$1$2")); u.lang = "fr-FR"; u.rate = 1.02;
+  const v = speechSynthesis.getVoices().find(x => /^fr/i.test(x.lang) && /Amelie|Thomas|Google|Audrey|Marie/i.test(x.name)) || speechSynthesis.getVoices().find(x => /^fr/i.test(x.lang));
+  if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-ecouter]"); if (!b) return;
+  vibrer();
+  if (b.dataset.ecouter === "guide") { G.voix = true; parler(texteDe($("#gCorps"))); return; }
+  const h = $("#hero"); parler(texteDe(h).replace(/Écouter|Passer l'ordre pas à pas|Voir le plan complet|Mode veille : il te prévient/g, ""));
+});
+
+/* =====================================================================
+   Alertes de prix personnalisées
+   ===================================================================== */
+const alertesPrix = () => store.get("alertesPrix", []);
+function listeAlertes(ticker){
+  const l = alertesPrix().filter(x => !ticker || x.ticker === ticker);
+  return l.length ? l.map(x => `<div class="alerte-ligne"><span><b style="font-weight:500">${esc(x.nom)}</b> ${x.sens === "dessus" ? "passe au-dessus de" : "passe en dessous de"} <b class="num">${prix(x.prix)}</b></span><button data-suppr-alerte="${esc(x.id)}">Retirer</button></div>`).join("")
+    : `<p class="petit muted" style="margin:12px 0 0">Aucune alerte${ticker ? " sur ce marché" : ""}.</p>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-suppr-alerte]"); if (!b) return;
+  store.set("alertesPrix", alertesPrix().filter(x => x.id !== b.dataset.supprAlerte)); vibrer();
+  const t = $("#alListe"), u = $("#alListeTout"); if (t) t.innerHTML = listeAlertes(G_FICHE); if (u) u.innerHTML = listeAlertes();
+});
+let G_FICHE = null;
+function verifierAlertes(){
+  const l = alertesPrix(); if (!l.length || !DATA) return;
+  const restantes = [];
+  l.forEach(x => { const cur = prixActuel(x.ticker, "15m");
+    const ok = cur != null && (x.sens === "dessus" ? cur >= x.prix : cur <= x.prix);
+    if (!ok) { restantes.push(x); return; }
+    const msg = `${x.nom} ${x.sens === "dessus" ? "est passé au-dessus de" : "est passé en dessous de"} ${prix(x.prix)} (prix ${prix(cur)})`;
+    toast(`Alerte de prix : <b>${esc(msg)}</b>`, {type: x.sens === "dessus" ? "up" : "down", duree: 12000, action: {texte: "Voir", fn: () => ouvrirMarche(x.ticker)}});
+    if ("Notification" in window && Notification.permission === "granted") try { new Notification("Alerte de prix", {body: msg, icon: "icone-192.png", tag: "alerte-" + x.id}); } catch(e){}
+    carillon(); vibrer([20, 80, 20, 80, 20]);
+    if (veille.open) alerteVeille(x.sens === "dessus" ? "up" : "down", "Alerte de prix", msg, () => { fermerVeille(); ouvrirMarche(x.ticker); });
+  });
+  if (restantes.length !== l.length) store.set("alertesPrix", restantes);
+}
+
+/* =====================================================================
+   Le point du jour
+   ===================================================================== */
+function rendrePoint(){
+  const el = $("#point"); if (!el || !DATA) return;
+  const avecVar = DATA.actifs.filter(a => a.intraday && a.intraday.variation_jour != null && (a.categorie === "Crypto" || a.intraday.ouvert || Math.abs(a.intraday.variation_jour) > 0));
+  const tri = avecVar.slice().sort((a, b) => b.intraday.variation_jour - a.intraday.variation_jour);
+  const haut = tri[0], bas = tri[tri.length - 1];
+  const ouverts = DATA.actifs.filter(a => a.categorie === "Crypto" || (a.intraday && a.intraday.ouvert)).length;
+  const tous = DATA.actifs.map(a => ECHELLES.map(([tf]) => vueActif(a, tf)).filter(v => v && v.ok)).flat();
+  const evs = ((DATA.calendrier && DATA.calendrier.prochaines) || []).filter(e => utc(e.date) > Date.now()).sort((a, b) => utc(a.date) - utc(b.date));
+  const semaine = JOURNAL.filter(j => ["gagne", "perdu", "neutre", "expire"].includes(j.resultat) && j.fin && utc(j.fin) > Date.now() - 7 * 86400000);
+  const rSem = semaine.reduce((t, j) => t + (j.r || 0), 0), enCours = JOURNAL.filter(j => j.resultat === "en_cours").length;
+  const jour = new Date().toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Paris"});
+  const p1 = ouverts <= DATA.actifs.filter(a => a.categorie === "Crypto").length
+    ? `Les grands marchés sont fermés : seules les cryptos s'échangent en ce moment.`
+    : `${ouverts} marchés sur ${DATA.actifs.length} sont ouverts.`;
+  const p2 = haut && bas && haut !== bas ? ` Ce qui monte le plus aujourd'hui : <b>${esc(nomCourt(haut))}</b> (${pct(haut.intraday.variation_jour)}). Ce qui baisse le plus : <b>${esc(nomCourt(bas))}</b> (${pct(bas.intraday.variation_jour)}).` : "";
+  const p3 = tous.length ? ` L'appli a <b>${tous.length} ordre${tous.length > 1 ? "s" : ""} validé${tous.length > 1 ? "s" : ""}</b> en ce moment (${[...new Set(tous.map(v => nomTF(v.tf)))].join(", ")}).`
+    : ` Aucun ordre n'a passé tous les tests pour l'instant : patience, c'est ce qui protège ton argent.`;
+  const p4 = enCours ? ` ${enCours} trade${enCours > 1 ? "s" : ""} de l'appli ${enCours > 1 ? "sont" : "est"} en cours.` : "";
+  const p5 = evs[0] ? ` Prochaine annonce importante : <b>${esc(evs[0].nom)}</b>, ${utc(evs[0].date).toLocaleString("fr-FR", {weekday: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris"})}.` : "";
+  const p6 = semaine.length ? ` Sur 7 jours, les ordres terminés font <b class="${rSem >= 0 ? "gain" : "perte"}">${rr(rSem)}</b> (${(n => `${n} gagné${n > 1 ? "s" : ""}`)(semaine.filter(j => j.resultat === "gagne").length)} sur ${semaine.length}).` : "";
+  el.innerHTML = `<span class="eyebrow">Le point · ${esc(jour)}</span><p>${p1}${p2}${p3}${p4}</p>${p5 || p6 ? `<p>${p5}${p6}</p>` : ""}`;
+}
+
+/* =====================================================================
+   Mode veille : écran noir toujours allumé, s'illumine quand un ordre tombe
+   ===================================================================== */
+const veille = $("#veille");
+let verrouEcran = null;
+async function ouvrirVeille(){
+  if (!DATA) return;
+  if (!veille.open) { veille.showModal(); history.pushState({veille: 1}, ""); }
+  try { verrouEcran = navigator.wakeLock ? await navigator.wakeLock.request("screen") : null; } catch(e) { verrouEcran = null; }
+  majVeille(); toast(verrouEcran ? "Mode veille : l'écran reste allumé." : "Mode veille : garde l'écran allumé dans les réglages du téléphone.", {duree: 3500});
+}
+function fermerVeille(depuisHistorique){
+  if (!veille.open) return;
+  if (!depuisHistorique && history.state && history.state.veille) { history.back(); return; }
+  veille.close(); $("#vAlerte").className = "v-alerte"; try { verrouEcran && verrouEcran.release(); } catch(e){} verrouEcran = null;
+}
+document.addEventListener("visibilitychange", async () => { if (!document.hidden && veille.open && !verrouEcran && navigator.wakeLock) try { verrouEcran = await navigator.wakeLock.request("screen"); } catch(e){} });
+$("#vFermer").onclick = () => fermerVeille();
+veille.addEventListener("cancel", e => { e.preventDefault(); fermerVeille(); });
+addEventListener("popstate", () => { if (veille.open) fermerVeille(true); });
+document.addEventListener("click", e => { if (e.target.closest("[data-veille]")) { vibrer(); if (feuille.open) fermerFeuille(); setTimeout(ouvrirVeille, feuille.open ? 350 : 0); } });
+function alerteVeille(type, titre, texte, fn){
+  const a = $("#vAlerte");
+  a.className = "v-alerte on " + type;
+  a.innerHTML = `<span class="eyebrow" style="color:#f3f2ee">${esc(titre)}</span><b>${esc(texte)}</b><p class="v-sous" style="color:#f3f2ee">Touche l'écran pour continuer.</p>`;
+  a.onclick = () => { a.className = "v-alerte"; fn && fn(); };
+  let n = 0; const sonne = () => { if (!a.classList.contains("on") || n++ > 5) return; carillon(); vibrer([30, 120, 30]); setTimeout(sonne, 4000); }; sonne();
+}
+function majVeille(){
+  if (!veille.open || !DATA) return;
+  $("#vHeure").textContent = hmParis(Date.now());
+  const vs = valides(), go = vs.filter(a => a.maintenant), fin = prochaineCloture(TF), r = Math.max(0, Math.round((fin - Date.now()) / 1000));
+  $("#vEtat").innerHTML = go.length ? `<span class="${go[0].decision === "ACHAT" ? "gain" : "perte"}">${esc(verbe(go[0]))}</span>` : "Rien à faire pour l'instant.";
+  $("#vSous").textContent = `Échelle ${nomTF(TF)} · prochaine décision dans ${Math.floor(r / 60)} min ${String(r % 60).padStart(2, "0")} s · analyse ${ilya(DATA.genere_le)}`;
+  const enCours = JOURNAL.filter(j => j.resultat === "en_cours"), pos = mesPositions();
+  const ouverts = DATA.actifs.filter(a => a.categorie === "Crypto" || (a.intraday && a.intraday.ouvert)).length;
+  $("#vBas").innerHTML = `<div><span>Marchés ouverts</span><b>${ouverts} / ${DATA.actifs.length}</b></div>
+    <div><span>${pos.length ? "Mes positions" : "Trades en cours"}</span><b>${pos.length ? pos.length : enCours.length}</b></div>`;
+  if (!veille._deplace || Date.now() - veille._deplace > 60000) {   // léger déplacement chaque minute (écrans OLED)
+    veille._deplace = Date.now(); $("#vCadre").style.transform = `translate(${Math.round(Math.random() * 12 - 6)}px, ${Math.round(Math.random() * 12 - 6)}px)`; }
 }
 
 /* =====================================================================
@@ -2018,6 +2198,8 @@ function etapeGuide(i, sens){
   c.className = "g-corps " + (sens > 0 ? "entre-d" : "entre-g");
   c.innerHTML = `<span class="eyebrow">${esc(nomCourt(G.a))} · ${nomTF(G.a.tf)}</span>${et.h}${et.copie ? `<button class="btn leger g-copier" data-copie="${esc(et.copie)}">${SVG.copier}Copier</button>` : ""}`;
   $("#gEtape").textContent = `Étape ${String(i + 1).padStart(2, "0")} / ${String(G.etapes.length).padStart(2, "0")} · ${et.e}`;
+  c.insertAdjacentHTML("beforeend", `<button class="lien ecoute" style="margin-top:22px;align-self:flex-start" data-ecouter="guide">${SVG.son}Écouter cette étape</button>`);
+  if (G.voix) parler(texteDe(c));
   $$("#gBarres span").forEach((b, k) => b.classList.toggle("on", k <= i));
   $("#gPrec").style.visibility = i ? "visible" : "hidden";
   $("#gSuiv").textContent = et.fin ? "C'est fait : suivre ce trade" : "Suivant";
@@ -2231,6 +2413,7 @@ function rendre({anim = false} = {}){
   rendreRapport();
   rendreSimulateur();
   rendreDefilant();
+  rendrePoint();
   rendreHorloge();
   animerChiffres();
   odometres();
@@ -2239,6 +2422,7 @@ function rendre({anim = false} = {}){
 }
 function tic(){
   if (!DATA) return;
+  majVeille();
   const age = (Date.now() - utc(DATA.genere_le)) / 1000, cycle = (DATA.intervalle_min || 2) * 60;
   const live = $("#live"), hors = !navigator.onLine, retard = age >= 600;
   live.classList.toggle("retard", retard && !hors); live.classList.toggle("hors", hors);
@@ -2282,6 +2466,7 @@ async function charger(){
     rendre({anim: premier});
     if (premier && !store.get("bienvenue", 0) && !store.get("positions", []).length) setTimeout(bienvenue, 700);
     surveillerNouveaux();
+    verifierAlertes();
     $("#piedVersion").textContent = `Analyse du ${jourHeure(utc(DATA.genere_le))}`;
     CHARGE = true;
   } catch (e) { $("#statut").textContent = "Pas de connexion : nouvel essai dans une minute."; }
