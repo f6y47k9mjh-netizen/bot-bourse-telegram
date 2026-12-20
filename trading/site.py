@@ -42,8 +42,28 @@ def _perf(r):
     return {"cagr": r.rendement_annuel, "sharpe": r.sharpe, "maxdd": r.max_drawdown, "trades": r.nb_trades}
 
 
+def _n(x) -> float | None:
+    """Nombre compact pour la page (6 chiffres significatifs) ; NaN -> None."""
+    try:
+        x = float(x)
+    except (TypeError, ValueError):
+        return None
+    return None if math.isnan(x) or math.isinf(x) else float(f"{x:.6g}")
+
+
+def bougies_page(vue, **series) -> dict:
+    """Bougies pour les graphiques de la page, compactes : ouverture / haut / bas / clôture à 6 chiffres, et temps
+    en minutes UTC codés en écarts (« dt » : la page additionne : t[i] = t[0] + écarts)."""
+    t = [int(d.timestamp() // 60) for d in vue.index]
+    out = {"t": t[:1] + [b - a for a, b in zip(t, t[1:])], "dt": 1,
+           "o": [_n(x) for x in vue["Open"]], "h": [_n(x) for x in vue["High"]], "l": [_n(x) for x in vue["Low"]],
+           "cours": [_n(x) for x in vue["Close"]]}
+    out.update({k: [_n(x) for x in v] for k, v in series.items()})
+    return out
+
+
 def signal_vers_dict(s: Signal, df) -> dict:
-    vue = df.iloc[-260:]
+    vue = df.iloc[-180:]
     return {
         "ticker": s.actif.ticker, "nom": s.actif.nom, "categorie": s.actif.categorie,
         "decision": s.decision, "score": s.score, "confiance": s.confiance, "date": f"{s.date:%Y-%m-%d}",
@@ -56,12 +76,8 @@ def signal_vers_dict(s: Signal, df) -> dict:
         "actus": [{"titre": a["titre"], "lien": a["lien"], "note": a["note"]} for a in s.news.get("top", [])],
         "validation": s.validation.to_dict() if s.validation else None,
         "nb_actus": s.news.get("nb", 0), "evenements": s.news.get("evenements", []),
-        "graphique": {
-            "dates": [f"{d:%Y-%m-%d}" for d in vue.index],
-            "cours": vue["Close"].tolist(),
-            "mm50": ind.sma(df["Close"], 50).loc[vue.index].tolist(),
-            "mm200": ind.sma(df["Close"], 200).loc[vue.index].tolist(),
-        },
+        "graphique": bougies_page(vue, mm50=ind.sma(df["Close"], 50).loc[vue.index],
+                                  mm200=ind.sma(df["Close"], 200).loc[vue.index]),
     }
 
 
@@ -108,7 +124,7 @@ def echelle_vers_dict(s: Signal, df) -> dict:
     """Résumé compact d'un signal à une échelle de temps donnée (site + alertes)."""
     v = s.validation
     debut = df.index[min(len(df) - 1, 756)]
-    vue = df.iloc[-150:]
+    vue = df.iloc[-120:]
     fiables = [p for p, w in s.votes.values() if w > 0]
     return {
         "decision": s.decision, "prix": s.prix, "stop": s.stop, "tp1": s.tp1, "tp2": s.tp2, "atr": s.atr,
@@ -121,8 +137,7 @@ def echelle_vers_dict(s: Signal, df) -> dict:
         "jours_testes": max(1, (df.index[-1] - debut).days), "alertes": s.alertes,
         "hausse": sum(p > 0 for p in fiables), "baisse": sum(p < 0 for p in fiables), "fiables": len(fiables),
         "heure": df.index[-1].isoformat(),
-        "graphique": {"t": [int(d.timestamp() // 60) for d in vue.index],  # minutes UTC (JSON compact)
-                      "cours": [float(f"{x:.6g}") for x in vue["Close"]]},
+        "graphique": bougies_page(vue),   # 150 bougies, minutes UTC (JSON compact)
     }
 
 
@@ -396,15 +411,17 @@ def suivre_ordres(actifs: list[dict], journal: list[dict], precedent: dict | Non
 
 
 PAUSE_JOURS, PAUSE_MIN_ORDRES, PAUSE_SEUIL_R = 14, 4, -2.0
+PERTES_DE_SUITE = 2      # coupe-circuit : 2 pertes réelles d'affilée = pause
 
 
 def pauses_reelles(journal: list[dict]) -> dict:
     """Apprentissage sur les résultats RÉELS : une combinaison (marché, échelle, sens) dont les ordres conseillés
     des 14 derniers jours ont perdu au moins 2 R (sur au moins 4 ordres terminés) est mise en pause.
+    Coupe-circuit (leçon du Brent, 16-17/12) : 2 pertes réelles D'AFFILÉE suffisent aussi à la mettre en pause.
     La pause se lève d'elle-même quand ces ordres sortent de la fenêtre de 14 jours."""
     limite = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=PAUSE_JOURS)
-    bilan = {}
-    for j in journal:
+    bilan, suites = {}, {}
+    for j in sorted(journal, key=lambda j: j.get("fin") or j["date"]):
         if j.get("resultat") not in ("gagne", "perdu", "neutre", "expire") or not j.get("tf"):
             continue
         if dt.datetime.fromisoformat(j["date"]) < limite:
@@ -412,7 +429,36 @@ def pauses_reelles(journal: list[dict]) -> dict:
         cle = (j["ticker"], j["tf"], j["vers"])
         n, r = bilan.get(cle, (0, 0.0))
         bilan[cle] = (n + 1, r + (j.get("r") or 0.0))
-    return {cle: v for cle, v in bilan.items() if v[0] >= PAUSE_MIN_ORDRES and v[1] <= PAUSE_SEUIL_R}
+        suites.setdefault(cle, []).append(j.get("r") or 0.0)
+    pauses = {cle: v for cle, v in bilan.items() if v[0] >= PAUSE_MIN_ORDRES and v[1] <= PAUSE_SEUIL_R}
+    for cle, rs in suites.items():
+        if cle not in pauses and len(rs) >= PERTES_DE_SUITE and all(r < 0 for r in rs[-PERTES_DE_SUITE:]):
+            pauses[cle] = (PERTES_DE_SUITE, sum(rs[-PERTES_DE_SUITE:]))
+    return pauses
+
+
+MIN_METHODES = 2   # leçon du Brent : un ordre ne repose jamais sur une seule méthode d'analyse
+
+
+def lecons(d: dict) -> None:
+    """Garde-fous tirés des pertes réelles :
+    - marché fermé (week-end, hors séance) : pas de NOUVEL ordre (leçon de l'or, dimanche 20/12) ;
+    - au moins 2 méthodes d'analyse fiables dans le sens de l'ordre (leçon du Brent, 16-17/12 : une seule) ;
+    - grosse actualité sur le marché (géopolitique, OPEP, banque centrale…) : mise réduite de moitié.
+    Un ordre déjà donné n'est pas retiré pour autant (voir stabiliser)."""
+    ouvert = (d.get("intraday") or {}).get("ouvert", True)
+    for tf, e in d["echelles"].items():
+        if any(str(a).startswith("Événements dans l'actualité") for a in e.get("alertes") or []):
+            e["risque"] = min(e.get("risque") or config.RISQUE_REDUIT, config.RISQUE_REDUIT)
+        if not e.get("valide"):
+            continue
+        dans_le_sens = e.get("hausse", 0) if e["decision"] == "ACHAT" else e.get("baisse", 0)
+        motif = ("marché fermé : pas de nouvel ordre avant la réouverture" if not ouvert else
+                 f"seulement {dans_le_sens} méthode d'analyse dans ce sens : trop fragile (il en faut {MIN_METHODES})"
+                 if dans_le_sens < MIN_METHODES else None)
+        if motif:
+            e["valide"] = False
+            (e.get("validation") or {}).setdefault("motifs", []).insert(0, motif)
 
 
 def appliquer_pauses(ticker: str, echelles: dict, pauses: dict) -> None:
@@ -640,6 +686,7 @@ def main(argv=None):
                     validations[tf] = st.validation
             confirmer_echelles(d["echelles"])
             appliquer_pauses(actif.ticker, d["echelles"], pauses)
+            lecons(d)
             for tf, e in d["echelles"].items():   # 1 jour : sert à confirmer, jamais d'ordre
                 if tf not in config.ECHELLES_ORDRES:
                     e["valide"] = False

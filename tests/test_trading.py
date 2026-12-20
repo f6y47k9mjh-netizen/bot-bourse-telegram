@@ -579,3 +579,42 @@ def test_ordre_au_prix_actuel_et_trop_tard():
           "tp1": 99.0, "tp2": 98.0, "resultat": "en_cours"}]
     suivre_ordres([{"ticker": "X", "echelles": {"4h": e3}}], j, None, dt.datetime(2026, 12, 17, 5, tzinfo=dt.timezone.utc))
     assert e3["valide"] and e3["trop_tard"] and e3["stop"] == 101.0
+
+
+def test_coupe_circuit_deux_pertes_de_suite():
+    """Leçon du Brent (16-17/12) : après 2 pertes réelles d'affilée, la combinaison est mise en pause."""
+    import datetime as dt
+    from trading.site import pauses_reelles
+    m = dt.datetime.now(dt.timezone.utc)
+    o = lambda h, r: {"ticker": "BZ=F", "tf": "4h", "vers": "VENTE", "resultat": "perdu" if r < 0 else "gagne", "r": r,
+                      "date": (m - dt.timedelta(hours=h)).isoformat(), "fin": (m - dt.timedelta(hours=h - 5)).isoformat()}
+    assert pauses_reelles([o(200, 2), o(150, 2), o(80, -1), o(60, -1)]) == {("BZ=F", "4h", "VENTE"): (2, -2.0)}
+    assert pauses_reelles([o(200, -1), o(80, -1), o(60, 2)]) == {}     # une perte puis un gain : pas de pause
+
+
+def test_lecons_marche_ferme_methode_unique_actualite():
+    from trading.site import lecons
+    e = lambda **k: {"decision": "VENTE", "valide": True, "hausse": 0, "baisse": 3, "alertes": [],
+                     "risque": 0.01, "validation": {"motifs": []}, **k}
+    d = {"intraday": {"ouvert": True}, "echelles": {
+        "4h": e(baisse=1),                                                     # Brent 16/12 : une seule méthode
+        "1h": e(alertes=["Événements dans l'actualité : Géopolitique"]),       # grosse actualité : mise réduite
+        "15m": e()}}
+    lecons(d)
+    assert not d["echelles"]["4h"]["valide"] and "trop fragile" in d["echelles"]["4h"]["validation"]["motifs"][0]
+    assert d["echelles"]["1h"]["valide"] and d["echelles"]["1h"]["risque"] == 0.005
+    assert d["echelles"]["15m"]["valide"] and d["echelles"]["15m"]["risque"] == 0.01
+    ferme = {"intraday": {"ouvert": False}, "echelles": {"4h": e()}}          # or, dimanche 20/12
+    lecons(ferme)
+    assert not ferme["echelles"]["4h"]["valide"] and "marché fermé" in ferme["echelles"]["4h"]["validation"]["motifs"][0]
+
+
+def test_ordre_deja_donne_reste_quand_le_marche_ferme():
+    from trading.site import lecons, stabiliser
+    v = {"proba_esperance_pos": 0.98, "profit_factor": 2.0, "nb_trades": 30, "motifs": []}
+    avant = [{"ticker": "GC=F", "echelles": {"4h": {"decision": "VENTE", "valide": True, "validation": v}}}]
+    d = {"ticker": "GC=F", "intraday": {"ouvert": False}, "echelles": {"4h": {"decision": "VENTE", "valide": True,
+         "hausse": 0, "baisse": 5, "alertes": [], "validation": dict(v, motifs=[])}}}
+    lecons(d)
+    stabiliser([d], {"actifs": avant})
+    assert d["echelles"]["4h"]["valide"]       # déjà donné vendredi : toujours suivi pendant le week-end

@@ -28,11 +28,25 @@ Tous ces réglages se trouvent dans `trading/config.py`.
 Toutes les 2 minutes environ, GitHub refait l’analyse sur 3 échelles d'ordres (15 min, 1 h, 4 h ; le 1 jour ne sert plus qu'à confirmer la tendance de fond), avec des ordres prêts pour Capital.com (quantité, levier, stop loss, take profit), et met à jour le site :
 **https://f6y47k9mjh-netizen.github.io/bot-bourse-telegram/**
 
-- Sur le site : signaux actifs avec entrée, stop et objectifs, montant à engager selon **votre** capital,
-  graphique, explication du signal, actualités et journal des alertes avec le résultat depuis chaque alerte.
+- **Maintenant** : la consigne du moment en grand (« Achète l'or », « Rien à faire »), le compte à rebours jusqu'à la
+  prochaine clôture de bougie, l'agenda des annonces économiques, chaque ordre validé avec sa règle risque / gain,
+  quantité, marge, perte max, gain visé, le plan pas à pas pour Capital.com, et les boutons « J'ai pris ce trade »,
+  graphique et copier les niveaux. Puis les presque validés, les ordres déjà donnés et les prix à surveiller.
+- **Positions** : tes trades suivis en direct (résultat en €, jauge stop → objectif, conseil du moment : remonter le
+  stop, signal retourné…), le résumé (résultat en cours, risque engagé), **ton bilan** (chaque position clôturée
+  enregistrée avec son prix de sortie, courbe de tes gains) et une **calculatrice de position**.
+- **Marchés** : les 20 marchés, filtres par famille, favoris, recherche, signal sur chaque échelle (15 min, 1 h, 4 h,
+  1 jour) en un coup d'œil. Un appui ouvre la **fiche du marché** : graphique en chandeliers interactif (toucher ou
+  survoler pour lire ouverture / haut / bas / clôture), stop et objectif tracés, lecture par échelle, méthodes
+  d'analyse, actualités.
+- **Résultats** : performances réelles de l'appli (courbe des gains en R, détail par marché, courbe de chaque ordre),
+  rapport des tests et lexique.
+- **Réglages** : capital, levier, thème clair / sombre / automatique, notifications, son, et **transfert** des
+  positions et du bilan vers un autre appareil (code à copier-coller).
+- Ordinateur : recherche rapide avec ⌘K (ou Ctrl+K, ou « / »), touches 1 à 4 pour changer d'onglet.
+  Téléphone : glisser à gauche / à droite pour changer d'onglet, tirer vers le bas pour actualiser.
 - **Alertes par e-mail** : à chaque changement de signal, un commentaire est ajouté au ticket
-  « 🚨 Alertes de trading » (onglet Issues), et GitHub vous l'envoie par e-mail et sur l'appli GitHub.
-- Bouton **🔔 Activer les alertes** sur le site : notifications dans le navigateur quand le site est ouvert.
+  « Alertes de trading » (onglet Issues), et GitHub vous l'envoie par e-mail et sur l'appli GitHub.
 - Sur téléphone : ouvrir le site, puis « Partager » et « Sur l'écran d'accueil » pour l'avoir comme une appli.
 - Lancer une mise à jour tout de suite : onglet **Actions**, puis « Site & alertes de trading », puis **Run workflow**.
 
@@ -40,7 +54,7 @@ Toutes les 2 minutes environ, GitHub refait l’analyse sur 3 échelles d'ordres
 
 1. Installe l'appli gratuite **ntfy** (App Store / Google Play), sans créer de compte.
 2. Dans l'appli : **+ / S'abonner à un sujet**, et saisis le sujet : `signaux-586447a8a6`.
-3. Tu reçois une notification à chaque nouvel ordre validé (échelles 15 min, 1 h, 4 h, 1 jour). Un appui ouvre le site.
+3. Tu reçois une notification à chaque nouvel ordre validé (échelles 15 min, 1 h, 4 h). Un appui ouvre le site.
 
 Pour changer de sujet : GitHub → Settings → Secrets and variables → Actions → onglet Variables → `NTFY_TOPIC`.
 
@@ -93,6 +107,7 @@ Filtres supplémentaires :
 - **Frais réels** : chaque produit est testé avec son spread Capital.com typique plus 2 pb de glissement. Un produit cher à trader (crypto, gaz, GDX) doit mériter ses frais.
 - **Pas de limite de durée** : chaque ordre est testé jusqu'au stop loss ou au take profit, sans clôture forcée (l'ancienne limite de 48 h a été retirée). Pas d'ordres sur 1 jour (cette échelle sert seulement à confirmer). Attention : Capital.com facture des frais de financement pour chaque nuit où une position reste ouverte.
 - **Un ordre = un seul trade** : quand un ordre est terminé (stop ou objectif), il n'est plus reproposé même si le marché garde la même direction ; il faut un nouveau signal (la direction change, et au moins 4 bougies passent). Il apparaît dans « Déjà donnés : ne les reprends pas ».
+- **Leçons des pertes réelles** : (1) au moins 2 méthodes d'analyse dans le sens de l'ordre (le Brent du 16/12 n'en avait qu'une) ; (2) coupe-circuit : 2 pertes réelles d'affilée sur le même marché, la même échelle et le même sens mettent cette combinaison en pause (14 jours) ; (3) pas de nouvel ordre marché fermé (l'or, dimanche 20/12) ; (4) grosse actualité sur le marché : mise réduite de moitié.
 - **Bougies fermées uniquement** : un signal ne se décide qu'à la clôture d'une bougie (15 min, 1 h, 4 h), exactement comme dans les tests. L'ordre se passe au prix actuel avec les mêmes écarts ; si le prix est déjà parti de plus de 0,4 R depuis la clôture, le signal est ignoré (trop tard). Fini les ordres qui apparaissent puis disparaissent 2 minutes après.
 - **Niveaux fixes** : tant qu'un ordre est en cours, le site affiche ses niveaux d'origine (stop, objectif) au lieu de les recalculer sur le prix du moment. Si le prix s'est éloigné de plus de 0,4 R du prix de l'ordre : « trop tard pour entrer ».
 - **Bilan réel** : chaque ordre conseillé est suivi jusqu'à son stop loss ou son take profit.
