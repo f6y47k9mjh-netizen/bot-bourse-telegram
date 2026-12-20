@@ -393,7 +393,7 @@ def test_examen_plus_strict_en_15m():
 
 def test_performances_reelles_du_journal():
     from trading.site import evaluer_journal
-    # dates relatives à aujourd'hui : un ordre de moins de 48 h reste « en cours » (pas « expiré »)
+    # dates relatives à aujourd'hui : un ordre sans stop ni objectif touché reste « en cours »
     debut = pd.Timestamp.now("UTC").floor("15min") - pd.Timedelta(hours=2)
     idx = pd.date_range(debut.tz_localize(None), periods=6, freq="15min")
     df = pd.DataFrame({"High": [101, 102, 103, 106, 104, 104], "Low": [99, 100, 101, 102, 97, 97],
@@ -436,17 +436,15 @@ def test_crypto_coinbase_pagination_et_cache(tmp_path, monkeypatch):
     assert donnees.charger_crypto("GC=F", 15, 10, session=Session()).empty
 
 
-def test_trades_limites_a_48h():
-    from trading.robustesse import duree_max_bougies, trades_sl_tp
-    for freq, attendu in (("15min", 192), ("1h", 48), ("4h", 12)):
-        assert duree_max_bougies(pd.DataFrame(index=pd.date_range("2026-01-01", periods=300, freq=freq))) == attendu
-    # achat à 100, ni stop (90) ni TP (120) touchés : clôture au bout de 48 h (bougie 48) à 103 -> +0,3 R
+def test_trades_sans_limite_de_duree():
+    from trading.robustesse import trades_sl_tp
+    # achat à 100, stop 90, TP 110 : ni l'un ni l'autre pendant 48 h, puis le TP est touché à la bougie 60 -> +1 R
     idx = pd.date_range("2026-01-01", periods=80, freq="1h")
-    c = np.full(80, 100.0); c[48] = 103.0; c[49:] = 110.0
+    c = np.full(80, 100.0); c[60:] = 111.0
     df = pd.DataFrame({"High": c + 0.5, "Low": c - 0.5, "Close": c}, index=idx)
     df.attrs["cout"] = 0.0
     pos = pd.Series(0.0, index=idx); pos.iloc[0] = 1
-    assert trades_sl_tp(df, pos, 1, ("atr", 10.0, 20.0), np.ones(80)) == pytest.approx([0.3])
+    assert trades_sl_tp(df, pos, 1, ("atr", 10.0, 10.0), np.ones(80)) == pytest.approx([1.0])
 
 
 def test_pause_sur_resultats_reels():
@@ -485,7 +483,7 @@ def test_filtre_bitcoin():
     assert act[1]["echelles"]["4h"]["valide"] and act[2]["echelles"]["1h"]["valide"]
 
 
-def test_ordre_expire_apres_48h():
+def test_ordre_suivi_au_dela_de_48h():
     from trading.site import evaluer_journal
     debut = pd.Timestamp.now("UTC").floor("15min").tz_localize(None) - pd.Timedelta(hours=60)
     idx = pd.date_range(debut, periods=240, freq="15min")     # 60 h de bougies, le stop n'est touché qu'à 50 h
@@ -493,8 +491,7 @@ def test_ordre_expire_apres_48h():
     df = pd.DataFrame({"High": 100.5, "Low": low, "Close": 100.2}, index=idx)
     j = evaluer_journal([{"ticker": "X", "tf": "4h", "date": (debut - pd.Timedelta(minutes=1)).isoformat() + "+00:00",
                           "vers": "ACHAT", "prix": 100.0, "stop": 98.0, "tp1": 102.0, "tp2": 104.0}], {"X": df})[0]
-    assert j["resultat"] == "expire" and j["r"] == pytest.approx(0.1)   # clôturé à 48 h, pas compté perdu à 50 h
-    assert pd.Timestamp(j["fin"]) <= debut + pd.Timedelta(hours=48)
+    assert j["resultat"] == "perdu" and j["r"] == -1.0   # plus de clôture à 48 h : le stop touché à 50 h compte
 
 
 def _echelle(decision="VENTE", valide=True, prix=83.84):
@@ -551,3 +548,34 @@ def test_ordre_en_cours_garde_ses_niveaux():
         e = act[0]["echelles"]["4h"]
         assert (e["stop"], e["tp2"], e["entree"]) == (83.41, 80.13, 82.32)   # niveaux de l'ordre, pas recalculés
         assert e["valide"] and e["trop_tard"] is tard
+
+
+def test_signaux_sur_bougies_fermees():
+    """Cas réel (Brent 4 h, 17/12) : signal de vente affiché puis retiré 2 min après, car décidé sur une bougie
+    pas encore fermée. Les signaux ne se décident plus que sur des bougies fermées."""
+    from trading.site import bougies_fermees
+    idx = pd.date_range("2026-12-17 00:00", periods=6, freq="1h")
+    df = pd.DataFrame({"Close": range(6)}, index=idx)
+    assert len(bougies_fermees(df, 60, pd.Timestamp("2026-12-17 05:30"))) == 5   # bougie de 5 h en cours : retirée
+    assert len(bougies_fermees(df, 60, pd.Timestamp("2026-12-17 06:00"))) == 6   # fermée : gardée
+    d4 = pd.DataFrame({"Close": range(2)}, index=pd.date_range("2026-12-17 00:00", periods=2, freq="4h"))
+    assert len(bougies_fermees(d4, 240, pd.Timestamp("2026-12-17 05:03"))) == 1  # la 4 h de 4 h-8 h n'est pas finie
+
+
+def test_ordre_au_prix_actuel_et_trop_tard():
+    import datetime as dt
+    from trading.site import au_prix_actuel, suivre_ordres
+    e = _echelle(prix=100.0); e.update(stop=101.0, tp1=99.0, tp2=98.0)
+    au_prix_actuel(e, 100.2)                     # le prix a bougé de 0,2 R depuis la clôture : mêmes écarts
+    assert (e["prix"], e["cloture"]) == (100.2, 100.0) and e["stop"] == pytest.approx(101.2) and not e["parti"]
+    e2 = _echelle(prix=100.0); e2.update(stop=101.0, tp1=99.0, tp2=98.0)
+    au_prix_actuel(e2, 99.4)                     # déjà parti de 0,6 R vers l'objectif : pas de nouvel ordre
+    act = [{"ticker": "X", "echelles": {"4h": e2}}]
+    suivre_ordres(act, [], None, dt.datetime(2026, 12, 17, tzinfo=dt.timezone.utc))
+    assert e2["parti"] and not e2["valide"] and "trop tard" in e2["validation"]["motifs"][0]
+    # mais un ordre DÉJÀ donné n'est pas retiré pour autant : il reste suivi avec ses niveaux
+    e3 = _echelle(prix=100.0); e3.update(stop=101.0, tp1=99.0, tp2=98.0); au_prix_actuel(e3, 99.4)
+    j = [{"date": "2026-12-17T04:00+00:00", "ticker": "X", "tf": "4h", "vers": "VENTE", "prix": 100.0, "stop": 101.0,
+          "tp1": 99.0, "tp2": 98.0, "resultat": "en_cours"}]
+    suivre_ordres([{"ticker": "X", "echelles": {"4h": e3}}], j, None, dt.datetime(2026, 12, 17, 5, tzinfo=dt.timezone.utc))
+    assert e3["valide"] and e3["trop_tard"] and e3["stop"] == 101.0

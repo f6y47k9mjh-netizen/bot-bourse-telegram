@@ -32,12 +32,14 @@ REGLES_STOP = tuple(b + (be,) for b in _BASES for be in (False, True))
 REGLE_DEFAUT = ("atr", 2.0, 4.0, False)
 MARGE_STOP = 0.25        # × ATR au-delà du creux / sommet
 STOP_MIN, STOP_MAX = 0.5, 4.0   # distance du stop bornée (× ATR) : ni collé au prix, ni démesuré
-DUREE_MAX_H = 48         # heures : au-delà, le trade est clôturé au prix du moment (objectif : ≤ 48 h)
+DUREE_MAX_H = None       # plus de limite de durée : le trade va jusqu'au stop loss ou au take profit
 DUREE_MAX = 120          # bougies, pour les séries dont on ne connaît pas l'intervalle
 
 
 def duree_max_bougies(df) -> int:
-    """Nombre de bougies correspondant à DUREE_MAX_H, d'après l'intervalle des bougies."""
+    """Nombre de bougies correspondant à DUREE_MAX_H, d'après l'intervalle des bougies (sans limite : toutes)."""
+    if DUREE_MAX_H is None:
+        return max(1, len(df))
     if len(df) < 3 or not isinstance(df.index, pd.DatetimeIndex):
         return DUREE_MAX
     pas = pd.Series(df.index[-200:]).diff().median()
@@ -106,7 +108,8 @@ def distances(H, L, i: int, e: float, a: float, sens: int, regle: tuple) -> tupl
 
 def trades_sl_tp(df, pos: pd.Series, sens: int, regle: tuple, atr=None) -> np.ndarray:
     """Rejoue EXACTEMENT l'ordre conseillé : entrée à la clôture du signal, sortie au premier touché entre
-    stop loss et take profit (les deux dans la même bougie = perte), sinon clôture après 48 h.
+    stop loss et take profit (les deux dans la même bougie = perte). Pas de limite de durée : un trade encore
+    ouvert à la fin des données est compté au dernier prix.
     Renvoie les résultats en « R » (1 R = la perte si le stop est touché), frais déduits, dans l'ordre
     chronologique. Le R est la bonne mesure : la mise est toujours calculée pour risquer 1 % au stop."""
     if pos is None or len(df) < 3:

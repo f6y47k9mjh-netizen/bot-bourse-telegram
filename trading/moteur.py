@@ -72,7 +72,8 @@ def positions_ensemble(score: pd.Series, seuil: float = config.SEUIL_ACHAT) -> p
     return pd.Series(np.where(score > seuil, 1.0, np.where(score < -seuil, -1.0, 0.0)), index=score.index)
 
 
-CACHE_LOURD_MIN = 60   # le calcul lourd (tests sur l'historique) est refait environ une fois par heure
+CACHE_LOURD_MIN = 60
+VERSION_CALCUL = "2"   # à changer quand la méthode de test change : le cache lourd est alors recalculé   # le calcul lourd (tests sur l'historique) est refait environ une fois par heure
 
 
 def _calcul_lourd(df, positions) -> dict:
@@ -96,7 +97,7 @@ def _lourd_en_cache(cle: str | None, df, positions) -> dict:
     étaler les recalculs dans le temps), sinon le refait et l'enregistre."""
     if not cle:
         return _calcul_lourd(df, positions)
-    fichier = CACHE / "lourd" / (hashlib.md5(cle.encode()).hexdigest() + ".pkl")
+    fichier = CACHE / "lourd" / (hashlib.md5(f"{VERSION_CALCUL}|{cle}".encode()).hexdigest() + ".pkl")
     duree = (CACHE_LOURD_MIN + int(hashlib.md5(cle.encode()).hexdigest(), 16) % 20) * 60
     try:
         lourd = pickle.loads(fichier.read_bytes())

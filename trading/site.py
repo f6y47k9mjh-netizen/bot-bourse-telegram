@@ -26,7 +26,9 @@ MAX_JOURNAL = 300
 
 
 def _propre(x):
-    """Remplace NaN/inf par None pour produire un JSON valide."""
+    """Remplace NaN/inf par None pour produire un JSON valide (et les types numpy par des types Python)."""
+    if isinstance(x, np.generic):
+        x = x.item()
     if isinstance(x, float):
         return None if math.isnan(x) or math.isinf(x) else round(x, 6)
     if isinstance(x, dict):
@@ -237,12 +239,12 @@ def detecter_changements(actifs: list[dict], precedent: dict | None,
                             "be": e.get("be", False), "risque": e.get("risque")})
                 if nouveau == "NEUTRE" and e.get("joue") and e["joue"]["sens"] == ancien:
                     out[-1]["joue"] = {"gagne": "objectif atteint", "perdu": "stop touché", "neutre": "sorti à zéro",
-                                       "expire": "48 h écoulées"}.get(e["joue"]["resultat"], "terminé")
+                                       "expire": "expiré"}.get(e["joue"]["resultat"], "terminé")
     return out, etats
 
 
 POINTS_COURBE = 120
-DUREE_MAX_H = 48          # règle testée : un trade ne dure jamais plus de 48 h
+DUREE_MAX_H = None        # plus de limite de durée : un ordre va jusqu'au stop loss ou au take profit
 
 
 def courbe_trade(df, debut, fin) -> dict | None:
@@ -261,8 +263,8 @@ def evaluer_journal(journal: list[dict], bougies: dict) -> list[dict]:
 
     On rejoue l'ordre sur les bougies 15 min réelles qui ont suivi : take profit ou stop loss touché en
     premier (les deux dans la même bougie = perte, par prudence), avec le stop remonté au prix d'entrée
-    à +1 R si l'ordre le prévoyait. Résultat en R (1 R = la perte au stop). Après 48 h sans issue (la règle
-    testée) : « expiré », clôturé au prix de la 48e heure."""
+    à +1 R si l'ordre le prévoyait. Résultat en R (1 R = la perte au stop). Pas de limite de durée : l'ordre
+    reste « en cours » jusqu'au stop loss ou au take profit."""
     maintenant = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
     for j in journal:
         if not j.get("tf") or j.get("vers") not in ("ACHAT", "VENTE") or j.get("stop") is None or j.get("tp2") is None:
@@ -276,8 +278,8 @@ def evaluer_journal(journal: list[dict], bougies: dict) -> list[dict]:
             continue
         if df is None or df.empty:
             continue
-        limite = debut + dt.timedelta(hours=DUREE_MAX_H)
-        apres = df[(df.index > debut) & (df.index <= limite)]
+        limite = debut + dt.timedelta(hours=DUREE_MAX_H) if DUREE_MAX_H else None
+        apres = df[(df.index > debut) & (df.index <= limite)] if limite else df[df.index > debut]
         if apres.empty:
             j["resultat"] = "en_cours"
             continue
@@ -306,7 +308,7 @@ def evaluer_journal(journal: list[dict], bougies: dict) -> list[dict]:
         else:
             dernier = float(apres["Close"].iloc[-1])
             j["r_actuel"] = sens * (dernier - e) / risque
-            j["resultat"] = "expire" if maintenant >= limite else "en_cours"
+            j["resultat"] = "expire" if limite and maintenant >= limite else "en_cours"
             if j["resultat"] == "expire":
                 j.update(r=j["r_actuel"], fin=apres.index[-1].isoformat())
     return journal
@@ -318,6 +320,30 @@ ATTENTE_BOUGIES = 4     # après un ordre terminé : au moins 4 bougies avant d'
 TROP_TARD_R = 0.4       # ordre en cours : au-delà de 0,4 R d'écart avec le prix de l'ordre, on n'entre plus
 
 
+def bougies_fermees(df, minutes: int, maintenant=None):
+    """Retire la bougie encore en formation : un signal ne se décide que sur des bougies FERMÉES, comme dans les
+    tests. Sinon une bougie 4 h à moitié formée peut donner un signal qui disparaît 2 minutes plus tard."""
+    if df is None or df.empty:
+        return df
+    now = maintenant if maintenant is not None else pd.Timestamp.now("UTC").tz_localize(None)
+    return df.iloc[:-1] if df.index[-1] + pd.Timedelta(minutes=minutes) > now else df
+
+
+def au_prix_actuel(e: dict, actuel: float) -> None:
+    """Le signal est décidé à la clôture de la dernière bougie fermée ; l'ordre se passe au prix actuel, avec les
+    mêmes écarts de stop et d'objectif. Si le prix est déjà parti de plus de 0,4 R depuis cette clôture, on note
+    « parti » : pas de nouvel ordre (trop tard), voir suivre_ordres."""
+    cloture = e.get("prix")
+    if not cloture or not actuel:
+        return
+    e["cloture"], e["prix"] = cloture, actuel
+    if e.get("stop") is None:
+        return
+    d, risque = actuel - cloture, abs(cloture - e["stop"])
+    e.update(stop=e["stop"] + d, tp1=e["tp1"] + d, tp2=e["tp2"] + d)
+    e["parti"] = bool(risque and abs(d) / risque > TROP_TARD_R)
+
+
 def _utc(iso: str) -> dt.datetime:
     d = dt.datetime.fromisoformat(iso)
     return d.replace(tzinfo=dt.timezone.utc) if d.tzinfo is None else d.astimezone(dt.timezone.utc)
@@ -327,7 +353,7 @@ def suivre_ordres(actifs: list[dict], journal: list[dict], precedent: dict | Non
                   maintenant: dt.datetime | None = None) -> None:
     """Un ordre donné est UN trade, pas un signal qu'on peut reprendre en boucle.
 
-    - ordre terminé (stop, objectif ou 48 h) : il n'est plus affiché, même si le marché garde la même direction.
+    - ordre terminé (stop ou objectif) : il n'est plus affiché, même si le marché garde la même direction.
       Il faut un nouveau signal : la direction doit d'abord changer, et au moins 4 bougies doivent passer ;
     - ordre en cours : on garde ses niveaux d'origine (prix, stop, objectif) au lieu de les recalculer sur le
       prix du moment ; si le prix s'est éloigné de plus de 0,4 R du prix de l'ordre, il est « trop tard »."""
@@ -352,7 +378,7 @@ def suivre_ordres(actifs: list[dict], journal: list[dict], precedent: dict | Non
                 if e["decision"] == verrou["sens"]:
                     e.update(valide=False, presque=False, en_attente=False)
                     issue = {"gagne": "objectif atteint", "perdu": "stop touché", "neutre": "sorti à zéro",
-                             "expire": "clôturé après 48 h"}.get(verrou["resultat"], "terminé")
+                             "expire": "expiré"}.get(verrou["resultat"], "terminé")
                     (e.get("validation") or {}).setdefault("motifs", []).insert(
                         0, f"ordre déjà joué ({issue}) : on attend un nouveau signal")
                 continue
@@ -362,7 +388,11 @@ def suivre_ordres(actifs: list[dict], journal: list[dict], precedent: dict | Non
                 e.update(stop=ordre["stop"], tp1=ordre["tp1"], tp2=ordre["tp2"], be=ordre.get("be", e.get("be")),
                          entree=ordre["prix"], ouvert=ordre["date"])
                 e["avance_r"] = round(sens * (e["prix"] - ordre["prix"]) / risque, 3) if risque else 0.0
-                e["trop_tard"] = abs(e["avance_r"]) > TROP_TARD_R
+                e["trop_tard"] = bool(abs(e["avance_r"]) > TROP_TARD_R)
+            elif e.get("parti") and e.get("valide"):
+                e.update(valide=False, en_attente=False)
+                (e.get("validation") or {}).setdefault("motifs", []).insert(
+                    0, "le prix est déjà parti depuis la clôture de la bougie : trop tard pour ce signal")
 
 
 PAUSE_JOURS, PAUSE_MIN_ORDRES, PAUSE_SEUIL_R = 14, 4, -2.0
@@ -595,8 +625,10 @@ def main(argv=None):
             d["echelles"] = {"1d": echelle_vers_dict(s, df)}
             validations = {"1d": s.validation}
             sources = {"15m": d15, "1h": d1h,
-                       "4h": donnees.en_4h(d1h)}
+                       "4h": donnees.en_4h(bougies_fermees(d1h, 60))}
+            actuel = float((d15 if len(d15) else d1h)["Close"].iloc[-1]) if len(d15) or len(d1h) else None
             for tf, dtf in sources.items():
+                dtf = bougies_fermees(dtf, MINUTES_TF[tf])   # signaux sur bougies fermées uniquement
                 # même lecture des actualités et du contexte macro qu'en 1 jour, pour chaque échelle
                 st = analyser_actif(actif, dtf, ctx, avec_news=False, news=s.news,
                                     cle_cache=f"{actif.ticker}|{tf}") if len(dtf) > 1000 else None
@@ -604,10 +636,11 @@ def main(argv=None):
                     durcir_15m(st.validation)
                 if st:
                     d["echelles"][tf] = echelle_vers_dict(st, dtf)
+                    au_prix_actuel(d["echelles"][tf], actuel)
                     validations[tf] = st.validation
             confirmer_echelles(d["echelles"])
             appliquer_pauses(actif.ticker, d["echelles"], pauses)
-            for tf, e in d["echelles"].items():   # 1 jour : sert à confirmer, jamais d'ordre (trades ≤ 48 h)
+            for tf, e in d["echelles"].items():   # 1 jour : sert à confirmer, jamais d'ordre
                 if tf not in config.ECHELLES_ORDRES:
                     e["valide"] = False
             tests += [(actif.nom, tf, v, d["echelles"][tf]["valide"]) for tf, v in validations.items() if v]
