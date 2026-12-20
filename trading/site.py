@@ -19,6 +19,7 @@ from . import actualites, calendrier, capital_api, config, donnees, intermarche,
 from . import indicateurs as ind
 from .__main__ import charger_macro
 from .moteur import Signal, analyser_actif
+from .robustesse import PROBA_RECENTE_MIN
 
 MODELE = Path(__file__).with_name("modele_site.html")
 STATIQUE = Path(__file__).with_name("site_statique")  # icônes, manifeste et service worker (appli mobile)
@@ -130,7 +131,10 @@ def echelle_vers_dict(s: Signal, df) -> dict:
         "decision": s.decision, "prix": s.prix, "stop": s.stop, "tp1": s.tp1, "tp2": s.tp2, "atr": s.atr,
         "valide": bool(v and v.valide), "validation": v.to_dict() if v else None,
         # mise : 1 % si très sûr (≥ 97 %), 0,5 % si sûr (95-97 %)
+        # mise pleine seulement si très sûr ET réussi à l'examen à l'aveugle (derniers trades jamais utilisés pour
+        # régler la méthode) : 18 réglages essayés, la fiabilité globale est flatteuse ; sinon demi-mise
         "risque": config.RISQUE_PAR_TRADE if (v and v.proba_esperance_pos >= config.PROBA_TRES_SUR
+                                              and getattr(v, "proba_recente", 1.0) >= PROBA_RECENTE_MIN
                                               and len(df) and (df.index[-1] - df.index[0]).days > 120)
                   else config.RISQUE_REDUIT,   # 15 min (historique court) : toujours mise réduite
         "be": bool(v and v.regle and len(v.regle) > 3 and v.regle[3]),

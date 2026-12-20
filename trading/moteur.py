@@ -73,7 +73,7 @@ def positions_ensemble(score: pd.Series, seuil: float = config.SEUIL_ACHAT) -> p
 
 
 CACHE_LOURD_MIN = 60
-VERSION_CALCUL = "2"   # à changer quand la méthode de test change : le cache lourd est alors recalculé   # le calcul lourd (tests sur l'historique) est refait environ une fois par heure
+VERSION_CALCUL = "3"   # à changer quand la méthode de test change : le cache lourd est alors recalculé   # le calcul lourd (tests sur l'historique) est refait environ une fois par heure
 
 
 def _calcul_lourd(df, positions) -> dict:

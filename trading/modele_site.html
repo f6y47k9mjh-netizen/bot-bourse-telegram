@@ -576,6 +576,39 @@ x-odc{display:inline-block;height:1.1em;line-height:1.1em;white-space:pre}
   .thermique{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
   .tuile{min-height:104px;padding:14px 16px 12px}.tuile .tv{font-size:26px}
 }
+/* ---------- salle des marchés ---------- */
+dialog.tour{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--bg);color:var(--ink);overflow:hidden}
+dialog.tour[open]{display:flex;flex-direction:column;animation:fondu .35s ease both}
+dialog.tour::backdrop{background:var(--bg)}
+.t-tete{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 14px) 20px 12px;border-bottom:1px solid var(--line)}
+.t-tete b{font-family:var(--display);font-weight:400;font-size:13px;letter-spacing:.36em;text-transform:uppercase}
+.t-piste{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.t-piste::-webkit-scrollbar{display:none}
+.t-page{flex:0 0 100%;scroll-snap-align:start;padding:20px 20px calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column;overflow-y:auto}
+.t-nom{font-family:var(--display);font-weight:300;font-size:clamp(40px,12vw,64px);letter-spacing:-.035em;line-height:1;margin:10px 0 0}
+.t-prix{display:flex;align-items:baseline;gap:14px;margin-top:14px;flex-wrap:wrap}
+.t-prix b{font-family:var(--display);font-weight:300;font-size:30px;letter-spacing:-.02em}
+.t-graphe{position:relative;flex:1;min-height:200px;margin-top:18px}
+.t-graphe canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.t-tfs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);margin-top:14px}
+.t-tfs div{padding:10px 0;border-right:1px solid var(--line);text-align:center}
+.t-tfs div:last-child{border-right:0}
+.t-tfs span{display:block;font-size:9.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.t-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.t-points{display:flex;gap:5px;justify-content:center;padding:0 0 calc(env(safe-area-inset-bottom) + 12px)}
+.t-points i{width:4px;height:4px;background:var(--line2);transition:all .3s var(--ease)}
+.t-points i.on{background:var(--ink);width:14px}
+@media (min-width:980px){
+  .t-piste{display:grid;grid-template-columns:repeat(4,1fr);overflow-y:auto;overflow-x:hidden;scroll-snap-type:none;gap:1px;background:var(--line);align-content:start}
+  .t-page{background:var(--bg);padding:16px 18px;cursor:pointer;overflow:visible;transition:background .25s}
+  .t-page:hover{background:var(--s2)}
+  .t-nom{font-size:24px}.t-prix{margin-top:6px}.t-prix b{font-size:18px}
+  .t-graphe{flex:0 0 120px;min-height:120px;margin-top:10px}
+  .t-tfs,.t-actions,.t-points,.t-page .eyebrow{display:none}
+}
+/* ---------- simulateur ---------- */
+.sim-ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.sim-ctrl .tfs{margin-top:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-delay:0s!important;transition-duration:.001ms!important}}
 </style>
 </head>
@@ -591,6 +624,7 @@ x-odc{display:inline-block;height:1.1em;line-height:1.1em;white-space:pre}
     <div class="marque"><b>Signaux</b><span class="live hors" id="live"><i></i><span id="statut">Connexion…</span></span></div>
     <div class="outils">
       <button class="recherche-btn" id="btnRecherche"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Rechercher un marché<kbd>⌘K</kbd></button>
+      <button class="ico" id="btnSalle" aria-label="Salle des marchés" title="Salle des marchés (S)"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7"/><rect x="13.5" y="3.5" width="7" height="7"/><rect x="3.5" y="13.5" width="7" height="7"/><rect x="13.5" y="13.5" width="7" height="7"/></svg></button>
       <button class="ico" id="btnRecherche2" aria-label="Rechercher" title="Rechercher"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
       <button class="ico" id="btnReglages" aria-label="Réglages" title="Réglages"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
     </div>
@@ -662,6 +696,7 @@ x-odc{display:inline-block;height:1.1em;line-height:1.1em;white-space:pre}
     <!-- ================= MARCHÉS ================= -->
     <section class="panneau" data-panneau="marches">
       <div class="titre" style="margin-top:32px"><h2>Tous les marchés</h2><span class="aside" id="asideMarches"></span></div>
+      <button class="btn plein large" data-salle style="margin-bottom:18px"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7"/><rect x="13.5" y="3.5" width="7" height="7"/><rect x="3.5" y="13.5" width="7" height="7"/><rect x="13.5" y="13.5" width="7" height="7"/></svg>Entrer dans la salle des marchés</button>
       <label class="champ"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="filtreTexte" placeholder="Or, Bitcoin, CAC 40…" autocomplete="off"></label>
       <div class="filtres" id="filtres"></div>
       <div class="thermique" id="thermique"></div>
@@ -685,6 +720,9 @@ x-odc{display:inline-block;height:1.1em;line-height:1.1em;white-space:pre}
         <li><div><b>Jamais d'ordre marché fermé.</b> Une vente d'or donnée un dimanche, au prix du vendredi, a été annulée (20/12).</div></li>
         <li><div><b>Mise réduite de moitié</b> quand une grosse actualité touche le marché (géopolitique, OPEP, banques centrales).</div></li>
       </ol>
+      <div class="titre"><h2>Et si tu suivais tous les ordres ?</h2><span class="aside">2 000 avenirs possibles</span></div>
+      <p class="chapo">Simulation au hasard de ce que pourrait devenir ton capital en suivant chaque ordre validé, 1 % risqué par ordre. La bande sombre contient la moitié des avenirs, la bande claire 90 %. Ce n'est pas une promesse.</p>
+      <div id="simulateur"></div>
       <div class="titre"><h2>Rapport des tests</h2><span class="aside">10 000 simulations</span></div>
       <p class="chapo">Chaque ordre est rejoué sur le passé, puis tiré au hasard 10 000 fois. Mis à jour à chaque analyse.</p>
       <div id="rapport"></div>
@@ -714,6 +752,11 @@ x-odc{display:inline-block;height:1.1em;line-height:1.1em;white-space:pre}
 <dialog class="palette" id="palette" aria-label="Rechercher">
   <label class="champ"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="paletteTexte" placeholder="Rechercher un marché…" autocomplete="off"></label>
   <div class="resultats" id="paletteRes"></div>
+</dialog>
+<dialog class="tour" id="tour" aria-label="Salle des marchés">
+  <div class="t-tete"><div><span class="eyebrow" id="tCompteur"></span><br><b>Salle des marchés</b></div><button class="fermer" id="tFermer" aria-label="Fermer"><svg viewBox="0 0 14 14"><path d="M1 1l12 12M13 1 1 13"/></svg></button></div>
+  <div class="t-piste" id="tPiste"></div>
+  <div class="t-points" id="tPoints"></div>
 </dialog>
 <dialog class="guide" id="guide" aria-label="Passer l'ordre">
   <div class="g-haut"><div class="g-barres" id="gBarres"></div>
@@ -856,7 +899,7 @@ function fiabilite(a){
   const mot = ["", "Faible", "Moyenne", "Bonne", "Très bonne"][n];
   const duree = a.jours_testes ? (a.jours_testes > 60 ? Math.round(a.jours_testes / 30) + " mois" : a.jours_testes + " jours") : Math.round(v.annees_testees) + " ans";
   const phrase = v.nb_trades
-    ? `Testé ${v.nb_trades} fois sur ${duree} : gagnant ${Math.round(v.taux_reussite * 100)} fois sur 100, et les gains ont été en moyenne ${v.profit_factor.toFixed(1).replace(".", ",")} fois plus gros que les pertes.`
+    ? `Testé ${v.nb_trades} fois sur ${duree} : gagnant ${Math.round(v.taux_reussite * 100)} fois sur 100, et les gains ont été en moyenne ${v.profit_factor.toFixed(1).replace(".", ",")} fois plus gros que les pertes.${v.proba_recente ? ` Examen à l'aveugle sur les trades les plus récents (jamais utilisés pour régler la méthode) : gagnant à ${Math.round(v.proba_recente * 100)} %${v.proba_recente < 0.75 ? ", d'où la mise réduite de moitié" : ""}.` : ""}`
     : "Pas assez d'exemples dans le passé pour juger.";
   return {n, mot, phrase};
 }
@@ -922,6 +965,7 @@ class Graphe {
     const etendue = mx - mn;   // un niveau très éloigné ne doit pas écraser les bougies
     (d.niveaux || []).forEach(nv => { if (nv.y != null && nv.y > mn - 2 * etendue && nv.y < mx + 2 * etendue) prendre(nv.y); });
     (d.series || []).forEach(s => s.v.forEach(prendre));
+    (d.bandes || []).forEach(b => { b.lo.forEach(prendre); b.hi.forEach(prendre); });
     if (!isFinite(mn)) return;
     if (mx === mn) { mx += Math.abs(mx) * .01 || 1; mn -= Math.abs(mn) * .01 || 1; }
     const marge = (mx - mn) * .07; mn -= marge; mx += marge;
@@ -946,6 +990,12 @@ class Graphe {
     c.save(); c.beginPath(); c.rect(L, T - 4, Wp * ease + 2, Hp + 8); c.clip();
     // zones (entre deux prix)
     (d.zones || []).forEach(z => { c.fillStyle = z.couleur; const y1 = Y(z.de), y2 = Y(z.a); c.fillRect(L, Math.min(y1, y2), Wp, Math.abs(y2 - y1)); });
+    // bandes (éventail entre deux courbes)
+    (d.bandes || []).forEach(b => {
+      c.beginPath(); b.hi.forEach((v, i) => i ? c.lineTo(X(i), Y(v)) : c.moveTo(X(i), Y(v)));
+      for (let i = b.lo.length - 1; i >= 0; i--) c.lineTo(X(i), Y(b.lo[i]));
+      c.closePath(); c.fillStyle = b.couleur; c.fill();
+    });
     // séries secondaires
     (d.series || []).forEach(s => {
       c.strokeStyle = s.couleur || C.faint; c.lineWidth = 1; c.setLineDash(s.pointille ? [3, 3] : []); c.beginPath(); let ok = false;
@@ -2006,11 +2056,134 @@ document.addEventListener("click", async e => {
 });
 
 /* =====================================================================
+   Salle des marchés : tous les marchés en plein écran (téléphone : on glisse ; ordinateur : un mur de graphiques)
+   ===================================================================== */
+const tour = $("#tour");
+let GT = [];
+function ouvrirSalle(depart){
+  if (!DATA) return;
+  GT.forEach(g => g.detruire()); GT = [];
+  const rang = x => { const v = vueActif(x, TF); return v && v.ok ? 0 : v && v.decision !== "NEUTRE" ? 1 : 2; };
+  const l = DATA.actifs.slice().sort((a, b) => rang(a) - rang(b) || a.nom.localeCompare(b.nom, "fr"));
+  $("#tPiste").innerHTML = l.map((a, i) => {
+    const v = (a.intraday && a.intraday.variation_jour) || 0, e = (a.echelles || {})[TF] || {}, vu2 = vueActif(a, TF) || {};
+    const etat = vu2.ok ? `<span class="tag plein ${vu2.decision === "ACHAT" ? "up" : "down"}">${vu2.decision === "ACHAT" ? "Acheter" : "Vendre"}</span>` : etatMarche(a).tag;
+    return `<section class="t-page" data-i="${i}" data-t="${esc(a.ticker)}">
+      <span class="eyebrow">${esc(cat(a))} · ${String(i + 1).padStart(2, "0")} / ${l.length}</span>
+      <div class="t-nom">${esc(nomCourt(a))}</div>
+      <div class="t-prix"><b class="num">${prix(e.prix ?? a.prix)}</b><span class="${v >= 0 ? "gain" : "perte"} num">${pct(v)}</span>${etat}${a.intraday && !a.intraday.ouvert && a.categorie !== "Crypto" ? `<span class="mini muted">marché fermé</span>` : ""}</div>
+      <div class="t-graphe" data-g="${i}"></div>
+      <div class="t-tfs">${["15m", "1h", "4h", "1d"].map(t => { const x = (a.echelles || {})[t] || {};
+        return `<div><span>${nomTF(t)}</span><b class="${x.decision === "ACHAT" ? "gain" : x.decision === "VENTE" ? "perte" : "muted"}" style="font-weight:500;font-size:12px">${x.decision === "ACHAT" ? "Hausse" : x.decision === "VENTE" ? "Baisse" : "—"}</b></div>`; }).join("")}</div>
+      <div class="t-actions"><button class="btn leger" data-t-fiche="${esc(a.ticker)}">Voir la fiche</button>${vu2.ok ? `<button class="btn plein" data-guide="${esc(a.ticker)}" data-tf="${TF}">Passer l'ordre</button>` : `<button class="btn leger" data-t-suiv>Marché suivant</button>`}</div>
+    </section>`; }).join("");
+  $("#tPoints").innerHTML = l.map(() => `<i></i>`).join("");
+  if (!tour.open) { tour.showModal(); history.pushState({tour: 1}, ""); }
+  const piste = $("#tPiste"), dessin = new Set(), mur = innerWidth >= 980;
+  const dessiner = i => { if (dessin.has(i)) return; dessin.add(i); const a = l[i], g = ((a.echelles || {})[TF] || {}).graphique || {}, z = piste.querySelector(`[data-g="${i}"]`);
+    if (!z || !g.cours) return; const gr = new Graphe(z); GT.push(gr); gr.donner({t: g.t, o: g.o, h: g.h, l: g.l, c: g.cours, type: g.o ? "bougies" : "ligne"}); };
+  const maj = () => { const i = mur ? 0 : Math.round(piste.scrollLeft / Math.max(1, piste.clientWidth));
+    $("#tCompteur").textContent = mur ? `${l.length} marchés · échelle ${nomTF(TF)}` : `${String(i + 1).padStart(2, "0")} / ${l.length} · échelle ${nomTF(TF)}`;
+    $$("#tPoints i").forEach((p, k) => p.classList.toggle("on", k === i));
+    if (!mur) [i - 1, i, i + 1].filter(k => k >= 0 && k < l.length).forEach(dessiner); };
+  if (mur) l.forEach((_, i) => dessiner(i));
+  piste.onscroll = () => { clearTimeout(piste._t); piste._t = setTimeout(maj, 60); };
+  const k = Math.max(0, l.findIndex(a => a.ticker === depart));
+  piste.scrollLeft = 0; requestAnimationFrame(() => { if (!mur && k) piste.scrollLeft = k * piste.clientWidth; maj(); });
+}
+function fermerSalle(depuisHistorique){
+  if (!tour.open) return;
+  if (!depuisHistorique && history.state && history.state.tour) { history.back(); return; }
+  tour.close(); GT.forEach(g => g.detruire()); GT = [];
+}
+$("#tFermer").onclick = () => fermerSalle();
+tour.addEventListener("cancel", e => { e.preventDefault(); fermerSalle(); });
+addEventListener("popstate", () => { if (tour.open) fermerSalle(true); });
+$("#btnSalle").onclick = () => { vibrer(); ouvrirSalle(); };
+document.addEventListener("click", e => {
+  if (e.target.closest("[data-salle]")) { vibrer(); ouvrirSalle(); return; }
+  if (!tour.open) return;
+  const f = e.target.closest("[data-t-fiche]") || (innerWidth >= 980 && !e.target.closest("button") && e.target.closest(".t-page"));
+  if (f) { const t = f.dataset.tFiche || f.dataset.t; fermerSalle(); setTimeout(() => ouvrirMarche(t), 320); return; }
+  if (e.target.closest("[data-t-suiv]")) { const p = $("#tPiste"); p.scrollBy({left: p.clientWidth, behavior: "smooth"}); }
+});
+addEventListener("keydown", e => {
+  if (tour.open && (e.key === "ArrowRight" || e.key === "ArrowLeft")) { const p = $("#tPiste"); p.scrollBy({left: (e.key === "ArrowRight" ? 1 : -1) * p.clientWidth, behavior: "smooth"}); }
+  if (!tour.open && !feuille.open && !guide.open && !$("#palette").open && e.key.toLowerCase() === "s" && !e.target.closest("input,textarea,select") && !e.metaKey && !e.ctrlKey && !e.altKey) ouvrirSalle();
+});
+
+/* =====================================================================
+   Simulateur : 2 000 avenirs possibles en suivant tous les ordres
+   ===================================================================== */
+let SIM = {mois: store.get("simMois", 6), source: store.get("simSource2", "reels")}, GSIM = null;
+function statsSim(){
+  const fini = JOURNAL.filter(j => ["gagne", "perdu", "neutre", "expire"].includes(j.resultat));
+  const depuis = Date.now() - 30 * 86400000;
+  const parMois = Math.max(4, JOURNAL.filter(j => (j.vers === "ACHAT" || j.vers === "VENTE") && j.stop != null && j.resultat !== "annule" && utc(j.date) > depuis).length);
+  const v = (RAPPORT && RAPPORT.valides) || {};
+  const tests = v.n ? {p: v.reussite, e: v.esperance_r, n: v.n} : null;
+  const rs = fini.map(j => j.r || 0), g = rs.filter(r => r > 0).length;
+  const reels = rs.length ? {p: g / rs.length, e: rs.reduce((a, b) => a + b, 0) / rs.length, n: rs.length} : null;
+  return {tests, reels, parMois};
+}
+function simuler(st, nbTrades, cap){
+  const N = 2000, p = Math.min(.95, Math.max(.05, st.p)), W = Math.max(.1, (st.e + (1 - p)) / p);   // gain moyen d'un gagnant, en R (perte = −1 R)
+  let graine = 7; const alea = () => (graine = (graine * 16807) % 2147483647) / 2147483647;
+  const L = nbTrades + 1, chemins = new Float64Array(N * L), finaux = new Float64Array(N), creux = new Float64Array(N);
+  for (let k = 0; k < N; k++) {
+    let c = cap, haut = cap, pire = 0; chemins[k * L] = c;
+    for (let t = 1; t <= nbTrades; t++) {
+      const r = alea() < p ? W * (0.4 + 1.2 * alea()) : -1;     // gains variables autour de la moyenne
+      c *= 1 + 0.01 * r; haut = Math.max(haut, c); pire = Math.min(pire, c / haut - 1);
+      chemins[k * L + t] = c;
+    }
+    finaux[k] = c; creux[k] = pire;
+  }
+  const q = (arr, x) => arr[Math.min(arr.length - 1, Math.floor(x * arr.length))];
+  const b = {q05: [], q25: [], q50: [], q75: [], q95: []}, col = new Float64Array(N);
+  for (let t = 0; t <= nbTrades; t++) {
+    for (let k = 0; k < N; k++) col[k] = chemins[k * L + t];
+    col.sort(); b.q05.push(q(col, .05)); b.q25.push(q(col, .25)); b.q50.push(q(col, .5)); b.q75.push(q(col, .75)); b.q95.push(q(col, .95));
+  }
+  const fs = Float64Array.from(finaux).sort(), cs = Float64Array.from(creux).sort();
+  return {bandes: b, med: q(fs, .5), p05: q(fs, .05), p95: q(fs, .95), gagnant: finaux.filter(x => x > cap).length / N, creux: q(cs, .5), W, p};
+}
+function rendreSimulateur(){
+  const el = $("#simulateur"); if (!el || !DATA) return;
+  const st = statsSim(), src = SIM.source === "reels" ? st.reels : st.tests;
+  const cap = capital(), nb = Math.min(400, Math.round(st.parMois * SIM.mois));
+  const ctrl = `<div class="sim-ctrl">
+      <div class="tfs">${[1, 3, 6, 12].map(m => `<button data-sim-mois="${m}" class="${SIM.mois === m ? "on" : ""}">${m} mois</button>`).join("")}</div>
+      <div class="tfs">${[["reels", "Vrais ordres"], ["tests", "Tests (optimiste)"]].map(([k, l]) => `<button data-sim-src="${k}" class="${SIM.source === k ? "on" : ""}">${l}</button>`).join("")}</div></div>`;
+  if (!src || !nb) { el.innerHTML = ctrl + `<div class="vide">Pas encore assez de données pour simuler ce scénario.</div>`; return; }
+  const r = simuler(src, nb, cap), ink = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim();
+  el.innerHTML = ctrl + `<div class="kpis">
+      <div><span>Cas du milieu</span><b class="num ${r.med >= cap ? "gain" : "perte"}" data-odo="sim-med">${eurosS(r.med - cap)}</b><em>${pct(r.med / cap - 1)} en ${SIM.mois} mois</em></div>
+      <div><span>Finir gagnant</span><b class="num" data-odo="sim-gagnant">${pc(r.gagnant)}</b><em>des 2 000 avenirs</em></div>
+      <div><span>5 % des pires cas</span><b class="num ${r.p05 >= cap ? "gain" : "perte"}">${eurosS(r.p05 - cap)}</b><em>5 % des meilleurs : ${eurosS(r.p95 - cap)}</em></div>
+      <div><span>Baisse passagère</span><b class="num">${pct(r.creux)}</b><em>typique en cours de route</em></div></div>
+    <div class="zone-graphe" id="zgSim" style="height:240px;margin-top:20px"></div>
+    <p class="sous-note" style="margin-top:12px">Hypothèses : ${st.parMois} ordres par mois (rythme des 30 derniers jours), ${pc(r.p)} d'ordres gagnants, gain moyen d'un gagnant ${r.W.toFixed(1).replace(".", ",")} fois la mise risquée${SIM.source === "reels" ? `, d'après les ${src.n} vrais ordres terminés, y compris ceux d'avant les corrections du 16 au 20 décembre (encore peu : à prendre avec prudence)` : `, d'après les ${src.n} trades des ordres validés en test (souvent plus flatteurs que la réalité)`}. Frais de nuit Capital.com non comptés.</p>`;
+  if (GSIM) GSIM.detruire();
+  GSIM = new Graphe($("#zgSim"), {fmt: v => euros(v)});
+  const pasMin = Math.round(SIM.mois * 30 * 1440 / nb), t0 = Math.floor(Date.now() / 60000);
+  GSIM.donner({type: "ligne", t: r.bandes.q50.map((_, i) => t0 + i * pasMin), c: r.bandes.q50, couleur: ink,
+    bandes: [{lo: r.bandes.q05, hi: r.bandes.q95, couleur: ink + "14"}, {lo: r.bandes.q25, hi: r.bandes.q75, couleur: ink + "26"}],
+    niveaux: [{y: cap, couleur: "muted", plein: true, label: "capital de départ"}]});
+  odometres();
+}
+document.addEventListener("click", e => {
+  const m = e.target.closest("[data-sim-mois]"); if (m) { SIM.mois = +m.dataset.simMois; store.set("simMois", SIM.mois); vibrer(); rendreSimulateur(); }
+  const s2 = e.target.closest("[data-sim-src]"); if (s2) { SIM.source = s2.dataset.simSrc; store.set("simSource2", SIM.source); vibrer(); rendreSimulateur(); }
+});
+
+/* =====================================================================
    Chiffres à rouleaux (comme un tableau d'aéroport)
    ===================================================================== */
 const ODO = new Map();
 function odometres(){
   $$("[data-odo]").forEach(el => {
+    if (el.querySelector("x-odo")) return;            // déjà animé (sinon les rouleaux seraient pris pour un nombre)
     const k = el.dataset.odo, txt = el.textContent.trim(), avant = ODO.get(k);
     ODO.set(k, txt);
     if (avant === txt || !/\d/.test(txt)) return;
@@ -2056,6 +2229,7 @@ function rendre({anim = false} = {}){
   rendreMarches(anim);
   rendrePerf();
   rendreRapport();
+  rendreSimulateur();
   rendreDefilant();
   rendreHorloge();
   animerChiffres();
@@ -2102,7 +2276,7 @@ async function charger(){
     const [d, j] = await Promise.all([fetch("signaux.json", {cache: "no-store"}).then(r => r.json()),
       fetch("journal.json", {cache: "no-store"}).then(r => r.ok ? r.json() : []).catch(() => [])]);
     JOURNAL = j;
-    fetch("rapport.json", {cache: "no-store"}).then(r => r.ok ? r.json() : null).then(x => { RAPPORT = x; rendreRapport(); }).catch(() => {});
+    fetch("rapport.json", {cache: "no-store"}).then(r => r.ok ? r.json() : null).then(x => { RAPPORT = x; rendreRapport(); rendreSimulateur(); }).catch(() => {});
     decoder(d);
     const premier = !DATA; DATA = d;
     rendre({anim: premier});

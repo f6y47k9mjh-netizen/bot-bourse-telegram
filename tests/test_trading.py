@@ -677,3 +677,32 @@ def test_contexte_du_signal_memorise():
          "baisse": 4, "validation": {"proba_esperance_pos": .98, "profit_factor": 2.1, "nb_trades": 40, "regle_texte": "x"}}
     chg, _ = detecter_changements([{"ticker": "X", "nom": "X", "news": -.2, "echelles": {"4h": e}}], None)
     assert chg[0]["contexte"]["proba"] == .98 and chg[0]["contexte"]["baisse"] == 4
+
+
+def test_examen_a_l_aveugle_dose_la_mise(monkeypatch):
+    """Le réglage du stop est choisi parmi 18 sur les 2 premiers tiers : la fiabilité globale est flatteuse.
+    Le dernier tiers (jamais vu lors du choix) sert d'examen à l'aveugle : il ne bloque pas l'ordre (le nombre
+    d'ordres ne baisse pas), il dose la mise : mise pleine seulement s'il est réussi, sinon demi-mise."""
+    from types import SimpleNamespace
+    from trading import robustesse as rb
+    from trading.site import echelle_vers_dict
+    rng = np.random.default_rng(3)
+    debut = rng.choice([2.0, -1.0], size=40, p=[.6, .4])                 # 2 premiers tiers : très bons
+    fragile = np.array([2.0, -1, -1, 2.0, -1, -1, 2.0, -1, -1, 2.0, -1, -1, 2.0, -1, -1, 2.0, -1, -1, 2.1, -1])
+    solide = np.array([2.0, -1, 2.0, 2.0, -1, 2.0, -1, 2.0, 2.0, -1, 2.0, -1, 2.0, 2.0, -1, 2.0, 2.0, -1, 2.0, 2.0])
+    monkeypatch.setattr(rb, "choisir_regle", lambda df, pos, sens: ("atr", 2.0, 4.0, False))
+    df = pd.DataFrame({c: [1.0] * 300 for c in ("Open", "High", "Low", "Close")}, index=pd.date_range("2020-01-01", periods=300))
+    monkeypatch.setattr(rb, "trades_sl_tp", lambda *a, **k: np.r_[debut, fragile])
+    v = rb.valider(df, pd.Series(0.0, index=df.index), 1, [])
+    assert fragile.mean() > 0 and v.proba_recente < rb.PROBA_RECENTE_MIN
+    assert not any("jamais utilisés" in m for m in v.motifs)              # pas bloqué pour autant
+    monkeypatch.setattr(rb, "trades_sl_tp", lambda *a, **k: np.r_[debut, solide])
+    v2 = rb.valider(df, pd.Series(0.0, index=df.index), 1, [])
+    assert v2.proba_recente >= rb.PROBA_RECENTE_MIN
+    # la mise : demi-mise si l'examen à l'aveugle est moyen, même avec une fiabilité globale de 99 %
+    sig = lambda val: SimpleNamespace(validation=val, votes={}, decision="ACHAT", prix=1.0, stop=.9, tp1=1.1, tp2=1.2,
+                                      atr=.05, alertes=[])
+    for val in (v, v2):
+        val.proba_esperance_pos, val.valide = 0.99, True
+    assert echelle_vers_dict(sig(v), df)["risque"] == 0.005
+    assert echelle_vers_dict(sig(v2), df)["risque"] == 0.01
