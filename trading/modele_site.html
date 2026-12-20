@@ -604,8 +604,57 @@ dialog.tour::backdrop{background:var(--bg)}
   .t-page:hover{background:var(--s2)}
   .t-nom{font-size:24px}.t-prix{margin-top:6px}.t-prix b{font-size:18px}
   .t-graphe{flex:0 0 120px;min-height:120px;margin-top:10px}
-  .t-tfs,.t-actions,.t-points,.t-page .eyebrow{display:none}
+  .t-page .t-tfs,.t-page .t-actions,.t-points,.t-page .eyebrow{display:none}
 }
+/* ---------- outils de graphique ---------- */
+.g-outils{display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;margin-top:16px;padding-bottom:2px}
+.g-outils::-webkit-scrollbar{display:none}
+.puce{flex:0 0 auto;height:30px;padding:0 11px;border:1px solid var(--line2);font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);transition:background .25s var(--ease),color .25s var(--ease),border-color .25s}
+.puce:hover{border-color:var(--ink);color:var(--ink)}
+.puce.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.sep{flex:0 0 1px;width:1px;height:20px;background:var(--line2);margin:0 4px}
+/* ---------- salle des marchés 2.0 ---------- */
+.t-ctrl{display:flex;gap:6px;align-items:center;padding:10px 20px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;flex:0 0 auto}
+.t-ctrl::-webkit-scrollbar{display:none}
+.t-page .t-flash{animation:majup 1.4s var(--ease)}
+.t-focus{position:absolute;inset:0;z-index:3;background:var(--bg);display:flex;flex-direction:column;animation:pop .4s var(--ease-out) both}
+.f-tete{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 14px) 28px 12px;border-bottom:1px solid var(--line)}
+.f-nav{display:flex;gap:6px}
+.f-nav button{width:40px;height:40px;border:1px solid var(--line2);display:grid;place-items:center;font-size:18px;transition:border-color .2s}
+.f-nav button:hover{border-color:var(--ink)}
+.f-corps{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:0;min-height:0}
+.f-gauche{display:flex;flex-direction:column;padding:18px 28px 18px;min-height:0;border-right:1px solid var(--line)}
+.f-gauche .zone-graphe{flex:1;height:auto;min-height:260px;margin-top:10px}
+.f-droite{padding:18px 24px;overflow-y:auto}
+.f-droite .t-tfs{grid-template-columns:1fr 1fr;margin-top:10px}
+.f-droite .t-tfs div:nth-child(2){border-right:0}
+.f-droite .t-tfs div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+.f-ligne{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.f-ligne span{color:var(--muted)}
+/* ---------- fil en direct ---------- */
+.fil{position:relative;padding-left:20px;margin-top:4px}
+.fil::before{content:"";position:absolute;left:4px;top:8px;bottom:8px;width:1px;background:var(--line2)}
+.evt-f{position:relative;padding:9px 0 11px}
+.evt-f::before{content:"";position:absolute;left:-20px;top:14px;width:9px;height:9px;border-radius:50%;background:var(--bg);border:1.5px solid var(--ink)}
+.evt-f.up::before{border-color:var(--up);background:var(--up)}.evt-f.down::before{border-color:var(--down);background:var(--down)}
+.evt-f.gris::before{border-color:var(--faint)}
+.evt-f time{font-size:9.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.evt-f p{margin:3px 0 0;font-size:13.5px;color:var(--ink2)}
+.evt-f p b{color:var(--ink);font-weight:500}
+/* ---------- calendrier des performances ---------- */
+.cal-z{margin-top:24px}
+.cal{display:grid;grid-template-rows:repeat(7,15px);grid-auto-flow:column;grid-auto-columns:15px;gap:3px;margin-top:10px;overflow-x:auto}
+.cal i{display:block;background:var(--s2)}
+.cal i.vide{background:transparent}
+.cal i.u1{background:color-mix(in srgb,var(--up) 35%,var(--surface))}.cal i.u2{background:color-mix(in srgb,var(--up) 70%,var(--surface))}.cal i.u3{background:var(--up)}
+.cal i.d1{background:color-mix(in srgb,var(--down) 35%,var(--surface))}.cal i.d2{background:color-mix(in srgb,var(--down) 70%,var(--surface))}.cal i.d3{background:var(--down)}
+.cal i.z{background:var(--line2)}
+.cal-leg{display:flex;gap:14px;align-items:center;font-size:11px;color:var(--muted);margin-top:10px}
+.cal-leg i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
+/* palette : actions */
+.palette .act b{font-weight:500}
+.palette .eyebrow.sep-p{display:block;padding:12px 18px 4px}
+@media (max-width:979px){ .t-focus .f-corps{grid-template-columns:1fr;overflow-y:auto} .t-focus .f-gauche{border-right:0} .t-focus .f-gauche .zone-graphe{min-height:46vh} }
 /* ---------- simulateur ---------- */
 .sim-ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
 .sim-ctrl .tfs{margin-top:0}
@@ -696,6 +745,8 @@ dialog.veille::backdrop{background:#000}
           <div id="joues"></div>
         </div>
         <aside class="collant">
+          <div class="titre"><h2>Fil en direct</h2><span class="aside">ce qui s'est passé</span></div>
+          <div id="fil"></div>
           <div class="titre"><h2>À surveiller</h2><span class="aside">ce ne sont pas des ordres</span></div>
           <p class="chapo">Des prix importants dont le marché se rapproche. Agis seulement si le prix fait vraiment ce qui est écrit.</p>
           <div id="bientot"></div>
@@ -793,8 +844,10 @@ dialog.veille::backdrop{background:#000}
 </dialog>
 <dialog class="tour" id="tour" aria-label="Salle des marchés">
   <div class="t-tete"><div><span class="eyebrow" id="tCompteur"></span><br><b>Salle des marchés</b></div><button class="fermer" id="tFermer" aria-label="Fermer"><svg viewBox="0 0 14 14"><path d="M1 1l12 12M13 1 1 13"/></svg></button></div>
+  <div class="t-ctrl" id="tCtrl"></div>
   <div class="t-piste" id="tPiste"></div>
   <div class="t-points" id="tPoints"></div>
+  <div id="tFocus"></div>
 </dialog>
 <dialog class="guide" id="guide" aria-label="Passer l'ordre">
   <div class="g-haut"><div class="g-barres" id="gBarres"></div>
@@ -970,33 +1023,90 @@ const beDe = a => !!(((a.echelles || {})[a.tf || TF] || {}).be);
 /* =====================================================================
    Graphiques (canvas, sans bibliothèque)
    ===================================================================== */
+/* indicateurs techniques (calculés dans la page à partir des clôtures) */
+const fenetreDe = (c, n, f) => c.map((_, i) => { if (i < n - 1) return null; const w = c.slice(i - n + 1, i + 1); return w.some(v => v == null) ? null : f(w); });
+const moyenneDe = w => w.reduce((a, b) => a + b, 0) / w.length;
+const ecartDe = w => { const m = moyenneDe(w); return Math.sqrt(w.reduce((a, b) => a + (b - m) ** 2, 0) / w.length); };
+function rsiDe(c, n = 14){
+  const o = new Array(c.length).fill(null); let g = 0, p = 0;
+  for (let i = 1; i < c.length; i++) {
+    const a = c[i - 1] ?? c[i], b = c[i] ?? a, d = b - a, up = Math.max(d, 0), dn = Math.max(-d, 0);
+    if (i <= n) { g += up / n; p += dn / n; if (i === n) o[i] = p ? 100 - 100 / (1 + g / p) : 100; }
+    else { g = (g * (n - 1) + up) / n; p = (p * (n - 1) + dn) / n; o[i] = p ? 100 - 100 / (1 + g / p) : 100; }
+  }
+  return o;
+}
+let IND = store.get("indic", {mm20: true, mm50: false, bb: false, rsi: false});
+const NOMS_IND = [["mm20", "MM 20"], ["mm50", "MM 50"], ["bb", "Bollinger"], ["rsi", "RSI"]];
+
 class Graphe {
   static tous = new Set();
   constructor(hote, opts = {}){
     this.hote = hote; this.opts = opts; this.info = opts.info || null;
     this.cv = document.createElement("canvas"); hote.appendChild(this.cv); this.ctx = this.cv.getContext("2d");
-    this.curseur = null; this.debut = performance.now();
+    this.curseur = null; this.debut = performance.now(); this.fen = null; this.glisse = null;
     this.ro = new ResizeObserver(() => this.dessiner()); this.ro.observe(hote);
     const x = e => e.clientX - this.cv.getBoundingClientRect().left;
-    this.cv.addEventListener("pointermove", e => { this.curseur = x(e); this.dessiner(); });
-    this.cv.addEventListener("pointerdown", e => { this.curseur = x(e); this.dessiner(); });
-    this.cv.addEventListener("pointerleave", () => { this.curseur = null; this.dessiner(); });
-    this.cv.addEventListener("pointerup", e => { if (e.pointerType === "touch") setTimeout(() => { this.curseur = null; this.dessiner(); }, 1600); });
+    this.cv.addEventListener("pointermove", e => { if (this.glisse) { this.deplacer(e.clientX); return; } this.curseur = x(e); this.dessiner(); });
+    this.cv.addEventListener("pointerdown", e => {
+      this.curseur = x(e);
+      if (this.opts.zoom && e.pointerType === "mouse" && this.d) { this.glisse = {x: e.clientX, fen: this.fenetre()}; this.cv.setPointerCapture(e.pointerId); this.cv.style.cursor = "grabbing"; }
+      this.dessiner(); });
+    this.cv.addEventListener("pointerup", e => { this.glisse = null; this.cv.style.cursor = "";
+      if (e.pointerType === "touch") setTimeout(() => { this.curseur = null; this.dessiner(); }, 1600); });
+    this.cv.addEventListener("pointerleave", () => { if (!this.glisse) { this.curseur = null; this.dessiner(); } });
+    if (opts.zoom) {
+      this.cv.addEventListener("wheel", e => { if (!this.d) return; e.preventDefault(); this.zoomer(e.deltaY > 0 ? 1.18 : 1 / 1.18, x(e)); }, {passive: false});
+      this.cv.addEventListener("dblclick", () => { this.fen = null; this.dessiner(); });
+    }
     Graphe.tous.add(this);
   }
   detruire(){ this.ro.disconnect(); Graphe.tous.delete(this); this.cv.remove(); }
-  donner(d){ this.d = d; this.debut = performance.now(); const f = () => { this.dessiner(); if (performance.now() - this.debut < 900) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+  donner(d){ this.d = d; this.calc = null; this.fen = this.opts.periode && d.c && this.opts.periode < d.c.length ? [d.c.length - this.opts.periode, d.c.length] : null;
+    this.debut = performance.now(); const f = () => { this.dessiner(); if (performance.now() - this.debut < 900) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+  fenetre(){ const N = this.d ? this.d.c.length : 0; return this.fen ? [...this.fen] : [0, N]; }
+  periode(nb){ if (!this.d) return; const N = this.d.c.length; this.opts.periode = nb; this.fen = nb && nb < N ? [N - nb, N] : null; this.dessiner(); }
+  indicateurs(ind){ if (ind) { this.opts.ind = ind; this.calc = null; } this.dessiner(); }
+  zoomer(k, px){
+    const N = this.d.c.length; let [a, b] = this.fenetre(); const w = b - a, nw = Math.max(15, Math.min(N, Math.round(w * k)));
+    const rel = Math.min(1, Math.max(0, px / Math.max(1, this.hote.clientWidth - 66))), centre = a + rel * w;
+    a = Math.round(centre - rel * nw); b = a + nw; if (a < 0) { b -= a; a = 0; } if (b > N) { a -= b - N; b = N; }
+    this.fen = nw >= N ? null : [Math.max(0, a), b]; this.dessiner();
+  }
+  deplacer(cx){
+    const N = this.d.c.length, [a0, b0] = this.glisse.fen, w = b0 - a0, pas = (this.hote.clientWidth - 66) / w;
+    const dec = Math.round((this.glisse.x - cx) / pas); let a = a0 + dec, b = b0 + dec;
+    if (a < 0) { b -= a; a = 0; } if (b > N) { a -= b - N; b = N; }
+    this.fen = (a === 0 && b === N) ? null : [a, b]; this.dessiner();
+  }
+  calculs(){
+    if (this.calc) return this.calc;
+    const ind = this.opts.ind || {}, c = this.d.c, o = {};
+    if (ind.mm20) o.mm20 = fenetreDe(c, 20, moyenneDe);
+    if (ind.mm50) o.mm50 = fenetreDe(c, 50, moyenneDe);
+    if (ind.bb) { const m = fenetreDe(c, 20, moyenneDe), s = fenetreDe(c, 20, ecartDe); o.bbH = m.map((v, i) => v == null ? null : v + 2 * s[i]); o.bbL = m.map((v, i) => v == null ? null : v - 2 * s[i]); }
+    if (ind.rsi) o.rsi = rsiDe(c, 14);
+    return this.calc = o;
+  }
   dessiner(){
-    const d = this.d; if (!d || !d.c || d.c.length < 2) return;
+    const d0 = this.d; if (!d0 || !d0.c || d0.c.length < 2) return;
     const W = this.hote.clientWidth, H = this.hote.clientHeight; if (!W || !H) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
     if (this.cv.width !== Math.round(W * dpr) || this.cv.height !== Math.round(H * dpr)) { this.cv.width = Math.round(W * dpr); this.cv.height = Math.round(H * dpr); }
     const c = this.ctx; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
-    const cs = getComputedStyle(document.documentElement), col = n => cs.getPropertyValue(n).trim();
+    const cs = getComputedStyle(this.hote), col = n => cs.getPropertyValue(n).trim();
     const C = {ink: col("--ink"), muted: col("--muted"), line: col("--line"), faint: col("--faint"), up: col("--up"), down: col("--down"), wait: col("--wait"), bg: col("--bg")};
     const fmt = this.opts.fmt || prix;
+    const [fa, fb] = this.fenetre(), sl = v => v ? v.slice(fa, fb) : v, I = this.calculs();
+    const d = {...d0, t: sl(d0.t), o: sl(d0.o), h: sl(d0.h), l: sl(d0.l), c: sl(d0.c),
+      series: [...(d0.series || []).map(s => ({...s, v: sl(s.v)})), ...(I.bbH ? [{v: sl(I.bbH), couleur: C.faint}, {v: sl(I.bbL), couleur: C.faint}] : []),
+        ...(I.mm50 ? [{v: sl(I.mm50), couleur: C.muted, pointille: true, lw: 1.1}] : []), ...(I.mm20 ? [{v: sl(I.mm20), couleur: C.wait, lw: 1.2}] : [])],
+      bandes: [...(d0.bandes || []).map(x => ({...x, lo: sl(x.lo), hi: sl(x.hi)})), ...(I.bbH ? [{lo: sl(I.bbL), hi: sl(I.bbH), couleur: C.ink + "0d", trous: true}] : [])],
+      reperes: (d0.reperes || []).map(r => ({...r, i: r.i == null ? null : r.i - fa}))};
+    const rsi = I.rsi ? sl(I.rsi) : null;
     const n = d.c.length, bougies = d.type !== "ligne" && d.o && d.h && d.l;
-    const R = 66, T = 14, B = 24, L = 0, Wp = W - L - R, Hp = H - T - B;
+    const hR = rsi ? Math.max(56, Math.round(H * .22)) : 0;
+    const R = 66, T = 14, B = 24, L = 0, Wp = W - L - R, Hp = H - T - B - hR;
     let mn = Infinity, mx = -Infinity;
     const prendre = v => { if (v != null && isFinite(v)) { mn = Math.min(mn, v); mx = Math.max(mx, v); } };
     for (let i = 0; i < n; i++) { if (bougies) { prendre(d.h[i]); prendre(d.l[i]); } else prendre(d.c[i]); }
@@ -1025,23 +1135,28 @@ class Graphe {
       const nb = Math.max(2, Math.min(5, Math.floor(Wp / 90)));
       for (let k = 0; k < nb; k++) { const i = Math.round((n - 1) * (k + .5) / nb); c.fillText(lab(d.t[i]), X(i), H - B / 2 + 2); }
     }
-    c.save(); c.beginPath(); c.rect(L, T - 4, Wp * ease + 2, Hp + 8); c.clip();
+    c.save(); c.beginPath(); c.rect(L, T - 4, Wp * ease + 2, Hp + 8 + hR); c.clip();
     // zones (entre deux prix)
     (d.zones || []).forEach(z => { c.fillStyle = z.couleur; const y1 = Y(z.de), y2 = Y(z.a); c.fillRect(L, Math.min(y1, y2), Wp, Math.abs(y2 - y1)); });
-    // bandes (éventail entre deux courbes)
+    // bandes (éventail entre deux courbes ; « trous » : on saute les valeurs manquantes)
     (d.bandes || []).forEach(b => {
-      c.beginPath(); b.hi.forEach((v, i) => i ? c.lineTo(X(i), Y(v)) : c.moveTo(X(i), Y(v)));
-      for (let i = b.lo.length - 1; i >= 0; i--) c.lineTo(X(i), Y(b.lo[i]));
-      c.closePath(); c.fillStyle = b.couleur; c.fill();
+      const ok = i => b.hi[i] != null && b.lo[i] != null;
+      let i = 0;
+      while (i < n) {
+        while (i < n && !ok(i)) i++; const deb = i; while (i < n && ok(i)) i++; const fin = i - 1;
+        if (fin <= deb) continue;
+        c.beginPath(); for (let k = deb; k <= fin; k++) k === deb ? c.moveTo(X(k), Y(b.hi[k])) : c.lineTo(X(k), Y(b.hi[k]));
+        for (let k = fin; k >= deb; k--) c.lineTo(X(k), Y(b.lo[k])); c.closePath(); c.fillStyle = b.couleur; c.fill();
+      }
     });
-    // séries secondaires
+    // séries secondaires (moyennes mobiles, Bollinger…)
     (d.series || []).forEach(s => {
-      c.strokeStyle = s.couleur || C.faint; c.lineWidth = 1; c.setLineDash(s.pointille ? [3, 3] : []); c.beginPath(); let ok = false;
+      c.strokeStyle = s.couleur || C.faint; c.lineWidth = s.lw || 1; c.setLineDash(s.pointille ? [3, 3] : []); c.beginPath(); let ok = false;
       s.v.forEach((v, i) => { if (v == null) { ok = false; return; } ok ? c.lineTo(X(i), Y(v)) : c.moveTo(X(i), Y(v)); ok = true; });
       c.stroke(); c.setLineDash([]);
     });
     if (bougies) {
-      const bw = Math.max(1, Math.min(9, pas * .62));
+      const bw = Math.max(1, Math.min(11, pas * .62));
       for (let i = 0; i < n; i++) {
         const o = d.o[i], h = d.h[i], l = d.l[i], cl = d.c[i]; if (cl == null || o == null) continue;
         const x = Math.round(X(i)) + .5, haut = cl >= o;
@@ -1058,7 +1173,24 @@ class Graphe {
       c.strokeStyle = d.couleur || C.ink; c.lineWidth = 1.4; c.lineJoin = "round"; c.stroke();
       c.lineTo(X(n - 1), T + Hp); c.lineTo(X(Math.max(first, 0)), T + Hp); c.closePath(); c.fillStyle = g; c.fill();
     }
+    // panneau RSI
+    let Yr = null;
+    if (rsi) {
+      const haut = T + Hp + 12, h = hR - 14; Yr = v => haut + (100 - v) / 100 * h;
+      c.strokeStyle = C.line; c.beginPath(); c.moveTo(L, haut - 6 + .5); c.lineTo(L + Wp, haut - 6 + .5); c.stroke();
+      c.setLineDash([2, 3]); [30, 70].forEach(v => { const y = Math.round(Yr(v)) + .5; c.beginPath(); c.moveTo(L, y); c.lineTo(L + Wp, y); c.stroke(); }); c.setLineDash([]);
+      c.fillStyle = C.up + "14"; c.fillRect(L, Yr(30), Wp, Yr(0) - Yr(30)); c.fillStyle = C.down + "14"; c.fillRect(L, Yr(100), Wp, Yr(70) - Yr(100));
+      c.strokeStyle = C.ink; c.lineWidth = 1.2; c.beginPath(); let ok = false;
+      rsi.forEach((v, i) => { if (v == null) { ok = false; return; } ok ? c.lineTo(X(i), Yr(v)) : c.moveTo(X(i), Yr(v)); ok = true; }); c.stroke();
+    }
     c.restore();
+    if (rsi) {
+      c.font = "600 9px Inter, sans-serif"; c.fillStyle = C.muted; c.textAlign = "left"; c.fillText("RSI 14", L + 4, T + Hp + 18);
+      const der = [...rsi].reverse().find(v => v != null);
+      [30, 70].forEach(v => { if (der == null || Math.abs(Yr(v) - Yr(der)) > 13) c.fillText(String(v), L + Wp + 8, Yr(v)); });
+      if (der != null) { const y = Math.round(Yr(der)); c.fillStyle = der > 70 ? C.down : der < 30 ? C.up : C.ink; c.fillRect(L + Wp, y - 8, 40, 16); c.fillStyle = C.bg; c.fillText(Math.round(der), L + Wp + 6, y); }
+      c.font = "500 10.5px Inter, sans-serif";
+    }
     // repères verticaux (entrée, sortie)
     (d.reperes || []).forEach(r => {
       const i = r.i; if (i == null || i < 0 || i >= n) return;
@@ -1078,24 +1210,44 @@ class Graphe {
     // dernier prix
     const der = d.c[n - 1];
     if (der != null && !d.sansDernier) { const y = Math.round(Y(der)) + .5; c.fillStyle = C.ink; c.fillRect(L + Wp, y - 9, R, 18); c.fillStyle = C.bg; c.textAlign = "left"; c.fillText(fmt(der), L + Wp + 6, y); }
+    // fenêtre zoomée : indication discrète
+    if (this.fen) { c.fillStyle = C.muted; c.textAlign = "right"; c.font = "600 9px Inter, sans-serif"; c.fillText(`${n} BOUGIES · DOUBLE-CLIC : TOUT`, L + Wp - 4, T + 4); c.font = "500 10.5px Inter, sans-serif"; }
     // réticule
     let i = n - 1;
-    if (this.curseur != null) {
+    if (this.curseur != null && !this.glisse) {
       i = Math.max(0, Math.min(n - 1, Math.floor((this.curseur - L) / pas)));
       const x = Math.round(X(i)) + .5, v = d.c[i], y = Math.round(Y(v)) + .5;
       c.strokeStyle = C.ink; c.globalAlpha = .55; c.setLineDash([1, 3]);
-      c.beginPath(); c.moveTo(x, T); c.lineTo(x, T + Hp); c.moveTo(L, y); c.lineTo(L + Wp, y); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
+      c.beginPath(); c.moveTo(x, T); c.lineTo(x, T + Hp + hR); c.moveTo(L, y); c.lineTo(L + Wp, y); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
       c.fillStyle = C.ink; c.beginPath(); c.arc(x, y, 3, 0, 7); c.fill();
       c.fillRect(L + Wp, y - 9, R, 18); c.fillStyle = C.bg; c.textAlign = "left"; c.fillText(fmt(v), L + Wp + 6, y);
+      if (d.t) { const lab = new Date(d.t[i] * 60000).toLocaleString("fr-FR", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}), w = c.measureText(lab).width + 12;
+        const bx = Math.max(L, Math.min(L + Wp - w, x - w / 2)); c.fillStyle = C.ink; c.fillRect(bx, H - B + 3, w, 17); c.fillStyle = C.bg; c.textAlign = "left"; c.fillText(lab, bx + 6, H - B / 2 + 2); }
     }
     if (this.info) {
       const quand = d.t ? new Date(d.t[i] * 60000).toLocaleString("fr-FR", {weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}) : "";
-      this.info.innerHTML = bougies
+      const ext = (I.mm20 ? `<span>MM20 <b>${fmt(sl(I.mm20)[i])}</b></span>` : "") + (I.mm50 ? `<span>MM50 <b>${fmt(sl(I.mm50)[i])}</b></span>` : "") + (rsi && rsi[i] != null ? `<span>RSI <b>${Math.round(rsi[i])}</b></span>` : "");
+      this.info.innerHTML = (bougies
         ? `<span>${quand}</span><span>O <b>${fmt(d.o[i])}</b></span><span>H <b>${fmt(d.h[i])}</b></span><span>B <b>${fmt(d.l[i])}</b></span><span>C <b>${fmt(d.c[i])}</b></span>`
-        : `<span>${quand}</span><span><b>${fmt(d.c[i])}</b></span>`;
+        : `<span>${quand}</span><span><b>${fmt(d.c[i])}</b></span>`) + ext;
     }
   }
 }
+/* barre d'outils d'un graphique : période et indicateurs */
+const PERIODES = [[0, "Tout"], [60, "60"], [30, "30"]];
+function outilsGraphe(id, periode = 0){
+  return `<div class="g-outils" data-outils="${id}">${PERIODES.map(([n, l]) => `<button class="puce ${periode === n ? "on" : ""}" data-periode="${n}">${l}</button>`).join("")}
+    <span class="sep"></span>${NOMS_IND.map(([k, l]) => `<button class="puce ${IND[k] ? "on" : ""}" data-ind="${k}">${l}</button>`).join("")}</div>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-outils] .puce"); if (!b) return;
+  const bar = b.closest("[data-outils]"), g = GRAPHES_OUTILS[bar.dataset.outils]; vibrer(6);
+  if (b.dataset.periode != null) { bar.querySelectorAll("[data-periode]").forEach(x => x.classList.toggle("on", x === b)); g && g.periode(+b.dataset.periode); return; }
+  const k = b.dataset.ind; IND = {...IND, [k]: !IND[k]}; store.set("indic", IND);
+  $$(`[data-ind="${k}"]`).forEach(x => x.classList.toggle("on", IND[k]));
+  Graphe.tous.forEach(gr => { if (gr.opts.ind) gr.indicateurs({...IND, rsi: gr.opts.mur ? false : IND.rsi}); });
+});
+const GRAPHES_OUTILS = {};
 function spark(a){
   const g = a.graphique, c = g && g.cours ? g.cours.slice(-60).filter(x => x != null) : [];
   if (c.length < 2) return `<span class="spark"></span>`;
@@ -1528,7 +1680,8 @@ function ouvrirMarche(ticker, tf){
       <div class="tfs" id="tfsFiche">${["15m", "1h", "4h", "1d"].map(t => `<button data-tf-fiche="${t}" class="${t === tf ? "on" : ""}">${nomTF(t)}</button>`).join("")}</div>
       <button class="btn leger" id="btnFav" style="min-height:36px;margin-top:16px">${fav ? "Retirer des favoris" : "Ajouter aux favoris"}</button>
     </div>
-    <div class="zone-graphe" id="zgM"></div><div class="info-graphe" id="infoM"></div>
+    ${outilsGraphe("fiche")}
+    <div class="zone-graphe" id="zgM" style="height:min(50vh,400px)"></div><div class="info-graphe" id="infoM"></div>
     ${vu.ok ? `<div class="section-f">${ficheOrdre(vu)}</div>` : `<div class="note ${vu.decision === "NEUTRE" ? "" : "alerte"}" style="margin-top:18px">${vu.decision === "NEUTRE" ? `Rien de clair sur l'échelle ${nomTF(tf)} pour l'instant.`
       : `Le marché penche à la <b>${vu.decision === "ACHAT" ? "hausse" : "baisse"}</b> sur ${nomTF(tf)}, mais ce n'est pas un ordre : ${esc(motifs[0] || "pas assez sûr")}.`}</div>`}
     <div class="section-f"><span class="eyebrow">Lecture par échelle</span><div class="defile"><table class="t"><tr><th>Échelle</th><th>Direction</th><th>État</th><th class="n">Sûr à</th><th class="n">Tests</th></tr>
@@ -1546,7 +1699,7 @@ function ouvrirMarche(ticker, tf){
       <div id="alListe">${listeAlertes(ticker)}</div></div>
     ${a.comment ? `<p class="sous-note" style="margin-top:22px">Autres façons de l'acheter : ${esc(net(a.comment))}.</p>` : ""}`;
   ouvrirFeuille(tete, corps, () => {
-    const g = new Graphe($("#zgM"), {info: $("#infoM")}); grapheFeuille.push(g);
+    const g = new Graphe($("#zgM"), {info: $("#infoM"), zoom: true, ind: {...IND}}); grapheFeuille.push(g); GRAPHES_OUTILS.fiche = g;
     const gr = e.graphique || a.graphique || {}, nv = [];
     if (e.decision && e.decision !== "NEUTRE" && e.stop != null) nv.push({y: e.stop, couleur: "down", label: "stop"}, {y: e.tp2, couleur: "up", label: "objectif"});
     const series = tf === "1d" && gr.mm50 ? [{v: gr.mm50, couleur: "", pointille: true}, {v: gr.mm200, couleur: ""}] : [];
@@ -1572,22 +1725,39 @@ function ouvrirRecherche(){
   if (!DATA) return;
   const d = $("#palette"); $("#paletteTexte").value = ""; SEL = 0; filtrerPalette(); d.showModal(); setTimeout(() => $("#paletteTexte").focus(), 30);
 }
+const ACTIONS = () => [
+  {t: "Salle des marchés", s: "Tous les marchés en grand", fn: () => ouvrirSalle()},
+  {t: "Mode veille", s: "Écran allumé, il te prévient", fn: () => ouvrirVeille()},
+  {t: "Calculer une position", s: "Quantité, marge, perte, gain", fn: () => ouvrirCalculatrice()},
+  {t: "Réglages", s: "Capital, levier, thème, alertes", fn: () => ouvrirReglages()},
+  ...ECHELLES.map(([k, l]) => ({t: `Échelle ${l}`, s: "Changer l'échelle des ordres", fn: () => { TF = k; store.set("tf2", TF); majEchelles(); rendre({anim: true}); }})),
+  {t: "Thème sombre", s: "Apparence", fn: () => { store.set("theme", "dark"); appliquerTheme(); }},
+  {t: "Thème clair", s: "Apparence", fn: () => { store.set("theme", "light"); appliquerTheme(); }},
+  ...ONGLETS.map(o => ({t: `Aller à ${{maintenant: "Maintenant", positions: "Mes positions", marches: "Marchés", resultats: "Résultats"}[o]}`, s: "Navigation", fn: () => ouvrirOnglet(o)})),
+];
+let ACT_PAL = [];
 function filtrerPalette(){
   const q = $("#paletteTexte").value.trim().toLowerCase();
   const l = DATA.actifs.filter(a => !q || (a.nom + " " + a.ticker + " " + (a.capital_com || "") + " " + cat(a)).toLowerCase().includes(q)).slice(0, 12);
   SEL = Math.min(SEL, Math.max(0, l.length - 1));
-  $("#paletteRes").innerHTML = l.map((a, i) => { const et = etatMarche(a);
-    return `<button class="ligne clic ${i === SEL ? "sel" : ""}" data-pal="${esc(a.ticker)}">${et.tag}<div style="min-width:0"><div class="nom"><span>${esc(nomCourt(a))}</span></div><div class="sous">${esc(cat(a))} · ${esc(et.txt)}</div></div><div class="droite num">${prix(a.prix)}</div></button>`; }).join("")
-    || `<div class="vide" style="margin:16px">Aucun marché.</div>`;
+  ACT_PAL = ACTIONS().filter(x => !q || (x.t + " " + x.s).toLowerCase().includes(q)).slice(0, q ? 5 : 3);
+  const nA = ACT_PAL.length;
+  const tot = nA + l.length; SEL = Math.min(SEL, Math.max(0, tot - 1));
+  $("#paletteRes").innerHTML = (nA ? `<span class="eyebrow sep-p">Actions</span>` + ACT_PAL.map((x, i) => `<button class="ligne clic act ${i === SEL ? "sel" : ""}" data-act="${i}"><span class="tag neutre">Action</span><div style="min-width:0"><div class="nom"><span>${esc(x.t)}</span></div><div class="sous">${esc(x.s)}</div></div><span></span></button>`).join("") : "")
+    + (l.length ? `<span class="eyebrow sep-p">Marchés</span>` : "") + l.map((a, i) => { const et = etatMarche(a);
+    return `<button class="ligne clic ${i + nA === SEL ? "sel" : ""}" data-pal="${esc(a.ticker)}">${et.tag}<div style="min-width:0"><div class="nom"><span>${esc(nomCourt(a))}</span></div><div class="sous">${esc(cat(a))} · ${esc(et.txt)}</div></div><div class="droite num">${prix(a.prix)}</div></button>`; }).join("")
+    || `<div class="vide" style="margin:16px">Rien ne correspond.</div>`;
 }
 $("#paletteTexte").addEventListener("input", () => { SEL = 0; filtrerPalette(); });
 $("#paletteTexte").addEventListener("keydown", e => {
-  const n = $$("#paletteRes [data-pal]").length;
+  const n = $$("#paletteRes [data-pal], #paletteRes [data-act]").length;
   if (e.key === "ArrowDown") { e.preventDefault(); SEL = (SEL + 1) % Math.max(n, 1); filtrerPalette(); }
   else if (e.key === "ArrowUp") { e.preventDefault(); SEL = (SEL - 1 + n) % Math.max(n, 1); filtrerPalette(); }
-  else if (e.key === "Enter") { const b = $$("#paletteRes [data-pal]")[SEL]; if (b) { $("#palette").close(); ouvrirMarche(b.dataset.pal); } }
+  else if (e.key === "Enter") { const b = $$("#paletteRes [data-pal], #paletteRes [data-act]")[SEL]; if (b) b.click(); }
 });
-$("#paletteRes").addEventListener("click", e => { const b = e.target.closest("[data-pal]"); if (b) { $("#palette").close(); ouvrirMarche(b.dataset.pal); } });
+$("#paletteRes").addEventListener("click", e => {
+  const b = e.target.closest("[data-pal]"); if (b) { $("#palette").close(); ouvrirMarche(b.dataset.pal); return; }
+  const a = e.target.closest("[data-act]"); if (a) { $("#palette").close(); const x = ACT_PAL[+a.dataset.act]; x && setTimeout(x.fn, 60); } });
 $("#palette").addEventListener("click", e => { if (e.target.id === "palette") e.target.close(); });
 $("#btnRecherche").onclick = ouvrirRecherche;
 $("#btnRecherche2").onclick = () => { ouvrirOnglet("marches"); setTimeout(() => $("#filtreTexte").focus(), 60); };
@@ -1808,6 +1978,7 @@ function rendrePerf(){
       <div><span>Avec ${euros(capital())}</span><b class="num ${totalPct >= 0 ? "gain" : "perte"}">${fini.length ? eurosS(totalPct * capital()) : "–"}</b><em>${fini.length ? pct(totalPct) + " si tout avait été suivi" : ""}</em></div></div>
     ${fini.length < 20 ? `<p class="sous-note" style="margin-top:12px">Moins de 20 ordres terminés : trop tôt pour juger, le hasard pèse encore beaucoup.</p>` : ""}
     ${fini.length > 1 ? `<div class="zone-graphe" id="zgPerf" style="height:220px;margin-top:22px"></div><div class="info-graphe" id="infoPerf"></div>` : ""}
+    ${calendrierPerf()}
     <div class="deux" style="margin-top:8px">
       <div><div class="titre"><h2>Tous les ordres</h2><span class="aside">touche pour voir la courbe</span></div>
         <div class="liste">${PERF_LISTE.map((j, i) => { const r = j.resultat === "annule" ? null : j.r ?? (j.resultat === "en_cours" || !j.resultat ? etatTrade(j).r : j.r_actuel);
@@ -2212,58 +2383,190 @@ document.addEventListener("click", async e => {
    Salle des marchés : tous les marchés en plein écran (téléphone : on glisse ; ordinateur : un mur de graphiques)
    ===================================================================== */
 const tour = $("#tour");
-let GT = [];
-function ouvrirSalle(depart){
+let GT = [], LISTE_SALLE = [], GF = null;
+const SALLE = {tf: null, filtre: "Tous", tri: store.get("salleTri", "signal"), focus: null};
+function listeSalle(){
+  const tf = SALLE.tf, f = SALLE.filtre;
+  const rang = x => { const v = vueActif(x, tf); return v && v.ok ? 0 : v && v.decision !== "NEUTRE" ? 1 : 2; };
+  const varj = x => (x.intraday && x.intraday.variation_jour) || 0;
+  return DATA.actifs.filter(a => f === "Tous" || (f === "Signaux" ? rang(a) < 2 : f === "Favoris" ? favoris().has(a.ticker) : cat(a) === f))
+    .sort((a, b) => SALLE.tri === "variation" ? Math.abs(varj(b)) - Math.abs(varj(a)) : SALLE.tri === "nom" ? a.nom.localeCompare(b.nom, "fr") : rang(a) - rang(b) || Math.abs(varj(b)) - Math.abs(varj(a)));
+}
+function ctrlSalle(){
+  const cats = ["Tous", "Signaux", "Favoris", ...new Set(DATA.actifs.map(cat))];
+  $("#tCtrl").innerHTML = `${["15m", "1h", "4h", "1d"].map(t => `<button class="puce ${SALLE.tf === t ? "on" : ""}" data-s-tf="${t}">${nomTF(t)}</button>`).join("")}<span class="sep"></span>
+    ${cats.map(c => `<button class="puce ${SALLE.filtre === c ? "on" : ""}" data-s-filtre="${esc(c)}">${esc(c)}</button>`).join("")}<span class="sep"></span>
+    ${[["signal", "Par signal"], ["variation", "Par mouvement"], ["nom", "Par nom"]].map(([k, l]) => `<button class="puce ${SALLE.tri === k ? "on" : ""}" data-s-tri="${k}">${l}</button>`).join("")}<span class="sep"></span>
+    ${NOMS_IND.map(([k, l]) => `<button class="puce ${IND[k] ? "on" : ""}" data-ind="${k}" data-outils-libre>${l}</button>`).join("")}`;
+}
+function pageSalle(a, i, n){
+  const tf = SALLE.tf, v = (a.intraday && a.intraday.variation_jour) || 0, e = (a.echelles || {})[tf] || {}, vu2 = vueActif(a, tf) || {};
+  const etat = vu2.ok ? `<span class="tag plein ${vu2.decision === "ACHAT" ? "up" : "down"}">${vu2.decision === "ACHAT" ? "Acheter" : "Vendre"}</span>` : (() => {
+    if (!e.decision || e.decision === "NEUTRE") return `<span class="tag neutre">Rien</span>`;
+    return `<span class="tag wait">${e.decision === "ACHAT" ? "Monte ?" : "Baisse ?"}</span>`; })();
+  return `<section class="t-page" data-i="${i}" data-t="${esc(a.ticker)}">
+    <span class="eyebrow">${esc(cat(a))} · ${String(i + 1).padStart(2, "0")} / ${n}</span>
+    <div class="t-nom">${esc(nomCourt(a))}</div>
+    <div class="t-prix"><b class="num" data-tsp="${esc(a.ticker)}">${prix(e.prix ?? a.prix)}</b><span class="${v >= 0 ? "gain" : "perte"} num">${pct(v)}</span>${etat}${a.intraday && !a.intraday.ouvert && a.categorie !== "Crypto" ? `<span class="mini muted">marché fermé</span>` : ""}</div>
+    <div class="t-graphe" data-g="${i}"></div>
+    <div class="t-tfs">${["15m", "1h", "4h", "1d"].map(t => { const x = (a.echelles || {})[t] || {};
+      return `<div><span>${nomTF(t)}</span><b class="${x.decision === "ACHAT" ? "gain" : x.decision === "VENTE" ? "perte" : "muted"}" style="font-weight:500;font-size:12px">${x.decision === "ACHAT" ? "Hausse" : x.decision === "VENTE" ? "Baisse" : "—"}</b></div>`; }).join("")}</div>
+    <div class="t-actions"><button class="btn leger" data-t-fiche="${esc(a.ticker)}">Voir la fiche</button>${vu2.ok && tf !== "1d" ? `<button class="btn plein" data-guide="${esc(a.ticker)}" data-tf="${tf}">Passer l'ordre</button>` : `<button class="btn leger" data-t-zoom="${esc(a.ticker)}">Graphique en grand</button>`}</div>
+  </section>`;
+}
+function rendreSalle(depart){
   if (!DATA) return;
+  SALLE.tf = SALLE.tf || TF;
   GT.forEach(g => g.detruire()); GT = [];
-  const rang = x => { const v = vueActif(x, TF); return v && v.ok ? 0 : v && v.decision !== "NEUTRE" ? 1 : 2; };
-  const l = DATA.actifs.slice().sort((a, b) => rang(a) - rang(b) || a.nom.localeCompare(b.nom, "fr"));
-  $("#tPiste").innerHTML = l.map((a, i) => {
-    const v = (a.intraday && a.intraday.variation_jour) || 0, e = (a.echelles || {})[TF] || {}, vu2 = vueActif(a, TF) || {};
-    const etat = vu2.ok ? `<span class="tag plein ${vu2.decision === "ACHAT" ? "up" : "down"}">${vu2.decision === "ACHAT" ? "Acheter" : "Vendre"}</span>` : etatMarche(a).tag;
-    return `<section class="t-page" data-i="${i}" data-t="${esc(a.ticker)}">
-      <span class="eyebrow">${esc(cat(a))} · ${String(i + 1).padStart(2, "0")} / ${l.length}</span>
-      <div class="t-nom">${esc(nomCourt(a))}</div>
-      <div class="t-prix"><b class="num">${prix(e.prix ?? a.prix)}</b><span class="${v >= 0 ? "gain" : "perte"} num">${pct(v)}</span>${etat}${a.intraday && !a.intraday.ouvert && a.categorie !== "Crypto" ? `<span class="mini muted">marché fermé</span>` : ""}</div>
-      <div class="t-graphe" data-g="${i}"></div>
-      <div class="t-tfs">${["15m", "1h", "4h", "1d"].map(t => { const x = (a.echelles || {})[t] || {};
-        return `<div><span>${nomTF(t)}</span><b class="${x.decision === "ACHAT" ? "gain" : x.decision === "VENTE" ? "perte" : "muted"}" style="font-weight:500;font-size:12px">${x.decision === "ACHAT" ? "Hausse" : x.decision === "VENTE" ? "Baisse" : "—"}</b></div>`; }).join("")}</div>
-      <div class="t-actions"><button class="btn leger" data-t-fiche="${esc(a.ticker)}">Voir la fiche</button>${vu2.ok ? `<button class="btn plein" data-guide="${esc(a.ticker)}" data-tf="${TF}">Passer l'ordre</button>` : `<button class="btn leger" data-t-suiv>Marché suivant</button>`}</div>
-    </section>`; }).join("");
-  $("#tPoints").innerHTML = l.map(() => `<i></i>`).join("");
-  if (!tour.open) { tour.showModal(); history.pushState({tour: 1}, ""); }
-  const piste = $("#tPiste"), dessin = new Set(), mur = innerWidth >= 980;
-  const dessiner = i => { if (dessin.has(i)) return; dessin.add(i); const a = l[i], g = ((a.echelles || {})[TF] || {}).graphique || {}, z = piste.querySelector(`[data-g="${i}"]`);
-    if (!z || !g.cours) return; const gr = new Graphe(z); GT.push(gr); gr.donner({t: g.t, o: g.o, h: g.h, l: g.l, c: g.cours, type: g.o ? "bougies" : "ligne"}); };
+  const l = LISTE_SALLE = listeSalle(), mur = innerWidth >= 980, piste = $("#tPiste");
+  ctrlSalle();
+  piste.innerHTML = l.length ? l.map((a, i) => pageSalle(a, i, l.length)).join("") : `<div class="vide" style="margin:24px;flex:1">Aucun marché dans ce filtre.</div>`;
+  $("#tPoints").innerHTML = mur ? "" : l.map(() => `<i></i>`).join("");
+  const dessin = new Set();
+  const dessiner = i => { if (dessin.has(i) || !l[i]) return; dessin.add(i); const a = l[i], g = ((a.echelles || {})[SALLE.tf] || {}).graphique || {}, z = piste.querySelector(`[data-g="${i}"]`);
+    if (!z || !g.cours) return; const gr = new Graphe(z, {mur, ind: mur ? {...IND, rsi: false} : {...IND}}); GT.push(gr);
+    gr.donner({t: g.t, o: g.o, h: g.h, l: g.l, c: g.cours, type: g.o ? "bougies" : "ligne"}); };
   const maj = () => { const i = mur ? 0 : Math.round(piste.scrollLeft / Math.max(1, piste.clientWidth));
-    $("#tCompteur").textContent = mur ? `${l.length} marchés · échelle ${nomTF(TF)}` : `${String(i + 1).padStart(2, "0")} / ${l.length} · échelle ${nomTF(TF)}`;
+    $("#tCompteur").textContent = mur ? `${l.length} marchés · échelle ${nomTF(SALLE.tf)}` : `${String(i + 1).padStart(2, "0")} / ${l.length} · échelle ${nomTF(SALLE.tf)}`;
     $$("#tPoints i").forEach((p, k) => p.classList.toggle("on", k === i));
     if (!mur) [i - 1, i, i + 1].filter(k => k >= 0 && k < l.length).forEach(dessiner); };
   if (mur) l.forEach((_, i) => dessiner(i));
   piste.onscroll = () => { clearTimeout(piste._t); piste._t = setTimeout(maj, 60); };
   const k = Math.max(0, l.findIndex(a => a.ticker === depart));
-  piste.scrollLeft = 0; requestAnimationFrame(() => { if (!mur && k) piste.scrollLeft = k * piste.clientWidth; maj(); });
+  if (!mur) { piste.style.scrollBehavior = "auto"; piste.scrollLeft = k * piste.clientWidth; piste.style.scrollBehavior = ""; } else piste.scrollTop = 0;
+  requestAnimationFrame(maj);
+  if (SALLE.focus) ouvrirFocus(SALLE.focus, true);
 }
+function ouvrirSalle(depart){
+  if (!DATA) return;
+  SALLE.tf = TF; SALLE.focus = null;
+  if (!tour.open) { tour.showModal(); history.pushState({tour: 1}, ""); }
+  rendreSalle(depart);
+}
+function marcheCourantSalle(){
+  if (SALLE.focus) return SALLE.focus;
+  const p = $("#tPiste"), i = Math.round(p.scrollLeft / Math.max(1, p.clientWidth));
+  return innerWidth >= 980 ? null : (LISTE_SALLE[i] || {}).ticker;
+}
+/* marché en grand, sans quitter la salle */
+function ouvrirFocus(ticker, silencieux){
+  const a = DATA.actifs.find(x => x.ticker === ticker); if (!a) return;
+  SALLE.focus = ticker;
+  const tf = SALLE.tf, e = (a.echelles || {})[tf] || {}, v = (a.intraday && a.intraday.variation_jour) || 0, vu2 = vueActif(a, tf) || {}, val = e.validation || {};
+  const idx = LISTE_SALLE.findIndex(x => x.ticker === ticker);
+  $("#tFocus").innerHTML = `<div class="t-focus" style="${silencieux ? "animation:none" : ""}">
+    <div class="f-tete"><button class="lien" data-focus-retour>Salle des marchés</button>
+      <span class="eyebrow">${idx >= 0 ? `${String(idx + 1).padStart(2, "0")} / ${LISTE_SALLE.length} · ` : ""}échelle ${nomTF(tf)}</span>
+      <div class="f-nav"><button data-focus-nav="-1" aria-label="Marché précédent">‹</button><button data-focus-nav="1" aria-label="Marché suivant">›</button><button class="fermer" data-focus-retour aria-label="Fermer">${SVG.fermer}</button></div></div>
+    <div class="f-corps">
+      <div class="f-gauche">
+        <span class="eyebrow">${esc(cat(a))} · « ${esc(a.capital_com || a.nom)} » · levier max ${a.levier_max || 1}:1</span>
+        <div class="t-nom" style="font-size:clamp(38px,5vw,60px)">${esc(nomCourt(a))}</div>
+        <div class="t-prix"><b class="num">${prix(e.prix ?? a.prix)}</b><span class="${v >= 0 ? "gain" : "perte"} num">${pct(v)}</span>${vu2.ok ? `<span class="tag plein ${vu2.decision === "ACHAT" ? "up" : "down"}">${vu2.decision === "ACHAT" ? "Acheter" : "Vendre"}</span>` : etatMarche(a).tag}</div>
+        ${outilsGraphe("focus")}
+        <div class="zone-graphe" id="zgF"></div><div class="info-graphe" id="infoF"></div>
+      </div>
+      <div class="f-droite">
+        <span class="eyebrow">Lecture par échelle</span>
+        <div class="t-tfs">${["15m", "1h", "4h", "1d"].map(t => { const x = (a.echelles || {})[t] || {}, vx = x.validation || {};
+          return `<div><span>${nomTF(t)}</span><b class="${x.decision === "ACHAT" ? "gain" : x.decision === "VENTE" ? "perte" : "muted"}" style="font-weight:500;font-size:13px">${x.decision === "ACHAT" ? "Hausse" : x.decision === "VENTE" ? "Baisse" : "—"}</b><small class="mini muted" style="display:block;margin-top:3px">${vx.proba_esperance_pos ? pc(vx.proba_esperance_pos) + " sûr" : ""}</small></div>`; }).join("")}</div>
+        <div style="margin-top:18px">
+          <div class="f-ligne"><span>Tests</span><b>${val.nb_trades || "–"}</b></div>
+          <div class="f-ligne"><span>Gagnants</span><b>${val.taux_reussite != null ? pc(val.taux_reussite) : "–"}</b></div>
+          <div class="f-ligne"><span>Gains / pertes</span><b>${val.profit_factor ? val.profit_factor.toFixed(2).replace(".", ",") : "–"}</b></div>
+          <div class="f-ligne"><span>Examen à l'aveugle</span><b>${val.proba_recente ? pc(val.proba_recente) : "–"}</b></div>
+          <div class="f-ligne"><span>Méthodes en hausse / baisse</span><b>${e.hausse ?? "–"} / ${e.baisse ?? "–"}</b></div>
+          ${e.stop != null && e.decision !== "NEUTRE" ? `<div class="f-ligne"><span>Stop loss</span><b class="perte">${prix(e.stop)}</b></div><div class="f-ligne"><span>Take profit</span><b class="gain">${prix(e.tp2)}</b></div>` : ""}
+        </div>
+        <div style="display:grid;gap:8px;margin-top:20px">
+          ${vu2.ok && tf !== "1d" ? `<button class="btn plein" data-guide="${esc(a.ticker)}" data-tf="${tf}">Passer l'ordre</button>` : ""}
+          <button class="btn leger" data-t-fiche="${esc(a.ticker)}">Fiche complète</button>
+          <button class="btn leger" data-alerte-rapide="${esc(a.ticker)}">M'alerter à un prix</button>
+        </div>
+        ${(val.motifs || []).length && !vu2.ok ? `<p class="sous-note" style="margin-top:16px">${esc(net(val.motifs[0]))}</p>` : ""}
+      </div></div></div>`;
+  if (GF) GF.detruire();
+  const g = e.graphique || {}, nv = [];
+  if (e.decision && e.decision !== "NEUTRE" && e.stop != null) nv.push({y: e.stop, couleur: "down", label: "stop"}, {y: e.tp2, couleur: "up", label: "objectif"});
+  GF = new Graphe($("#zgF"), {info: $("#infoF"), zoom: true, ind: {...IND}}); GRAPHES_OUTILS.focus = GF;
+  GF.donner({t: g.t, o: g.o, h: g.h, l: g.l, c: g.cours, type: g.o ? "bougies" : "ligne", niveaux: nv});
+}
+function fermerFocus(){ SALLE.focus = null; if (GF) { GF.detruire(); GF = null; } $("#tFocus").innerHTML = ""; }
 function fermerSalle(depuisHistorique){
   if (!tour.open) return;
   if (!depuisHistorique && history.state && history.state.tour) { history.back(); return; }
-  tour.close(); GT.forEach(g => g.detruire()); GT = [];
+  fermerFocus(); tour.close(); GT.forEach(g => g.detruire()); GT = [];
 }
 $("#tFermer").onclick = () => fermerSalle();
-tour.addEventListener("cancel", e => { e.preventDefault(); fermerSalle(); });
+tour.addEventListener("cancel", e => { e.preventDefault(); if (SALLE.focus) fermerFocus(); else fermerSalle(); });
 addEventListener("popstate", () => { if (tour.open) fermerSalle(true); });
 $("#btnSalle").onclick = () => { vibrer(); ouvrirSalle(); };
 document.addEventListener("click", e => {
   if (e.target.closest("[data-salle]")) { vibrer(); ouvrirSalle(); return; }
   if (!tour.open) return;
-  const f = e.target.closest("[data-t-fiche]") || (innerWidth >= 980 && !e.target.closest("button") && e.target.closest(".t-page"));
-  if (f) { const t = f.dataset.tFiche || f.dataset.t; fermerSalle(); setTimeout(() => ouvrirMarche(t), 320); return; }
-  if (e.target.closest("[data-t-suiv]")) { const p = $("#tPiste"); p.scrollBy({left: p.clientWidth, behavior: "smooth"}); }
+  const st = e.target.closest("[data-s-tf]"); if (st) { vibrer(6); SALLE.tf = st.dataset.sTf; rendreSalle(marcheCourantSalle()); return; }
+  const sf = e.target.closest("[data-s-filtre]"); if (sf) { vibrer(6); SALLE.filtre = sf.dataset.sFiltre; fermerFocus(); rendreSalle(); return; }
+  const so = e.target.closest("[data-s-tri]"); if (so) { vibrer(6); SALLE.tri = so.dataset.sTri; store.set("salleTri", SALLE.tri); rendreSalle(marcheCourantSalle()); return; }
+  if (e.target.closest("[data-outils-libre]")) { const k = e.target.closest("[data-ind]").dataset.ind; IND = {...IND, [k]: !IND[k]}; store.set("indic", IND);
+    $$(`[data-ind="${k}"]`).forEach(x => x.classList.toggle("on", IND[k])); vibrer(6); rendreSalle(marcheCourantSalle()); return; }
+  if (e.target.closest("[data-focus-retour]")) { vibrer(6); fermerFocus(); return; }
+  const fn = e.target.closest("[data-focus-nav]");
+  if (fn && LISTE_SALLE.length) { vibrer(6); const i = LISTE_SALLE.findIndex(x => x.ticker === SALLE.focus), k = (i + +fn.dataset.focusNav + LISTE_SALLE.length) % LISTE_SALLE.length; ouvrirFocus(LISTE_SALLE[k].ticker, true); return; }
+  const ar = e.target.closest("[data-alerte-rapide]"); if (ar) { const t = ar.dataset.alerteRapide; fermerSalle(); setTimeout(() => { ouvrirMarche(t); setTimeout(() => { const i = $("#alPrix"); i && (i.scrollIntoView({block: "center"}), i.focus(), i.select()); }, 500); }, 320); return; }
+  const zf = e.target.closest("[data-t-zoom]"); if (zf) { vibrer(); ouvrirFocus(zf.dataset.tZoom); return; }
+  const f = e.target.closest("[data-t-fiche]"); if (f) { const t = f.dataset.tFiche; fermerSalle(); setTimeout(() => ouvrirMarche(t), 320); return; }
+  const tuile = innerWidth >= 980 && !e.target.closest("button") && !e.target.closest(".t-focus") && e.target.closest(".t-page");
+  if (tuile) { vibrer(); ouvrirFocus(tuile.dataset.t); return; }
 });
 addEventListener("keydown", e => {
+  if (tour.open && SALLE.focus && (e.key === "ArrowRight" || e.key === "ArrowLeft")) { const b = $(`[data-focus-nav="${e.key === "ArrowRight" ? 1 : -1}"]`); b && b.click(); return; }
   if (tour.open && (e.key === "ArrowRight" || e.key === "ArrowLeft")) { const p = $("#tPiste"); p.scrollBy({left: (e.key === "ArrowRight" ? 1 : -1) * p.clientWidth, behavior: "smooth"}); }
   if (!tour.open && !feuille.open && !guide.open && !$("#palette").open && e.key.toLowerCase() === "s" && !e.target.closest("input,textarea,select") && !e.metaKey && !e.ctrlKey && !e.altKey) ouvrirSalle();
 });
+
+/* =====================================================================
+   Fil en direct : tout ce qui s'est passé, du plus récent au plus ancien
+   ===================================================================== */
+function evenements(){
+  const ev = [];
+  JOURNAL.filter(j => j.tf && (j.vers === "ACHAT" || j.vers === "VENTE") && j.stop != null).forEach(j => {
+    const sens = j.vers === "ACHAT" ? "achat" : "vente", nom = esc(nomCourt(j)), tf = nomTF(j.tf);
+    ev.push({t: utc(j.date), cls: "", txt: `<b>${nom}</b> · ${tf} : ordre de ${sens} donné à ${prix(j.prix)}`});
+    if (j.resultat === "annule") ev.push({t: utc(j.date).getTime() + 60000, cls: "gris", txt: `<b>${nom}</b> · ${tf} : ordre annulé (donné marché fermé)`});
+    else if (["gagne", "perdu", "neutre", "expire"].includes(j.resultat) && j.fin) {
+      const r = j.r || 0, lib = {gagne: "objectif atteint", perdu: "stop touché", neutre: "sorti à zéro", expire: "expiré"}[j.resultat];
+      ev.push({t: utc(j.fin), cls: r > 0 ? "up" : r < 0 ? "down" : "gris", txt: `<b>${nom}</b> · ${tf} : ${lib} <span class="${r >= 0 ? "gain" : "perte"}">${rr(r)}</span>`});
+    }
+  });
+  return ev.sort((a, b) => +b.t - +a.t);
+}
+function rendreFil(){
+  const el = $("#fil"); if (!el) return;
+  const ev = evenements().slice(0, 12);
+  el.innerHTML = ev.length ? `<div class="fil">${ev.map(x => `<div class="evt-f ${x.cls}"><time>${new Date(x.t).toLocaleString("fr-FR", {weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris"})}</time><p>${x.txt}</p></div>`).join("")}</div>`
+    : `<div class="vide" style="padding:20px">Rien pour l'instant.</div>`;
+}
+
+/* =====================================================================
+   Calendrier des performances (résultat de chaque jour, en R)
+   ===================================================================== */
+function calendrierPerf(){
+  const parJour = {};
+  JOURNAL.filter(j => ["gagne", "perdu", "neutre", "expire"].includes(j.resultat) && j.fin).forEach(j => {
+    const k = utc(j.fin).toLocaleDateString("fr-CA", {timeZone: "Europe/Paris"}); parJour[k] = (parJour[k] || 0) + (j.r || 0); });
+  if (!Object.keys(parJour).length) return "";
+  const semaines = 12, auj = new Date(), lundi = new Date(auj); lundi.setDate(auj.getDate() - ((auj.getDay() + 6) % 7) - (semaines - 1) * 7);
+  let cases = "";
+  for (let k = 0; k < semaines * 7; k++) {
+    const d = new Date(lundi); d.setDate(lundi.getDate() + k);
+    if (d > auj) { cases += `<i class="vide"></i>`; continue; }
+    const cle = d.toLocaleDateString("fr-CA"), r = parJour[cle];
+    const cl = r == null ? "" : r > 0 ? (r >= 2 ? "u3" : r >= 1 ? "u2" : "u1") : r < 0 ? (r <= -2 ? "d3" : r <= -1 ? "d2" : "d1") : "z";
+    cases += `<i class="${cl}" title="${d.toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "long"})}${r == null ? " : aucun ordre terminé" : " : " + rr(r)}"></i>`;
+  }
+  return `<div class="cal-z"><span class="eyebrow">Jour par jour · 12 semaines</span><div class="cal">${cases}</div>
+    <div class="cal-leg"><span><i style="background:var(--down)"></i>perte</span><span><i style="background:var(--line2)"></i>à zéro</span><span><i style="background:var(--up)"></i>gain</span><span>plus c'est foncé, plus c'est fort</span></div></div>`;
+}
 
 /* =====================================================================
    Simulateur : 2 000 avenirs possibles en suivant tous les ordres
@@ -2385,6 +2688,8 @@ function rendre({anim = false} = {}){
   rendreSimulateur();
   rendreDefilant();
   rendrePoint();
+  rendreFil();
+  if (tour.open) rendreSalle(marcheCourantSalle());
   rendreHorloge();
   animerChiffres();
   odometres();

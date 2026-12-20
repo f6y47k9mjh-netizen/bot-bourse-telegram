@@ -66,7 +66,15 @@ Toutes les 2 minutes environ, GitHub refait l’analyse sur 3 échelles d'ordres
   notification) dès que le prix franchit le niveau, quand elle est ouverte ou en mode veille.
 - **Le point du jour** : résumé rédigé (marchés ouverts, plus forte hausse et baisse, ordres, prochaine annonce,
   résultats des 7 derniers jours).
-- Ordinateur : recherche rapide avec ⌘K (ou Ctrl+K, ou « / »), touches 1 à 4 pour changer d'onglet.
+- **Graphiques pro** : moyennes mobiles 20 et 50, bandes de Bollinger, RSI (panneau dédié), période (tout / 60 / 30
+  bougies) ; sur ordinateur, zoom à la molette, déplacement à la souris, double-clic pour tout revoir.
+- **Salle des marchés 2.0** : échelle, filtres (signaux, favoris, familles), tri (signal, mouvement, nom), indicateurs ;
+  sur ordinateur, un clic sur une tuile ouvre le marché en grand dans la salle (flèches pour passer au suivant) ;
+  mise à jour en direct à chaque analyse.
+- **Fil en direct** (Maintenant) : la chronologie des ordres donnés, stops, objectifs et annulations.
+- **Calendrier des performances** (Résultats) : chaque jour des 12 dernières semaines, en vert ou rouge.
+- **Recherche ⌘K** : marchés et actions (salle, mode veille, calculatrice, réglages, échelle, thème, onglets).
+- Ordinateur : recherche rapide avec ⌘K (ou Ctrl+K, ou « / »), touches 1 à 4 pour changer d'onglet, S pour la salle des marchés.
   Téléphone : glisser à gauche / à droite pour changer d'onglet, tirer vers le bas pour actualiser.
 - **Alertes par e-mail** : à chaque changement de signal, un commentaire est ajouté au ticket
   « Alertes de trading » (onglet Issues), et GitHub vous l'envoie par e-mail et sur l'appli GitHub.
