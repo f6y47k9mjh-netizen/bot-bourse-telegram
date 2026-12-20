@@ -45,6 +45,13 @@ Toutes les 2 minutes environ, GitHub refait l’analyse sur 3 échelles d'ordres
   rapport des tests et lexique.
 - **Réglages** : capital, levier, thème clair / sombre / automatique, notifications, son, et **transfert** des
   positions et du bilan vers un autre appareil (code à copier-coller).
+- **Passer l'ordre pas à pas** : depuis chaque ordre, un mode plein écran en 6 étapes (le nom à chercher sur
+  Capital.com, le sens, la quantité, le stop loss, le take profit, la vérification), en très gros chiffres avec un
+  bouton « Copier » à chaque étape ; à la fin, le trade est ajouté à « Mes positions ».
+- **Horloge des marchés** (heure de Paris) : ce qui est ouvert ou fermé (crypto, Asie, Europe, Wall Street, or /
+  pétrole / devises) et dans combien de temps ça ouvre ou ferme.
+- **Bandeau des prix** qui défile, **carte thermique** des marchés (variation du jour), **graphique de l'ordre** dans la
+  consigne du moment, **jauge de fiabilité** circulaire, chiffres à rouleaux, écran d'ouverture animé.
 - Ordinateur : recherche rapide avec ⌘K (ou Ctrl+K, ou « / »), touches 1 à 4 pour changer d'onglet.
   Téléphone : glisser à gauche / à droite pour changer d'onglet, tirer vers le bas pour actualiser.
 - **Alertes par e-mail** : à chaque changement de signal, un commentaire est ajouté au ticket
