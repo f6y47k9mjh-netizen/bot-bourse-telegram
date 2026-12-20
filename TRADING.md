@@ -79,6 +79,7 @@ Toutes les 2 minutes environ, GitHub refait l’analyse sur 3 échelles d'ordres
 - **Alertes par e-mail** : à chaque changement de signal, un commentaire est ajouté au ticket
   « Alertes de trading » (onglet Issues), et GitHub vous l'envoie par e-mail et sur l'appli GitHub.
 - Sur téléphone : ouvrir le site, puis « Partager » et « Sur l'écran d'accueil » pour l'avoir comme une appli.
+- **Mise à jour automatique** : quand une nouvelle version du code est fusionnée sur main, l'analyse en cours termine proprement son passage, sauvegarde ses calculs et redémarre toute seule sur la nouvelle version (en 2 à 4 minutes, sans tout recalculer).
 - Lancer une mise à jour tout de suite : onglet **Actions**, puis « Site & alertes de trading », puis **Run workflow**.
 
 ## Notification Claude (toutes les heures)
