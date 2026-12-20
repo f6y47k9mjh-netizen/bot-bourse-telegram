@@ -47,6 +47,8 @@ def duree_max_bougies(df) -> int:
         return DUREE_MAX
     return max(1, int(pd.Timedelta(hours=DUREE_MAX_H) / pas))
 PART_RECENTE = 1 / 3      # le dernier tiers des trades testés doit lui aussi être gagnant en moyenne
+PROBA_RECENTE_MIN = 0.75  # examen à l'aveugle : ce tiers n'a jamais servi à choisir le réglage du stop (choisi parmi 18
+                          # sur les 2 premiers tiers). En dessous de 75 % : l'ordre reste proposé, mais à demi-mise.
 
 
 @dataclass
@@ -68,6 +70,7 @@ class Validation:
     k_sl: float = 2.0         # distance actuelle du stop loss (× ATR), calculée par le moteur
     k_tp: float = 4.0         # distance actuelle du take profit (× ATR)
     trades: object = None     # résultats en R de chaque trade testé (pour le rapport, non publiés)
+    proba_recente: float = 0.0  # bootstrap sur le dernier tiers seulement (jamais vu lors du choix du réglage)
 
     def to_dict(self):
         d = self.__dict__.copy()
@@ -194,6 +197,7 @@ def valider(df, pos_wf: pd.Series, sens: int, alertes: list[str]) -> Validation:
     if pf < PROFIT_FACTOR_MIN:
         motifs.append(f"gains / pertes = {pf:.2f} (< {PROFIT_FACTOR_MIN})")
     recents = rend[-max(5, int(len(rend) * PART_RECENTE)):]
+    proba_rec = bootstrap_proba(recents, graine=1) if len(rend) else 0.0
     if len(rend) >= MIN_TRADES and recents.mean() <= 0:
         motifs.append(f"perd de l'argent sur ses {len(recents)} trades les plus récents (le marché a changé)")
     if any("Volatilité" in a for a in alertes):
@@ -207,4 +211,4 @@ def valider(df, pos_wf: pd.Series, sens: int, alertes: list[str]) -> Validation:
         profit_factor=float(min(pf, 99.0)), proba_esperance_pos=proba,
         esperance_recente=float(recents.mean()) if len(rend) else 0.0,
         annees_testees=max(0.0, (len(df) - DEBUT_WF) / 252), valide=not motifs, motifs=motifs,
-        regle=list(regle), regle_texte=decrire_regle(regle, sens), trades=rend)
+        regle=list(regle), regle_texte=decrire_regle(regle, sens), trades=rend, proba_recente=proba_rec)

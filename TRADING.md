@@ -52,6 +52,20 @@ Toutes les 2 minutes environ, GitHub refait l’analyse sur 3 échelles d'ordres
   pétrole / devises) et dans combien de temps ça ouvre ou ferme.
 - **Bandeau des prix** qui défile, **carte thermique** des marchés (variation du jour), **graphique de l'ordre** dans la
   consigne du moment, **jauge de fiabilité** circulaire, chiffres à rouleaux, écran d'ouverture animé.
+- **Salle des marchés** (bouton en haut, ou touche S) : sur téléphone, les 20 marchés en plein écran, un par page, avec
+  grand graphique en chandeliers ; on glisse de l'un à l'autre. Sur ordinateur : un mur de graphiques.
+- **Simulateur « Et si tu suivais tous les ordres ? »** (Résultats) : 2 000 avenirs tirés au hasard sur 1 à 12 mois,
+  en éventail, d'après les vrais ordres (par défaut) ou d'après les tests (optimiste).
+- **Mise dosée par l'examen à l'aveugle** : le réglage du stop est choisi parmi 18 sur les 2 premiers tiers des trades
+  testés ; le dernier tiers, jamais utilisé pour ce choix, sert d'examen. Mise pleine (1 %) seulement si l'ordre y est
+  gagnant à 75 % ou plus ; sinon demi-mise (0,5 %). Le nombre d'ordres ne change pas.
+- **Mode veille** : écran noir toujours allumé (le téléphone ne se met pas en veille), grande horloge, état des marchés,
+  compte à rebours ; quand un ordre tombe, l'écran s'illumine en vert ou en rouge, sonne et vibre ; un appui lance
+  « Passer l'ordre ».
+- **Alertes de prix** : depuis la fiche d'un marché, « M'alerter à un prix » ; l'appli prévient (son, vibration,
+  notification) dès que le prix franchit le niveau, quand elle est ouverte ou en mode veille.
+- **Le point du jour** : résumé rédigé (marchés ouverts, plus forte hausse et baisse, ordres, prochaine annonce,
+  résultats des 7 derniers jours).
 - Ordinateur : recherche rapide avec ⌘K (ou Ctrl+K, ou « / »), touches 1 à 4 pour changer d'onglet.
   Téléphone : glisser à gauche / à droite pour changer d'onglet, tirer vers le bas pour actualiser.
 - **Alertes par e-mail** : à chaque changement de signal, un commentaire est ajouté au ticket
