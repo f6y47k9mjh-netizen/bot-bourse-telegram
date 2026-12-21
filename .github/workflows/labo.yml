@@ -1,6 +1,6 @@
 name: Laboratoire (tests de stratégie sur vrais prix)
 
-# Ne publie rien et ne touche pas au site : exporte des prix publics pour rejouer la méthode hors ligne.
+# Ne publie rien et ne touche pas au site : rejoue la méthode sur des prix publics et affiche les résultats dans le journal.
 on:
   push:
     branches: ['claude/trading-gold-commodities-software-9yhu6l']
@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  donnees:
+  simulation:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -29,10 +29,5 @@ jobs:
           python-version: '3.12'
           cache: pip
           cache-dependency-path: requirements-trading.txt
-      - run: pip install -q -r requirements-trading.txt
-      - run: python labo/exporter.py
-      - uses: actions/upload-artifact@v4
-        with:
-          name: donnees
-          path: labo_donnees
-          retention-days: 1
+      - run: pip install -q -r requirements-trading.txt numba
+      - run: cd labo && python simuler.py 2>&1 | grep -v "Failed download\|possibly delisted\|^$"
