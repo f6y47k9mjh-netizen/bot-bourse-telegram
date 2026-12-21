@@ -45,3 +45,86 @@ def charger(maintenant: dt.datetime | None = None, evenements: list | None = Non
                 blocage = e
     prochaines.sort(key=lambda e: e["date"])
     return {"ok": True, "prochaines": prochaines[:8], "blocage": blocage}
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Jours fériés des marchés : séances fermées ou écourtées, peu d'acheteurs et de vendeurs, écarts de prix plus
+# larges. Pas de nouvel ordre ces jours-là (sauf cryptos, ouvertes 24 h/24), et mise réduite de moitié pendant les
+# fêtes de fin d'année.
+# ---------------------------------------------------------------------------------------------------------------
+FETES = ((12, 20), (1, 2))   # du 20 décembre au 2 janvier inclus : marchés au ralenti, demi-mise
+
+
+def paques(annee: int) -> dt.date:
+    """Dimanche de Pâques (calendrier grégorien, algorithme de Meeus)."""
+    a, b, c = annee % 19, annee // 100, annee % 100
+    d, e = b // 4, b % 4
+    f = (b + 8) // 25
+    g = (b - f + 1) // 3
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = c // 4, c % 4
+    l = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * l) // 451
+    mois = (h + l - 7 * m + 114) // 31
+    return dt.date(annee, mois, (h + l - 7 * m + 114) % 31 + 1)
+
+
+def _nieme(annee: int, mois: int, jour_semaine: int, n: int) -> dt.date:
+    """n-ième jour de la semaine du mois (n = -1 : le dernier). Lundi = 0."""
+    if n > 0:
+        d = dt.date(annee, mois, 1)
+        return d + dt.timedelta(days=(jour_semaine - d.weekday()) % 7 + 7 * (n - 1))
+    d = dt.date(annee + mois // 12, mois % 12 + 1, 1) - dt.timedelta(days=1)
+    return d - dt.timedelta(days=(d.weekday() - jour_semaine) % 7)
+
+
+def jours_feries(annee: int) -> dict:
+    """date -> (nom, fermé ?) : fermé = la plupart des marchés ne cotent pas ; sinon séance écourtée ou au ralenti."""
+    p = paques(annee)
+    thanksgiving = _nieme(annee, 11, 3, 4)
+    return {
+        dt.date(annee, 1, 1): ("Jour de l'an", True),
+        _nieme(annee, 1, 0, 3): ("Martin Luther King Day (Bourse de New York fermée)", False),
+        _nieme(annee, 2, 0, 3): ("Presidents' Day (Bourse de New York fermée)", False),
+        p - dt.timedelta(days=2): ("Vendredi saint", True),
+        p + dt.timedelta(days=1): ("Lundi de Pâques (Bourses européennes fermées)", False),
+        dt.date(annee, 5, 1): ("1er mai (Bourses européennes fermées)", False),
+        _nieme(annee, 5, 0, -1): ("Memorial Day (Bourse de New York fermée)", False),
+        dt.date(annee, 6, 19): ("Juneteenth (Bourse de New York fermée)", False),
+        dt.date(annee, 7, 4): ("Fête nationale américaine", False),
+        _nieme(annee, 9, 0, 1): ("Labor Day (Bourse de New York fermée)", False),
+        thanksgiving: ("Thanksgiving", True),
+        thanksgiving + dt.timedelta(days=1): ("lendemain de Thanksgiving (séance écourtée)", False),
+        dt.date(annee, 12, 24): ("veille de Noël (séances écourtées)", False),
+        dt.date(annee, 12, 25): ("Noël", True),
+        dt.date(annee, 12, 26): ("lendemain de Noël (Londres et Francfort fermés)", False),
+        dt.date(annee, 12, 31): ("Saint-Sylvestre (séances écourtées)", False),
+    }
+
+
+def _paris(maintenant: dt.datetime) -> dt.date:
+    try:
+        from zoneinfo import ZoneInfo
+        return maintenant.astimezone(ZoneInfo("Europe/Paris")).date()
+    except Exception:   # sans base de fuseaux : heure d'hiver
+        return (maintenant.astimezone(dt.timezone.utc) + dt.timedelta(hours=1)).date()
+
+
+def en_fetes(jour: dt.date) -> bool:
+    (m1, j1), (m2, j2) = FETES
+    return (jour.month, jour.day) >= (m1, j1) or (jour.month, jour.day) <= (m2, j2)
+
+
+def feries(maintenant: dt.datetime | None = None, jours: int = 10) -> dict:
+    """Jour férié du jour (heure de Paris), période des fêtes, et prochains jours fériés (pour l'appli)."""
+    maintenant = maintenant or dt.datetime.now(dt.timezone.utc)
+    auj = _paris(maintenant)
+    tous = {**jours_feries(auj.year), **jours_feries(auj.year + 1)}
+    prochains = [{"date": d.isoformat(), "nom": n, "ferme": f} for d, (n, f) in sorted(tous.items())
+                 if auj <= d <= auj + dt.timedelta(days=jours) and d.weekday() < 5]
+    aujourdhui = tous.get(auj) if auj.weekday() < 5 else None
+    fin_fetes = dt.date(auj.year + (auj.month == 12), FETES[1][0], FETES[1][1])
+    return {"date": auj.isoformat(),
+            "aujourdhui": {"nom": aujourdhui[0], "ferme": aujourdhui[1]} if aujourdhui else None,
+            "fetes": en_fetes(auj), "fin_fetes": fin_fetes.isoformat() if en_fetes(auj) else None,
+            "prochains": prochains}

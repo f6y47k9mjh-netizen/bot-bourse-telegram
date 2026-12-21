@@ -706,3 +706,139 @@ def test_examen_a_l_aveugle_dose_la_mise(monkeypatch):
         val.proba_esperance_pos, val.valide = 0.99, True
     assert echelle_vers_dict(sig(v), df)["risque"] == 0.005
     assert echelle_vers_dict(sig(v2), df)["risque"] == 0.01
+
+
+def test_sortie_anticipee_dans_les_tests():
+    """Sortie avant l'objectif : à la clôture de la bougie où le signal n'est plus dans le sens du trade."""
+    from trading.robustesse import trades_sl_tp
+    idx = pd.date_range("2026-01-01", periods=40, freq="1h")
+    c = np.full(40, 100.0); c[5:] = 104.0; c[20:] = 95.0     # monte à +0,4 R, puis s'effondre jusqu'au stop
+    df = pd.DataFrame({"High": c + 0.2, "Low": c - 0.2, "Close": c}, index=idx)
+    df.attrs["cout"] = 0.0
+    pos = pd.Series(0.0, index=idx); pos.iloc[0:10] = 1               # signal d'achat de la bougie 0 à 9
+    atr = np.ones(40)
+    tenir = trades_sl_tp(df, pos, 1, ("atr", 10.0, 20.0, False), atr)
+    sortir = trades_sl_tp(df, pos, 1, ("atr", 10.0, 20.0, False, "neutre"), atr)
+    assert tenir == pytest.approx([-0.5])            # pas de stop (90) ni d'objectif (120) : dernier prix 95
+    assert sortir == pytest.approx([0.4])            # sorti à 104 dès que le signal retombe (bougie 10)
+    # « inverse » : on ne sort que si le signal se retourne (ici il retombe à neutre seulement -> on tient)
+    assert trades_sl_tp(df, pos, 1, ("atr", 10.0, 20.0, False, "inverse"), atr) == pytest.approx([-0.5])
+    pos.iloc[10:] = -1
+    assert trades_sl_tp(df, pos, 1, ("atr", 10.0, 20.0, False, "inverse"), atr) == pytest.approx([0.4])
+    # stop touché pendant la bougie où le signal retombe : le stop passe avant la sortie
+    pos2 = pd.Series(0.0, index=idx); pos2.iloc[0:20] = 1
+    assert trades_sl_tp(df, pos2, 1, ("atr", 5.0, 20.0, False, "neutre"), atr) == pytest.approx([-1.0])
+
+
+def test_sortie_retenue_seulement_si_meilleure():
+    from trading.robustesse import choisir_regle, decrire_regle, valider
+    rng = np.random.default_rng(3)
+    n = 3000
+    idx = pd.date_range("2020-01-01", periods=n, freq="1h")
+    pos = pd.Series(0.0, index=idx)
+    c = np.full(n, 100.0)
+    # trades : le prix monte de 0,9 pendant le signal (10 bougies), puis retombe de 6 après -> sortir est meilleur
+    for k in range(50, n - 40, 40):
+        pos.iloc[k:k + 10] = 1
+        c[k + 1:k + 11] = c[k] + np.linspace(0.09, 0.9, 10)
+        c[k + 11:k + 40] = c[k] + 0.9 - np.linspace(0.3, 6, 29)
+        c[k + 40:] = c[k + 39]
+    c += rng.normal(0, 0.01, n)
+    # bougies larges (ATR ≈ 2) : l'objectif n'est jamais atteint pendant la hausse, le stop l'est pendant la chute
+    df = pd.DataFrame({"Open": c, "High": c + 1, "Low": c - 1, "Close": c, "Volume": 1.0}, index=idx)
+    df.attrs["cout"] = 0.0
+    regle = choisir_regle(df, pos, 1)
+    assert len(regle) == 5 and regle[4] == "neutre"
+    assert "sortie avant l'objectif" in decrire_regle(regle, 1)
+    v = valider(df, pos, 1, [])
+    assert v.sortie == "neutre" and v.gain_sortie > 0
+
+
+def test_sortie_anticipee_en_direct():
+    import datetime as dt
+    from trading.site import sorties_anticipees, evenement_sortie, message_alerte, suivre_ordres
+    t0 = dt.datetime(2026, 12, 21, 10, 0, tzinfo=dt.timezone.utc)
+    ordre = {"date": "2026-12-21T08:00+00:00", "ticker": "GC=F", "nom": "Or", "tf": "1h", "vers": "ACHAT",
+             "prix": 100.0, "stop": 98.0, "tp1": 102.0, "tp2": 104.0, "resultat": "en_cours", "sortie": "neutre",
+             "pos_tech": 1}
+    neutre = "le signal est retombé"
+    journal = [ordre, {"date": "2026-12-21T09:00+00:00", "ticker": "GC=F", "tf": "1h", "de": "ACHAT", "vers": "NEUTRE"}]
+    ech = lambda pos, prix=101.0: [{"ticker": "GC=F", "nom": "Or", "echelles": {"1h": {
+        "decision": "NEUTRE", "valide": False, "prix": prix, "pos_tech": pos, "sorties": {"ACHAT": "neutre"},
+        "validation": {"motifs": []}}}}]
+    assert sorties_anticipees(ech(1), journal, t0) == [] and ordre["vu_dans_le_sens"]
+    assert sorties_anticipees(ech(0), journal, t0) == []          # 1re fois : on attend la confirmation
+    assert sorties_anticipees(ech(1), journal, t0) == []          # le signal revient : compteur remis à zéro
+    assert sorties_anticipees(ech(0), journal, t0) == []
+    act = ech(0, 101.5)
+    s = sorties_anticipees(act, journal, t0)                       # 2e fois de suite : on sort
+    assert s == [ordre] and ordre["resultat"] == "sorti" and ordre["r"] == pytest.approx(0.75)
+    assert neutre in ordre["motif"] and ordre["sortie_prix"] == 101.5
+    ev = evenement_sortie(ordre, act)
+    texte = message_alerte([ev], None)
+    assert "SORS MAINTENANT" in texte and "101" in texte
+    # l'ordre sorti verrouille le marché comme un ordre terminé
+    act2 = [{"ticker": "GC=F", "nom": "Or", "echelles": {"1h": {"decision": "ACHAT", "valide": True, "prix": 101.0,
+                                                               "validation": {"motifs": []}}}}]
+    suivre_ordres(act2, [ordre], None, t0)
+    assert not act2[0]["echelles"]["1h"]["valide"] and "sorti avant l'objectif" in act2[0]["echelles"]["1h"]["validation"]["motifs"][0]
+
+
+def test_sortie_anticipee_sans_regle_ou_signal_jamais_dans_le_sens():
+    import datetime as dt
+    from trading.site import sorties_anticipees
+    t0 = dt.datetime(2026, 12, 21, 10, 0, tzinfo=dt.timezone.utc)
+    base = {"date": "2026-12-21T08:00+00:00", "ticker": "GC=F", "tf": "1h", "vers": "ACHAT", "prix": 100.0,
+            "stop": 98.0, "tp2": 104.0, "resultat": "en_cours"}
+    act = [{"ticker": "GC=F", "echelles": {"1h": {"decision": "NEUTRE", "prix": 99.0, "pos_tech": 0,
+                                                    "sorties": {"ACHAT": None}}}}]
+    sans = dict(base, sortie=None)
+    for _ in range(3):
+        assert sorties_anticipees(act, [sans], t0) == []            # règle testée : tenir jusqu'au bout
+    # ordre donné grâce aux actualités alors que la technique n'était pas dans le sens : pas de sortie « neutre »
+    news = dict(base, sortie="neutre", pos_tech=0)
+    for _ in range(3):
+        assert sorties_anticipees(act, [news], t0) == []
+    # ancien ordre (sans règle mémorisée) : règle du moment pour ce sens
+    ancien = dict(base, pos_tech=1)
+    act[0]["echelles"]["1h"]["sorties"] = {"ACHAT": "neutre"}
+    sorties_anticipees(act, [ancien], t0)
+    assert sorties_anticipees(act, [ancien], t0) == [ancien] and ancien["r"] == pytest.approx(-0.5)
+
+
+def test_jours_feries_des_marches():
+    import datetime as dt
+    from trading import calendrier
+    from trading.site import lecons
+    noel = calendrier.feries(dt.datetime(2026, 12, 24, 23, 30, tzinfo=dt.timezone.utc))   # 25/12 à Paris
+    assert noel["aujourdhui"] == {"nom": "Noël", "ferme": True} and noel["fetes"]
+    assert calendrier.paques(2027) == dt.date(2027, 3, 28)
+    assert calendrier.feries(dt.datetime(2027, 3, 26, 12, tzinfo=dt.timezone.utc))["aujourdhui"]["nom"] == "Vendredi saint"
+    assert not calendrier.feries(dt.datetime(2027, 1, 5, 12, tzinfo=dt.timezone.utc))["fetes"]
+    e = lambda: {"decision": "ACHAT", "valide": True, "hausse": 3, "baisse": 0, "risque": 0.01, "validation": {"motifs": []}}
+    or_ = {"categorie": "Métaux précieux", "intraday": {"ouvert": True}, "echelles": {"1h": e()}}
+    btc = {"categorie": "Crypto", "intraday": {"ouvert": True}, "echelles": {"1h": e()}}
+    lecons(or_, noel); lecons(btc, noel)
+    assert not or_["echelles"]["1h"]["valide"] and "jour férié (Noël)" in or_["echelles"]["1h"]["validation"]["motifs"][0]
+    assert btc["echelles"]["1h"]["valide"] and btc["echelles"]["1h"]["risque"] == 0.005
+    # pendant les fêtes (jour normal) : ordre permis, mais demi-mise
+    fetes = calendrier.feries(dt.datetime(2026, 12, 22, 12, tzinfo=dt.timezone.utc))
+    or2 = {"categorie": "Métaux précieux", "intraday": {"ouvert": True}, "echelles": {"1h": e()}}
+    lecons(or2, fetes)
+    assert or2["echelles"]["1h"]["valide"] and or2["echelles"]["1h"]["risque"] == 0.005
+    assert any("Fêtes" in a for a in or2["echelles"]["1h"]["alertes"])
+
+
+def test_sortie_pas_retenue_si_tenir_est_mieux():
+    from trading.robustesse import choisir_regle
+    n = 3000
+    idx = pd.date_range("2020-01-01", periods=n, freq="1h")
+    pos = pd.Series(0.0, index=idx)
+    c = np.full(n, 100.0)
+    for k in range(50, n - 40, 40):   # le signal s'arrête tôt mais la hausse continue jusqu'à l'objectif
+        pos.iloc[k:k + 3] = 1
+        c[k + 1:k + 40] = c[k] + np.linspace(0.2, 8, 39)
+        c[k + 40:] = c[k + 39]
+    df = pd.DataFrame({"Open": c, "High": c + 0.3, "Low": c - 0.3, "Close": c, "Volume": 1.0}, index=idx)
+    df.attrs["cout"] = 0.0
+    assert len(choisir_regle(df, pos, 1)) == 4

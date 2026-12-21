@@ -29,10 +29,18 @@ PROFIT_FACTOR_MIN = 1.4
 _BASES = (("atr", 1.0, 2.0), ("atr", 1.5, 3.0), ("atr", 2.0, 3.0), ("atr", 2.0, 4.0), ("atr", 3.0, 6.0),
           ("creux", 10, 1.5), ("creux", 10, 2.0), ("creux", 20, 2.0), ("creux", 20, 3.0))
 REGLES_STOP = tuple(b + (be,) for b in _BASES for be in (False, True))
+# Sortie anticipée : les traders n'attendent pas toujours l'objectif. Chaque règle de stop/objectif est aussi essayée
+# avec une sortie AVANT, à la clôture de la bougie où la raison du trade disparaît :
+#  "neutre"  : les méthodes d'analyse ne vont plus dans le sens du trade (signal technique retombé à neutre) ;
+#  "inverse" : elles se retournent carrément dans l'autre sens.
+# La sortie n'est retenue que si elle a fait mieux que de tenir jusqu'au stop ou à l'objectif, sur les 2 premiers
+# tiers des trades ; le dernier tiers reste un examen à l'aveugle, comme pour le stop.
+SORTIES = ("neutre", "inverse")
+GAIN_SORTIE_MIN = 0.02   # en R par trade : la sortie anticipée doit faire nettement mieux, pas à un cheveu près
 REGLE_DEFAUT = ("atr", 2.0, 4.0, False)
 MARGE_STOP = 0.25        # × ATR au-delà du creux / sommet
 STOP_MIN, STOP_MAX = 0.5, 4.0   # distance du stop bornée (× ATR) : ni collé au prix, ni démesuré
-DUREE_MAX_H = None       # plus de limite de durée : le trade va jusqu'au stop loss ou au take profit
+DUREE_MAX_H = None       # plus de limite de durée : le trade va jusqu'au stop loss, au take profit ou à la sortie
 DUREE_MAX = 120          # bougies, pour les séries dont on ne connaît pas l'intervalle
 
 
@@ -71,6 +79,8 @@ class Validation:
     k_tp: float = 4.0         # distance actuelle du take profit (× ATR)
     trades: object = None     # résultats en R de chaque trade testé (pour le rapport, non publiés)
     proba_recente: float = 0.0  # bootstrap sur le dernier tiers seulement (jamais vu lors du choix du réglage)
+    sortie: str = ""          # sortie anticipée retenue : "" (tenir jusqu'au stop/objectif), "neutre" ou "inverse"
+    gain_sortie: float = 0.0  # gain moyen en R par trade apporté par cette sortie anticipée, dans les tests
 
     def to_dict(self):
         d = self.__dict__.copy()
@@ -143,7 +153,14 @@ def trades_sl_tp(df, pos: pd.Series, sens: int, regle: tuple, atr=None) -> np.nd
                 retour = premier(ls[k:] <= e if sens > 0 else hs[k:] >= e)
                 if retour + k < j_tp:
                     j_sl, perte_stop = retour + k, 0.0
-        if j_sl == np.inf and j_tp == np.inf:
+        sortie = regle[4] if len(regle) > 4 else None
+        j_out = np.inf
+        if sortie:   # sortie à la clôture de la bougie où le signal n'est plus dans le sens du trade
+            ps = p[i + 1:fin]
+            j_out = premier(ps != sens if sortie == "neutre" else ps == -sens)
+        if j_out < j_sl and j_out < j_tp:   # stop ou objectif touché pendant la bougie : ils passent avant
+            r = sens * (C[i + 1 + int(j_out)] - e) / d_sl
+        elif j_sl == np.inf and j_tp == np.inf:
             r = sens * (C[fin - 1] - e) / d_sl
         elif j_sl <= j_tp:
             r = perte_stop
@@ -155,15 +172,20 @@ def trades_sl_tp(df, pos: pd.Series, sens: int, regle: tuple, atr=None) -> np.nd
 
 def choisir_regle(df, pos: pd.Series, sens: int) -> tuple:
     """Choisit la règle de stop/objectif sur les 2 premiers tiers des trades seulement :
-    le dernier tiers reste inédit et sert au contrôle « rentable récemment »."""
+    le dernier tiers reste inédit et sert au contrôle « rentable récemment ».
+    Chaque règle est essayée telle quelle (tenir jusqu'au stop ou à l'objectif) et avec une sortie anticipée ;
+    la sortie anticipée n'est retenue que si elle fait mieux d'au moins GAIN_SORTIE_MIN R par trade."""
     atr = ind.atr(df).values
-    meilleure, score = REGLE_DEFAUT, -np.inf
-    for regle in REGLES_STOP:
-        r = trades_sl_tp(df, pos, sens, regle, atr)
-        debut = r[: int(len(r) * (1 - PART_RECENTE))]
-        if len(debut) >= 10 and debut.mean() > score:
-            meilleure, score = regle, debut.mean()
-    return meilleure
+    meilleures = {False: (REGLE_DEFAUT, -np.inf), True: (REGLE_DEFAUT, -np.inf)}
+    for base in REGLES_STOP:
+        for regle in (base,) + tuple(base + (s,) for s in SORTIES):
+            r = trades_sl_tp(df, pos, sens, regle, atr)
+            debut = r[: int(len(r) * (1 - PART_RECENTE))]
+            avec_sortie = len(regle) > 4
+            if len(debut) >= 10 and debut.mean() > meilleures[avec_sortie][1]:
+                meilleures[avec_sortie] = (regle, debut.mean())
+    (tenir, s_tenir), (sortir, s_sortir) = meilleures[False], meilleures[True]
+    return sortir if s_sortir > s_tenir + GAIN_SORTIE_MIN else tenir
 
 
 def niveaux_actuels(df, sens: int, regle: tuple) -> tuple[float, float] | None:
@@ -180,12 +202,19 @@ def decrire_regle(regle: tuple, sens: int) -> str:
              f"objectif à {str(regle[2]).replace('.', ',')} fois le risque")
     else:
         t = f"stop à {str(regle[1]).replace('.', ',')} ATR, objectif à {str(regle[2]).replace('.', ',')} ATR"
-    return t + (", stop remonté au prix d'entrée dès +1 fois le risque" if len(regle) > 3 and regle[3] else "")
+    t += ", stop remonté au prix d'entrée dès +1 fois le risque" if len(regle) > 3 and regle[3] else ""
+    if len(regle) > 4 and regle[4]:
+        t += (", sortie avant l'objectif si le signal retombe" if regle[4] == "neutre"
+              else ", sortie avant l'objectif si le signal se retourne")
+    return t
 
 
 def valider(df, pos_wf: pd.Series, sens: int, alertes: list[str]) -> Validation:
     regle = choisir_regle(df, pos_wf, sens)
     rend = trades_sl_tp(df, pos_wf, sens, regle)
+    sortie = regle[4] if len(regle) > 4 else ""
+    # effet de la sortie anticipée sur TOUS les trades testés (comparé à tenir jusqu'au stop ou à l'objectif)
+    gain_sortie = float(rend.mean() - trades_sl_tp(df, pos_wf, sens, regle[:4]).mean()) if sortie and len(rend) else 0.0
     gains, pertes = rend[rend > 0], rend[rend <= 0]
     pf = gains.sum() / abs(pertes.sum()) if len(pertes) and pertes.sum() != 0 else (np.inf if len(gains) else 0.0)
     proba = bootstrap_proba(rend)
@@ -211,4 +240,5 @@ def valider(df, pos_wf: pd.Series, sens: int, alertes: list[str]) -> Validation:
         profit_factor=float(min(pf, 99.0)), proba_esperance_pos=proba,
         esperance_recente=float(recents.mean()) if len(rend) else 0.0,
         annees_testees=max(0.0, (len(df) - DEBUT_WF) / 252), valide=not motifs, motifs=motifs,
-        regle=list(regle), regle_texte=decrire_regle(regle, sens), trades=rend, proba_recente=proba_rec)
+        regle=list(regle), regle_texte=decrire_regle(regle, sens), trades=rend, proba_recente=proba_rec,
+        sortie=sortie, gain_sortie=gain_sortie)
