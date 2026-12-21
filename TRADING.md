@@ -85,7 +85,7 @@ Toutes les 2 minutes environ, GitHub refait l’analyse sur 3 échelles d'ordres
 ## Notification Claude (toutes les heures)
 
 Une tâche planifiée Claude vérifie toutes les heures s'il y a eu un nouvel ordre et envoie une notification sur le
-téléphone (appli Claude) avec le marché, le sens, le prix, le stop et l'objectif. Pour être prévenu **tout de suite**,
+téléphone (appli Claude) avec le marché, le sens, le prix, le stop et l'objectif, ainsi que les consignes « Sors maintenant ». Pour être prévenu **tout de suite**,
 utiliser ntfy (ci-dessous).
 
 ## Notifications sur le téléphone (ntfy)
@@ -149,7 +149,10 @@ Filtres supplémentaires :
 - **Un seul ordre ouvert par marché** (analyse de tous les trades réels, 4-17/12) : 14 ordres sur 28 avaient été donnés alors qu'un ordre sur le même marché courait encore ; ordres « empilés » −1,8 R, ordres seuls +0,8 R. Tant qu'un ordre n'est pas terminé, pas de nouvel ordre sur ce marché (toutes échelles) ; si plusieurs échelles valident en même temps, on garde la plus sûre. Chaque ordre mémorise aussi son contexte (fiabilité, méthodes, RSI, actualités) pour les prochaines analyses.
 - **Bougies fermées uniquement** : un signal ne se décide qu'à la clôture d'une bougie (15 min, 1 h, 4 h), exactement comme dans les tests. L'ordre se passe au prix actuel avec les mêmes écarts ; si le prix est déjà parti de plus de 0,4 R depuis la clôture, le signal est ignoré (trop tard). Fini les ordres qui apparaissent puis disparaissent 2 minutes après.
 - **Niveaux fixes** : tant qu'un ordre est en cours, le site affiche ses niveaux d'origine (stop, objectif) au lieu de les recalculer sur le prix du moment. Si le prix s'est éloigné de plus de 0,4 R du prix de l'ordre : « trop tard pour entrer ».
-- **Bilan réel** : chaque ordre conseillé est suivi jusqu'à son stop loss ou son take profit.
+- **Bilan réel** : chaque ordre conseillé est suivi jusqu'à son stop loss, son take profit ou sa sortie anticipée.
+- **Sortie avant l'objectif (« Sors maintenant »)** : comme un trader qui coupe quand la raison du trade disparaît. Chaque règle de stop/objectif est aussi testée avec une sortie à la clôture de la bougie où les méthodes d'analyse ne vont plus dans le sens du trade (« retombe ») ou se retournent (« se retourne »). La sortie n'est retenue, marché par marché et sens par sens, que si elle a fait mieux d'au moins 0,02 R par trade sur les 2 premiers tiers des trades (le dernier tiers reste l'examen à l'aveugle). En direct : décision sur bougie fermée, confirmée 2 analyses de suite ; l'ordre est alors terminé au prix du moment (résultat « sorti », en R réel), l'appli affiche « Sors maintenant », prévient (notification du navigateur, mode veille, tâche Claude horaire, ntfy) et les résultats comptent cette vraie sortie. Le rapport des tests indique pour combien de méthodes la sortie a été retenue et ce qu'elle apporte.
+- **Jours fériés des marchés** : pas de nouvel ordre les jours fermés ou écourtés (Jour de l'an, Vendredi saint, Thanksgiving, 24, 25, 26 et 31 décembre, jours fériés américains et européens), sauf cryptos ; mise réduite de moitié du 20 décembre au 2 janvier et les jours fériés. L'appli affiche un bandeau, l'horloge des marchés indique « Férié », et un trade en cours avertit avant une fermeture.
+- **Calendrier des résultats** : mois par mois, chaque jour avec le résultat en euros (pour ton capital) des ordres terminés ce jour-là, le total de chaque semaine, le bilan du mois (meilleur et pire jour), et le détail des trades en touchant un jour.
 - **Analyse rapide** : les calculs lourds (tests sur l'historique, choix du stop) sont gardés en cache environ une heure et recalculés de façon étalée ; le signal du moment est recalculé à chaque passage (≈ 15 s une fois le cache rempli). Prix et actualités téléchargés en parallèle. Cryptos en 15 min : 3 ans d'historique Coinbase.
 - **Cryptos alignées sur le Bitcoin** : pas d'achat d'une autre crypto quand le Bitcoin est vendeur sur la même échelle (et inversement).
 - **Actualités et contexte macro sur toutes les échelles** (et plus seulement en 1 jour).

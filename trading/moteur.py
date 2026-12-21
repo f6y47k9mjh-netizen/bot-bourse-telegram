@@ -41,6 +41,7 @@ class Signal:
     raisons: list = field(default_factory=list)
     news: dict = field(default_factory=dict)
     alertes: list = field(default_factory=list)
+    sorties: dict = field(default_factory=dict)   # sens -> sortie anticipée testée ("neutre", "inverse" ou None)
     validation: "robustesse.Validation | None" = None   # examen statistique de l'ordre (si ACHAT/VENTE)
 
 
@@ -73,7 +74,7 @@ def positions_ensemble(score: pd.Series, seuil: float = config.SEUIL_ACHAT) -> p
 
 
 CACHE_LOURD_MIN = 60
-VERSION_CALCUL = "3"   # à changer quand la méthode de test change : le cache lourd est alors recalculé   # le calcul lourd (tests sur l'historique) est refait environ une fois par heure
+VERSION_CALCUL = "4"   # à changer quand la méthode de test change : le cache lourd est alors recalculé   # le calcul lourd (tests sur l'historique) est refait environ une fois par heure
 
 
 def _calcul_lourd(df, positions) -> dict:
@@ -150,6 +151,8 @@ def analyser_actif(actif: config.Actif, df: pd.DataFrame, ctx_macro: dict, avec_
     sig = Signal(actif, df.index[-1], prix, decision, score, confiance, tech, s_inter, news["score"],
                  votes, perfs, perf_oos, perf_bh, atr=a, raisons=raisons, news=news)
 
+    sig.sorties = {sens: (v.regle[4] if v.regle and len(v.regle) > 4 else None)
+                   for sens, v in lourd["validations"].items()}
     if decision != "NEUTRE" and a > 0:
         sens = 1 if decision == "ACHAT" else -1
         sig.stop = prix - sens * config.MULT_ATR_STOP * a

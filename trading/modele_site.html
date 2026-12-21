@@ -322,7 +322,7 @@ button.ligne,a.ligne{width:100%;text-align:left;text-decoration:none}
 .kpis b{display:block;font-family:var(--display);font-weight:300;font-size:32px;letter-spacing:-.03em;margin-top:6px}
 .kpis em{font-style:normal;font-size:11.5px;color:var(--muted)}
 .res{font-size:9.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase}
-.res.gagne{color:var(--up)}.res.perdu{color:var(--down)}.res.en_cours,.res.neutre,.res.expire,.res.annule{color:var(--muted)}
+.res.gagne{color:var(--up)}.res.perdu{color:var(--down)}.res.en_cours,.res.neutre,.res.expire,.res.annule{color:var(--muted)}.res.sorti{color:var(--wait)}
 table.t{width:100%;border-collapse:collapse;font-size:13px}
 table.t th{font-size:9.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);text-align:left;padding:10px 8px 10px 0;border-bottom:1px solid var(--ink)}
 table.t td{padding:10px 8px 10px 0;border-bottom:1px solid var(--line)}
@@ -642,15 +642,54 @@ dialog.tour::backdrop{background:var(--bg)}
 .evt-f p{margin:3px 0 0;font-size:13.5px;color:var(--ink2)}
 .evt-f p b{color:var(--ink);font-weight:500}
 /* ---------- calendrier des performances ---------- */
-.cal-z{margin-top:24px}
-.cal{display:grid;grid-template-rows:repeat(7,15px);grid-auto-flow:column;grid-auto-columns:15px;gap:3px;margin-top:10px;overflow-x:auto}
-.cal i{display:block;background:var(--s2)}
-.cal i.vide{background:transparent}
-.cal i.u1{background:color-mix(in srgb,var(--up) 35%,var(--surface))}.cal i.u2{background:color-mix(in srgb,var(--up) 70%,var(--surface))}.cal i.u3{background:var(--up)}
-.cal i.d1{background:color-mix(in srgb,var(--down) 35%,var(--surface))}.cal i.d2{background:color-mix(in srgb,var(--down) 70%,var(--surface))}.cal i.d3{background:var(--down)}
-.cal i.z{background:var(--line2)}
-.cal-leg{display:flex;gap:14px;align-items:center;font-size:11px;color:var(--muted);margin-top:10px}
-.cal-leg i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
+.calp{margin-top:28px;border-top:1px solid var(--ink);padding-top:18px}
+.calp-tete{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.calp-tete h3{font-family:var(--display);font-size:26px;font-weight:600;letter-spacing:-.02em;margin-top:6px}
+.calp-nav{display:flex;gap:6px}
+.calp-nav button{width:40px;height:40px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);font-size:20px;line-height:1;cursor:pointer;transition:background .2s,border-color .2s}
+.calp-nav button:hover:not(:disabled){border-color:var(--ink)}
+.calp-nav button:disabled{opacity:.3;cursor:default}
+.calp-resume{display:grid;grid-template-columns:repeat(4,1fr);margin-top:16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.calp-resume>div{padding:12px 10px 11px 0}
+.calp-resume>div+div{padding-left:12px;border-left:1px solid var(--line)}
+.calp-resume>div>span{display:block;font-size:9.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.calp-resume b{display:block;font-size:19px;font-weight:600;margin-top:6px;letter-spacing:-.01em}
+.calp-resume em{display:block;font-style:normal;font-size:11px;color:var(--muted);margin-top:2px}
+.calp-aide{font-size:12.5px;color:var(--muted);line-height:1.55;margin-top:14px;max-width:62ch}
+.calp-aide b{color:var(--ink);font-weight:600}
+.calp-grille{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) minmax(0,1.25fr);gap:3px;margin-top:14px;max-width:640px}
+.calp-h{font-size:9.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);text-align:center;padding-bottom:4px}
+.calp-h.we{color:var(--faint)}.calp-h.s{text-align:right;padding-right:6px}
+.calp-c{position:relative;aspect-ratio:1/1.05;min-height:46px;border:1px solid transparent;background:var(--s2);color:var(--ink);padding:0;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:default;transition:transform .2s var(--ease),border-color .2s}
+.calp-c.we{background:color-mix(in srgb,var(--s2) 55%,var(--bg))}
+.calp-c.hors{background:transparent}
+.calp-c.futur{opacity:.35}
+.calp-c i{position:absolute;top:4px;left:5px;font-style:normal;font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
+.calp-c b{font-size:11.5px;font-weight:600;margin-top:8px;white-space:nowrap;letter-spacing:-.02em}
+.calp-c em{font-style:normal;font-size:9px;line-height:1;letter-spacing:.1em;opacity:.7}
+.calp-c.up{background:color-mix(in srgb,var(--up) var(--f,30%),var(--surface));cursor:pointer}
+.calp-c.down{background:color-mix(in srgb,var(--down) var(--f,30%),var(--surface));cursor:pointer}
+.calp-c.zero{background:var(--s3);cursor:pointer}
+.calp-c.up b,.calp-c.down b{color:var(--ink)}
+.calp-c.fort,.calp-c.fort b,.calp-c.fort i{color:var(--bg)}
+.calp-c.auj{border-color:var(--ink)}
+.calp-c.sel{outline:2px solid var(--ink);outline-offset:1px;z-index:1}
+.calp-c[data-cal-jour]:hover{transform:translateY(-1px)}
+.calp-s{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;padding-right:6px;border-left:1px solid var(--line);font-size:11px;color:var(--faint)}
+.calp-s b{font-size:12px;font-weight:600;white-space:nowrap}
+.calp-s em{font-style:normal;font-size:9.5px;color:var(--muted);margin-top:1px}
+.calp-s.up b{color:var(--up)}.calp-s.down b{color:var(--down)}
+.calp-mois{display:flex;gap:6px;margin-top:14px;overflow-x:auto;scrollbar-width:none}
+.calp-mois button{flex:0 0 auto;border:1px solid var(--line2);background:var(--surface);color:var(--ink);padding:7px 12px;font:inherit;cursor:pointer;display:flex;gap:8px;align-items:baseline}
+.calp-mois button span{font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.calp-mois button b{font-size:12.5px;font-weight:600}
+.calp-mois button.on{border-color:var(--ink);background:var(--s2)}
+.calp-detail{margin-top:16px;animation:apparait .35s var(--ease-out)}
+.calp-dt{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.calp-dt b{font-weight:600}
+.calp-dt span{font-weight:600;font-size:14px}
+@media (max-width:480px){.calp-resume{grid-template-columns:repeat(2,1fr)}.calp-resume>div:nth-child(3){border-left:0;padding-left:0;border-top:1px solid var(--line)}.calp-resume>div:nth-child(4){border-top:1px solid var(--line)}
+  .calp-c{min-height:42px}.calp-c b{font-size:10px}.calp-c i{font-size:9px;top:3px;left:4px}.calp-s b{font-size:10.5px}.calp-s em{display:none}.calp-h.s{font-size:0}.calp-h.s::after{content:"Sem.";font-size:9.5px}}
 /* palette : actions */
 .palette .act b{font-weight:500}
 .palette .eyebrow.sep-p{display:block;padding:12px 18px 4px}
@@ -787,7 +826,7 @@ dialog.veille::backdrop{background:#000}
     <!-- ================= RÉSULTATS ================= -->
     <section class="panneau" data-panneau="resultats">
       <div class="titre" style="margin-top:32px"><h2>Performances réelles de l'appli</h2><span class="aside">chaque ordre conseillé, suivi sur les vrais prix</span></div>
-      <p class="chapo">Ce ne sont pas tes trades : c'est le résultat si chaque conseil avait été suivi à la lettre (stop loss ou take profit touché en premier).</p>
+      <p class="chapo">Ce ne sont pas tes trades : c'est le résultat si chaque conseil avait été suivi à la lettre (stop loss ou take profit touché, ou sortie avant l'objectif quand l'appli dit de sortir).</p>
       <div id="enCoursRes"></div>
       <div id="perf"></div>
       <div class="titre"><h2>Ce que l'appli a appris</h2><span class="aside">de ses vrais trades</span></div>
@@ -800,6 +839,8 @@ dialog.veille::backdrop{background:#000}
         <li><div><b>Coupe-circuit.</b> Deux pertes réelles de suite sur un même marché et un même sens : pause de 14 jours.</div></li>
         <li><div><b>Jamais d'ordre marché fermé.</b> Une vente d'or donnée un dimanche, au prix du vendredi, a été annulée (20/12).</div></li>
         <li><div><b>Mise réduite de moitié</b> quand une grosse actualité touche le marché (géopolitique, OPEP, banques centrales).</div></li>
+        <li><div><b>Sortir avant l'objectif quand le signal s'arrête.</b> Comme un trader qui sent qu'il faut couper : sur chaque marché, l'appli a testé de sortir dès que ses méthodes ne vont plus dans le sens du trade. Elle ne le fait que là où ça a mieux marché qu'attendre, et les résultats comptent la vraie sortie.</div></li>
+        <li><div><b>Jours fériés.</b> Pas de nouvel ordre quand les marchés sont fermés ou écourtés (Noël, Jour de l'an, Vendredi saint, Thanksgiving…), et mise réduite de moitié pendant les fêtes.</div></li>
       </ol>
       <div class="titre"><h2>Et si tu suivais tous les ordres ?</h2><span class="aside">2 000 avenirs possibles</span></div>
       <p class="chapo">Simulation au hasard de ce que pourrait devenir ton capital en suivant chaque ordre validé, 1 % risqué par ordre. La bande sombre contient la moitié des avenirs, la bande claire 90 %. Ce n'est pas une promesse.</p>
@@ -809,7 +850,8 @@ dialog.veille::backdrop{background:#000}
       <div id="rapport"></div>
       <div class="titre"><h2>Les mots expliqués</h2></div>
       <dl class="lexique">
-        <dt>Échelle de temps</dt><dd>La durée de chaque bougie analysée. 15 min : trades de quelques heures (rapide, plus de faux signaux). 1 h et 4 h : de quelques heures à quelques jours. Un trade dure jusqu'à ce que le stop loss ou le take profit soit touché.</dd>
+        <dt>Échelle de temps</dt><dd>La durée de chaque bougie analysée. 15 min : trades de quelques heures (rapide, plus de faux signaux). 1 h et 4 h : de quelques heures à quelques jours. Un trade dure jusqu'à ce que le stop loss ou le take profit soit touché, ou que l'appli te dise de sortir avant.</dd>
+        <dt>Sortie anticipée</dt><dd>Fermer un trade avant le take profit, quand la raison de l'avoir pris a disparu (le signal retombe ou se retourne). L'appli te le dit par un « Sors maintenant », seulement sur les marchés où les tests montrent que ça rapporte plus qu'attendre.</dd>
         <dt>Bougie fermée</dt><dd>Un signal n'est décidé qu'à la clôture d'une bougie, exactement comme dans les tests. Le compteur en haut de l'écran indique la prochaine clôture.</dd>
         <dt>Levier</dt><dd>Sur Capital.com, le levier permet une position plus grosse que l'argent bloqué (la marge). La quantité conseillée ne change pas avec le levier : elle est calculée pour ne risquer que 1 % de ton argent. Le levier change seulement la marge bloquée. Maximum pour un particulier : 30:1 forex, 20:1 or et indices, 10:1 autres matières premières, 2:1 crypto.</dd>
         <dt>Stop loss et take profit</dt><dd>Sur le ticket d'ordre Capital.com, coche ces deux cases et saisis les prix indiqués : la position se ferme toute seule en cas de perte (stop) ou de gain (take profit). Ne jamais enlever le stop.</dd>
@@ -896,6 +938,7 @@ const SVG = {
   etoile: `<svg class="etoile" viewBox="0 0 24 24"><path d="m12 2.5 2.9 6.2 6.6.7-5 4.5 1.4 6.6L12 17.2l-5.9 3.3 1.4-6.6-5-4.5 6.6-.7z"/></svg>`,
 };
 let DATA = null, JOURNAL = [], RAPPORT = null;
+const FINIS = ["gagne", "perdu", "neutre", "expire", "sorti"];   // ordres terminés (stop, objectif ou sortie anticipée)
 
 /* =====================================================================
    Noms simples
@@ -1389,16 +1432,66 @@ function placerCurseurSeg(){
 /* =====================================================================
    MAINTENANT
    ===================================================================== */
+/* sorties avant l'objectif : à faire dans les 6 heures, tant que tu n'as pas dit « c'est fait » */
+const cleOrdre = j => `${j.ticker}|${j.tf}|${j.date}`;
+const deNom = n => /^le /i.test(n) ? "du " + n.slice(3) : /^les /i.test(n) ? "des " + n.slice(4) : "de " + n;
+function sortiesAFaire(){
+  const vues = store.get("sortiesVues", []);
+  return JOURNAL.filter(j => j.resultat === "sorti" && j.fin && Date.now() - utc(j.fin) < 6 * 3600000 && !vues.includes(cleOrdre(j)))
+    .sort((a, b) => utc(b.fin) - utc(a.fin));
+}
+function regleSortie(j){   // sortie anticipée prévue pour cet ordre : "neutre", "inverse" ou null
+  if ("sortie" in j) return j.sortie;
+  const a = DATA.actifs.find(x => x.ticker === j.ticker), e = a && (a.echelles || {})[j.tf];
+  return e && e.sorties ? e.sorties[j.vers] || null : null;
+}
+function ordreDePosition(p){   // l'ordre de l'appli qui correspond à une position suivie
+  return JOURNAL.filter(j => j.ticker === p.ticker && j.tf === p.tf && (j.vers === "ACHAT") === (p.sens > 0) && j.stop != null
+    && Math.abs(j.prix - p.entree) <= Math.abs(p.entree) * 0.003).pop() || null;
+}
+const jourFr = iso => new Date(iso + "T12:00:00Z").toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Paris"});
+const listeFr = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " et " + l[l.length - 1];
+function feriesProches(jours = 2){   // jours fériés à venir (aujourd'hui compris) dans les `jours` prochains jours
+  const f = DATA && DATA.feries; if (!f) return [];
+  const lim = new Date(f.date + "T12:00:00Z").getTime() + jours * 86400000;
+  return (f.prochains || []).filter(x => new Date(x.date + "T12:00:00Z").getTime() <= lim);
+}
+function bandeauFetes(){
+  const f = DATA && DATA.feries; if (!f) return "";
+  const auj = f.aujourdhui, autres = (f.prochains || []).filter(x => x.date !== f.date);
+  const cap1 = t => t.charAt(0).toUpperCase() + t.slice(1);
+  if (auj) return `<div class="note alerte fetes"><b>${esc(cap1(auj.nom))}</b> : ${auj.ferme ? "la plupart des marchés sont fermés" : "séances écourtées, peu d'acheteurs et de vendeurs"}. Pas de nouvel ordre aujourd'hui, sauf sur les cryptos, à demi-mise.</div>`;
+  if (f.fetes) return `<div class="note alerte fetes"><b>Fêtes de fin d'année</b> : marchés au ralenti jusqu'au ${esc(jourFr(f.fin_fetes).replace(/^\S+ /, ""))}, mise réduite de moitié${autres.length ? `. Pas de nouvel ordre ${esc(listeFr(autres.map(x => jourFr(x.date).replace(/ \d{4}$/, ""))))} (sauf cryptos)` : ""}.</div>`;
+  const proche = feriesProches(2).find(x => x.date !== f.date);
+  return proche ? `<div class="note alerte fetes"><b>${esc(cap1(jourFr(proche.date)))}</b> : ${esc(proche.nom)}. Pas de nouvel ordre ce jour-là, sauf cryptos.</div>` : "";
+}
 function hero(){
   const vs = valides(), go = vs.filter(a => a.maintenant);
   const ferme = vs.filter(a => !a.intraday || a.intraday.timing === "ferme");
   const h = $("#hero"), retard = DATA && (Date.now() - utc(DATA.genere_le)) / 60000 >= 10;
   const bandeauRetard = retard ? `<div class="note alerte retard">La dernière analyse date de ${Math.round((Date.now() - utc(DATA.genere_le)) / 60000)} min : n'agis pas sur ces conseils tant que l'indicateur n'est pas revenu « en direct ».</div>` : "";
   const eb = t => `<div class="eyebrow"><span class="trait"></span>${t}</div>`;
-  if (go.length) {
+  const bandeau = bandeauRetard + bandeauFetes(), sorties = sortiesAFaire();
+  if (sorties.length) {
+    const j = sorties[0], a = DATA.actifs.find(x => x.ticker === j.ticker) || {}, achat = j.vers === "ACHAT";
+    const eur = (j.r || 0) * (j.risque || DATA.risque || 0.01) * capital(), cur = prixActuel(j.ticker, j.tf);
+    const iPos = mesPositions().findIndex(p => ordreDePosition(p) === j), cle = cleOrdre(j);
+    h.className = "hero prudence sortie";
+    h.innerHTML = `${bandeau}${eb(`À faire maintenant · sortie avant l'objectif · ${nomTF(j.tf)}`)}
+      <h1 class="display">Sors ${esc(deNom(NOMS[j.ticker] || nomCourt(j)))}<span class="accent"></span></h1>
+      <p class="detail">L'ordre ${achat ? "d'achat" : "de vente"} donné ${heureFr(j.date)} à <b>${prix(j.prix)}</b> n'a plus de raison d'être : ${esc(j.motif || "le signal s'est arrêté")}. Sur Capital.com, ouvre ta position <b>« ${esc(a.capital_com || j.nom)} »</b> et appuie sur <b>Clôturer</b>. Sur ce marché, les tests montrent qu'il vaut mieux sortir maintenant qu'attendre l'objectif.</p>
+      <div class="chiffres">
+        <div><span>Entrée</span><b class="num">${prix(j.prix)}</b></div>
+        <div><span>Sortie conseillée</span><b class="num">${prix(j.sortie_prix)}</b></div>
+        <div><span>Résultat</span><b class="num ${eur >= 0 ? "gain" : "perte"}">${eurosS(eur)}</b></div>
+        <div><span>Prix actuel</span><b class="num">${prix(cur)}</b></div>
+      </div>
+      <div class="actions">${iPos >= 0 ? `<button class="btn plein" data-cloturer="${iPos}" data-sortie-vue="${esc(cle)}">J'ai fermé ma position</button>` : `<button class="btn plein" data-sortie-vue="${esc(cle)}">C'est fait</button>`}
+        <button class="btn" data-pourquoi-sortie>Pourquoi sortir avant ?</button>${sorties.length > 1 ? `<span class="petit muted" style="align-self:center">Aussi à fermer : ${sorties.slice(1).map(x => esc(nomCourt(x))).join(", ")}.</span>` : ""}</div>`;
+  } else if (go.length) {
     const a = go[0], p = plan(a), achat = a.decision === "ACHAT";
     h.className = "hero " + (achat ? "achat" : "vente");
-    h.innerHTML = `${bandeauRetard}${eb(`Maintenant · échelle ${nomTF(TF)}`)}
+    h.innerHTML = `${bandeau}${eb(`Maintenant · échelle ${nomTF(TF)}`)}
       <h1 class="display">${esc(verbe(a))}<span class="accent"></span></h1>
       <p class="detail">Sur Capital.com : <b>« ${esc(a.capital_com || a.nom)} »</b>, puis <b>${achat ? "Acheter" : "Vendre"}</b>. Quantité <b class="num">${prix(p.unites)}</b>, levier ${p.levier}:1, marge bloquée environ <b>${euros(p.marge)}</b>.</p>
       <div class="chiffres">
@@ -1412,18 +1505,18 @@ function hero(){
   } else if (COURTES.includes(TF) && DATA && annonceEnCours()) {
     const e = annonceEnCours();
     h.className = "hero prudence";
-    h.innerHTML = `${bandeauRetard}${eb("Pause · annonce économique")}<h1 class="display">Pas de nouvelle position<span class="accent"></span></h1>
+    h.innerHTML = `${bandeau}${eb("Pause · annonce économique")}<h1 class="display">Pas de nouvelle position<span class="accent"></span></h1>
       <p class="detail">Annonce <b>${esc(e.nom)}</b> (${e.devise === "EUR" ? "zone euro" : "États-Unis"}) à ${hm(utc(e.date))} : les prix peuvent sauter dans tous les sens. Reprise des conseils 45 min après. L'échelle 4 h reste disponible.</p>`;
   } else if (ferme.length) {
     const a = ferme[0];
     h.className = "hero prudence";
-    h.innerHTML = `${bandeauRetard}${eb("Marché fermé")}<h1 class="display">${esc(verbe(a))} à la réouverture<span class="accent"></span></h1>
+    h.innerHTML = `${bandeau}${eb("Marché fermé")}<h1 class="display">${esc(verbe(a))} à la réouverture<span class="accent"></span></h1>
       <p class="detail">Sur Capital.com, tu peux préparer un <b>ordre en attente</b> (ordre limite) à <b>${prix(a.prix)}</b>, avec stop loss <b>${prix(a.stop)}</b> et take profit <b>${prix(a.tp2)}</b> : il s'exécutera tout seul à la réouverture si le prix y est.</p>
       <div class="actions"><button class="btn" data-plan="${esc(a.ticker)}">Voir le plan</button></div>`;
   } else {
     const prochain = reperages()[0], ouverts = DATA ? DATA.actifs.filter(a => a.categorie === "Crypto" || (a.intraday && a.intraday.ouvert)).length : 0;
     h.className = "hero";
-    h.innerHTML = `${bandeauRetard}${eb(`Maintenant · échelle ${nomTF(TF)}`)}<h1 class="display">Rien à faire<span class="accent"></span></h1>
+    h.innerHTML = `${bandeau}${eb(`Maintenant · échelle ${nomTF(TF)}`)}<h1 class="display">Rien à faire<span class="accent"></span></h1>
       <p class="detail">Aucune occasion assez sûre sur l'échelle ${nomTF(TF)}. Ne rien faire, c'est aussi protéger ton argent. Prochaine décision à la clôture de la bougie, <b data-compte="${prochaineCloture(TF)}"></b>.</p>
       <div class="chiffres">
         <div><span>Marchés ouverts</span><b class="num">${ouverts} / ${DATA ? DATA.actifs.length : 0}</b></div>
@@ -1519,7 +1612,7 @@ const pourquoiNiveau = n => n.startsWith("Fibonacci") ? `${n} : un prix où le m
   : n.includes("plus haut") ? "le plus haut des derniers jours, un plafond souvent difficile à franchir"
   : n.includes("plus bas") ? "le plus bas des derniers jours, un plancher qui retient souvent le prix"
   : `${n}, calculé à partir de la journée d'hier`;
-const ISSUE = {gagne: "objectif atteint", perdu: "stop touché", neutre: "sorti à zéro", expire: "expiré"};
+const ISSUE = {gagne: "objectif atteint", perdu: "stop touché", neutre: "sorti à zéro", expire: "expiré", sorti: "sorti avant l'objectif"};
 function rendreMaintenant(anim){
   hero();
   rendreEnCours();
@@ -1571,6 +1664,20 @@ function etatTrade(j){
   return {cur, r, eur, ferme, msg, s};
 }
 
+function noteSortie(j){
+  const regle = regleSortie(j);
+  if (!regle) return `<p class="sous-note" style="margin-top:10px">Pas de sortie anticipée sur ce marché : dans les tests, attendre le stop loss ou le take profit a mieux marché.</p>`;
+  if (j.sortie_vue) return `<div class="note alerte"><b>Le signal faiblit.</b> Si c'est confirmé à la prochaine analyse, l'appli te dira de fermer le trade avant l'objectif.</div>`;
+  return `<p class="sous-note" style="margin-top:10px"><b>Sortie anticipée prévue</b> : si le signal ${regle === "inverse" ? "se retourne" : "retombe"}, l'appli te dira de fermer avant l'objectif (sur ce marché, ça a mieux marché que d'attendre).</p>`;
+}
+function noteFerie(j){
+  const a = DATA.actifs.find(x => x.ticker === j.ticker) || {};
+  if (a.categorie === "Crypto") return "";
+  const f = feriesProches(2).filter(x => x.ferme || x.date !== DATA.feries.date);
+  if (!f.length) return "";
+  const x = f[0], auj = x.date === DATA.feries.date;
+  return `<div class="note alerte"><b>${auj ? "Aujourd'hui" : esc(jourFr(x.date).replace(/ \d{4}$/, ""))} : ${esc(x.nom)}.</b> ${x.ferme ? "Marchés fermés" : "Séances écourtées"} : le prix peut sauter à la réouverture. Si tu préfères ne pas garder la position pendant ce temps, tu peux la fermer avant.</div>`;
+}
 /* trades en cours de l'appli : chaque ordre donné et pas encore terminé, suivi en direct */
 let EN_COURS = [];
 function rendreEnCours(){
@@ -1578,7 +1685,7 @@ function rendreEnCours(){
     .sort((a, b) => utc(b.date) - utc(a.date));
   if (!EN_COURS.length) { $("#enCours").innerHTML = $("#enCoursRes").innerHTML = ""; return; }
   $("#enCours").innerHTML = $("#enCoursRes").innerHTML = `<div class="titre"><h2>Trades en cours</h2><span class="aside">ordres donnés par l'appli, pas encore terminés</span></div>
-    <p class="chapo">Suivis en direct jusqu'au stop loss ou au take profit. Touche un trade pour voir sa courbe.</p>
+    <p class="chapo">Suivis en direct jusqu'au stop loss, au take profit, ou jusqu'à ce que l'appli te dise de sortir. Touche un trade pour voir sa courbe.</p>
     ${EN_COURS.map((j, i) => {
       const {s, cur, r, eur: eurosR, ferme, msg} = etatTrade(j);
       const bas = Math.min(j.stop, j.tp2), haut = Math.max(j.stop, j.tp2), pos = v => Math.min(100, Math.max(0, (v - bas) / (haut - bas) * 100));
@@ -1595,8 +1702,23 @@ function rendreEnCours(){
           <div class="bornes"><span>${s > 0 ? `Stop ${prix(j.stop)}` : `Objectif ${prix(j.tp2)}`}</span><span>${s > 0 ? `Objectif ${prix(j.tp2)}` : `Stop ${prix(j.stop)}`}</span></div>
         </div>
         <div class="note ${ferme ? "alerte" : r >= 0 ? "gain" : "perte"}" style="margin-top:20px">${msg}</div>
+        ${noteSortie(j)}${noteFerie(j)}
         <p class="sous-note" style="margin-top:10px">Objectif à ${pct(resteTP).replace("+", "")} · stop à ${pct(resteSL).replace("+", "")} du prix actuel (${prix(cur)}). Résultat en euros pour ton capital de ${euros(capital())}, avec la mise conseillée.</p>
       </article>`; }).join("")}`;
+}
+document.addEventListener("click", e => {
+  const v = e.target.closest("[data-sortie-vue]");
+  if (v) { const l = store.get("sortiesVues", []); l.push(v.dataset.sortieVue); store.set("sortiesVues", l.slice(-50)); vibrer(14); setTimeout(() => rendre(), 50); }
+  if (e.target.closest("[data-pourquoi-sortie]")) pourquoiSortie();
+});
+function pourquoiSortie(){
+  const s = RAPPORT && RAPPORT.sorties;
+  ouvrirFeuille(`<div class="eyebrow">Sortie avant l'objectif</div><h3>Pourquoi sortir maintenant ?</h3>`,
+    `<p class="g-texte" style="margin-top:14px">Un trade est pris parce que les méthodes d'analyse vont dans un sens. Quand elles s'arrêtent (ou se retournent), la raison du trade a disparu : comme un trader qui « sent » qu'il faut couper, l'appli te dit de sortir sans attendre le take profit.</p>
+     <p class="g-texte">Elle ne le fait <b>que sur les marchés où c'est prouvé</b> : chaque marché a été rejoué sur des années, en tenant jusqu'au stop ou à l'objectif, puis en sortant dès que le signal s'arrête. La sortie n'est gardée que si elle a fait mieux, et elle est revérifiée sur les trades les plus récents, jamais utilisés pour la choisir.</p>
+     ${s && s.sur ? `<p class="g-texte">En ce moment : sortie avant l'objectif retenue pour <b>${s.n}</b> méthode${s.n > 1 ? "s" : ""} testée${s.n > 1 ? "s" : ""} sur ${s.sur}${s.n ? `, pour en moyenne <b>${rr(s.gain_moyen_r)}</b> par trade de mieux` : ""}.</p>` : ""}
+     <p class="g-texte">Les résultats de l'appli comptent la sortie au vrai prix du moment : ce n'est plus seulement « stop ou objectif ».</p>
+     <p class="sous-note">La décision est prise à la clôture d'une bougie et confirmée deux analyses de suite, pour ne pas sortir sur un faux mouvement.</p>`);
 }
 document.addEventListener("click", e => { if (e.target.closest("[data-voir-en-cours]")) { const el = $("#enCours"); el && el.scrollIntoView({behavior: "smooth", block: "start"}); } });
 document.addEventListener("click", e => { const b = e.target.closest("[data-en-cours]"); if (b && !e.target.closest("button,a")) { vibrer(); ouvrirCourbe(courbeJournal(EN_COURS[+b.dataset.enCours])); } });
@@ -1803,11 +1925,14 @@ function etatPosition(p){
   const tpTouche = x && (p.sens > 0 ? x.haut >= p.tp : x.bas <= p.tp) || cur != null && (p.sens > 0 ? cur >= p.tp : cur <= p.tp);
   const slTouche = x && (p.sens > 0 ? x.bas <= p.stop : x.haut >= p.stop) || cur != null && (p.sens > 0 ? cur <= p.stop : cur >= p.stop);
   const a = DATA.actifs.find(y => y.ticker === p.ticker), e = a && (a.echelles || {})[p.tf];
-  const retourne = e && e.decision === (p.sens > 0 ? "VENTE" : "ACHAT");
+  const retourne = e && e.decision === (p.sens > 0 ? "VENTE" : "ACHAT"), o = ordreDePosition(p);
   const R = Math.abs(p.entree - p.stop) || Math.abs(p.entree - p.tp) / 2;
   if (tpTouche) return {cur, cls: "gain", msg: "Le take profit a sans doute été touché : vérifie sur Capital.com, la position devrait être clôturée en gain.", fini: "tp"};
   if (slTouche) return {cur, cls: "perte", msg: p.stopRemonte ? "Le stop remonté au prix d'entrée a sans doute été touché : la position est clôturée à zéro." : "Le stop loss a sans doute été touché : vérifie sur Capital.com, la position devrait être clôturée.", fini: "sl"};
-  if (retourne) return {cur, cls: "alerte", msg: `Le signal ${nomTF(p.tf)} s'est retourné. Tu peux clôturer maintenant pour garder le résultat actuel, ou laisser faire ton stop loss et ton take profit.`};
+  if (o && o.resultat === "sorti") return {cur, cls: "alerte", fini: "sortie",
+    msg: `<b>À faire maintenant : ferme cette position</b> (prix ${prix(cur)}). L'appli est sortie ${heureFr(o.fin)} à ${prix(o.sortie_prix)} : ${esc(o.motif || "le signal s'est arrêté")}. Puis appuie sur « Position clôturée ».`};
+  if (o && o.resultat === "en_cours" && o.sortie_vue) return {cur, cls: "alerte", msg: `<b>Le signal faiblit.</b> Si c'est confirmé à la prochaine analyse, l'appli te dira de fermer avant l'objectif.`};
+  if (retourne) return {cur, cls: "alerte", msg: `Le signal ${nomTF(p.tf)} s'est retourné. ${o && regleSortie(o) ? "Si c'est confirmé, l'appli te dira de fermer." : "Sur ce marché, les tests disent de garder ton stop loss et ton take profit."}`};
   if (p.be && !p.stopRemonte && cur != null) {
     const avance = p.sens * (cur - p.entree) / R;
     const atteint = avance >= 1 || x && p.sens * ((p.sens > 0 ? x.haut : x.bas) - p.entree) >= R;
@@ -1963,17 +2088,17 @@ let PERF_LISTE = [];
 function rendrePerf(){
   const o = JOURNAL.filter(j => j.tf && (j.vers === "ACHAT" || j.vers === "VENTE") && j.stop != null);
   if (!o.length) { $("#perf").innerHTML = `<div class="vide">Aucun ordre conseillé pour l'instant.</div>`; return; }
-  const fini = o.filter(j => ["gagne", "perdu", "neutre", "expire"].includes(j.resultat)).sort((a, b) => utc(a.fin || a.date) - utc(b.fin || b.date));
-  const g = fini.filter(j => j.resultat === "gagne").length, p = fini.filter(j => j.resultat === "perdu").length;
+  const fini = o.filter(j => FINIS.includes(j.resultat)).sort((a, b) => utc(a.fin || a.date) - utc(b.fin || b.date));
+  const g = fini.filter(j => (j.r || 0) > 0).length, p = fini.filter(j => (j.r || 0) < 0).length, nSortis = fini.filter(j => j.resultat === "sorti").length;
   const totalR = fini.reduce((t, j) => t + (j.r || 0), 0), totalPct = fini.reduce((t, j) => t + (j.r || 0) * (j.risque || DATA.risque || 0.01), 0);
   const enCours = o.filter(j => !j.resultat || j.resultat === "en_cours").length, annules = o.filter(j => j.resultat === "annule").length;
-  const LIB = {gagne: "Gagné", perdu: "Perdu", neutre: "À zéro", en_cours: "En cours", expire: "Expiré", annule: "Annulé"};
+  const LIB = {gagne: "Gagné", perdu: "Perdu", neutre: "À zéro", en_cours: "En cours", expire: "Expiré", sorti: "Sorti avant", annule: "Annulé"};
   const parMarche = {};
-  fini.forEach(j => { const k = nomCourt(j) + " · " + nomTF(j.tf); const x = parMarche[k] || (parMarche[k] = {n: 0, g: 0, r: 0}); x.n++; x.g += j.resultat === "gagne"; x.r += j.r || 0; });
+  fini.forEach(j => { const k = nomCourt(j) + " · " + nomTF(j.tf); const x = parMarche[k] || (parMarche[k] = {n: 0, g: 0, r: 0}); x.n++; x.g += (j.r || 0) > 0; x.r += j.r || 0; });
   PERF_LISTE = o.slice().reverse().slice(0, 40);
   $("#perf").innerHTML = `<div class="kpis">
       <div><span>Ordres conseillés</span><b class="num" data-odo="k-ordres">${o.length - annules}</b><em>${enCours} en cours${annules ? `, ${annules} annulé${annules > 1 ? "s" : ""}` : ""}</em></div>
-      <div><span>Réussite</span><b class="num" data-odo="k-reussite">${g + p ? pc(g / (g + p)) : "–"}</b><em>${g} gagnés, ${p} perdus</em></div>
+      <div><span>Réussite</span><b class="num" data-odo="k-reussite">${g + p ? pc(g / (g + p)) : "–"}</b><em>${g} gagnés, ${p} perdus${nSortis ? ` · ${nSortis} sorti${nSortis > 1 ? "s" : ""} avant l'objectif` : ""}</em></div>
       <div><span>Résultat total</span><b class="num ${totalR >= 0 ? "gain" : "perte"}">${fini.length ? rr(totalR) : "–"}</b><em>1 R = la mise risquée</em></div>
       <div><span>Avec ${euros(capital())}</span><b class="num ${totalPct >= 0 ? "gain" : "perte"}">${fini.length ? eurosS(totalPct * capital()) : "–"}</b><em>${fini.length ? pct(totalPct) + " si tout avait été suivi" : ""}</em></div></div>
     ${fini.length < 20 ? `<p class="sous-note" style="margin-top:12px">Moins de 20 ordres terminés : trop tôt pour juger, le hasard pèse encore beaucoup.</p>` : ""}
@@ -2009,6 +2134,7 @@ function rendreRapport(){
       <div><span>Des ordres validés</span><b class="num">${v.n ? v.n.toLocaleString("fr-FR") : 0}</b></div>
       <div><span>Gagnants</span><b class="num">${v.n ? pc(v.reussite) : "–"}</b><em>ordres validés</em></div>
       <div><span>Gain moyen</span><b class="num ${(v.esperance_r || 0) >= 0 ? "gain" : "perte"}">${v.n ? rr(v.esperance_r) : "–"}</b><em>par ordre</em></div></div>
+    ${r.sorties && r.sorties.sur ? `<div class="simu">Sortie avant l'objectif : retenue pour <b>${r.sorties.n} méthode${r.sorties.n > 1 ? "s" : ""}</b> testée${r.sorties.n > 1 ? "s" : ""} sur ${r.sorties.sur}${r.sorties.n ? `, là où elle a fait mieux que d'attendre (en moyenne <b class="gain">${rr(r.sorties.gain_moyen_r)}</b> par trade)` : ""}. Ailleurs, l'appli garde le stop et l'objectif. <a href="#" data-pourquoi-sortie>Comment ça marche</a></div>` : ""}
     ${sims ? sims.map(m => `<div class="simu">${phraseSim(m)}</div>`).join("")
       : `<div class="simu">Pas assez d'ordres validés en ce moment pour simuler. Sur tous les signaux (validés ou non) : ${r.simulations_toutes && r.simulations_toutes[0] ? phraseSim(r.simulations_toutes[0]) : "–"}</div>`}
     <details class="acc" style="margin-top:12px"><summary>Le détail par marché et par échelle</summary><div class="contenu"><div class="defile"><table class="t">
@@ -2021,7 +2147,7 @@ function rendreRapport(){
 /* courbe détaillée d'un trade */
 function ouvrirCourbe(o){
   if (!o || !o.t || o.t.length < 2) { toast("Pas encore assez de données de prix pour ce trade."); return; }
-  const r = o.r ?? o.r_actuel, LIB = {gagne: "Gagné", perdu: "Perdu", neutre: "À zéro", en_cours: "En cours", expire: "Expiré"};
+  const r = o.r ?? o.r_actuel, LIB = {gagne: "Gagné", perdu: "Perdu", neutre: "À zéro", en_cours: "En cours", expire: "Expiré", sorti: "Sorti avant"};
   ouvrirFeuille(`<div class="eyebrow">${o.sens > 0 ? "Achat" : "Vente"} · ${nomTF(o.tf)} · ${jourHeure(o.date)}</div><h3>${esc(o.nom)}${o.resultat ? ` <span class="res ${o.resultat}" style="font-size:11px;vertical-align:middle">${LIB[o.resultat] || ""}</span>` : ""}</h3>`,
     `<div class="zone-graphe" id="zgC" style="margin-top:18px"></div><div class="info-graphe" id="infoC"></div>
      <div class="kpis" style="margin-top:18px"><div><span>Entrée</span><b class="num">${prix(o.entree)}</b></div><div><span>Stop loss</span><b class="num perte">${prix(o.stop)}</b></div>
@@ -2131,6 +2257,18 @@ async function installer(){
 $("#btnInstaller").onclick = installer;
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 
+function surveillerSorties(){
+  const deja = store.get("sortiesNotif", null), cles = JOURNAL.filter(j => j.resultat === "sorti").map(cleOrdre);
+  if (deja) sortiesAFaire().filter(j => !deja.includes(cleOrdre(j))).slice(0, 3).forEach(j => {
+    const titre = `Sors maintenant : ${nomCourt(j)} (${nomTF(j.tf)})`;
+    toast(`<b>${esc(titre)}</b> · ferme ta position au prix du moment`, {type: "", duree: 12000, action: {texte: "Voir", fn: () => { ouvrirOnglet("maintenant"); scrollTo({top: 0, behavior: "smooth"}); }}});
+    if ("Notification" in window && Notification.permission === "granted" && document.hidden)
+      try { new Notification(titre, {body: `Le signal s'est arrêté : ferme ta position (sortie conseillée à ${prix(j.sortie_prix)}).`, icon: "icone-192.png", tag: "sortie-" + cleOrdre(j)}); } catch(e){}
+    carillon(); vibrer([30, 80, 30, 80, 30]);
+    if (veille.open) alerteVeille("", "Sors maintenant", nomCourt(j), () => fermerVeille());
+  });
+  store.set("sortiesNotif", cles.slice(-100));
+}
 function surveillerNouveaux(){
   const cles = [];
   DATA.actifs.forEach(a => ECHELLES.forEach(([tf]) => { const v = vueActif(a, tf); if (v && v.ok) cles.push(`${a.ticker}|${tf}`); }));
@@ -2192,7 +2330,7 @@ function rendrePoint(){
   const ouverts = DATA.actifs.filter(a => a.categorie === "Crypto" || (a.intraday && a.intraday.ouvert)).length;
   const tous = DATA.actifs.map(a => ECHELLES.map(([tf]) => vueActif(a, tf)).filter(v => v && v.ok)).flat();
   const evs = ((DATA.calendrier && DATA.calendrier.prochaines) || []).filter(e => utc(e.date) > Date.now()).sort((a, b) => utc(a.date) - utc(b.date));
-  const semaine = JOURNAL.filter(j => ["gagne", "perdu", "neutre", "expire"].includes(j.resultat) && j.fin && utc(j.fin) > Date.now() - 7 * 86400000);
+  const semaine = JOURNAL.filter(j => FINIS.includes(j.resultat) && j.fin && utc(j.fin) > Date.now() - 7 * 86400000);
   const rSem = semaine.reduce((t, j) => t + (j.r || 0), 0), enCours = JOURNAL.filter(j => j.resultat === "en_cours").length;
   const jour = new Date().toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Paris"});
   const p1 = ouverts <= DATA.actifs.filter(a => a.categorie === "Crypto").length
@@ -2203,7 +2341,7 @@ function rendrePoint(){
     : ` Aucun ordre n'a passé tous les tests pour l'instant : patience, c'est ce qui protège ton argent.`;
   const p4 = enCours ? ` ${enCours} trade${enCours > 1 ? "s" : ""} de l'appli ${enCours > 1 ? "sont" : "est"} en cours.` : "";
   const p5 = evs[0] ? ` Prochaine annonce importante : <b>${esc(evs[0].nom)}</b>, ${utc(evs[0].date).toLocaleString("fr-FR", {weekday: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris"})}.` : "";
-  const p6 = semaine.length ? ` Sur 7 jours, les ordres terminés font <b class="${rSem >= 0 ? "gain" : "perte"}">${rr(rSem)}</b> (${(n => `${n} gagné${n > 1 ? "s" : ""}`)(semaine.filter(j => j.resultat === "gagne").length)} sur ${semaine.length}).` : "";
+  const p6 = semaine.length ? ` Sur 7 jours, les ordres terminés font <b class="${rSem >= 0 ? "gain" : "perte"}">${rr(rSem)}</b> (${(n => `${n} gagné${n > 1 ? "s" : ""}`)(semaine.filter(j => (j.r || 0) > 0).length)} sur ${semaine.length}).` : "";
   el.innerHTML = `<span class="eyebrow">Le point · ${esc(jour)}</span><p>${p1}${p2}${p3}${p4}</p>${p5 || p6 ? `<p>${p5}${p6}</p>` : ""}`;
 }
 
@@ -2297,6 +2435,8 @@ function horlogeEtat(){
     const maintenant = ouvert(minP);
     const etat = k => { const mm = minP + k; return ouvert(mm % 1440, Math.floor(mm / 1440)); };
     let k = 0; if (!s.toujours) { while (k < 10080 && etat(k) === maintenant) k += 5; while (k > 0 && etat(k - 1) !== maintenant) k--; }
+    const ferie = !s.toujours && DATA && DATA.feries && DATA.feries.aujourdhui && DATA.feries.aujourdhui.ferme ? DATA.feries.aujourdhui.nom : null;
+    if (ferie) return {...s, segs: [], ouvert: false, change: null, ferie};
     return {...s, segs, ouvert: maintenant, change: s.toujours ? null : Date.now() + k * 60000};
   });
 }
@@ -2306,7 +2446,7 @@ function rendreHorloge(){
   $("#horloge").innerHTML = `<div class="titre"><h2>Horloge des marchés</h2><span class="aside">heure de Paris · <b class="num" id="hHeure">${hmParis(Date.now())}</b></span></div>
     ${etats.map(s => `<div class="h-ligne ${s.ouvert ? "on" : ""}"><div class="h-nom"><b>${esc(s.nom)}</b><small>${esc(s.detail)}</small></div>
       <div class="h-piste">${s.segs.map(([a, b]) => `<span class="h-seg" style="left:${a / 14.4}%;width:${(b - a) / 14.4}%"></span>`).join("")}<i class="h-maint" style="left:${pos}%"></i></div>
-      <div class="h-etat">${s.ouvert ? "Ouvert" : "Fermé"}<small ${s.change ? `data-chg="${s.change}" data-sens="${s.ouvert ? "ferme" : "ouvre"}"` : ""}>${s.toujours ? "24 h / 24" : ""}</small></div></div>`).join("")}
+      <div class="h-etat">${s.ouvert ? "Ouvert" : "Fermé"}<small ${s.change ? `data-chg="${s.change}" data-sens="${s.ouvert ? "ferme" : "ouvre"}"` : ""}>${s.ferie ? "Férié · " + esc(s.ferie) : s.toujours ? "24 h / 24" : ""}</small></div></div>`).join("")}
     <div class="h-heures"><span></span><div><span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span><span>24 h</span></div><span></span></div>
     ${nbO <= 1 ? `<p class="sous-note" style="margin-top:12px">En ce moment, seules les cryptos s'échangent : pas d'ordre sur l'or, le pétrole, les indices ou les devises.</p>` : ""}`;
 }
@@ -2533,8 +2673,8 @@ function evenements(){
     const sens = j.vers === "ACHAT" ? "achat" : "vente", nom = esc(nomCourt(j)), tf = nomTF(j.tf);
     ev.push({t: utc(j.date), cls: "", txt: `<b>${nom}</b> · ${tf} : ordre de ${sens} donné à ${prix(j.prix)}`});
     if (j.resultat === "annule") ev.push({t: utc(j.date).getTime() + 60000, cls: "gris", txt: `<b>${nom}</b> · ${tf} : ordre annulé (donné marché fermé)`});
-    else if (["gagne", "perdu", "neutre", "expire"].includes(j.resultat) && j.fin) {
-      const r = j.r || 0, lib = {gagne: "objectif atteint", perdu: "stop touché", neutre: "sorti à zéro", expire: "expiré"}[j.resultat];
+    else if (FINIS.includes(j.resultat) && j.fin) {
+      const r = j.r || 0, lib = j.resultat === "sorti" ? `sors maintenant, sortie conseillée à ${prix(j.sortie_prix)}` : ISSUE[j.resultat];
       ev.push({t: utc(j.fin), cls: r > 0 ? "up" : r < 0 ? "down" : "gris", txt: `<b>${nom}</b> · ${tf} : ${lib} <span class="${r >= 0 ? "gain" : "perte"}">${rr(r)}</span>`});
     }
   });
@@ -2550,30 +2690,108 @@ function rendreFil(){
 /* =====================================================================
    Calendrier des performances (résultat de chaque jour, en R)
    ===================================================================== */
-function calendrierPerf(){
+const CAL = {decal: 0, jour: null};   // mois affiché (0 = ce mois-ci, -1 = le mois dernier…) et jour touché
+let CAL_LISTE = [];
+const cleJour = d => d.toLocaleDateString("fr-CA", {timeZone: "Europe/Paris"});
+const eurCourt = x => { const a = Math.abs(x), t = a >= 10000 ? Math.round(a / 1000) + " k" : a >= 1000 ? (a / 1000).toFixed(1).replace(".", ",") + " k" : Math.round(a).toString();
+  return (x > 0.5 ? "+" : x < -0.5 ? "−" : "") + t + " €"; };
+function joursPerf(){   // ordres terminés, regroupés par jour de sortie (heure de Paris)
   const parJour = {};
-  JOURNAL.filter(j => ["gagne", "perdu", "neutre", "expire"].includes(j.resultat) && j.fin).forEach(j => {
-    const k = utc(j.fin).toLocaleDateString("fr-CA", {timeZone: "Europe/Paris"}); parJour[k] = (parJour[k] || 0) + (j.r || 0); });
-  if (!Object.keys(parJour).length) return "";
-  const semaines = 12, auj = new Date(), lundi = new Date(auj); lundi.setDate(auj.getDate() - ((auj.getDay() + 6) % 7) - (semaines - 1) * 7);
-  let cases = "";
-  for (let k = 0; k < semaines * 7; k++) {
-    const d = new Date(lundi); d.setDate(lundi.getDate() + k);
-    if (d > auj) { cases += `<i class="vide"></i>`; continue; }
-    const cle = d.toLocaleDateString("fr-CA"), r = parJour[cle];
-    const cl = r == null ? "" : r > 0 ? (r >= 2 ? "u3" : r >= 1 ? "u2" : "u1") : r < 0 ? (r <= -2 ? "d3" : r <= -1 ? "d2" : "d1") : "z";
-    cases += `<i class="${cl}" title="${d.toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "long"})}${r == null ? " : aucun ordre terminé" : " : " + rr(r)}"></i>`;
-  }
-  return `<div class="cal-z"><span class="eyebrow">Jour par jour · 12 semaines</span><div class="cal">${cases}</div>
-    <div class="cal-leg"><span><i style="background:var(--down)"></i>perte</span><span><i style="background:var(--line2)"></i>à zéro</span><span><i style="background:var(--up)"></i>gain</span><span>plus c'est foncé, plus c'est fort</span></div></div>`;
+  JOURNAL.filter(j => FINIS.includes(j.resultat) && j.fin).forEach(j => {
+    const k = cleJour(utc(j.fin)), x = parJour[k] || (parJour[k] = {r: 0, eur: 0, n: 0, g: 0, p: 0, ordres: []});
+    const r = j.r || 0, eur = r * (j.risque || (DATA && DATA.risque) || 0.01) * capital();
+    x.r += r; x.eur += eur; x.n++; x.g += r > 0; x.p += r < 0; x.ordres.push(j);
+  });
+  return parJour;
 }
+function calendrierPerf(){
+  return Object.keys(joursPerf()).length ? `<section class="calp" id="calPerf">${contenuCalendrier()}</section>` : "";
+}
+function contenuCalendrier(){
+  const parJour = joursPerf(), cles = Object.keys(parJour).sort();
+  const auj = new Date(new Date().toLocaleString("en-US", {timeZone: "Europe/Paris"}));
+  const premier = new Date(cles[0] + "T12:00:00"), minDecal = (premier.getFullYear() - auj.getFullYear()) * 12 + premier.getMonth() - auj.getMonth();
+  CAL.decal = Math.min(0, Math.max(minDecal, CAL.decal));
+  const m0 = new Date(auj.getFullYear(), auj.getMonth() + CAL.decal, 1), an = m0.getFullYear(), mois = m0.getMonth();
+  const nbJours = new Date(an, mois + 1, 0).getDate(), decalLundi = (m0.getDay() + 6) % 7;
+  const cleMois = d => d.slice(0, 7), ceMois = `${an}-${String(mois + 1).padStart(2, "0")}`;
+  const jm = cles.filter(k => cleMois(k) === ceMois).map(k => [k, parJour[k]]);
+  const tot = jm.reduce((t, [, x]) => ({r: t.r + x.r, eur: t.eur + x.eur, n: t.n + x.n}), {r: 0, eur: 0, n: 0});
+  const gagnants = jm.filter(([, x]) => x.r > 0).length, perdants = jm.filter(([, x]) => x.r < 0).length;
+  const meilleur = jm.slice().sort((a, b) => b[1].r - a[1].r)[0], pire = jm.slice().sort((a, b) => a[1].r - b[1].r)[0];
+  const maxAbs = Math.max(0.5, ...jm.map(([, x]) => Math.abs(x.r)));
+  if (!CAL.jour || cleMois(CAL.jour) !== ceMois) CAL.jour = jm.length ? jm[jm.length - 1][0] : null;
+  const nomMois = m0.toLocaleDateString("fr-FR", {month: "long", year: "numeric"});
+  const jourCourt = k => new Date(k + "T12:00:00").toLocaleDateString("fr-FR", {weekday: "short", day: "numeric"});
+  // grille : semaines du lundi au dimanche, total de la semaine à droite
+  const cases = [];
+  for (let i = 0; i < decalLundi; i++) cases.push(null);
+  for (let d = 1; d <= nbJours; d++) cases.push(d);
+  while (cases.length % 7) cases.push(null);
+  let lignes = "";
+  for (let w = 0; w < cases.length / 7; w++) {
+    const sem = cases.slice(w * 7, w * 7 + 7);
+    let rSem = 0, eurSem = 0, nSem = 0;
+    const cellules = sem.map((d, i) => {
+      if (d == null) return `<span class="calp-c hors"></span>`;
+      const k = `${ceMois}-${String(d).padStart(2, "0")}`, x = parJour[k], date = new Date(an, mois, d);
+      const futur = date > auj, today = k === cleJour(new Date()), we = i >= 5;
+      if (x) { rSem += x.r; eurSem += x.eur; nSem += x.n; }
+      const force = x ? Math.round(18 + 62 * Math.min(1, Math.abs(x.r) / maxAbs)) : 0;
+      const fond = x && x.r !== 0 ? `style="--f:${force}%"` : "";
+      const cl = ["calp-c", x ? (x.r > 0 ? "up" : x.r < 0 ? "down" : "zero") : "", futur ? "futur" : "", today ? "auj" : "", we ? "we" : "", force >= 58 ? "fort" : "", k === CAL.jour ? "sel" : ""].filter(Boolean).join(" ");
+      const titre = `${date.toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "long"})}${x ? ` : ${x.n} ordre${x.n > 1 ? "s" : ""} terminé${x.n > 1 ? "s" : ""}, ${eurosS(x.eur)} (${rr(x.r)})` : " : aucun ordre terminé"}`;
+      return `<button class="${cl}" ${fond} ${x ? `data-cal-jour="${k}"` : "disabled"} title="${esc(titre)}" aria-label="${esc(titre)}">
+        <i>${d}</i>${x ? `<b class="num">${eurCourt(x.eur)}</b><em>${"•".repeat(Math.min(3, x.n))}${x.n > 3 ? "+" : ""}</em>` : ""}</button>`;
+    }).join("");
+    lignes += `${cellules}<span class="calp-s ${nSem ? (rSem > 0 ? "up" : rSem < 0 ? "down" : "") : "vide"}">${nSem ? `<b class="num">${eurCourt(eurSem)}</b><em>${nSem} ordre${nSem > 1 ? "s" : ""}</em>` : "–"}</span>`;
+  }
+  // mois par mois (pour naviguer)
+  const parMois = {};
+  cles.forEach(k => { const m = cleMois(k), x = parMois[m] || (parMois[m] = {r: 0, eur: 0}); x.r += parJour[k].r; x.eur += parJour[k].eur; });
+  const listeMois = Object.entries(parMois).slice(-6);
+  // détail du jour touché
+  const dj = CAL.jour && parJour[CAL.jour];
+  CAL_LISTE = dj ? dj.ordres.slice().sort((a, b) => utc(a.fin) - utc(b.fin)) : [];
+  const detail = dj ? `<div class="calp-detail">
+      <div class="calp-dt"><b>${esc((t => t.charAt(0).toUpperCase() + t.slice(1))(new Date(CAL.jour + "T12:00:00").toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "long"})))}</b>
+        <span class="num ${dj.eur >= 0 ? "gain" : "perte"}">${eurosS(dj.eur)} · ${rr(dj.r)}</span></div>
+      <div class="liste">${CAL_LISTE.map((j, i) => { const r = j.r || 0, eur = r * (j.risque || DATA.risque || 0.01) * capital();
+        return `<button class="ligne clic" data-cal-trade="${i}"><span class="tag ${j.vers === "ACHAT" ? "up" : "down"}">${j.vers === "ACHAT" ? "Achat" : "Vente"}</span>
+          <div style="min-width:0"><div class="nom"><span>${esc(nomCourt(j))}</span></div><div class="sous">${nomTF(j.tf)} · entré ${jourHeure(utc(j.date))} à ${prix(j.prix)} · ${esc(ISSUE[j.resultat] || "terminé")} à ${hm(utc(j.fin))}</div></div>
+          <div class="droite"><span class="num ${eur >= 0 ? "gain" : "perte"}">${eurosS(eur)}</span><small class="num muted">${rr(r)}</small></div></button>`; }).join("")}</div></div>`
+    : `<p class="calp-aide" style="margin-top:14px">Aucun ordre terminé ce mois-ci.</p>`;
+  return `<div class="calp-tete">
+      <div><span class="eyebrow">Calendrier des résultats</span><h3>${esc(nomMois.charAt(0).toUpperCase() + nomMois.slice(1))}</h3></div>
+      <div class="calp-nav"><button data-cal-mois="-1" ${CAL.decal <= minDecal ? "disabled" : ""} aria-label="Mois précédent">‹</button><button data-cal-mois="1" ${CAL.decal >= 0 ? "disabled" : ""} aria-label="Mois suivant">›</button></div>
+    </div>
+    <div class="calp-resume">
+      <div><span>Ce mois</span><b class="num ${tot.eur >= 0 ? "gain" : "perte"}">${jm.length ? eurosS(tot.eur) : "–"}</b><em>${jm.length ? `${rr(tot.r)} · ${tot.n} ordre${tot.n > 1 ? "s" : ""}` : "aucun ordre terminé"}</em></div>
+      <div><span>Jours</span><b class="num">${jm.length ? `<span class="gain">${gagnants}</span> / <span class="perte">${perdants}</span>` : "–"}</b><em>gagnants / perdants</em></div>
+      <div><span>Meilleur jour</span><b class="num gain">${meilleur && meilleur[1].r > 0 ? eurosS(meilleur[1].eur) : "–"}</b><em>${meilleur && meilleur[1].r > 0 ? jourCourt(meilleur[0]) : ""}</em></div>
+      <div><span>Pire jour</span><b class="num perte">${pire && pire[1].r < 0 ? eurosS(pire[1].eur) : "–"}</b><em>${pire && pire[1].r < 0 ? jourCourt(pire[0]) : ""}</em></div>
+    </div>
+    <p class="calp-aide">Chaque case est un jour. Le montant, c'est ce qu'ont rapporté <span class="gain">(en vert)</span> ou coûté <span class="perte">(en rouge)</span> les ordres de l'appli terminés ce jour-là, pour ton capital de ${euros(capital())}. Plus la couleur est forte, plus le jour a compté. Les points = nombre d'ordres. À droite, le total de chaque semaine. <b>Touche un jour</b> pour voir ses trades.</p>
+    <div class="calp-grille"><span class="calp-h">L</span><span class="calp-h">M</span><span class="calp-h">M</span><span class="calp-h">J</span><span class="calp-h">V</span><span class="calp-h we">S</span><span class="calp-h we">D</span><span class="calp-h s">Semaine</span>${lignes}</div>
+    ${listeMois.length > 1 ? `<div class="calp-mois">${listeMois.map(([m, x]) => { const d = new Date(m + "-15T12:00:00"), dec = (d.getFullYear() - auj.getFullYear()) * 12 + d.getMonth() - auj.getMonth();
+      return `<button class="${dec === CAL.decal ? "on" : ""}" data-cal-aller="${dec}"><span>${d.toLocaleDateString("fr-FR", {month: "short"})}</span><b class="num ${x.eur >= 0 ? "gain" : "perte"}">${eurCourt(x.eur)}</b></button>`; }).join("")}</div>` : ""}
+    ${detail}`;
+}
+function majCalendrier(){ const el = $("#calPerf"); if (el) el.innerHTML = contenuCalendrier(); }
+document.addEventListener("click", e => {
+  const m = e.target.closest("[data-cal-mois]"), a = e.target.closest("[data-cal-aller]"), j = e.target.closest("[data-cal-jour]"), t = e.target.closest("[data-cal-trade]");
+  if (m) { CAL.decal += +m.dataset.calMois; CAL.jour = null; vibrer(8); majCalendrier(); }
+  else if (a) { CAL.decal = +a.dataset.calAller; CAL.jour = null; vibrer(8); majCalendrier(); }
+  else if (j) { CAL.jour = j.dataset.calJour; vibrer(8); majCalendrier(); }
+  else if (t) { vibrer(); ouvrirCourbe(courbeJournal(CAL_LISTE[+t.dataset.calTrade])); }
+});
 
 /* =====================================================================
    Simulateur : 2 000 avenirs possibles en suivant tous les ordres
    ===================================================================== */
 let SIM = {mois: store.get("simMois", 6), source: store.get("simSource2", "reels")}, GSIM = null;
 function statsSim(){
-  const fini = JOURNAL.filter(j => ["gagne", "perdu", "neutre", "expire"].includes(j.resultat));
+  const fini = JOURNAL.filter(j => FINIS.includes(j.resultat));
   const depuis = Date.now() - 30 * 86400000;
   const parMois = Math.max(4, JOURNAL.filter(j => (j.vers === "ACHAT" || j.vers === "VENTE") && j.stop != null && j.resultat !== "annule" && utc(j.date) > depuis).length);
   const v = (RAPPORT && RAPPORT.valides) || {};
@@ -2742,6 +2960,7 @@ async function charger(){
     rendre({anim: premier});
     if (premier && !store.get("bienvenue", 0) && !store.get("positions", []).length) setTimeout(bienvenue, 700);
     surveillerNouveaux();
+    surveillerSorties();
     verifierAlertes();
     $("#piedVersion").textContent = `Analyse du ${jourHeure(utc(DATA.genere_le))}`;
     CHARGE = true;

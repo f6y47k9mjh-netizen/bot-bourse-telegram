@@ -138,11 +138,22 @@ def echelle_vers_dict(s: Signal, df) -> dict:
                                               and len(df) and (df.index[-1] - df.index[0]).days > 120)
                   else config.RISQUE_REDUIT,   # 15 min (historique court) : toujours mise réduite
         "be": bool(v and v.regle and len(v.regle) > 3 and v.regle[3]),
+        # sortie anticipée retenue par les tests (voir robustesse.SORTIES) et position technique du moment
+        "sortie": (v.regle[4] if v and v.regle and len(v.regle) > 4 else None),
+        "sorties": {"ACHAT": getattr(s, "sorties", {}).get(1), "VENTE": getattr(s, "sorties", {}).get(-1)},
+        "pos_tech": _position(getattr(s, "score_technique", None)),
         "jours_testes": max(1, (df.index[-1] - debut).days), "alertes": s.alertes,
         "hausse": sum(p > 0 for p in fiables), "baisse": sum(p < 0 for p in fiables), "fiables": len(fiables),
         "heure": df.index[-1].isoformat(),
         "graphique": bougies_page(vue),   # 150 bougies, minutes UTC (JSON compact)
     }
+
+
+def _position(tech) -> int | None:
+    """Position des méthodes d'analyse seules (+1 hausse, -1 baisse, 0 neutre), comme dans les tests."""
+    if tech is None:
+        return None
+    return 1 if tech > config.SEUIL_ACHAT else -1 if tech < -config.SEUIL_ACHAT else 0
 
 
 ORDRE_TF = ["15m", "1h", "4h", "1d"]
@@ -256,6 +267,8 @@ def detecter_changements(actifs: list[dict], precedent: dict | None,
                 out.append({"date": now, "ticker": a["ticker"], "nom": a["nom"], "tf": tf, "de": ancien,
                             "vers": nouveau, "prix": e["prix"], "stop": e["stop"], "tp1": e["tp1"], "tp2": e["tp2"],
                             "be": e.get("be", False), "risque": e.get("risque")})
+                if nouveau in ("ACHAT", "VENTE"):
+                    out[-1].update(sortie=e.get("sortie"), pos_tech=e.get("pos_tech"))
                 if nouveau in ("ACHAT", "VENTE"):           # contexte du signal, pour analyser les résultats plus tard
                     v = e.get("validation") or {}
                     out[-1]["contexte"] = {
@@ -266,8 +279,9 @@ def detecter_changements(actifs: list[dict], precedent: dict | None,
                 if nouveau == "NEUTRE" and e.get("annule"):
                     out[-1]["joue"] = "annulé : il avait été donné marché fermé"
                 if nouveau == "NEUTRE" and e.get("joue") and e["joue"]["sens"] == ancien:
-                    out[-1]["joue"] = {"gagne": "objectif atteint", "perdu": "stop touché", "neutre": "sorti à zéro",
-                                       "expire": "expiré"}.get(e["joue"]["resultat"], "terminé")
+                    out[-1]["joue"] = ISSUES.get(e["joue"]["resultat"], "terminé")
+                    if e["joue"]["resultat"] == "sorti":
+                        out[-1]["sortie"] = e["joue"].get("sortie")
     return out, etats
 
 
@@ -302,7 +316,7 @@ def evaluer_journal(journal: list[dict], bougies: dict) -> list[dict]:
         debut = dt.datetime.fromisoformat(j["date"]).astimezone(dt.timezone.utc).replace(tzinfo=None)
         if j.get("resultat") == "annule":
             continue
-        if j.get("resultat") in ("gagne", "perdu", "neutre", "expire"):
+        if j.get("resultat") in ("gagne", "perdu", "neutre", "expire", "sorti"):
             if "courbe" not in j and df is not None and not df.empty:   # anciens trades : courbe rattrapée
                 fin = pd.Timestamp(j["fin"]).tz_localize(None) if j.get("fin") else debut + pd.Timedelta(hours=48)
                 j["courbe"] = courbe_trade(df, pd.Timestamp(debut), fin)
@@ -350,7 +364,9 @@ def evaluer_journal(journal: list[dict], bougies: dict) -> list[dict]:
     return journal
 
 
-TERMINES = ("gagne", "perdu", "neutre", "expire")
+TERMINES = ("gagne", "perdu", "neutre", "expire", "sorti")
+ISSUES = {"gagne": "objectif atteint", "perdu": "stop touché", "neutre": "sorti à zéro", "expire": "expiré",
+          "sorti": "sorti avant l'objectif"}
 MINUTES_TF = {"15m": 15, "1h": 60, "4h": 240, "1d": 1440}
 ATTENTE_BOUGIES = 4     # après un ordre terminé : au moins 4 bougies avant d'en reprendre un dans le même sens
 TROP_TARD_R = 0.4       # ordre en cours : au-delà de 0,4 R d'écart avec le prix de l'ordre, on n'entre plus
@@ -418,6 +434,13 @@ def un_ordre_par_marche(actifs: list[dict], journal: list[dict]) -> None:
                     0, f"ordre déjà donné sur l'échelle {noms.get(candidats[0][0], candidats[0][0])} pour ce marché")
 
 
+def derniers_ordres(journal: list[dict]) -> dict:
+    """Dernier ORDRE (achat ou vente avec stop) de chaque (marché, échelle) : les simples changements d'état
+    (« n'est plus proposé », « sors maintenant ») inscrits ensuite au journal ne le masquent pas."""
+    return {(j["ticker"], j["tf"]): j for j in journal
+            if j.get("tf") and j.get("vers") in ("ACHAT", "VENTE") and j.get("stop") is not None}
+
+
 def _utc(iso: str) -> dt.datetime:
     d = dt.datetime.fromisoformat(iso)
     return d.replace(tzinfo=dt.timezone.utc) if d.tzinfo is None else d.astimezone(dt.timezone.utc)
@@ -443,6 +466,8 @@ def suivre_ordres(actifs: list[dict], journal: list[dict], precedent: dict | Non
             if ordre and ordre.get("resultat") in TERMINES:
                 verrou = {"sens": ordre["vers"], "resultat": ordre["resultat"], "fin": ordre.get("fin") or ordre["date"],
                           "date": ordre["date"], "prix": ordre["prix"]}
+                if ordre["resultat"] == "sorti":
+                    verrou.update(sortie=ordre.get("sortie_prix"), r=ordre.get("r"))
             if verrou and e["decision"] != verrou["sens"]:
                 pause = dt.timedelta(minutes=ATTENTE_BOUGIES * MINUTES_TF.get(tf, 60))
                 if maintenant >= _utc(verrou["fin"]) + pause:
@@ -456,8 +481,7 @@ def suivre_ordres(actifs: list[dict], journal: list[dict], precedent: dict | Non
                 e["joue"] = verrou
                 if e["decision"] == verrou["sens"]:
                     e.update(valide=False, presque=False, en_attente=False)
-                    issue = {"gagne": "objectif atteint", "perdu": "stop touché", "neutre": "sorti à zéro",
-                             "expire": "expiré"}.get(verrou["resultat"], "terminé")
+                    issue = ISSUES.get(verrou["resultat"], "terminé")
                     (e.get("validation") or {}).setdefault("motifs", []).insert(
                         0, f"ordre déjà joué ({issue}) : on attend un nouveau signal")
                 continue
@@ -474,6 +498,62 @@ def suivre_ordres(actifs: list[dict], journal: list[dict], precedent: dict | Non
                     0, "le prix est déjà parti depuis la clôture de la bougie : trop tard pour ce signal")
 
 
+CONFIRMATION_SORTIE = 2   # la condition de sortie doit être vue 2 analyses de suite (pas de sortie sur un « clignotement »)
+
+
+def sorties_anticipees(actifs: list[dict], journal: list[dict], maintenant: dt.datetime | None = None) -> list[dict]:
+    """Sortir AVANT l'objectif, comme le font les traders quand la raison du trade disparaît.
+
+    Pour chaque ordre en cours dont la règle testée prévoit une sortie anticipée (voir robustesse.SORTIES) :
+    - « neutre » : dès que les méthodes d'analyse ne vont plus dans le sens du trade (après y être allées) ;
+    - « inverse » : dès qu'elles se retournent dans l'autre sens.
+    La décision se prend sur la dernière bougie FERMÉE de l'échelle de l'ordre, comme dans les tests, et doit être
+    confirmée 2 analyses de suite. L'ordre est alors terminé au prix du moment (résultat « sorti », en R réel) :
+    les résultats comptent ce que tu aurais vraiment obtenu en sortant, pas seulement stop ou objectif."""
+    maintenant = maintenant or dt.datetime.now(dt.timezone.utc)
+    echelles = {(a["ticker"], tf): e for a in actifs for tf, e in a["echelles"].items()}
+    dernier = derniers_ordres(journal)
+    sorties = []
+    for (ticker, tf), j in dernier.items():
+        e = echelles.get((ticker, tf))
+        if not e or j.get("vers") not in ("ACHAT", "VENTE") or j.get("stop") is None \
+                or j.get("resultat") not in (None, "en_cours"):
+            continue
+        # règle mémorisée avec l'ordre ; ordres plus anciens : règle testée aujourd'hui pour ce sens
+        regle = j["sortie"] if "sortie" in j else (e.get("sorties") or {}).get(j["vers"])
+        pos, sens = e.get("pos_tech"), (1 if j["vers"] == "ACHAT" else -1)
+        if not regle or pos is None:
+            continue
+        if pos == sens:
+            j["vu_dans_le_sens"] = True
+        retombe = pos != sens and (j.get("vu_dans_le_sens") or j.get("pos_tech") == sens)
+        condition = pos == -sens if regle == "inverse" else retombe
+        if not condition:
+            j.pop("sortie_vue", None)
+            continue
+        j["sortie_vue"] = j.get("sortie_vue", 0) + 1
+        if j["sortie_vue"] < CONFIRMATION_SORTIE:
+            continue
+        risque = abs(j["prix"] - j["stop"])
+        prix = e.get("prix")
+        if not risque or not prix:
+            continue
+        r = sens * (prix - j["prix"]) / risque
+        j.update(resultat="sorti", r=round(r, 3), sortie_prix=prix, fin=maintenant.isoformat(timespec="minutes"),
+                 motif=("le signal s'est retourné" if pos == -sens else "le signal est retombé : la raison du trade a disparu"))
+        j.pop("r_actuel", None)
+        sorties.append(j)
+    return sorties
+
+
+def evenement_sortie(j: dict, actifs: list[dict]) -> dict:
+    """Changement « sors maintenant » pour les alertes et le fil, à partir de l'ordre terminé par une sortie."""
+    nom = next((a["nom"] for a in actifs if a["ticker"] == j["ticker"]), j.get("nom", j["ticker"]))
+    return {"date": j["fin"], "ticker": j["ticker"], "nom": nom, "tf": j["tf"], "de": j["vers"], "vers": "NEUTRE",
+            "prix": j["sortie_prix"], "stop": None, "tp1": None, "tp2": None, "joue": ISSUES["sorti"],
+            "sortie": j["sortie_prix"], "r": j["r"], "ouvert": j["date"]}
+
+
 PAUSE_JOURS, PAUSE_MIN_ORDRES, PAUSE_SEUIL_R = 14, 4, -2.0
 PERTES_DE_SUITE = 2      # coupe-circuit : 2 pertes réelles d'affilée = pause
 
@@ -486,7 +566,7 @@ def pauses_reelles(journal: list[dict]) -> dict:
     limite = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=PAUSE_JOURS)
     bilan, suites = {}, {}
     for j in sorted(journal, key=lambda j: j.get("fin") or j["date"]):
-        if j.get("resultat") not in ("gagne", "perdu", "neutre", "expire") or not j.get("tf"):
+        if j.get("resultat") not in TERMINES or not j.get("tf"):
             continue
         if dt.datetime.fromisoformat(j["date"]) < limite:
             continue
@@ -504,20 +584,32 @@ def pauses_reelles(journal: list[dict]) -> dict:
 MIN_METHODES = 2   # leçon du Brent : un ordre ne repose jamais sur une seule méthode d'analyse
 
 
-def lecons(d: dict) -> None:
+def lecons(d: dict, feries: dict | None = None) -> None:
     """Garde-fous tirés des pertes réelles :
     - marché fermé (week-end, hors séance) : pas de NOUVEL ordre (leçon de l'or, dimanche 20/12) ;
     - au moins 2 méthodes d'analyse fiables dans le sens de l'ordre (leçon du Brent, 16-17/12 : une seule) ;
     - grosse actualité sur le marché (géopolitique, OPEP, banque centrale…) : mise réduite de moitié.
+    - jour férié des marchés (Noël, Jour de l'an, Thanksgiving…) : pas de nouvel ordre, sauf cryptos ;
+    - fêtes de fin d'année (20/12 → 2/1) et jours fériés : marchés au ralenti, mise réduite de moitié.
     Un ordre déjà donné n'est pas retiré pour autant (voir stabiliser)."""
     ouvert = (d.get("intraday") or {}).get("ouvert", True)
+    feries = feries or {}
+    ferie = feries.get("aujourdhui")
+    crypto = d.get("categorie") == "Crypto"
     for tf, e in d["echelles"].items():
         if any(str(a).startswith("Événements dans l'actualité") for a in e.get("alertes") or []):
             e["risque"] = min(e.get("risque") or config.RISQUE_REDUIT, config.RISQUE_REDUIT)
+        if feries.get("fetes") or ferie:
+            e["risque"] = min(e.get("risque") or config.RISQUE_REDUIT, config.RISQUE_REDUIT)
+            e.setdefault("alertes", []).append(
+                "Fêtes de fin d'année : marchés au ralenti, mise réduite de moitié" if feries.get("fetes")
+                else f"Jour férié ({ferie['nom']}) : marchés au ralenti, mise réduite de moitié")
         if not e.get("valide"):
             continue
         dans_le_sens = e.get("hausse", 0) if e["decision"] == "ACHAT" else e.get("baisse", 0)
         motif = ("marché fermé : pas de nouvel ordre avant la réouverture" if not ouvert else
+                 f"jour férié ({ferie['nom']}) : séance fermée ou écourtée, pas de nouvel ordre aujourd'hui"
+                 if ferie and not crypto else
                  f"seulement {dans_le_sens} méthode d'analyse dans ce sens : trop fragile (il en faut {MIN_METHODES})"
                  if dans_le_sens < MIN_METHODES else None)
         if motif:
@@ -574,13 +666,22 @@ def rapport_tests(tests: list) -> dict:
         tous.extend(r)
         if ok:
             valides.extend(r)
-        lignes.append({"nom": nom, "tf": tf, "sens": v.sens, "valide": ok, "regle": v.regle_texte, **_stats(r)})
+        lignes.append({"nom": nom, "tf": tf, "sens": v.sens, "valide": ok, "regle": v.regle_texte,
+                       "sortie": getattr(v, "sortie", ""), "gain_sortie": getattr(v, "gain_sortie", 0.0), **_stats(r)})
     lignes.sort(key=lambda x: (not x["valide"], -x.get("esperance_r", 0)))
     return {"genere_le": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"),
             "global": _stats(tous), "valides": _stats(valides),
             "simulations": [m for m in (monte_carlo(valides, 20), monte_carlo(valides, 100)) if m],
             "simulations_toutes": [m for m in (monte_carlo(tous, 20), monte_carlo(tous, 100)) if m],
-            "lignes": lignes}
+            "sorties": _bilan_sorties(lignes), "lignes": lignes}
+
+
+def _bilan_sorties(lignes: list[dict]) -> dict:
+    """Combien de méthodes testées gagnent à sortir avant l'objectif, et combien ça rapporte en moyenne."""
+    avec = [l for l in lignes if l.get("sortie")]
+    return {"n": len(avec), "sur": len(lignes),
+            "gain_moyen_r": float(np.mean([l["gain_sortie"] for l in avec])) if avec else 0.0,
+            "valides": sum(1 for l in avec if l["valide"])}
 
 
 def _p(x: float) -> str:
@@ -597,12 +698,17 @@ def message_alerte(changements: list[dict], url_site: str | None) -> str:
     for c in sorted(changements, key=lambda c: c["vers"] == "NEUTRE"):
         nom_cc, levier = config.CAPITAL_COM.get(c["ticker"], (c["nom"], 1))
         tf = NOMS_TF.get(c["tf"], c["tf"])
-        if c["vers"] == "NEUTRE" and c.get("joue"):
+        if c["vers"] == "NEUTRE" and c.get("joue") == ISSUES["sorti"]:
+            sortie = c.get("sortie") or c["prix"]
+            lignes.append(f"🟡 *SORS MAINTENANT — {c['nom']}* ({tf}) : ferme ta position {c['de'].lower()} "
+                          f"(prix {_p(sortie)}). Le signal s'est arrêté : les tests montrent qu'il vaut mieux "
+                          f"sortir que d'attendre l'objectif.")
+        elif c["vers"] == "NEUTRE" and c.get("joue"):
             lignes.append(f"⚪ *{c['nom']}* ({tf}) : ordre {c['de'].lower()} terminé ({c['joue']}). "
                           f"Ne le reprends pas : j'attends un nouveau signal.")
         elif c["vers"] == "NEUTRE":
-            lignes.append(f"⚪ *{c['nom']}* ({tf}) : l'ordre {c['de'].lower()} n'est plus valable. "
-                          f"Si tu es en position, tu peux clôturer (prix {_p(c['prix'])}).")
+            lignes.append(f"⚪ *{c['nom']}* ({tf}) : l'ordre {c['de'].lower()} n'est plus proposé. "
+                          f"Si tu es déjà en position, garde ton stop et ton objectif : je te préviens s'il faut sortir avant.")
         else:
             verbe = "ACHETER" if c["vers"] == "ACHAT" else "VENDRE"
             lignes += [f"{'🟢' if c['vers'] == 'ACHAT' else '🔴'} *{verbe} {c['nom']}* — échelle {tf}",
@@ -703,6 +809,9 @@ def main(argv=None):
     if pauses:
         print("⏸️ En pause (résultats réels) :", ", ".join(f"{t} {tf} {s}" for t, tf, s in pauses))
     cal = calendrier.charger()
+    feries = calendrier.feries()
+    if feries["aujourdhui"] or feries["fetes"]:
+        print(f"🎄 {feries['aujourdhui']['nom'] if feries['aujourdhui'] else 'Fêtes de fin d’année'} : prudence")
     capital = capital_api.CapitalCom.depuis_env()   # prix temps réel Capital.com si les secrets existent
     print("💹 Prix : " + ("Capital.com en temps réel" if capital else "Yahoo (≈10 min de retard)"))
 
@@ -750,7 +859,7 @@ def main(argv=None):
                     validations[tf] = st.validation
             confirmer_echelles(d["echelles"])
             appliquer_pauses(actif.ticker, d["echelles"], pauses)
-            lecons(d)
+            lecons(d, feries)
             for tf, e in d["echelles"].items():   # 1 jour : sert à confirmer, jamais d'ordre
                 if tf not in config.ECHELLES_ORDRES:
                     e["valide"] = False
@@ -766,12 +875,18 @@ def main(argv=None):
     filtre_bitcoin(actifs)
     stabiliser(actifs, precedent)
     journal = evaluer_journal(journal[-MAX_JOURNAL:], bougies_15m)   # issue à jour des ordres déjà donnés
+    sorties = sorties_anticipees(actifs, journal)
+    for j in sorties:
+        print(f"🟡 Sortie anticipée : {j['ticker']} {j['tf']} {j['vers']} à {j['sortie_prix']} ({j['r']:+.2f} R)")
     suivre_ordres(actifs, journal, precedent)
     un_ordre_par_marche(actifs, journal)
     changements, etats = detecter_changements(actifs, precedent, gelees)
+    deja = {(j["ticker"], j["tf"]) for j in sorties}
+    changements = [c for c in changements if (c["ticker"], c["tf"]) not in deja or c["vers"] != "NEUTRE"]
+    changements += [evenement_sortie(j, actifs) for j in sorties]   # « sors maintenant » : toujours signalé
     journal = evaluer_journal((journal + changements)[-MAX_JOURNAL:], bougies_15m)
     data = {"genere_le": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "intervalle_min": 2,
-            "etats": etats, "calendrier": cal, "source_prix": "capital" if capital else "yahoo",
+            "etats": etats, "calendrier": cal, "feries": feries, "source_prix": "capital" if capital else "yahoo",
             "contexte": ctx, "capital_defaut": config.CAPITAL_DEFAUT, "risque": config.RISQUE_PAR_TRADE,
             "actifs": actifs}
 
