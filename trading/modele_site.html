@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Signaux">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* =====================================================================
    Signaux — charte « maison » : noir, blanc, filets fins, chiffres légers.
@@ -58,14 +58,14 @@ button{cursor:pointer;background:none;border:0;padding:0}
 :focus{outline:none}
 :focus-visible{outline:1px solid var(--ink);outline-offset:3px}
 dialog:focus-visible{outline:none}
-.num{font-variant-numeric:tabular-nums}
+.num{font-feature-settings:'tnum' 1,'ss01' 1;font-variant-numeric:tabular-nums}
 .muted{color:var(--muted)}.faint{color:var(--faint)}
 .gain{color:var(--up)}.perte{color:var(--down)}.attente{color:var(--wait)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
 /* ---------- typographie ---------- */
 .eyebrow{font-size:10.5px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
-.display{font-family:var(--display);font-weight:300;letter-spacing:-.035em;line-height:1.02}
+.display{font-family:var(--display);font-weight:700;letter-spacing:-.03em;line-height:1.02}
 .titre{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:44px 0 14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .titre h2{margin:0;font-size:11px;font-weight:600;letter-spacing:.24em;text-transform:uppercase}
 .titre .aside{font-size:12px;color:var(--muted)}
@@ -151,7 +151,7 @@ nav.onglets .indic{position:absolute;top:-1px;left:0;height:1.5px;background:var
 .chiffres>div:nth-child(odd){border-right:1px solid var(--line)}
 .chiffres>div:nth-child(even){padding-left:14px}
 .chiffres span{display:block;font-size:10px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
-.chiffres b{display:block;font-family:var(--display);font-weight:300;font-size:26px;letter-spacing:-.02em;margin:4px 0 8px}
+.chiffres b{display:block;font-family:var(--display);font-weight:600;font-size:26px;letter-spacing:-.02em;margin:4px 0 8px}
 .hero .actions{display:flex;gap:8px;margin-top:22px;flex-wrap:wrap}
 .hero .retard{margin:0 0 20px}
 
@@ -177,13 +177,13 @@ nav.onglets .indic{position:absolute;top:-1px;left:0;height:1.5px;background:var
 .carte{background:var(--surface);border:1px solid var(--line);transition:border-color .3s}
 .carte:hover{border-color:var(--line2)}
 .vide{border:1px dashed var(--line2);padding:28px 22px;text-align:center;color:var(--muted);font-size:14px}
-.vide b{display:block;color:var(--ink);font-family:var(--display);font-weight:400;font-size:19px;letter-spacing:-.01em;margin-bottom:6px}
+.vide b{display:block;color:var(--ink);font-family:var(--display);font-weight:600;font-size:19px;letter-spacing:-.01em;margin-bottom:6px}
 
 /* ---------- fiche d'ordre ---------- */
 .ordre{margin-bottom:16px;overflow:hidden}
 .ordre .haut{padding:20px 20px 0;display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
 .ordre .haut .eyebrow{margin-bottom:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.ordre h3{margin:0;font-family:var(--display);font-weight:300;font-size:30px;letter-spacing:-.03em;line-height:1.08}
+.ordre h3{margin:0;font-family:var(--display);font-weight:600;font-size:30px;letter-spacing:-.03em;line-height:1.08}
 .ordre h3 .q{display:block;font-size:13px;letter-spacing:0;color:var(--muted);font-family:Inter;font-weight:400;margin-top:8px}
 .fiab{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:0 0 auto}
 .barres{display:flex;gap:3px}
@@ -206,7 +206,7 @@ nav.onglets .indic{position:absolute;top:-1px;left:0;height:1.5px;background:var
 .grille>div:nth-child(odd){padding-right:12px;border-right:1px solid var(--line)}
 .grille>div:nth-child(even){padding-left:14px}
 .grille span{display:block;font-size:9.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
-.grille b{display:block;font-family:var(--display);font-weight:400;font-size:20px;letter-spacing:-.01em;margin-top:3px}
+.grille b{display:block;font-family:var(--display);font-weight:600;font-size:20px;letter-spacing:-.01em;margin-top:3px}
 .grille em{font-style:normal;font-size:11.5px;color:var(--muted)}
 .ordre .bas{padding:16px 20px 20px}
 /* accordéons */
@@ -296,12 +296,12 @@ button.ligne,a.ligne{width:100%;text-align:left;text-decoration:none}
 .resume>div:nth-child(odd){border-right:1px solid var(--line);padding-right:12px}
 .resume>div:nth-child(even){padding-left:16px}
 .resume span{display:block;font-size:9.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
-.resume b{display:block;font-family:var(--display);font-weight:300;font-size:30px;letter-spacing:-.03em;margin-top:6px}
+.resume b{display:block;font-family:var(--display);font-weight:600;font-size:30px;letter-spacing:-.03em;margin-top:6px}
 .pos{padding:20px;margin-bottom:14px}
 .pos .t{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
-.pos h3{margin:8px 0 0;font-family:var(--display);font-weight:400;font-size:22px;letter-spacing:-.02em}
+.pos h3{margin:8px 0 0;font-family:var(--display);font-weight:600;font-size:22px;letter-spacing:-.02em}
 .pos .meta{font-size:12px;color:var(--muted);margin-top:4px}
-.pos .pnl{text-align:right;font-family:var(--display);font-weight:300;font-size:30px;letter-spacing:-.03em;white-space:nowrap}
+.pos .pnl{text-align:right;font-family:var(--display);font-weight:600;font-size:30px;letter-spacing:-.03em;white-space:nowrap}
 .pos .pnl small{display:block;font-family:Inter;font-size:11.5px;letter-spacing:0;color:var(--muted);margin-top:2px}
 .jauge{position:relative;height:42px;margin:20px 0 4px}
 .jauge .rail{position:absolute;left:0;right:0;top:19px;height:2px;opacity:.3}
@@ -319,7 +319,7 @@ button.ligne,a.ligne{width:100%;text-align:left;text-decoration:none}
 .kpis>div:nth-child(odd){border-right:1px solid var(--line);padding-right:12px}
 .kpis>div:nth-child(even){padding-left:16px}
 .kpis span{display:block;font-size:9.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
-.kpis b{display:block;font-family:var(--display);font-weight:300;font-size:32px;letter-spacing:-.03em;margin-top:6px}
+.kpis b{display:block;font-family:var(--display);font-weight:600;font-size:32px;letter-spacing:-.03em;margin-top:6px}
 .kpis em{font-style:normal;font-size:11.5px;color:var(--muted)}
 .res{font-size:9.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase}
 .res.gagne{color:var(--up)}.res.perdu{color:var(--down)}.res.en_cours,.res.neutre,.res.expire,.res.annule{color:var(--muted)}.res.sorti{color:var(--wait)}
@@ -349,7 +349,7 @@ dialog.feuille.ferme::backdrop{animation:fondu .3s ease reverse both}
 .poignee{flex:0 0 auto;padding:10px 0 4px;display:grid;place-items:center;cursor:grab;touch-action:none}
 .poignee i{width:36px;height:3px;background:var(--line2)}
 .feuille-tete{flex:0 0 auto;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:8px 20px 14px;border-bottom:1px solid var(--line);touch-action:none}
-.feuille-tete h3{margin:6px 0 0;font-family:var(--display);font-weight:300;font-size:28px;letter-spacing:-.03em;line-height:1.1}
+.feuille-tete h3{margin:6px 0 0;font-family:var(--display);font-weight:600;font-size:28px;letter-spacing:-.03em;line-height:1.1}
 .feuille-corps{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;padding:0 20px calc(28px + env(safe-area-inset-bottom))}
 .feuille-corps .zone-graphe{height:min(42vh,320px)}
 .fermer{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--line2);flex:0 0 40px}
@@ -364,7 +364,7 @@ dialog.feuille.ferme::backdrop{animation:fondu .3s ease reverse both}
 .vote .bar i{display:block;height:100%;background:var(--ink)}
 .formulaire label{display:block;margin-top:18px}
 .formulaire label>span{display:block;font-size:9.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
-.formulaire input,.formulaire select,.formulaire textarea{width:100%;font-size:20px;font-family:var(--display);font-weight:300;padding:10px 0;border:0;border-bottom:1px solid var(--ink);background:transparent;outline:0;border-radius:0}
+.formulaire input,.formulaire select,.formulaire textarea{width:100%;font-size:20px;font-family:var(--display);font-weight:600;padding:10px 0;border:0;border-bottom:1px solid var(--ink);background:transparent;outline:0;border-radius:0}
 .formulaire textarea{font:13px/1.4 ui-monospace,Menlo,monospace;min-height:90px;border:1px solid var(--line2);padding:10px}
 .formulaire .seg{margin-top:2px}
 .resultat-calc{margin-top:22px}
@@ -473,7 +473,7 @@ dialog.palette::backdrop{background:var(--voile);backdrop-filter:blur(3px)}
 #intro svg .c{stroke-dasharray:40;stroke-dashoffset:40;animation:dessine .8s .25s var(--ease-out) forwards}
 #intro svg .c:nth-of-type(2){animation-delay:.4s}#intro svg .c:nth-of-type(3){animation-delay:.55s}
 #intro svg .p{fill:var(--ink);fill-opacity:0;animation:dessine .8s .55s var(--ease-out) forwards,remplit .5s 1.05s forwards}
-#intro b{font-family:var(--display);font-weight:400;font-size:17px;text-transform:uppercase;padding-left:.42em;opacity:0;animation:lettres 1.2s .3s var(--ease-out) forwards}
+#intro b{font-family:var(--display);font-weight:600;font-size:17px;text-transform:uppercase;padding-left:.42em;opacity:0;animation:lettres 1.2s .3s var(--ease-out) forwards}
 #intro .trait{display:block;width:0;height:1px;background:var(--ink);animation:trait 1s .7s var(--ease-out) forwards}
 #intro small{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);opacity:0;animation:remplit .8s 1s forwards}
 @keyframes dessine{to{stroke-dashoffset:0}}
@@ -516,7 +516,7 @@ dialog.palette::backdrop{background:var(--voile);backdrop-filter:blur(3px)}
 .tuile:hover{filter:brightness(.97)}
 .tuile:active{transform:scale(.98)}
 .tuile b{font-size:9.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;padding-right:12px}
-.tuile .tv{font-family:var(--display);font-weight:300;font-size:22px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tuile .tv{font-family:var(--display);font-weight:600;font-size:22px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tuile>span{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .tuile .tp{font-size:11px;color:var(--ink2);font-variant-numeric:tabular-nums}
 .tuile i{position:absolute;top:10px;right:10px;width:7px;height:7px;border:1px solid var(--line2)}
@@ -537,14 +537,14 @@ dialog.guide::backdrop{background:var(--bg)}
 .g-corps.entre-d>*{animation:gd .55s var(--ease-out) both}.g-corps.entre-g>*{animation:gg .55s var(--ease-out) both}
 .g-corps>*:nth-child(2){animation-delay:.05s}.g-corps>*:nth-child(3){animation-delay:.1s}.g-corps>*:nth-child(4){animation-delay:.15s}
 @keyframes gd{from{opacity:0;transform:translateX(28px)}}@keyframes gg{from{opacity:0;transform:translateX(-28px)}}
-.g-valeur{font-family:var(--display);font-weight:300;font-size:clamp(46px,14vw,104px);letter-spacing:-.04em;line-height:1;margin:18px 0 0;word-break:break-word}
+.g-valeur{font-family:var(--display);font-weight:600;font-size:clamp(46px,14vw,104px);letter-spacing:-.03em;line-height:1;margin:18px 0 0;word-break:break-word}
 .g-texte{font-size:16px;color:var(--ink2);margin:22px 0 0;max-width:46ch}
 .g-copier{margin-top:28px;align-self:flex-start}
 .g-bas{display:grid;grid-template-columns:1fr 2fr;gap:8px;padding:16px 20px calc(env(safe-area-inset-bottom) + 18px);max-width:760px;width:100%;margin:0 auto}
 .g-recap{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--ink);margin-top:22px}
 .g-recap div{padding:12px 0;border-bottom:1px solid var(--line)}
 .g-recap span{display:block;font-size:9.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
-.g-recap b{display:block;font-family:var(--display);font-weight:400;font-size:22px;margin-top:4px}
+.g-recap b{display:block;font-family:var(--display);font-weight:600;font-size:22px;margin-top:4px}
 .g-ok{width:96px;height:96px;fill:none;stroke:var(--up);stroke-width:1.5}
 .g-ok circle{stroke-dasharray:290;stroke-dashoffset:290;animation:dessine 1s var(--ease-out) forwards}
 .g-ok path{stroke-dasharray:60;stroke-dashoffset:60;animation:dessine .6s .7s var(--ease-out) forwards}
@@ -562,7 +562,7 @@ x-odc{display:inline-block;height:1.1em;line-height:1.1em;white-space:pre}
 .anneau circle{fill:none;stroke-width:1.5}
 .anneau .fond{stroke:var(--line2)}
 .anneau .val{stroke:var(--ink);stroke-dasharray:var(--c);stroke-dashoffset:var(--c);animation:anneau 1.6s .2s var(--ease-out) forwards}
-.anneau b{font-family:var(--display);font-weight:400;font-size:17px;letter-spacing:-.02em}
+.anneau b{font-family:var(--display);font-weight:600;font-size:17px;letter-spacing:-.02em}
 .anneau b small{font-size:9px;margin-left:1px}
 @keyframes anneau{to{stroke-dashoffset:var(--v)}}
 
@@ -581,13 +581,13 @@ dialog.tour{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-hei
 dialog.tour[open]{display:flex;flex-direction:column;animation:fondu .35s ease both}
 dialog.tour::backdrop{background:var(--bg)}
 .t-tete{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 14px) 20px 12px;border-bottom:1px solid var(--line)}
-.t-tete b{font-family:var(--display);font-weight:400;font-size:13px;letter-spacing:.36em;text-transform:uppercase}
+.t-tete b{font-family:var(--display);font-weight:600;font-size:13px;letter-spacing:.36em;text-transform:uppercase}
 .t-piste{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
 .t-piste::-webkit-scrollbar{display:none}
 .t-page{flex:0 0 100%;scroll-snap-align:start;padding:20px 20px calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column;overflow-y:auto}
-.t-nom{font-family:var(--display);font-weight:300;font-size:clamp(40px,12vw,64px);letter-spacing:-.035em;line-height:1;margin:10px 0 0}
+.t-nom{font-family:var(--display);font-weight:600;font-size:clamp(40px,12vw,64px);letter-spacing:-.025em;line-height:1;margin:10px 0 0}
 .t-prix{display:flex;align-items:baseline;gap:14px;margin-top:14px;flex-wrap:wrap}
-.t-prix b{font-family:var(--display);font-weight:300;font-size:30px;letter-spacing:-.02em}
+.t-prix b{font-family:var(--display);font-weight:600;font-size:30px;letter-spacing:-.02em}
 .t-graphe{position:relative;flex:1;min-height:200px;margin-top:18px}
 .t-graphe canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
 .t-tfs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);margin-top:14px}
@@ -669,7 +669,7 @@ dialog.tour::backdrop{background:var(--bg)}
 .sem-mois b{color:var(--ink);font-weight:600}
 .sem-detail{margin-top:20px;animation:apparait .4s var(--ease-out)}
 .sem-tete{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--line)}
-.sem-total{display:block;font-family:var(--display);font-size:clamp(40px,11vw,64px);font-weight:500;letter-spacing:-.04em;line-height:1;margin-top:10px}
+.sem-total{display:block;font-family:var(--display);font-size:clamp(40px,11vw,64px);font-weight:500;letter-spacing:-.03em;line-height:1;margin-top:10px}
 .sem-tete small{display:block;font-size:12.5px;color:var(--muted);margin-top:8px}
 .sem-jours{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:16px}
 .sem-j{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0 10px;background:var(--s2);border:1px solid transparent;color:var(--ink);font:inherit;cursor:pointer;min-width:0;transition:border-color .2s,background .2s}
@@ -692,6 +692,82 @@ dialog.tour::backdrop{background:var(--bg)}
 .sem-tout{background:none;border:0;padding:0;margin-top:12px;font:inherit;font-size:12.5px;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .sem-vide{margin-top:16px;padding:20px;background:var(--s2);font-size:13.5px;color:var(--ink2);line-height:1.55}
 @media (max-width:480px){.sem-j>b{font-size:13px}.sem-j small{font-size:9.5px}.sem-j em{letter-spacing:.06em}}
+/* baromètre des marchés */
+.baro{margin-top:30px;border-top:1px solid var(--ink);padding-top:18px}
+.baro-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.baro-c{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:center;margin-top:10px}
+.baro svg{width:100%;height:auto;overflow:visible}
+.baro .arc{fill:none;stroke-width:14}
+.baro .aiguille{transform-origin:100px 100px;transition:transform 1.4s var(--ease-out)}
+.baro-v{font-family:var(--display);font-weight:700;font-size:clamp(22px,6vw,30px);letter-spacing:-.03em;line-height:1.05}
+.baro-v small{display:block;line-height:1.5;font-family:Inter,sans-serif;font-size:12px;font-weight:500;letter-spacing:0;color:var(--muted);margin-top:6px}
+.baro-cats{display:grid;gap:7px;margin-top:16px}
+.baro-cat{display:grid;grid-template-columns:minmax(0,118px) minmax(0,1fr) 50px;gap:10px;align-items:center;font-size:12.5px;background:none;border:0;padding:0;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.baro-cat s{position:relative;height:8px;background:var(--s2);text-decoration:none}
+.baro-cat s::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px solid var(--line2)}
+.baro-cat s i{position:absolute;top:0;bottom:0;animation:etire .9s var(--ease-out) both}
+.baro-cat s i.up{left:50%;background:var(--up)}.baro-cat s i.down{right:50%;background:var(--down);transform-origin:right}
+.baro-cat em{font-style:normal;font-weight:700;font-size:11px;text-align:right;white-space:nowrap}
+/* fil des actus */
+.actus{margin-top:34px}
+.actu{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:13px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.actu:hover b{text-decoration:underline;text-underline-offset:3px}
+.actu i{width:8px;height:8px;border-radius:50%;margin-top:6px;background:var(--muted)}
+.actu i.up{background:var(--up)}.actu i.down{background:var(--down)}
+.actu b{font-weight:500;font-size:14px;line-height:1.4;display:block}
+.actu small{display:block;font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.actu small span{color:var(--faint);font-weight:500;letter-spacing:.04em;text-transform:none}
+/* objectif et limite du mois */
+.obj{margin-top:26px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;padding:18px;background:var(--s2)}
+.obj svg{width:108px;height:108px;transform:rotate(-90deg)}
+.obj svg circle{fill:none;stroke-width:9}
+.obj svg .fond{stroke:var(--line2)}
+.obj svg .val{stroke-linecap:butt;transition:stroke-dashoffset 1.4s var(--ease-out)}
+.obj-anneau{position:relative;width:108px;height:108px}
+.obj-anneau b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:21px;letter-spacing:-.03em}
+.obj-t b{display:block;font-family:var(--display);font-weight:700;font-size:26px;letter-spacing:-.03em;line-height:1.05;margin-top:4px}
+.obj-t p{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.5}
+.obj-lim{grid-column:1/-1;display:grid;gap:6px}
+.obj-lim s{position:relative;height:6px;background:var(--line2);text-decoration:none}
+.obj-lim s i{position:absolute;left:0;top:0;bottom:0;background:var(--down);animation:etire 1s var(--ease-out) both}
+.obj-lim span{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)}
+.obj .btn{grid-column:1/-1;justify-self:start;min-height:34px;font-size:10px}
+.obj.atteinte{outline:2px solid var(--down);outline-offset:-2px}
+/* pendant ce temps & quand tombent les ordres */
+.bench{margin-top:8px}
+.bench-l{display:grid;grid-template-columns:minmax(0,128px) minmax(0,1fr) 70px;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.bench-l.app{font-weight:700}
+.bench-l s{position:relative;height:12px;text-decoration:none}
+.bench-l s::before{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;border-left:1px solid var(--line2)}
+.bench-l s i{position:absolute;top:0;bottom:0;animation:etire 1s var(--ease-out) both}
+.bench-l s i.up{left:50%;background:var(--up)}.bench-l s i.down{right:50%;background:var(--down);transform-origin:right}
+.bench-l small{display:block;font-size:11px}
+.bench-l.app s i{height:auto}
+.bench-l em{font-style:normal;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.chaleur{display:grid;grid-template-columns:28px repeat(8,minmax(0,1fr));gap:3px;margin-top:10px;font-size:9.5px;color:var(--muted)}
+.chaleur span{display:grid;place-items:center;font-weight:600;letter-spacing:.06em}
+.chaleur i{aspect-ratio:1.5/1;background:color-mix(in srgb,var(--ink) var(--f),var(--s2));display:grid;place-items:center;font-style:normal;font-size:10px;font-weight:700;color:var(--bg)}
+.chaleur i.z{background:var(--s2);color:transparent}
+/* école */
+.ecole-carte{display:grid;gap:8px;width:100%;text-align:left;padding:22px;background:var(--ink);color:var(--bg);border:0;font:inherit;cursor:pointer;transition:transform .3s var(--ease)}
+.ecole-carte:hover{transform:translateY(-2px)}
+.ecole-carte .eyebrow{color:color-mix(in srgb,var(--bg) 60%,var(--ink))}
+.ecole-carte b{font-family:var(--display);font-weight:700;font-size:clamp(22px,6vw,30px);letter-spacing:-.03em;line-height:1.08}
+.ecole-carte span{font-size:13.5px;line-height:1.5;color:color-mix(in srgb,var(--bg) 75%,var(--ink))}
+.ecole-carte i{font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;margin-top:6px}
+.lecon-pts{display:flex;gap:5px;margin-top:4px}
+.lecon-pts i{flex:1;height:3px;background:var(--line2)}
+.lecon-pts i.ok{background:var(--up)}.lecon-pts i.ko{background:var(--down)}.lecon-pts i.on{background:var(--ink)}
+.lecon h4{font-family:var(--display);font-weight:700;font-size:clamp(26px,7vw,34px);letter-spacing:-.025em;line-height:1.05;margin-top:18px}
+.lecon p{font-size:15.5px;line-height:1.6;color:var(--ink2);margin-top:12px}
+.lecon p b{color:var(--ink)}
+.quiz{margin-top:22px;padding-top:18px;border-top:1px solid var(--ink)}
+.quiz q{display:block;font-weight:700;font-size:15.5px;quotes:none}
+.quiz button{display:block;width:100%;text-align:left;margin-top:8px;padding:14px 16px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);font:inherit;font-size:14.5px;cursor:pointer;transition:border-color .2s,background .2s}
+.quiz button:hover:not(:disabled){border-color:var(--ink)}
+.quiz button.bon{border-color:var(--up);background:var(--up-soft);font-weight:600}
+.quiz button.faux{border-color:var(--down);background:var(--down-soft)}
+.quiz .expl{margin-top:12px;font-size:14px;line-height:1.55;animation:apparait .4s var(--ease-out)}
 /* chronologie des trades de la semaine */
 .chrono{margin-top:22px}
 .chrono-h,.chrono-l{display:grid;grid-template-columns:minmax(0,96px) minmax(0,1fr);gap:10px;align-items:center}
@@ -712,7 +788,7 @@ dialog.tour::backdrop{background:var(--bg)}
 .pro-grille>div{padding:14px 12px 13px 0;border-bottom:1px solid var(--line)}
 .pro-grille>div:nth-child(even){padding-left:14px;border-left:1px solid var(--line)}
 .pro-grille span{display:block;font-size:9.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
-.pro-grille b{display:block;font-family:var(--display);font-size:24px;font-weight:400;letter-spacing:-.02em;margin-top:6px;font-variant-numeric:tabular-nums}
+.pro-grille b{display:block;font-family:var(--display);font-size:24px;font-weight:600;letter-spacing:-.02em;margin-top:6px;font-variant-numeric:tabular-nums}
 .pro-grille em{display:block;font-style:normal;font-size:11.5px;color:var(--muted);margin-top:2px}
 @media (min-width:900px){.pro-grille{grid-template-columns:repeat(4,minmax(0,1fr))}.pro-grille>div{padding-left:14px;border-left:1px solid var(--line)}.pro-grille>div:nth-child(4n+1){padding-left:0;border-left:0}}
 .pro-repart{display:grid;gap:10px;margin-top:18px}
@@ -749,8 +825,8 @@ dialog.recap::backdrop{background:#000}
 .rc-scene>*{animation:rcEntre .75s var(--ease-out) both;animation-delay:calc(var(--d,0) * 120ms)}
 @keyframes rcEntre{from{opacity:0;transform:translateY(22px);filter:blur(6px)}}
 .rc-sur{font-size:11px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--rc-muted)}
-.rc-titre{font-family:var(--display);font-size:clamp(34px,9.5vw,52px);font-weight:500;letter-spacing:-.035em;line-height:1.02;margin-top:14px}
-.rc-geant{font-family:var(--display);font-size:clamp(64px,21vw,128px);font-weight:500;letter-spacing:-.055em;line-height:.92;margin-top:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rc-titre{font-family:var(--display);font-size:clamp(34px,9.5vw,52px);font-weight:500;letter-spacing:-.025em;line-height:1.02;margin-top:14px}
+.rc-geant{font-family:var(--display);font-size:clamp(64px,21vw,128px);font-weight:500;letter-spacing:-.03em;line-height:.92;margin-top:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rc-up{color:var(--rc-up)}.rc-down{color:var(--rc-down)}.rc-gris{color:var(--rc-muted)}
 .rc-texte{font-size:16px;line-height:1.55;color:#cbc9c3;margin-top:18px;max-width:34ch}
 .rc-texte b{color:#fff;font-weight:600}
@@ -802,22 +878,22 @@ dialog.veille::backdrop{background:#000}
 .v-haut{display:flex;justify-content:space-between;align-items:center}
 .v-haut .eyebrow{color:#8d8a84}
 .v-haut .fermer{border-color:#2d2d2d}.v-haut .fermer svg{stroke:#f3f2ee}
-.v-heure{font-family:var(--display);font-weight:200;font-size:clamp(96px,30vw,260px);letter-spacing:-.05em;line-height:.9;font-variant-numeric:tabular-nums}
-.v-etat{font-family:var(--display);font-weight:300;font-size:clamp(22px,6vw,40px);letter-spacing:-.02em;margin-top:18px;max-width:22ch}
+.v-heure{font-family:var(--display);font-weight:600;font-size:clamp(96px,30vw,260px);letter-spacing:-.025em;line-height:.9;font-variant-numeric:tabular-nums}
+.v-etat{font-family:var(--display);font-weight:600;font-size:clamp(22px,6vw,40px);letter-spacing:-.02em;margin-top:18px;max-width:22ch}
 .v-sous{font-size:13px;color:#8d8a84;margin-top:12px;letter-spacing:.02em}
 .v-bas{display:grid;grid-template-columns:repeat(2,1fr);border-top:1px solid #1f1f1f}
 .v-bas div{padding:14px 0 0}
 .v-bas span{display:block;font-size:9.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#8d8a84}
-.v-bas b{display:block;font-family:var(--display);font-weight:300;font-size:22px;margin-top:6px}
+.v-bas b{display:block;font-family:var(--display);font-weight:600;font-size:22px;margin-top:6px}
 .v-alerte{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:28px;cursor:pointer}
 .v-alerte.on{display:flex;animation:vAlerte 1.6s ease-in-out infinite alternate}
 .v-alerte.up{background:#0c3b26}.v-alerte.down{background:#4a1410}
-.v-alerte b{font-family:var(--display);font-weight:300;font-size:clamp(44px,13vw,110px);letter-spacing:-.04em;line-height:1}
+.v-alerte b{font-family:var(--display);font-weight:600;font-size:clamp(44px,13vw,110px);letter-spacing:-.03em;line-height:1}
 @keyframes vAlerte{from{filter:brightness(.85)}to{filter:brightness(1.2)}}
 /* ---------- le point du jour ---------- */
 .point{margin-top:28px;padding:22px 0 6px;border-top:1px solid var(--line)}
 .point p{margin:10px 0 0;font-size:15.5px;line-height:1.7;color:var(--ink2);max-width:66ch}
-.point p:first-of-type::first-letter{font-family:var(--display);font-weight:300;font-size:3.1em;float:left;line-height:.9;margin:4px 10px 0 0;color:var(--ink)}
+.point p:first-of-type::first-letter{font-family:var(--display);font-weight:600;font-size:3.1em;float:left;line-height:.9;margin:4px 10px 0 0;color:var(--ink)}
 .point b{color:var(--ink);font-weight:600}
 /* ---------- alertes de prix ---------- */
 .alerte-ligne{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
@@ -871,6 +947,7 @@ dialog.veille::backdrop{background:#000}
           <section class="hero" id="hero"><div class="eyebrow">Chargement</div><div class="sq" style="height:56px;width:70%;margin-top:22px"></div><div class="sq" style="width:45%"></div></section>
           <div class="agenda" id="agenda"></div>
           <div id="point" class="point"></div>
+          <div id="barometre"></div>
           <div id="horloge" class="horloge"></div>
           <div id="enCours"></div>
           <div class="titre"><h2>Ordres validés</h2><span class="aside" id="asideOrdres"></span></div>
@@ -917,12 +994,14 @@ dialog.veille::backdrop{background:#000}
       <div class="filtres" id="filtres"></div>
       <div class="thermique" id="thermique"></div>
       <div class="liste" id="marches"></div>
+      <div id="actus"></div>
     </section>
 
     <!-- ================= RÉSULTATS ================= -->
     <section class="panneau" data-panneau="resultats">
       <div class="titre" style="margin-top:32px"><h2>Performances réelles de l'appli</h2><span class="aside">chaque ordre conseillé, suivi sur les vrais prix</span></div>
       <p class="chapo">Ce ne sont pas tes trades : c'est le résultat si chaque conseil avait été suivi à la lettre (stop loss ou take profit touché, ou sortie avant l'objectif quand l'appli dit de sortir).</p>
+      <div id="objectif"></div>
       <div id="enCoursRes"></div>
       <div id="perf"></div>
       <div class="titre"><h2>Ce que l'appli a appris</h2><span class="aside">de ses vrais trades</span></div>
@@ -944,6 +1023,8 @@ dialog.veille::backdrop{background:#000}
       <div class="titre"><h2>Rapport des tests</h2><span class="aside">10 000 simulations</span></div>
       <p class="chapo">Chaque ordre est rejoué sur le passé, puis tiré au hasard 10 000 fois. Mis à jour à chaque analyse.</p>
       <div id="rapport"></div>
+      <div class="titre"><h2>L'école du trading</h2><span class="aside">7 leçons · 5 minutes</span></div>
+      <button class="ecole-carte" data-ecole><span class="eyebrow">Apprendre en jouant</span><b>Les 7 règles pour trader sans se brûler</b><span id="ecoleProg">CFD, stop loss, R, levier, séries de pertes… une leçon courte et une question à chaque fois.</span><i>Commencer →</i></button>
       <div class="titre"><h2>Les mots expliqués</h2></div>
       <dl class="lexique">
         <dt>Échelle de temps</dt><dd>La durée de chaque bougie analysée. 15 min : trades de quelques heures (rapide, plus de faux signaux). 1 h et 4 h : de quelques heures à quelques jours. Un trade dure jusqu'à ce que le stop loss ou le take profit soit touché, ou que l'appli te dise de sortir avant.</dd>
@@ -1577,7 +1658,7 @@ function hero(){
   const h = $("#hero"), retard = DATA && (Date.now() - utc(DATA.genere_le)) / 60000 >= 10;
   const bandeauRetard = retard ? `<div class="note alerte retard">La dernière analyse date de ${Math.round((Date.now() - utc(DATA.genere_le)) / 60000)} min : n'agis pas sur ces conseils tant que l'indicateur n'est pas revenu « en direct ».</div>` : "";
   const eb = t => `<div class="eyebrow"><span class="trait"></span>${t}</div>`;
-  const bandeau = bandeauRetard + bandeauFetes(), sorties = sortiesAFaire();
+  const bandeau = bandeauRetard + bandeauFetes() + (limiteAtteinte() ? `<div class="note perte"><b>Limite de perte du mois atteinte.</b> Pause conseillée jusqu'au 1er du mois prochain : tu peux régler cette limite dans Résultats.</div>` : ""), sorties = sortiesAFaire();
   if (sorties.length) {
     const j = sorties[0], a = DATA.actifs.find(x => x.ticker === j.ticker) || {}, achat = j.vers === "ACHAT";
     const eur = (j.r || 0) * (j.risque || DATA.risque || 0.01) * capital(), cur = prixActuel(j.ticker, j.tf);
@@ -1585,7 +1666,7 @@ function hero(){
     h.className = "hero prudence sortie";
     h.innerHTML = `${bandeau}${eb(`À faire maintenant · sortie avant l'objectif · ${nomTF(j.tf)}`)}
       <h1 class="display">Sors ${esc(deNom(NOMS[j.ticker] || nomCourt(j)))}<span class="accent"></span></h1>
-      <p class="detail">L'ordre ${achat ? "d'achat" : "de vente"} donné ${heureFr(j.date)} à <b>${prix(j.prix)}</b> n'a plus de raison d'être : ${esc(j.motif || "le signal s'est arrêté")}. Sur Capital.com, ouvre ta position <b>« ${esc(a.capital_com || j.nom)} »</b> et appuie sur <b>Clôturer</b>. Sur ce marché, les tests montrent qu'il vaut mieux sortir maintenant qu'attendre l'objectif.</p>
+      <p class="detail">L'ordre ${achat ? "d'achat" : "de vente"} donné ${heureFr(j.date)} à <b>${prix(j.prix)}</b> n'a plus de raison d'être : ${esc((j.motif || "le signal s'est arrêté").split(" : ")[0])}. Sur Capital.com, ouvre ta position <b>« ${esc(a.capital_com || j.nom)} »</b> et appuie sur <b>Clôturer</b>. Sur ce marché, les tests montrent qu'il vaut mieux sortir maintenant qu'attendre l'objectif.</p>
       <div class="chiffres">
         <div><span>Entrée</span><b class="num">${prix(j.prix)}</b></div>
         <div><span>Sortie conseillée</span><b class="num">${prix(j.sortie_prix)}</b></div>
@@ -1973,6 +2054,8 @@ function ouvrirRecherche(){
 const ACTIONS = () => [
   {t: "Salle des marchés", s: "Tous les marchés en grand", fn: () => ouvrirSalle()},
   {t: "Récap de la semaine", s: "Ta semaine en plein écran", fn: () => ouvrirRecap()},
+  {t: "L'école du trading", s: "7 leçons et un quiz", fn: () => ouvrirEcole(0)},
+  {t: "Actus des marchés", s: "Ce que l'appli a lu", fn: () => { ouvrirOnglet("marches"); setTimeout(() => { const a = $("#actus"); a && a.scrollIntoView({behavior: "smooth"}); }, 300); }},
   {t: "Notifications sur l'iPhone", s: "Prévenu même appli fermée", fn: () => ouvrirPush()},
   {t: "Mode veille", s: "Écran allumé, il te prévient", fn: () => ouvrirVeille()},
   {t: "Calculer une position", s: "Quantité, marge, perte, gain", fn: () => ouvrirCalculatrice()},
@@ -2231,6 +2314,8 @@ function rendrePerf(){
     ${fini.length > 1 ? `<div class="zone-graphe" id="zgPerf" style="height:220px;margin-top:22px"></div><div class="info-graphe" id="infoPerf"></div>` : ""}
     ${tableauPro(fini)}
     ${calendrierPerf()}
+    ${pendantCeTemps(fini)}
+    ${quandOrdres()}
     <div class="deux" style="margin-top:8px">
       <div><div class="titre"><h2>Tous les ordres</h2><span class="aside">touche pour voir la courbe</span></div>
         <div class="liste">${PERF_LISTE.map((j, i) => { const r = j.resultat === "annule" ? null : j.r ?? (j.resultat === "en_cours" || !j.resultat ? etatTrade(j).r : j.r_actuel);
@@ -2248,6 +2333,141 @@ function rendrePerf(){
       couleur: cs.getPropertyValue(cum >= 0 ? "--up" : "--down").trim(), niveaux: [{y: 0, couleur: "muted", plein: true}]});
   }
 }
+/* ---------- Baromètre des marchés ---------- */
+function rendreBarometre(){
+  const el = $("#barometre"); if (!el || !DATA) return;
+  const vs = DATA.actifs.map(a => ({a, e: (a.echelles || {})[TF] || {}}));
+  const sens = x => x.e.decision === "ACHAT" ? 1 : x.e.decision === "VENTE" ? -1 : 0;
+  const h = vs.filter(x => sens(x) > 0).length, b = vs.filter(x => sens(x) < 0).length, n = vs.length || 1;
+  const idx = (h - b) / n, angle = idx * 90;
+  const mots = idx > .45 ? "Très acheteur" : idx > .15 ? "Plutôt acheteur" : idx < -.45 ? "Très vendeur" : idx < -.15 ? "Plutôt vendeur" : "Indécis";
+  const cats = {};
+  vs.forEach(x => { const c = cat(x.a); (cats[c] = cats[c] || {n: 0, s: 0}); cats[c].n++; cats[c].s += sens(x); });
+  const arc = (a0, a1, col) => { const pt = a => [100 + 80 * Math.cos(Math.PI * (1 - a)), 100 - 80 * Math.sin(Math.PI * (1 - a))];
+    const [x0, y0] = pt(a0), [x1, y1] = pt(a1); return `<path class="arc" d="M${x0.toFixed(1)},${y0.toFixed(1)} A80,80 0 0 1 ${x1.toFixed(1)},${y1.toFixed(1)}" stroke="${col}"/>`; };
+  el.innerHTML = `<section class="baro"><div class="baro-h"><span class="eyebrow">Baromètre des marchés · ${nomTF(TF)}</span><span class="aside petit muted">${h} à la hausse · ${b} à la baisse · ${n - h - b} neutres</span></div>
+    <div class="baro-c"><svg viewBox="0 0 200 112" role="img" aria-label="Ambiance : ${mots}">
+        ${arc(0, .19, "var(--down)")}${arc(.205, .395, "color-mix(in srgb,var(--down) 45%,var(--line2))")}${arc(.41, .59, "var(--line2)")}${arc(.605, .795, "color-mix(in srgb,var(--up) 45%,var(--line2))")}${arc(.81, 1, "var(--up)")}
+        <g class="aiguille" id="baroAig" style="transform:rotate(-90deg)"><line x1="100" y1="100" x2="100" y2="30" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><circle cx="100" cy="100" r="6" fill="var(--ink)"/></g>
+        <text x="14" y="112" font-size="9" fill="var(--muted)" font-weight="600">VENTE</text><text x="186" y="112" font-size="9" fill="var(--muted)" font-weight="600" text-anchor="end">ACHAT</text></svg>
+      <div class="baro-v">${mots}<small>Ce que disent les méthodes d'analyse sur les ${n} marchés, échelle ${nomTF(TF)}. Ce n'est pas un ordre.</small></div></div>
+    <div class="baro-cats">${Object.entries(cats).map(([c, x]) => { const v = x.s / x.n;
+      return `<button class="baro-cat" data-baro-cat="${esc(c)}"><span>${esc(c)}</span><s><i class="${v >= 0 ? "up" : "down"}" style="width:${Math.abs(v) * 50}%"></i></s><em class="${v > 0 ? "gain" : v < 0 ? "perte" : "muted"}">${v > .2 ? "hausse" : v < -.2 ? "baisse" : "neutre"}</em></button>`; }).join("")}</div></section>`;
+  requestAnimationFrame(() => requestAnimationFrame(() => { const g = $("#baroAig"); if (g) g.style.transform = `rotate(${angle}deg)`; }));
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-baro-cat]"); if (b) { FILTRE = b.dataset.baroCat; store.set("filtre", FILTRE); ouvrirOnglet("marches"); rendreMarches(true); } });
+
+/* ---------- Fil des actus ---------- */
+let FILTRE_ACTUS = "toutes";
+function rendreActus(){
+  const el = $("#actus"); if (!el || !DATA) return;
+  const vues = new Set(), l = [];
+  DATA.actifs.forEach(a => (a.actus || []).forEach(n => { const k = (n.titre || "").slice(0, 60); if (vues.has(k)) return; vues.add(k); l.push({...n, a}); }));
+  const f = l.filter(n => FILTRE_ACTUS === "toutes" || (FILTRE_ACTUS === "pos" ? n.note > 0 : FILTRE_ACTUS === "neg" ? n.note < 0 : cat(n.a) === FILTRE_ACTUS))
+    .sort((x, y) => Math.abs(y.note || 0) - Math.abs(x.note || 0)).slice(0, 24);
+  const source = t => { const m = net(t).match(/ - ([^-]+)$/); return m ? m[1] : ""; };
+  el.innerHTML = `<section class="actus"><div class="titre" style="margin-top:0"><h2>Les actus qui bougent les marchés</h2><span class="aside">${l.length} articles lus par l'appli</span></div>
+    <div class="filtres">${[["toutes", "Toutes"], ["pos", "Positives"], ["neg", "Négatives"], ...[...new Set(DATA.actifs.map(cat))].map(c => [c, c])].map(([k, t]) => `<button data-actus="${esc(k)}" class="${k === FILTRE_ACTUS ? "on" : ""}">${esc(t)}</button>`).join("")}</div>
+    ${f.map(n => `<a class="actu" href="${esc(n.lien)}" target="_blank" rel="noopener"><i class="${n.note > 0 ? "up" : n.note < 0 ? "down" : ""}"></i><div><small>${esc(nomCourt(n.a))} <span>· ${n.note > 0 ? "plutôt positif" : n.note < 0 ? "plutôt négatif" : "neutre"}${source(n.titre) ? " · " + esc(source(n.titre)) : ""}</span></small><b>${esc(net(n.titre).replace(/ - [^-]+$/, ""))}</b></div></a>`).join("") || `<p class="sous-note">Aucune actu dans ce filtre.</p>`}
+    <p class="sous-note" style="margin-top:10px">Pastille verte : l'appli lit l'article comme favorable à une hausse ; rouge : à une baisse. Les actus comptent pour 15 % de chaque décision.</p></section>`;
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-actus]"); if (b) { FILTRE_ACTUS = b.dataset.actus; vibrer(6); rendreActus(); } });
+
+/* ---------- Objectif et limite de perte du mois ---------- */
+function rendreObjectif(){
+  const el = $("#objectif"); if (!el || !DATA) return;
+  const cle = new Date().toLocaleDateString("fr-CA", {timeZone: "Europe/Paris"}).slice(0, 7);
+  const duMois = JOURNAL.filter(j => FINIS.includes(j.resultat) && j.fin && cleJour(utc(j.fin)).slice(0, 7) === cle);
+  const res = duMois.reduce((t, j) => t + eurDe(j), 0);
+  const obj = +store.get("objectifMois", 0) || Math.round(capital() * 0.02), lim = +store.get("limiteMois", 0) || Math.round(capital() * 0.06);
+  const part = Math.max(0, Math.min(1, res / obj)), C = 2 * Math.PI * 48;
+  const mois = new Date().toLocaleDateString("fr-FR", {month: "long"}), atteinte = res <= -lim;
+  el.innerHTML = `<section class="obj ${atteinte ? "atteinte" : ""}">
+    <div class="obj-anneau"><svg viewBox="0 0 108 108"><circle class="fond" cx="54" cy="54" r="48"/><circle class="val" cx="54" cy="54" r="48" stroke="${res >= 0 ? "var(--up)" : "var(--down)"}" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-cible="${C * (1 - (res >= 0 ? part : Math.min(1, -res / lim)))}"/></svg><b>${res >= 0 ? Math.round(part * 100) + " %" : "−"}</b></div>
+    <div class="obj-t"><span class="eyebrow">Objectif de ${esc(mois)}</span><b class="${res >= 0 ? "gain" : "perte"}">${eurosS(res)} <span class="muted" style="font-size:.55em;font-weight:600">/ ${euros(obj)}</span></b>
+      <p>${res >= obj ? "Objectif atteint. Bravo : ne force pas la suite, l'appli continue à trier." : res >= 0 ? `Encore ${euros(obj - res)} pour l'atteindre, sans forcer : seuls les ordres validés comptent.` : "Le mois est dans le rouge pour l'instant : c'est normal par moments, garde la même mise."}</p></div>
+    <div class="obj-lim"><span><b class="${atteinte ? "perte" : ""}">Limite de perte du mois</b><b>${res < 0 ? euros(-res) : "0 €"} / ${euros(lim)}</b></span><s><i style="width:${Math.min(100, Math.max(0, -res / lim * 100))}%"></i></s>
+      ${atteinte ? `<span class="perte">Limite atteinte : fais une pause jusqu'au 1er du mois. Les meilleurs traders s'arrêtent quand ça ne va pas.</span>` : ""}</div>
+    <button class="btn leger" data-obj-regler>Régler mon objectif et ma limite</button></section>`;
+  requestAnimationFrame(() => requestAnimationFrame(() => $$("#objectif .val").forEach(c => c.style.strokeDashoffset = c.dataset.cible)));
+}
+function limiteAtteinte(){
+  const cle = new Date().toLocaleDateString("fr-CA", {timeZone: "Europe/Paris"}).slice(0, 7);
+  const res = JOURNAL.filter(j => FINIS.includes(j.resultat) && j.fin && cleJour(utc(j.fin)).slice(0, 7) === cle).reduce((t, j) => t + eurDe(j), 0);
+  return res <= -(+store.get("limiteMois", 0) || Math.round(capital() * 0.06));
+}
+document.addEventListener("click", e => { if (!e.target.closest("[data-obj-regler]")) return;
+  ouvrirFeuille(`<div class="eyebrow">Ce mois-ci</div><h3>Objectif et limite</h3>`, `<div class="formulaire">
+      <label><span>Objectif de gain du mois (€)</span><input type="number" min="0" step="10" inputmode="numeric" id="oObj" value="${+store.get("objectifMois", 0) || Math.round(capital() * 0.02)}"></label>
+      <label><span>Limite de perte du mois (€)</span><input type="number" min="0" step="10" inputmode="numeric" id="oLim" value="${+store.get("limiteMois", 0) || Math.round(capital() * 0.06)}"></label></div>
+    <p class="sous-note">Conseil : un objectif modeste (1 à 3 % du capital) et une limite d'environ 6 % (6 pertes à 1 %). Si la limite est atteinte, l'appli te conseille une pause jusqu'au mois suivant.</p>
+    <button class="btn plein large" style="margin-top:18px" id="oOk">Enregistrer</button>`, () => {
+      $("#oOk").onclick = () => { store.set("objectifMois", Math.max(0, +$("#oObj").value || 0)); store.set("limiteMois", Math.max(0, +$("#oLim").value || 0)); fermerFeuille(); rendre(); toast("Objectif enregistré"); }; }); });
+
+/* ---------- Pendant ce temps : l'appli face à « acheter et garder » ---------- */
+function pendantCeTemps(fini){
+  if (!fini.length) return "";
+  const t0 = Math.min(...fini.map(j => +utc(j.date))) / 60000, depuis = new Date(t0 * 60000);
+  const appli = fini.reduce((t, j) => t + (j.r || 0) * (j.risque || DATA.risque || 0.01), 0);
+  const perf = tk => { const a = DATA.actifs.find(x => x.ticker === tk), g = a && a.graphique; if (!g || !g.t || !g.cours) return null;
+    let k = g.t.findIndex(t => t >= t0); if (k < 0) return null; k = Math.max(0, k - 1); const p0 = g.cours[k], p1 = a.prix ?? g.cours[g.cours.length - 1];
+    return p0 ? {nom: nomCourt(a), v: p1 / p0 - 1} : null; };
+  const l = [{nom: "L'appli", v: appli, app: true}, ...["GC=F", "^GSPC", "BTC-USD", "^FCHI"].map(perf).filter(Boolean)];
+  const mx = Math.max(0.005, ...l.map(x => Math.abs(x.v)));
+  return `<section class="bench"><div class="titre"><h2>Pendant ce temps</h2><span class="aside">depuis le ${depuis.toLocaleDateString("fr-FR", {day: "numeric", month: "long"})}</span></div>
+    ${l.map(x => `<div class="bench-l ${x.app ? "app" : ""}"><span>${esc(x.nom)}${x.app ? "" : ` <small class="muted">acheté et gardé</small>`}</span><s><i class="${x.v >= 0 ? "up" : "down"}" style="width:${Math.abs(x.v) / mx * 50}%"></i></s><em class="${x.v >= 0 ? "gain" : "perte"}">${pct(x.v)}</em></div>`).join("")}
+    <p class="sous-note" style="margin-top:10px">L'appli : résultat de tous ses ordres, en % de ton capital (1 % risqué par ordre au plus). « Acheté et gardé » : variation du prix sur la même période, sans stop ni levier, donc avec un risque bien plus grand.</p></section>`;
+}
+/* ---------- Quand tombent les ordres ---------- */
+function quandOrdres(){
+  const o = JOURNAL.filter(j => j.tf && (j.vers === "ACHAT" || j.vers === "VENTE") && j.stop != null && j.resultat !== "annule");
+  if (o.length < 5) return "";
+  const m = [...Array(7)].map(() => Array(8).fill(0));
+  o.forEach(j => { const d = new Date(utc(j.date).toLocaleString("en-US", {timeZone: "Europe/Paris"})); m[(d.getDay() + 6) % 7][Math.floor(d.getHours() / 3)]++; });
+  const mx = Math.max(1, ...m.flat()); let best = [0, 0];
+  m.forEach((r, i) => r.forEach((v, k) => { if (v > m[best[0]][best[1]]) best = [i, k]; }));
+  const J = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
+  return `<section><div class="titre"><h2>Quand tombent les ordres</h2><span class="aside">${o.length} ordres, heure de Paris</span></div>
+    <div class="chaleur"><span></span>${[0, 3, 6, 9, 12, 15, 18, 21].map(h => `<span>${h} h</span>`).join("")}
+      ${m.map((r, i) => `<span>${J[i]}</span>${r.map(v => `<i class="${v ? "" : "z"}" style="--f:${Math.round(15 + 85 * v / mx)}%" title="${v} ordre${v > 1 ? "s" : ""}">${v || ""}</i>`).join("")}`).join("")}</div>
+    <p class="sous-note" style="margin-top:10px">Le plus souvent : <b>${J[best[0]].toLowerCase()}. entre ${best[1] * 3} h et ${best[1] * 3 + 3} h</b>. Bon moment pour garder un œil sur ton téléphone.</p></section>`;
+}
+
+/* ---------- L'école du trading ---------- */
+const LECONS = [
+  {t: "Un CFD, c'est quoi ?", p: "Sur Capital.com, tu ne possèdes pas l'or ni le Bitcoin : tu prends position sur <b>la variation de leur prix</b>. <b>Acheter</b>, c'est gagner si le prix monte. <b>Vendre</b>, c'est gagner s'il baisse, même sans rien posséder.",
+   q: "Tu vends l'or à 3 600. Il passe à 3 550. Tu…", r: ["gagnes de l'argent", "perds de l'argent", "ne gagnes rien"], b: 0, e: "Vendre, c'est parier sur la baisse : le prix a baissé, tu gagnes."},
+  {t: "Le stop loss, ton assurance", p: "Le stop loss ferme la position tout seul si le marché va contre toi. Ta perte maximum est <b>fixée avant d'entrer</b>. Les gros comptes ne sautent presque jamais sur un trade : ils sautent quand quelqu'un enlève son stop « pour voir ».",
+   q: "Le prix se rapproche de ton stop. Tu…", r: ["éloignes le stop pour laisser une chance", "laisses le stop où il est", "doubles la position"], b: 1, e: "On ne touche jamais au stop dans le mauvais sens : c'est lui qui protège ton capital."},
+  {t: "Le R : la seule mesure qui compte", p: "<b>1 R</b>, c'est la somme que tu risques sur un ordre : la perte si le stop est touché. L'appli la calcule pour que ce soit <b>1 % de ton capital</b> (0,5 % quand c'est moins sûr). Un trade à +2 R rapporte deux fois la mise risquée.",
+   q: "Capital de 10 000 €, 1 % risqué, trade à +2 R. Tu gagnes…", r: ["+2 €", "+20 €", "+200 €"], b: 2, e: "1 % de 10 000 € = 100 € = 1 R. Donc +2 R = +200 €."},
+  {t: "Perdre souvent, gagner quand même", p: "On peut perdre plus souvent qu'on ne gagne et finir gagnant, si <b>les gains sont plus grands que les pertes</b>. Avec des gains de 2 R et des pertes de 1 R, une réussite au-dessus d'un tiers suffit.",
+   q: "Gains de 2 R, pertes de 1 R : quelle réussite minimum pour ne pas perdre ?", r: ["Environ 34 %", "50 %", "70 %"], b: 0, e: "1 gain de 2 R compense 2 pertes de 1 R : il faut gagner un peu plus d'une fois sur trois."},
+  {t: "Le levier ne change pas ton risque", p: "La quantité conseillée est calculée pour risquer 1 %. Le levier change seulement <b>la marge bloquée</b> sur ton compte, pas la perte au stop. Plus de levier ne veut pas dire plus de gain : ça veut dire moins d'argent immobilisé.",
+   q: "Tu passes de 5:1 à 20:1 sur le même ordre, même quantité. La perte au stop…", r: ["augmente", "ne change pas", "disparaît"], b: 1, e: "Même quantité, même stop : même perte. Seule la marge bloquée baisse."},
+  {t: "Les séries de pertes sont normales", p: "Avec 40 % de réussite, <b>6 pertes d'affilée</b> arrivent régulièrement, même avec une bonne méthode. Le piège : augmenter la mise pour « se refaire ». Une limite de perte par mois évite de tout gâcher sur une mauvaise passe.",
+   q: "Après 4 pertes d'affilée, tu…", r: ["doubles la mise pour te refaire", "gardes la même mise et la même méthode", "enlèves le stop loss"], b: 1, e: "La même mise, toujours. Doubler après des pertes est la façon la plus rapide de vider un compte."},
+  {t: "Savoir sortir avant l'objectif", p: "Un trade est pris pour une raison. Quand elle disparaît, garder la position, c'est espérer. Sur les marchés où c'est prouvé, l'appli te dit <b>« Sors maintenant »</b> : tu fermes au prix du moment, même si l'objectif n'est pas atteint.",
+   q: "L'appli dit « Sors maintenant », tu es à +0,4 R. Tu…", r: ["fermes la position", "attends l'objectif quand même", "ajoutes à la position"], b: 0, e: "Les tests montrent que sur ce marché, sortir rapporte plus en moyenne que d'attendre."}];
+const ECOLE = {i: 0, rep: store.get("ecole", {})};
+function ouvrirEcole(i = 0){ ECOLE.i = i; vibrer(); ouvrirFeuille(`<div class="eyebrow">L'école du trading</div><h3>Leçon ${i + 1} sur ${LECONS.length}</h3>`, contenuLecon(), brancherLecon); }
+function contenuLecon(){
+  const L = LECONS[ECOLE.i], dejà = ECOLE.rep[ECOLE.i];
+  return `<div class="lecon"><div class="lecon-pts">${LECONS.map((_, k) => `<i class="${k === ECOLE.i ? "on" : ECOLE.rep[k] == null ? "" : ECOLE.rep[k] === LECONS[k].b ? "ok" : "ko"}"></i>`).join("")}</div>
+    <h4>${L.t}</h4><p>${L.p}</p>
+    <div class="quiz"><q>${L.q}</q>${L.r.map((x, k) => `<button data-q="${k}" ${dejà != null ? "disabled" : ""} class="${dejà != null && k === L.b ? "bon" : dejà === k && k !== L.b ? "faux" : ""}">${x}</button>`).join("")}
+      <div id="qExpl">${dejà != null ? `<p class="expl"><b class="${dejà === L.b ? "gain" : "perte"}">${dejà === L.b ? "Exact." : "Pas tout à fait."}</b> ${L.e}</p>` : ""}</div></div>
+    <div class="boutons" style="margin-top:18px">${ECOLE.i > 0 ? `<button class="btn leger" data-lecon="${ECOLE.i - 1}">← Précédente</button>` : ""}${ECOLE.i < LECONS.length - 1 ? `<button class="btn plein" data-lecon="${ECOLE.i + 1}">Leçon suivante →</button>` : `<button class="btn plein" data-fermer-feuille>Terminer · ${Object.entries(ECOLE.rep).filter(([k, v]) => LECONS[k] && v === LECONS[k].b).length}/${LECONS.length} bonnes réponses</button>`}</div></div>`;
+}
+function brancherLecon(){
+  $$("[data-q]").forEach(b => b.onclick = () => { const k = +b.dataset.q, L = LECONS[ECOLE.i]; ECOLE.rep[ECOLE.i] = k; store.set("ecole", ECOLE.rep); vibrer(k === L.b ? 14 : [20, 40, 20]);
+    const c = $(".feuille-corps") || $("#feuille"); const lec = $(".lecon"); lec.outerHTML = contenuLecon(); brancherLecon(); majEcole(); });
+  $$("[data-lecon]").forEach(b => b.onclick = () => { ECOLE.i = +b.dataset.lecon; const t = $("#feuille h3"); if (t) t.textContent = `Leçon ${ECOLE.i + 1} sur ${LECONS.length}`; $(".lecon").outerHTML = contenuLecon(); brancherLecon(); vibrer(6); });
+}
+function majEcole(){ const el = $("#ecoleProg"); if (!el) return; const n = Object.keys(ECOLE.rep).length, ok = Object.entries(ECOLE.rep).filter(([k, v]) => LECONS[k] && v === LECONS[k].b).length;
+  if (n) el.textContent = `${n} leçon${n > 1 ? "s" : ""} sur ${LECONS.length} faite${n > 1 ? "s" : ""} · ${ok} bonne${ok > 1 ? "s" : ""} réponse${ok > 1 ? "s" : ""}.`; }
+document.addEventListener("click", e => { if (e.target.closest("[data-ecole]")) { const n = Object.keys(ECOLE.rep).length; ouvrirEcole(n >= LECONS.length ? 0 : n); } });
+
 function tableauPro(fini){
   if (fini.length < 3) return "";
   const rs = fini.map(j => j.r || 0), eurs = fini.map(eurDe);
@@ -3290,6 +3510,10 @@ function rendre({anim = false} = {}){
   rendreSimulateur();
   rendreDefilant();
   rendrePoint();
+  rendreBarometre();
+  rendreActus();
+  rendreObjectif();
+  majEcole();
   rendreFil();
   if (tour.open) rendreSalle(marcheCourantSalle());
   rendreHorloge();

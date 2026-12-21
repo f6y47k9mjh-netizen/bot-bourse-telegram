@@ -167,6 +167,13 @@ Filtres supplémentaires :
 - **Récap de la semaine en plein écran** (façon « stories ») : résultat, ordres gagnés et perdus, meilleur trade et trade le plus dur avec leur courbe, résultat par marché, sorties anticipées, et la suite (jours fermés, trades en cours). Partageable.
 - **Tableau de bord** : gain moyen, perte moyenne, gains ÷ pertes, résultat moyen par ordre, pire série de pertes, plus grosse baisse, durée moyenne d'un trade, résultat par échelle et par sens.
 - **Fermer pas à pas** : après un « Sors maintenant », le guide pour clôturer la position sur Capital.com, avec le résultat au prix du moment.
+- **Baromètre des marchés** : une jauge (de « très vendeur » à « très acheteur ») et l'ambiance par famille de marchés, sur l'échelle choisie. Ce n'est pas un ordre.
+- **Les actus qui bougent les marchés** : tous les articles lus par l'appli, avec leur lecture (positive ou négative), filtrables.
+- **Objectif et limite de perte du mois** : anneau de progression, et pause conseillée quand la limite est atteinte (réglables).
+- **Pendant ce temps** : l'appli comparée à « acheter et garder » l'or, le S&P 500, le Bitcoin et le CAC 40 sur la même période.
+- **Quand tombent les ordres** : carte jour × heure (heure de Paris) des ordres donnés.
+- **L'école du trading** : 7 leçons courtes avec une question chacune (CFD, stop loss, R, gains et pertes, levier, séries de pertes, sortie anticipée).
+- **Typographie** : chiffres et titres en gras (Inter Tight 600 à 700) au lieu des graisses fines.
 - **Analyse rapide** : les calculs lourds (tests sur l'historique, choix du stop) sont gardés en cache environ une heure et recalculés de façon étalée ; le signal du moment est recalculé à chaque passage (≈ 15 s une fois le cache rempli). Prix et actualités téléchargés en parallèle. Cryptos en 15 min : 3 ans d'historique Coinbase.
 - **Cryptos alignées sur le Bitcoin** : pas d'achat d'une autre crypto quand le Bitcoin est vendeur sur la même échelle (et inversement).
 - **Actualités et contexte macro sur toutes les échelles** (et plus seulement en 1 jour).
