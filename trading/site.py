@@ -15,7 +15,7 @@ import numpy as np
 import pandas as pd
 import requests
 
-from . import actualites, calendrier, capital_api, config, donnees, intermarche, intraday, rapport
+from . import actualites, calendrier, push, capital_api, config, donnees, intermarche, intraday, rapport
 from . import indicateurs as ind
 from .__main__ import charger_macro
 from .moteur import Signal, analyser_actif
@@ -885,7 +885,16 @@ def main(argv=None):
     changements = [c for c in changements if (c["ticker"], c["tf"]) not in deja or c["vers"] != "NEUTRE"]
     changements += [evenement_sortie(j, actifs) for j in sorties]   # « sors maintenant » : toujours signalé
     journal = evaluer_journal((journal + changements)[-MAX_JOURNAL:], bougies_15m)
+    abos = push.abonnements()   # notifications directes sur le téléphone (secret PUSH_IPHONE)
+    appareils = [push.empreinte(x["e"]) for x in abos]
+    if abos:
+        deja = ((precedent or {}).get("push") or {}).get("appareils", [])
+        nouveaux = push.bienvenue(abos, deja, url_site)
+        if nouveaux:
+            print(f"📱 Notification d'essai envoyée à {len(nouveaux)} nouvel(s) appareil(s)")
+    expires = [x for x in ((precedent or {}).get("push") or {}).get("expires", []) if x in appareils]
     data = {"genere_le": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "intervalle_min": 2,
+            "push": {"appareils": appareils, "expires": expires},
             "etats": etats, "calendrier": cal, "feries": feries, "source_prix": "capital" if capital else "yahoo",
             "contexte": ctx, "capital_defaut": config.CAPITAL_DEFAUT, "risque": config.RISQUE_PAR_TRADE,
             "actifs": actifs}
@@ -904,6 +913,12 @@ def main(argv=None):
     print(f"✅ Site généré dans {sortie}/ — {len(changements)} changement(s) de signal")
 
     a_signaler = [c for c in changements if c["tf"] in config.ECHELLES_ALERTES]
+    if a_signaler and abos:
+        b = push.notifier(a_signaler, url_site, abos)
+        print(f"📱 Notifications iPhone envoyées : {b['ok']}")
+        if b["expire"]:   # abonnement à refaire : l'appli le dira sur l'appareil concerné
+            data["push"]["expires"] = sorted(set(data["push"]["expires"]) | b["expire"])
+            (sortie / "signaux.json").write_text(json.dumps(_propre(data), ensure_ascii=False), encoding="utf-8")
     if a_signaler:
         message = message_alerte(a_signaler, url_site)
         print("Notification téléphone envoyée" if notifier_ntfy(message, url_site) else "Pas de notification téléphone")

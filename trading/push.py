@@ -1,0 +1,124 @@
+"""Notifications directes sur le téléphone (Web Push), sans appli à installer et sans serveur.
+
+Sur iPhone : l'appli ajoutée à l'écran d'accueil (iOS 16.4 ou plus) peut recevoir de vraies notifications, même
+fermée. Le téléphone crée lui-même sa paire de clés et son abonnement, puis affiche un code « SIG1.… » que
+l'utilisateur colle UNE fois dans le secret GitHub PUSH_IPHONE (PUSH_IPHONE_2, _3 pour d'autres appareils).
+Ce code permet seulement d'envoyer des notifications à cet appareil : aucun mot de passe, aucun compte.
+"""
+import base64
+import hashlib
+import json
+import os
+
+PREFIXE = "SIG1."
+
+
+def _b64(s: str) -> bytes:
+    return base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
+
+
+def empreinte(endpoint: str) -> str:
+    """Identifiant court et public d'un appareil (l'appli s'en sert pour dire « cet appareil est enregistré »)."""
+    return hashlib.sha256(endpoint.encode()).hexdigest()[:12]
+
+
+def abonnements(texte: str | None = None) -> list[dict]:
+    """Lit les codes « SIG1.… » (séparés par des espaces ou des retours à la ligne). Les codes illisibles sont ignorés."""
+    if texte is None:   # un secret par appareil : PUSH_IPHONE, PUSH_IPHONE_2, PUSH_IPHONE_3
+        texte = " ".join(os.environ.get(n, "") for n in ("PUSH_IPHONE", "PUSH_IPHONE_2", "PUSH_IPHONE_3"))
+    out = []
+    for morceau in texte.replace(",", " ").split():
+        if not morceau.startswith(PREFIXE):
+            continue
+        try:
+            d = json.loads(_b64(morceau[len(PREFIXE):]))
+            if d.get("e", "").startswith("https://") and d.get("p") and d.get("a") and d.get("d"):
+                out.append(d)
+        except Exception:
+            continue
+    return out
+
+
+def _sujet(url: str | None) -> str:
+    """Le « sub » VAPID : une adresse https réduite à son nom de domaine (pas d'e-mail personnel)."""
+    from urllib.parse import urlparse
+    hote = urlparse(url or "").hostname
+    return f"https://{hote}" if hote else "https://github.com"
+
+
+def envoyer(abo: dict, titre: str, corps: str, url: str | None = None, tag: str | None = None,
+            sujet: str | None = None) -> str:
+    """Envoie une notification à un appareil. Renvoie "ok", "expire" (abonnement à refaire) ou "erreur"."""
+    try:
+        from py_vapid import Vapid02
+        from pywebpush import WebPushException, webpush
+    except ImportError:
+        print("  ⚠️ notifications iPhone : module pywebpush absent")
+        return "erreur"
+    try:
+        webpush(subscription_info={"endpoint": abo["e"], "keys": {"p256dh": abo["p"], "auth": abo["a"]}},
+                data=json.dumps({"title": titre, "body": corps, "url": url or "./", "tag": tag}, ensure_ascii=False),
+                vapid_private_key=Vapid02.from_raw(abo["d"].encode()),   # clé brute en base64url
+                vapid_claims={"sub": _sujet(sujet)}, ttl=6 * 3600,
+                headers={"Urgency": "high"}, timeout=15)
+        return "ok"
+    except WebPushException as e:
+        code = getattr(getattr(e, "response", None), "status_code", None)
+        print(f"  ⚠️ notification iPhone refusée ({code}) : {str(e)[:120]}")
+        return "expire" if code in (404, 410) else "erreur"
+    except Exception as e:
+        print(f"  ⚠️ notification iPhone impossible : {e}")
+        return "erreur"
+
+
+def _p(x) -> str:
+    if x is None:
+        return "–"
+    t = f"{x:,.4f}" if abs(x) < 10 else f"{x:,.2f}"
+    return t.replace(",", " ").replace(".", ",")
+
+
+NOMS_TF = {"15m": "15 min", "1h": "1 h", "4h": "4 h", "1d": "1 jour"}
+
+
+def message(c: dict) -> tuple[str, str, str] | None:
+    """(titre, texte, étiquette) d'une notification pour un changement : nouvel ordre ou « sors maintenant ».
+    Les autres changements (ordre qui n'est plus proposé…) ne réveillent pas le téléphone."""
+    tf = NOMS_TF.get(c["tf"], c["tf"])
+    if c.get("vers") in ("ACHAT", "VENTE"):
+        verbe = "🟢 ACHETER" if c["vers"] == "ACHAT" else "🔴 VENDRE"
+        return (f"{verbe} {c['nom']} · {tf}",
+                f"Prix {_p(c['prix'])} · stop {_p(c['stop'])} · objectif {_p(c['tp2'])}. Ouvre l'appli pour la quantité.",
+                f"ordre-{c['ticker']}-{c['tf']}")
+    if c.get("vers") == "NEUTRE" and c.get("sortie") is not None and c.get("r") is not None:
+        sens = "d'achat" if c["de"] == "ACHAT" else "de vente"
+        return (f"🟡 SORS MAINTENANT · {c['nom']}",
+                f"Ferme ta position {sens} ({tf}) au prix du moment (≈ {_p(c['sortie'])}). Le signal s'est arrêté.",
+                f"sortie-{c['ticker']}-{c['tf']}")
+    return None
+
+
+def notifier(changements: list[dict], url_site: str | None, abos: list[dict] | None = None) -> dict:
+    """Envoie chaque nouvel ordre et chaque « sors maintenant » à tous les appareils enregistrés."""
+    abos = abonnements() if abos is None else abos
+    bilan = {"ok": 0, "expire": set()}
+    for c in changements:
+        m = message(c)
+        if not m:
+            continue
+        for abo in abos:
+            r = envoyer(abo, *m[:2], url=url_site, tag=m[2], sujet=url_site)
+            bilan["ok"] += r == "ok"
+            if r == "expire":
+                bilan["expire"].add(empreinte(abo["e"]))
+    return bilan
+
+
+def bienvenue(abos: list[dict], deja: list[str], url_site: str | None) -> list[str]:
+    """Notification d'essai pour chaque appareil qui vient d'être ajouté. Renvoie les empreintes concernées."""
+    nouveaux = [a for a in abos if empreinte(a["e"]) not in deja]
+    for a in nouveaux:
+        envoyer(a, "✅ Notifications activées",
+                "Tu seras prévenu ici à chaque nouvel ordre et à chaque « Sors maintenant », même appli fermée.",
+                url=url_site, tag="bienvenue", sujet=url_site)
+    return [empreinte(a["e"]) for a in nouveaux]
