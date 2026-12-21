@@ -18,7 +18,8 @@ INF = 1e9
 def jouer(O, H, L, C, A, ent, sor, sens, k_sl, k_tp, trail, tmax):
     """Une position à la fois. Entrée à la clôture du signal ; stop initial (ou suiveur), objectif, sortie sur signal ou durée."""
     n = len(C)
-    I, K, R, D = [], [], [], []
+    I, K, R, D = np.empty(n, np.int64), np.empty(n, np.int64), np.empty(n), np.empty(n)
+    m = 0
     i = 0
     while i < n - 1:
         if not ent[i] or not A[i] > 0:
@@ -47,9 +48,10 @@ def jouer(O, H, L, C, A, ent, sor, sens, k_sl, k_tp, trail, tmax):
                 s2 = ext - sens * trail * A[k]
                 sl = max(sl, s2) if sens > 0 else min(sl, s2)
             k += 1
-        I.append(i); K.append(k); R.append(r); D.append(d)
+        I[m], K[m], R[m], D[m] = i, k, r, d
+        m += 1
         i = k
-    return np.array(I, np.int64), np.array(K, np.int64), np.array(R), np.array(D)
+    return I[:m], K[:m], R[:m], D[:m]
 
 
 def reglages(df, tf):
