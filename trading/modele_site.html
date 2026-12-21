@@ -642,6 +642,7 @@ dialog.tour::backdrop{background:var(--bg)}
 .evt-f p{margin:3px 0 0;font-size:13.5px;color:var(--ink2)}
 .evt-f p b{color:var(--ink);font-weight:500}
 /* ---------- calendrier des performances ---------- */
+.code-push{width:100%;min-height:110px;font:11px/1.4 ui-monospace,Menlo,monospace;word-break:break-all;padding:10px;border:1px solid var(--line2);background:var(--s2);color:var(--ink)}
 .calp{margin-top:28px;border-top:1px solid var(--ink);padding-top:18px}
 .calp-tete{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
 .calp-tete h3{font-family:var(--display);font-size:26px;font-weight:600;letter-spacing:-.02em;margin-top:6px}
@@ -1525,7 +1526,7 @@ function hero(){
         <div><span>À surveiller</span><b class="num">${reperages().length}</b></div>
       </div>
       ${prochain ? `<p class="detail petit">À surveiller en premier : <b>${esc(nomCourt(prochain.a))}</b>, ${esc(prochain.r.eta)}.</p>` : ""}
-      <div class="actions"><button class="btn plein" data-veille>Mode veille : il te prévient</button></div>`;
+      <div class="actions"><button class="btn plein" data-veille>Mode veille : il te prévient</button>${PUSH.etat !== "actif" ? `<button class="btn" data-push>Être prévenu sur l'iPhone</button>` : ""}</div>`;
   }
   if (GP.hero) { GP.hero.detruire(); GP.hero = null; }
   const z = $("#zgHero");
@@ -2194,7 +2195,7 @@ function ouvrirReglages(){
      <div class="section-f"><span class="eyebrow">Apparence</span>
        <div class="tfs" id="rTheme" style="margin-top:14px">${[["auto", "Automatique"], ["light", "Clair"], ["dark", "Sombre"]].map(([v, l]) => `<button data-theme-choix="${v}" class="${t === v ? "on" : ""}">${l}</button>`).join("")}</div></div>
      <div class="section-f"><span class="eyebrow">Alertes</span>
-       <div class="reglage"><div><b>Notifications sur le téléphone</b><small>Avec l'appli gratuite ntfy : tu es prévenu même appli fermée.</small></div><a class="btn leger" style="min-height:36px" href="https://ntfy.sh/signaux-586447a8a6" target="_blank" rel="noopener">S'abonner</a></div>
+       <div class="reglage"><div><b>Notifications sur l'iPhone</b><small id="rPushEtat">${PUSH.etat === "actif" ? "Activées sur cet appareil, même appli fermée." : "Prévenu à chaque ordre et à chaque « Sors maintenant », même appli fermée. Rien à installer."}</small></div><button class="btn ${PUSH.etat === "actif" ? "leger" : "plein"}" style="min-height:36px" data-push>${PUSH.etat === "actif" ? "Voir" : "Activer"}</button></div>
        <div class="reglage"><div><b>Notifications du navigateur</b><small>${notif === "granted" ? "Activées quand l'appli est ouverte." : notif === "absent" ? "Non disponibles sur cet appareil." : "Prévenu quand l'appli est ouverte."}</small></div>${notif === "default" ? `<button class="btn leger" style="min-height:36px" id="rNotif">Activer</button>` : ""}</div>
        <div class="reglage"><div><b>Son à chaque nouvel ordre</b><small>Un carillon discret quand l'appli est ouverte.</small></div><button class="interrupteur ${son ? "on" : ""}" id="rSon" aria-label="Son"></button></div></div>
      <div class="section-f"><span class="eyebrow">Mes alertes de prix</span><div id="alListeTout">${listeAlertes()}</div>
@@ -2224,6 +2225,86 @@ function ouvrirReglages(){
 }
 $("#btnReglages").onclick = () => { vibrer(); ouvrirReglages(); };
 $("#btnCapital").onclick = () => { vibrer(); ouvrirReglages(); setTimeout(() => { const i = $("#rCap"); i && (i.focus(), i.select()); }, 420); };
+
+/* =====================================================================
+   Notifications directes sur l'iPhone (Web Push), sans serveur :
+   le téléphone crée sa clé et son abonnement, puis affiche un code à coller une fois dans GitHub (secret PUSH_IPHONE).
+   ===================================================================== */
+const PUSH = {etat: "inconnu"};   // inconnu, actif (reçu par l'analyse), attente (code créé, pas encore dans GitHub), expire
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const deB64u = t => Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((t.length + 3) % 4)), c => c.charCodeAt(0));
+const estIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const ecranAccueil = () => navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+async function empreintePush(endpoint){
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(endpoint));
+  return [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 12);
+}
+async function majEtatPush(){
+  const info = store.get("pushInfo", null), p = (DATA && DATA.push) || {};
+  PUSH.etat = !info ? "inconnu" : (p.expires || []).includes(info.empreinte) ? "expire" : (p.appareils || []).includes(info.empreinte) ? "actif" : "attente";
+  try {   // l'abonnement a pu disparaître (notifications refusées dans les réglages de l'iPhone)
+    if (info && "serviceWorker" in navigator) { const reg = await navigator.serviceWorker.getRegistration(); const sub = reg && await reg.pushManager.getSubscription();
+      if (reg && !sub) PUSH.etat = "perdu"; }
+  } catch(e) {}
+  return PUSH.etat;
+}
+async function creerAbonnementPush(){
+  if ((await Notification.requestPermission()) !== "granted") throw new Error("refus");
+  const reg = await navigator.serviceWorker.ready;
+  const ancien = await reg.pushManager.getSubscription(); if (ancien) await ancien.unsubscribe();
+  const cle = await crypto.subtle.generateKey({name: "ECDSA", namedCurve: "P-256"}, true, ["sign"]);
+  const jwk = await crypto.subtle.exportKey("jwk", cle.privateKey);
+  const pub = new Uint8Array([4, ...deB64u(jwk.x), ...deB64u(jwk.y)]);
+  const sub = (await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: pub})).toJSON();
+  const code = "SIG1." + b64u(new TextEncoder().encode(JSON.stringify({e: sub.endpoint, p: sub.keys.p256dh, a: sub.keys.auth, d: jwk.d})));
+  store.set("pushInfo", {code, empreinte: await empreintePush(sub.endpoint), date: new Date().toISOString()});
+  return code;
+}
+function lienSecretGitHub(nom){
+  const compte = location.hostname.split(".")[0], depot = location.pathname.split("/").filter(Boolean)[0] || "bot-bourse-telegram";
+  return `https://github.com/${compte}/${depot}/settings/secrets/actions/new?name=${encodeURIComponent(nom)}`;
+}
+async function ouvrirPush(){
+  await majEtatPush();
+  const info = store.get("pushInfo", null), dispo = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window && window.isSecureContext;
+  const etape = (n, h) => `<li><div>${h}</div></li>`;
+  let corps;
+  if (PUSH.etat === "actif") corps = `<div class="note gain"><b>C'est activé.</b> Cet appareil reçoit chaque nouvel ordre et chaque « Sors maintenant », même quand l'appli est fermée.</div>
+      <div class="boutons" style="margin-top:16px"><button class="btn leger" id="pTest">Notification d'essai</button><button class="btn leger" id="pRefaire">Refaire l'activation</button></div>
+      <p class="sous-note">La notification d'essai vérifie seulement que l'iPhone sait les afficher. Les vraies arrivent de l'analyse, toutes les 2 minutes.</p>`;
+  else if (estIOS() && !ecranAccueil()) corps = `<p class="g-texte" style="margin-top:12px">Sur iPhone, les notifications ne marchent que si l'appli est sur ton <b>écran d'accueil</b>. Rien à télécharger : ça crée juste une icône.</p>
+      <ol class="etapes">${etape(1, `Dans Safari, appuie sur <b>Partager</b> (le carré avec une flèche vers le haut, en bas de l'écran).`)}
+        ${etape(2, `Choisis <b>« Sur l'écran d'accueil »</b>, puis <b>Ajouter</b>.`)}
+        ${etape(3, `Ouvre l'appli <b>depuis la nouvelle icône</b> « Signaux », puis reviens ici : Réglages → Notifications sur l'iPhone.`)}</ol>
+      <p class="sous-note">Il faut iOS 16.4 ou plus récent (Réglages de l'iPhone → Général → Informations).</p>`;
+  else if (!dispo) corps = `<div class="note alerte">Ce navigateur ne sait pas recevoir de notifications quand l'appli est fermée. Sur iPhone : utilise Safari et mets l'appli sur l'écran d'accueil (iOS 16.4 ou plus).</div>`;
+  else if (info && PUSH.etat !== "perdu" && PUSH.etat !== "expire") corps = `<p class="g-texte" style="margin-top:12px">Dernière étape, à faire <b>une seule fois</b> : donner ce code à l'analyse sur GitHub.</p>
+      <ol class="etapes">
+        ${etape(1, `<button class="btn plein" id="pCopier">Copier le code</button>`)}
+        ${etape(2, `Ouvre la page GitHub ci-dessous (connecte-toi à ton compte si on te le demande).<br><a class="btn leger" style="margin-top:10px" id="pLien" href="${lienSecretGitHub("PUSH_IPHONE")}" target="_blank" rel="noopener">Ouvrir GitHub</a>`)}
+        ${etape(3, `Dans <b>Name</b>, écris <b class="num">PUSH_IPHONE</b>. Dans <b>Secret</b>, colle le code. Appuie sur <b>Add secret</b>.`)}
+        ${etape(4, `C'est tout. L'analyse prend le code à son prochain redémarrage (au plus tard dans 6 h ; dis « c'est fait » à Claude pour que ce soit immédiat). Ton iPhone reçoit alors <b>« ✅ Notifications activées »</b>, et ce réglage passe à « activé ».`)}</ol>
+      <details class="acc"><summary>Si GitHub dit que PUSH_IPHONE existe déjà</summary><div class="contenu"><p class="sous-note">Pour un 2e appareil, utilise le nom <b>PUSH_IPHONE_2</b> (puis <b>PUSH_IPHONE_3</b>). Pour remplacer l'ancien code de cet appareil : ouvre le secret PUSH_IPHONE, <b>Update</b>, et colle le nouveau code à la place.</p></div></details>
+      <details class="acc"><summary>Le code, en entier</summary><div class="contenu"><textarea class="code-push" readonly>${esc(info.code)}</textarea><p class="sous-note">Ce code permet seulement d'envoyer des notifications à cet appareil. Aucun mot de passe, aucun accès à ton compte.</p></div></details>
+      <button class="btn leger large" style="margin-top:14px" id="pRefaire">Recommencer l'activation</button>`;
+  else corps = `${PUSH.etat === "expire" || PUSH.etat === "perdu" ? `<div class="note alerte">L'iPhone a annulé l'abonnement (notifications coupées ou appli supprimée de l'écran d'accueil). Réactive-le, puis remplace le code dans GitHub.</div>` : ""}
+      <p class="g-texte" style="margin-top:12px">Tu reçois une notification à <b>chaque nouvel ordre</b> et à <b>chaque « Sors maintenant »</b>, en quelques secondes, même appli fermée et téléphone verrouillé. Sans crédit Claude, sans appli à installer.</p>
+      <ol class="etapes">${etape(1, `Appuie sur <b>Activer</b>, puis <b>Autoriser</b> quand l'iPhone le demande.`)}${etape(2, `Copie le code qui s'affiche et colle-le une fois dans GitHub (je te guide).`)}</ol>
+      <button class="btn plein large" style="margin-top:8px" id="pActiver">Activer les notifications</button>`;
+  ouvrirFeuille(`<div class="eyebrow">Notifications</div><h3>Prévenu sur ton iPhone</h3>`, corps, () => {
+    const act = $("#pActiver"), ref = $("#pRefaire");
+    const lancer = async b => { b.disabled = true; b.textContent = "Un instant…";
+      try { await creerAbonnementPush(); vibrer(14); ouvrirPush(); }
+      catch(e) { b.disabled = false; b.textContent = "Réessayer"; toast(e.message === "refus" ? "Notifications refusées. Réglages de l'iPhone → Signaux → Notifications pour les autoriser." : "Impossible d'activer ici : " + esc(e.message || "erreur")); } };
+    act && (act.onclick = () => lancer(act)); ref && (ref.onclick = () => lancer(ref));
+    $("#pCopier") && ($("#pCopier").onclick = async () => { const c = store.get("pushInfo", {}).code;
+      try { await navigator.clipboard.writeText(c); toast("Code copié. Étape suivante : ouvrir GitHub."); vibrer(14); }
+      catch(e) { const t = $(".code-push"); t.closest("details").open = true; t.select(); toast("Sélectionne le code et copie-le."); } });
+    $("#pTest") && ($("#pTest").onclick = async () => { try { const reg = await navigator.serviceWorker.ready;
+      await reg.showNotification("Notification d'essai", {body: "Les ordres et les « Sors maintenant » arriveront comme ça.", icon: "icone-192.png", tag: "essai"}); } catch(e) { toast("Impossible d'afficher une notification ici."); } });
+  });
+}
+document.addEventListener("click", e => { if (e.target.closest("[data-push]")) { e.preventDefault(); vibrer(); ouvrirPush(); } });
 
 /* accueil au premier lancement */
 function bienvenue(){
@@ -2961,6 +3042,7 @@ async function charger(){
     if (premier && !store.get("bienvenue", 0) && !store.get("positions", []).length) setTimeout(bienvenue, 700);
     surveillerNouveaux();
     surveillerSorties();
+    majEtatPush().then(e => { if (e !== PUSH.dernier) { PUSH.dernier = e; hero(); } });
     verifierAlertes();
     $("#piedVersion").textContent = `Analyse du ${jourHeure(utc(DATA.genere_le))}`;
     CHARGE = true;

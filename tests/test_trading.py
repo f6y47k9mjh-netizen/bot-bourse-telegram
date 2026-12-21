@@ -842,3 +842,77 @@ def test_sortie_pas_retenue_si_tenir_est_mieux():
     df = pd.DataFrame({"Open": c, "High": c + 0.3, "Low": c - 0.3, "Close": c, "Volume": 1.0}, index=idx)
     df.attrs["cout"] = 0.0
     assert len(choisir_regle(df, pos, 1)) == 4
+
+
+def test_notifications_iphone_codes_et_messages(monkeypatch):
+    import base64, json
+    from trading import push
+    code = lambda e: "SIG1." + base64.urlsafe_b64encode(json.dumps({"e": e, "p": "pk", "a": "au", "d": "dd"}).encode()).decode().rstrip("=")
+    monkeypatch.setenv("PUSH_IPHONE", code("https://web.push.apple.com/abc"))
+    monkeypatch.setenv("PUSH_IPHONE_2", code("https://fcm.googleapis.com/x") + "\nn'importe quoi SIG1.%%%")
+    abos = push.abonnements()
+    assert [a["e"] for a in abos] == ["https://web.push.apple.com/abc", "https://fcm.googleapis.com/x"]
+    assert push.abonnements("SIG1." + base64.urlsafe_b64encode(b'{"e":"http://x"}').decode()) == []
+    assert len(push.empreinte("https://web.push.apple.com/abc")) == 12
+    ordre = {"tf": "1h", "ticker": "GC=F", "nom": "Or", "vers": "ACHAT", "de": "NEUTRE", "prix": 3650.5, "stop": 3620.0, "tp2": 3710.25}
+    titre, corps, tag = push.message(ordre)
+    assert titre.startswith("🟢 ACHETER Or") and "3 620,00" in corps and tag == "ordre-GC=F-1h"
+    sortie = {"tf": "4h", "ticker": "GC=F", "nom": "Or", "vers": "NEUTRE", "de": "VENTE", "prix": 3650.0, "sortie": 3650.0, "r": 0.4}
+    assert "SORS MAINTENANT" in push.message(sortie)[0] and "de vente" in push.message(sortie)[1]
+    assert push.message({"tf": "1h", "ticker": "GC=F", "nom": "Or", "vers": "NEUTRE", "de": "ACHAT", "prix": 1.0}) is None
+    envois = []
+    monkeypatch.setattr(push, "envoyer", lambda abo, titre, corps, **k: envois.append((abo["e"], titre)) or
+                        ("expire" if "fcm" in abo["e"] else "ok"))
+    b = push.notifier([ordre, sortie], "https://site/", abos)
+    assert b["ok"] == 2 and b["expire"] == {push.empreinte("https://fcm.googleapis.com/x")} and len(envois) == 4
+    envois.clear()
+    assert push.bienvenue(abos, [push.empreinte(abos[0]["e"])], None) == [push.empreinte(abos[1]["e"])] and len(envois) == 1
+
+
+def test_notification_iphone_vraie_signature():
+    """Le code créé par l'iPhone (clé privée brute P-256) suffit pour signer l'envoi (VAPID)."""
+    import base64
+    from cryptography.hazmat.primitives.asymmetric import ec
+    from py_vapid import Vapid02
+    k = ec.generate_private_key(ec.SECP256R1())
+    d = base64.urlsafe_b64encode(k.private_numbers().private_value.to_bytes(32, "big")).decode().rstrip("=")
+    from trading.push import _b64, _sujet
+    v = Vapid02.from_raw(d.encode())
+    assert v.private_key.private_numbers().private_value == k.private_numbers().private_value
+    assert _sujet("https://exemple.github.io/bot/") == "https://exemple.github.io"
+    entetes = v.sign({"sub": _sujet("https://exemple.github.io/bot/"), "aud": "https://web.push.apple.com"})
+    assert entetes["Authorization"].startswith("vapid t=") and ",k=" in entetes["Authorization"].replace(" ", "")   # RFC 8292 (Apple)
+
+
+def test_notification_iphone_chiffree_et_lisible(monkeypatch):
+    """Bout en bout sans réseau : l'envoi est signé (VAPID) et chiffré pour l'appareil, qui sait le déchiffrer."""
+    import base64, json
+    import http_ece
+    import pywebpush
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric import ec
+    from trading import push
+    b64 = lambda b: base64.urlsafe_b64encode(b).decode().rstrip("=")
+    appareil = ec.generate_private_key(ec.SECP256R1())            # clés de l'abonnement (côté iPhone)
+    pub = appareil.public_key().public_bytes(serialization.Encoding.X962, serialization.PublicFormat.UncompressedPoint)
+    auth = b"0123456789abcdef"
+    vapid = ec.generate_private_key(ec.SECP256R1())                # clé créée par la page (JWK « d »)
+    d = vapid.private_numbers().private_value.to_bytes(32, "big")
+    abo = {"e": "https://web.push.apple.com/abc", "p": b64(pub), "a": b64(auth), "d": b64(d)}
+    envoi = {}
+
+    class Rep:
+        status_code, text, content, headers = 201, "", b"", {}
+
+    def faux_post(url, data=None, headers=None, timeout=None, **k):
+        envoi.update(url=url, data=data, headers=headers)
+        return Rep()
+    monkeypatch.setattr(pywebpush.requests, "post", faux_post)
+    assert push.envoyer(abo, "🟢 ACHETER Or · 1 h", "Prix 3 650", url="https://moi.github.io/app/", tag="t") == "ok"
+    assert envoi["url"] == abo["e"] and envoi["headers"]["Urgency"] == "high"
+    assert envoi["headers"]["Authorization"].startswith("vapid t=")
+    # la clé publique annoncée est exactement celle que l'iPhone a donnée en s'abonnant (applicationServerKey)
+    pub_vapid = vapid.public_key().public_bytes(serialization.Encoding.X962, serialization.PublicFormat.UncompressedPoint)
+    assert envoi["headers"]["Authorization"].replace(" ", "").endswith("k=" + b64(pub_vapid))
+    clair = http_ece.decrypt(envoi["data"], private_key=appareil, auth_secret=auth, version="aes128gcm")
+    assert json.loads(clair) == {"title": "🟢 ACHETER Or · 1 h", "body": "Prix 3 650", "url": "https://moi.github.io/app/", "tag": "t"}

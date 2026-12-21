@@ -88,6 +88,17 @@ Une tâche planifiée Claude vérifie toutes les heures s'il y a eu un nouvel or
 téléphone (appli Claude) avec le marché, le sens, le prix, le stop et l'objectif, ainsi que les consignes « Sors maintenant ». Pour être prévenu **tout de suite**,
 utiliser ntfy (ci-dessous).
 
+## Notifications directes sur l'iPhone (sans appli, sans crédit Claude)
+
+L'appli ajoutée à l'écran d'accueil de l'iPhone (Safari → Partager → « Sur l'écran d'accueil », iOS 16.4 ou plus)
+peut recevoir de vraies notifications, même fermée. Dans l'appli : Réglages → Notifications sur l'iPhone → Activer.
+Le téléphone crée lui-même sa clé et son abonnement et affiche un code `SIG1.…` à coller une fois dans le secret
+GitHub `PUSH_IPHONE` (`PUSH_IPHONE_2`, `PUSH_IPHONE_3` pour d'autres appareils). L'analyse l'envoie alors directement
+(Web Push, signature VAPID) à chaque nouvel ordre et à chaque « Sors maintenant », en quelques secondes. Le code ne
+permet que d'envoyer des notifications à cet appareil. Le secret est lu au démarrage de l'analyse : après l'avoir
+ajouté, relancer l'analyse (ou attendre la relance automatique, toutes les 6 h). Un « ✅ Notifications activées »
+confirme que tout marche.
+
 ## Notifications sur le téléphone (ntfy)
 
 1. Installe l'appli gratuite **ntfy** (App Store / Google Play), sans créer de compte.
