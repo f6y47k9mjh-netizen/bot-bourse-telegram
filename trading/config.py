@@ -115,6 +115,12 @@ COUTS = {
 def cout(ticker: str) -> float:
     return COUTS.get(ticker, COUT_TRANSACTION) + GLISSEMENT
 
+
+# Financement de nuit d'un CFD, par jour, en fraction de la position (ordre de grandeur Capital.com, arrondi au plus cher).
+# Oublié dans les tests jusqu'au 21/12/2026 : sur un trade de 3 semaines, il pèse plus que le spread.
+def financement(categorie: str) -> float:
+    return 0.0005 if categorie == "Crypto" else 0.0002
+
 # ---- Décision ----
 SEUIL_ACHAT = 0.30
 SEUIL_VENTE = -0.30
