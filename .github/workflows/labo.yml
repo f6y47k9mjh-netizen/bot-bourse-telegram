@@ -1,0 +1,38 @@
+name: Laboratoire (tests de stratégie sur vrais prix)
+
+# Ne publie rien et ne touche pas au site : exporte des prix publics pour rejouer la méthode hors ligne.
+on:
+  push:
+    branches: ['claude/trading-gold-commodities-software-9yhu6l']
+    paths: ['labo/**', '.github/workflows/labo.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: labo
+  cancel-in-progress: true
+
+jobs:
+  donnees:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/trading_or
+          key: labo-lecture-seule
+          restore-keys: donnees-
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements-trading.txt
+      - run: pip install -q -r requirements-trading.txt
+      - run: python labo/exporter.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: donnees
+          path: labo_donnees
+          retention-days: 1
