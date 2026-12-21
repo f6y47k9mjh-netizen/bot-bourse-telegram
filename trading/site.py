@@ -892,9 +892,13 @@ def main(argv=None):
         nouveaux = push.bienvenue(abos, deja, url_site)
         if nouveaux:
             print(f"📱 Notification d'essai envoyée à {len(nouveaux)} nouvel(s) appareil(s)")
+        if push.essai_demande(abos, url_site):
+            print("📱 Notification d'essai demandée : envoyée")
     expires = [x for x in ((precedent or {}).get("push") or {}).get("expires", []) if x in appareils]
     data = {"genere_le": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "intervalle_min": 2,
-            "push": {"appareils": appareils, "expires": expires},
+            "push": {"appareils": appareils, "expires": expires,
+                     "envois": {k: v for k, v in {**(((precedent or {}).get("push") or {}).get("envois") or {}),
+                                                  **push.JOURNAL}.items() if k in appareils}},
             "etats": etats, "calendrier": cal, "feries": feries, "source_prix": "capital" if capital else "yahoo",
             "contexte": ctx, "capital_defaut": config.CAPITAL_DEFAUT, "risque": config.RISQUE_PAR_TRADE,
             "actifs": actifs}
@@ -918,6 +922,8 @@ def main(argv=None):
         print(f"📱 Notifications iPhone envoyées : {b['ok']}")
         if b["expire"]:   # abonnement à refaire : l'appli le dira sur l'appareil concerné
             data["push"]["expires"] = sorted(set(data["push"]["expires"]) | b["expire"])
+        if b["ok"] or b["expire"] or push.JOURNAL:
+            data["push"]["envois"].update({k: v for k, v in push.JOURNAL.items() if k in appareils})
             (sortie / "signaux.json").write_text(json.dumps(_propre(data), ensure_ascii=False), encoding="utf-8")
     if a_signaler:
         message = message_alerte(a_signaler, url_site)

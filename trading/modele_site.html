@@ -2268,10 +2268,12 @@ async function ouvrirPush(){
   await majEtatPush();
   const info = store.get("pushInfo", null), dispo = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window && window.isSecureContext;
   const etape = (n, h) => `<li><div>${h}</div></li>`;
+  const env = info && DATA && DATA.push && (DATA.push.envois || {})[info.empreinte];
+  const ligneEnvoi = env ? `<p class="sous-note" style="margin-top:12px">Dernier envoi vers cet appareil : <b>${esc(env.titre || "notification")}</b>, ${jourHeure(utc(env.date))} — ${env.resultat === "ok" ? `accepté par Apple (${env.code || "ok"}). S'il n'est pas arrivé, vérifie le mode Concentration (la lune) et Réglages de l'iPhone → Notifications → Signaux.` : env.resultat === "expire" ? "refusé : abonnement annulé par l'iPhone, refais l'activation." : `refusé (${esc(String(env.code || ""))} ${esc(env.raison || "")}).`}</p>` : "";
   let corps;
   if (PUSH.etat === "actif") corps = `<div class="note gain"><b>C'est activé.</b> Cet appareil reçoit chaque nouvel ordre et chaque « Sors maintenant », même quand l'appli est fermée.</div>
       <div class="boutons" style="margin-top:16px"><button class="btn leger" id="pTest">Notification d'essai</button><button class="btn leger" id="pRefaire">Refaire l'activation</button></div>
-      <p class="sous-note">La notification d'essai vérifie seulement que l'iPhone sait les afficher. Les vraies arrivent de l'analyse, toutes les 2 minutes.</p>`;
+      <p class="sous-note">La notification d'essai vérifie seulement que l'iPhone sait les afficher. Les vraies arrivent de l'analyse, toutes les 2 minutes.</p>${ligneEnvoi}`;
   else if (estIOS() && !ecranAccueil()) corps = `<p class="g-texte" style="margin-top:12px">Sur iPhone, les notifications ne marchent que si l'appli est sur ton <b>écran d'accueil</b>. Rien à télécharger : ça crée juste une icône.</p>
       <ol class="etapes">${etape(1, `Dans Safari, appuie sur <b>Partager</b> (le carré avec une flèche vers le haut, en bas de l'écran).`)}
         ${etape(2, `Choisis <b>« Sur l'écran d'accueil »</b>, puis <b>Ajouter</b>.`)}
@@ -2286,7 +2288,8 @@ async function ouvrirPush(){
         ${etape(4, `C'est tout. L'analyse prend le code à son prochain redémarrage (au plus tard dans 6 h ; dis « c'est fait » à Claude pour que ce soit immédiat). Ton iPhone reçoit alors <b>« ✅ Notifications activées »</b>, et ce réglage passe à « activé ».`)}</ol>
       <details class="acc"><summary>Si GitHub dit que PUSH_IPHONE existe déjà</summary><div class="contenu"><p class="sous-note">Pour un 2e appareil, utilise le nom <b>PUSH_IPHONE_2</b> (puis <b>PUSH_IPHONE_3</b>). Pour remplacer l'ancien code de cet appareil : ouvre le secret PUSH_IPHONE, <b>Update</b>, et colle le nouveau code à la place.</p></div></details>
       <details class="acc"><summary>Le code, en entier</summary><div class="contenu"><textarea class="code-push" readonly>${esc(info.code)}</textarea><p class="sous-note">Ce code permet seulement d'envoyer des notifications à cet appareil. Aucun mot de passe, aucun accès à ton compte.</p></div></details>
-      <button class="btn leger large" style="margin-top:14px" id="pRefaire">Recommencer l'activation</button>`;
+      ${ligneEnvoi}<div class="boutons" style="margin-top:14px"><button class="btn leger" id="pTest">Notification d'essai</button><button class="btn leger" id="pRefaire">Recommencer l'activation</button></div>
+      <p class="sous-note">« Recommencer » crée un nouveau code : il faudrait alors le recoller dans GitHub.</p>`;
   else corps = `${PUSH.etat === "expire" || PUSH.etat === "perdu" ? `<div class="note alerte">L'iPhone a annulé l'abonnement (notifications coupées ou appli supprimée de l'écran d'accueil). Réactive-le, puis remplace le code dans GitHub.</div>` : ""}
       <p class="g-texte" style="margin-top:12px">Tu reçois une notification à <b>chaque nouvel ordre</b> et à <b>chaque « Sors maintenant »</b>, en quelques secondes, même appli fermée et téléphone verrouillé. Sans crédit Claude, sans appli à installer.</p>
       <ol class="etapes">${etape(1, `Appuie sur <b>Activer</b>, puis <b>Autoriser</b> quand l'iPhone le demande.`)}${etape(2, `Copie le code qui s'affiche et colle-le une fois dans GitHub (je te guide).`)}</ol>
@@ -2336,7 +2339,7 @@ async function installer(){
      <button class="btn plein large" style="margin-top:22px" data-fermer-feuille>J'ai compris</button>`);
 }
 $("#btnInstaller").onclick = installer;
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(() => {});
 
 function surveillerSorties(){
   const deja = store.get("sortiesNotif", null), cles = JOURNAL.filter(j => j.resultat === "sorti").map(cleOrdre);
