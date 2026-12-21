@@ -643,54 +643,149 @@ dialog.tour::backdrop{background:var(--bg)}
 .evt-f p b{color:var(--ink);font-weight:500}
 /* ---------- calendrier des performances ---------- */
 .code-push{width:100%;min-height:110px;font:11px/1.4 ui-monospace,Menlo,monospace;word-break:break-all;padding:10px;border:1px solid var(--line2);background:var(--s2);color:var(--ink)}
-.calp{margin-top:28px;border-top:1px solid var(--ink);padding-top:18px}
-.calp-tete{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
-.calp-tete h3{font-family:var(--display);font-size:26px;font-weight:600;letter-spacing:-.02em;margin-top:6px}
-.calp-nav{display:flex;gap:6px}
-.calp-nav button{width:40px;height:40px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);font-size:20px;line-height:1;cursor:pointer;transition:background .2s,border-color .2s}
-.calp-nav button:hover:not(:disabled){border-color:var(--ink)}
-.calp-nav button:disabled{opacity:.3;cursor:default}
-.calp-resume{display:grid;grid-template-columns:repeat(4,1fr);margin-top:16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.calp-resume>div{padding:12px 10px 11px 0}
-.calp-resume>div+div{padding-left:12px;border-left:1px solid var(--line)}
-.calp-resume>div>span{display:block;font-size:9.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
-.calp-resume b{display:block;font-size:19px;font-weight:600;margin-top:6px;letter-spacing:-.01em}
-.calp-resume em{display:block;font-style:normal;font-size:11px;color:var(--muted);margin-top:2px}
-.calp-aide{font-size:12.5px;color:var(--muted);line-height:1.55;margin-top:14px;max-width:62ch}
-.calp-aide b{color:var(--ink);font-weight:600}
-.calp-grille{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) minmax(0,1.25fr);gap:3px;margin-top:14px;max-width:640px}
-.calp-h{font-size:9.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);text-align:center;padding-bottom:4px}
-.calp-h.we{color:var(--faint)}.calp-h.s{text-align:right;padding-right:6px}
-.calp-c{position:relative;aspect-ratio:1/1.05;min-height:46px;border:1px solid transparent;background:var(--s2);color:var(--ink);padding:0;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:default;transition:transform .2s var(--ease),border-color .2s}
-.calp-c.we{background:color-mix(in srgb,var(--s2) 55%,var(--bg))}
-.calp-c.hors{background:transparent}
-.calp-c.futur{opacity:.35}
-.calp-c i{position:absolute;top:4px;left:5px;font-style:normal;font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
-.calp-c b{font-size:11.5px;font-weight:600;margin-top:8px;white-space:nowrap;letter-spacing:-.02em}
-.calp-c em{font-style:normal;font-size:9px;line-height:1;letter-spacing:.1em;opacity:.7}
-.calp-c.up{background:color-mix(in srgb,var(--up) var(--f,30%),var(--surface));cursor:pointer}
-.calp-c.down{background:color-mix(in srgb,var(--down) var(--f,30%),var(--surface));cursor:pointer}
-.calp-c.zero{background:var(--s3);cursor:pointer}
-.calp-c.up b,.calp-c.down b{color:var(--ink)}
-.calp-c.fort,.calp-c.fort b,.calp-c.fort i{color:var(--bg)}
-.calp-c.auj{border-color:var(--ink)}
-.calp-c.sel{outline:2px solid var(--ink);outline-offset:1px;z-index:1}
-.calp-c[data-cal-jour]:hover{transform:translateY(-1px)}
-.calp-s{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;padding-right:6px;border-left:1px solid var(--line);font-size:11px;color:var(--faint)}
-.calp-s b{font-size:12px;font-weight:600;white-space:nowrap}
-.calp-s em{font-style:normal;font-size:9.5px;color:var(--muted);margin-top:1px}
-.calp-s.up b{color:var(--up)}.calp-s.down b{color:var(--down)}
-.calp-mois{display:flex;gap:6px;margin-top:14px;overflow-x:auto;scrollbar-width:none}
-.calp-mois button{flex:0 0 auto;border:1px solid var(--line2);background:var(--surface);color:var(--ink);padding:7px 12px;font:inherit;cursor:pointer;display:flex;gap:8px;align-items:baseline}
-.calp-mois button span{font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-.calp-mois button b{font-size:12.5px;font-weight:600}
-.calp-mois button.on{border-color:var(--ink);background:var(--s2)}
-.calp-detail{margin-top:16px;animation:apparait .35s var(--ease-out)}
-.calp-dt{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
-.calp-dt b{font-weight:600}
-.calp-dt span{font-weight:600;font-size:14px}
-@media (max-width:480px){.calp-resume{grid-template-columns:repeat(2,1fr)}.calp-resume>div:nth-child(3){border-left:0;padding-left:0;border-top:1px solid var(--line)}.calp-resume>div:nth-child(4){border-top:1px solid var(--line)}
-  .calp-c{min-height:42px}.calp-c b{font-size:10px}.calp-c i{font-size:9px;top:3px;left:4px}.calp-s b{font-size:10.5px}.calp-s em{display:none}.calp-h.s{font-size:0}.calp-h.s::after{content:"Sem.";font-size:9.5px}}
+/* ---------- Résultats semaine par semaine ---------- */
+.sem{margin-top:30px;border-top:1px solid var(--ink);padding-top:18px}
+.sem-entete{display:flex;justify-content:space-between;align-items:flex-end;gap:14px}
+.sem-entete h3{font-family:var(--display);font-size:26px;font-weight:600;letter-spacing:-.02em;margin-top:6px}
+.sem-aide{font-size:12.5px;color:var(--muted);line-height:1.55;margin-top:10px;max-width:60ch}
+.sem-barres{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(54px,1fr);gap:4px;margin-top:16px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;scroll-snap-type:x proximity}
+.sem-barres::-webkit-scrollbar{display:none}
+.sem-b{display:flex;flex-direction:column;align-items:stretch;gap:6px;background:none;border:0;padding:6px 2px 8px;color:var(--ink);font:inherit;cursor:pointer;scroll-snap-align:end;border-bottom:2px solid transparent;transition:background .25s,border-color .25s}
+.sem-b:hover{background:var(--s2)}
+.sem-b.on{border-bottom-color:var(--ink);background:var(--s2)}
+.sem-v{font-size:11.5px;font-weight:600;text-align:center;white-space:nowrap;min-height:15px;letter-spacing:-.01em}
+.sem-b.up .sem-v{color:var(--up)}.sem-b.down .sem-v{color:var(--down)}
+.sem-zone{position:relative;height:120px}
+.sem-zone::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid var(--line2)}
+.sem-zone i{position:absolute;left:22%;right:22%;height:max(2px,calc(var(--h) / 2));transform-origin:bottom;animation:pousse .7s var(--ease-out) both;animation-delay:calc(var(--k,0) * 40ms)}
+.sem-b.up .sem-zone i{bottom:50%;background:var(--up)}
+.sem-b.down .sem-zone i{top:50%;background:var(--down);transform-origin:top}
+.sem-b.zero .sem-zone i{top:calc(50% - 1px);background:var(--muted);height:2px}
+.sem-b.vierge .sem-zone i{display:none}
+.sem-d{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:center;white-space:nowrap}
+.sem-b.on .sem-d{color:var(--ink)}
+@keyframes pousse{from{transform:scaleY(0)}}
+.sem-mois{font-size:12.5px;color:var(--muted);margin-top:10px}
+.sem-mois b{color:var(--ink);font-weight:600}
+.sem-detail{margin-top:20px;animation:apparait .4s var(--ease-out)}
+.sem-tete{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.sem-total{display:block;font-family:var(--display);font-size:clamp(40px,11vw,64px);font-weight:500;letter-spacing:-.04em;line-height:1;margin-top:10px}
+.sem-tete small{display:block;font-size:12.5px;color:var(--muted);margin-top:8px}
+.sem-jours{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:16px}
+.sem-j{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0 10px;background:var(--s2);border:1px solid transparent;color:var(--ink);font:inherit;cursor:pointer;min-width:0;transition:border-color .2s,background .2s}
+.sem-j:disabled{cursor:default;background:transparent;border-color:var(--line)}
+.sem-j.futur{opacity:.35}
+.sem-j.on{border-color:var(--ink);background:var(--surface)}
+.sem-j em{font-style:normal;font-size:9.5px;font-weight:600;letter-spacing:.14em;color:var(--muted)}
+.sem-j>b{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.sem-jb{position:relative;width:100%;height:44px}
+.sem-jb::before{content:"";position:absolute;left:18%;right:18%;top:50%;border-top:1px solid var(--line2)}
+.sem-jb i{position:absolute;left:30%;right:30%;height:max(2px,calc(var(--h) / 2));animation:pousse .6s var(--ease-out) both}
+.sem-j.up .sem-jb i{bottom:50%;background:var(--up)}
+.sem-j.down .sem-jb i{top:50%;background:var(--down);transform-origin:top}
+.sem-j.zero .sem-jb i{top:calc(50% - 1px);height:2px;background:var(--muted)}
+.sem-j small{font-size:10.5px;font-weight:600;white-space:nowrap;letter-spacing:-.02em}
+.sem-j.up small{color:var(--up)}.sem-j.down small{color:var(--down)}.sem-j small.rien{color:var(--faint);font-weight:400}
+.sem-jt{display:flex;justify-content:space-between;align-items:baseline;margin-top:18px;padding-bottom:6px;border-bottom:1px solid var(--ink)}
+.sem-jt b{font-weight:600}
+.sem-jt span{font-weight:600;font-size:14px}
+.sem-tout{background:none;border:0;padding:0;margin-top:12px;font:inherit;font-size:12.5px;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.sem-vide{margin-top:16px;padding:20px;background:var(--s2);font-size:13.5px;color:var(--ink2);line-height:1.55}
+@media (max-width:480px){.sem-j>b{font-size:13px}.sem-j small{font-size:9.5px}.sem-j em{letter-spacing:.06em}}
+/* chronologie des trades de la semaine */
+.chrono{margin-top:22px}
+.chrono-h,.chrono-l{display:grid;grid-template-columns:minmax(0,96px) minmax(0,1fr);gap:10px;align-items:center}
+.chrono-h div{display:grid;grid-template-columns:repeat(7,1fr);font-size:9.5px;font-weight:600;letter-spacing:.12em;color:var(--muted);text-align:center}
+.chrono-l{width:100%;background:none;border:0;padding:5px 0;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
+.chrono-l:hover .chrono-p{background-color:var(--s2)}
+.chrono-n{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chrono-n small{display:block;font-size:10px;color:var(--muted);font-weight:400}
+.chrono-p{position:relative;height:22px;background:repeating-linear-gradient(90deg,transparent 0 calc(100% / 7 - 1px),var(--line) calc(100% / 7 - 1px) calc(100% / 7));border-left:1px solid var(--line);transition:background-color .2s}
+.chrono-p i{position:absolute;top:5px;bottom:5px;min-width:3px;transform-origin:left;animation:etire .8s var(--ease-out) both;animation-delay:calc(var(--k,0) * 50ms)}
+.chrono-p i.up{background:var(--up)}.chrono-p i.down{background:var(--down)}.chrono-p i.zero{background:var(--muted)}
+.chrono-p i.cours{background:repeating-linear-gradient(45deg,var(--ink) 0 3px,transparent 3px 6px);border:1px solid var(--ink)}
+.chrono-p b{position:absolute;top:50%;transform:translateY(-50%);font-size:10px;font-weight:600;white-space:nowrap;padding:0 4px}
+@keyframes etire{from{transform:scaleX(0)}}
+/* tableau de bord pro */
+.pro{margin-top:26px}
+.pro-grille{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--ink)}
+.pro-grille>div{padding:14px 12px 13px 0;border-bottom:1px solid var(--line)}
+.pro-grille>div:nth-child(even){padding-left:14px;border-left:1px solid var(--line)}
+.pro-grille span{display:block;font-size:9.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.pro-grille b{display:block;font-family:var(--display);font-size:24px;font-weight:400;letter-spacing:-.02em;margin-top:6px;font-variant-numeric:tabular-nums}
+.pro-grille em{display:block;font-style:normal;font-size:11.5px;color:var(--muted);margin-top:2px}
+@media (min-width:900px){.pro-grille{grid-template-columns:repeat(4,minmax(0,1fr))}.pro-grille>div{padding-left:14px;border-left:1px solid var(--line)}.pro-grille>div:nth-child(4n+1){padding-left:0;border-left:0}}
+.pro-repart{display:grid;gap:10px;margin-top:18px}
+.pro-repart h4{font-size:10px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-top:8px}
+.pro-barre{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:baseline;font-size:13px}
+.pro-barre s{grid-column:1/-1;grid-row:2}
+.pro-barre s{position:relative;height:8px;background:var(--s2);text-decoration:none}
+.pro-barre s::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px solid var(--line2)}
+.pro-barre s i{position:absolute;top:0;bottom:0;animation:etire .8s var(--ease-out) both}
+.pro-barre s i.up{left:50%;background:var(--up)}.pro-barre s i.down{right:50%;background:var(--down);transform-origin:right}
+.pro-barre em{font-style:normal;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:64px;text-align:right}
+/* ---------- Récap de la semaine (plein écran, façon « stories ») ---------- */
+dialog.recap{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#050505;color:#f3f2ee;overflow:hidden;
+  --rc-up:#41cf8f;--rc-down:#ff6b5d;--rc-muted:#8d8a84;--rc-line:#262626}
+dialog.recap:not([open]){display:none}
+dialog.recap[open]{animation:fondu .45s ease both}
+dialog.recap::backdrop{background:#000}
+.rc-fond{position:absolute;inset:-20%;background:radial-gradient(ellipse at 50% 30%,var(--rc-glow,transparent),transparent 60%);transition:background 1s ease;pointer-events:none}
+.rc-cadre{position:relative;height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 22px calc(env(safe-area-inset-bottom) + 22px)}
+.rc-barres{display:flex;gap:4px}
+.rc-barres span{flex:1;height:2px;background:rgba(255,255,255,.22);overflow:hidden}
+.rc-barres span i{display:block;height:100%;background:#fff;transform-origin:left;transform:scaleX(0)}
+.rc-barres span.vu i{transform:scaleX(1)}
+.rc-barres span.en i{animation:rcProg var(--duree,6s) linear both}
+.rc-barres.pause span.en i{animation-play-state:paused}
+@keyframes rcProg{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.rc-haut{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.rc-haut .eyebrow{color:var(--rc-muted)}
+.rc-haut .fermer{color:#f3f2ee;border-color:rgba(255,255,255,.25);background:transparent;position:relative;z-index:2}
+.rc-haut .fermer svg{stroke:#f3f2ee}
+.rc-haut .eyebrow{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;margin-right:12px}
+.rc-scene{flex:1;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:1;min-height:0;pointer-events:none}
+.rc-scene .rc-actions,.rc-scene button,.rc-scene a{pointer-events:auto}
+.rc-scene>*{animation:rcEntre .75s var(--ease-out) both;animation-delay:calc(var(--d,0) * 120ms)}
+@keyframes rcEntre{from{opacity:0;transform:translateY(22px);filter:blur(6px)}}
+.rc-sur{font-size:11px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--rc-muted)}
+.rc-titre{font-family:var(--display);font-size:clamp(34px,9.5vw,52px);font-weight:500;letter-spacing:-.035em;line-height:1.02;margin-top:14px}
+.rc-geant{font-family:var(--display);font-size:clamp(64px,21vw,128px);font-weight:500;letter-spacing:-.055em;line-height:.92;margin-top:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rc-up{color:var(--rc-up)}.rc-down{color:var(--rc-down)}.rc-gris{color:var(--rc-muted)}
+.rc-texte{font-size:16px;line-height:1.55;color:#cbc9c3;margin-top:18px;max-width:34ch}
+.rc-texte b{color:#fff;font-weight:600}
+.rc-points{display:flex;flex-wrap:wrap;gap:9px;margin-top:26px}
+.rc-points i{width:22px;height:22px;border-radius:50%;background:var(--rc-muted);animation:rcPop .5s var(--ease-out) both;animation-delay:calc(.5s + var(--k) * 90ms)}
+.rc-points i.up{background:var(--rc-up)}.rc-points i.down{background:var(--rc-down)}
+.rc-points i.zero{background:transparent;border:1.5px solid var(--rc-muted)}
+@keyframes rcPop{from{transform:scale(0);opacity:0}60%{transform:scale(1.25)}}
+.rc-jours{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:30px;height:120px;align-items:center}
+.rc-jours div{position:relative;height:100%}
+.rc-jours div::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid var(--rc-line)}
+.rc-jours i{position:absolute;left:16%;right:16%;height:max(2px,calc(var(--h) / 2));animation:pousse .8s var(--ease-out) both;animation-delay:calc(.4s + var(--k) * 80ms)}
+.rc-jours i.up{bottom:50%;background:var(--rc-up)}.rc-jours i.down{top:50%;background:var(--rc-down);transform-origin:top}
+.rc-jours span{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:10px;font-weight:600;letter-spacing:.12em;color:var(--rc-muted)}
+.rc-courbe{width:100%;height:150px;margin-top:26px;overflow:visible}
+.rc-courbe path{fill:none;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:var(--l);stroke-dashoffset:var(--l);animation:rcTrace 1.6s .5s var(--ease-out) forwards}
+.rc-courbe line{stroke:var(--rc-line);stroke-dasharray:3 4}
+@keyframes rcTrace{to{stroke-dashoffset:0}}
+.rc-lignes{margin-top:26px;display:grid;gap:14px}
+.rc-ligne{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:baseline}
+.rc-ligne b{font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc-ligne em{font-style:normal;font-weight:600;font-variant-numeric:tabular-nums}
+.rc-ligne s{grid-column:1/-1;height:3px;background:var(--rc-line);text-decoration:none;position:relative}
+.rc-ligne s i{position:absolute;left:0;top:0;bottom:0;width:var(--w);animation:rcLarg 1s var(--ease-out) both;animation-delay:calc(.5s + var(--k) * 120ms)}
+@keyframes rcLarg{from{width:0}}
+.rc-actions{display:flex;gap:10px;margin-top:30px;flex-wrap:wrap}
+.rc-actions .btn{background:#f3f2ee;color:#050505;border-color:#f3f2ee}
+.rc-actions .btn.leger{background:transparent;color:#f3f2ee;border-color:rgba(255,255,255,.3)}
+.rc-tap{position:fixed;inset:90px 0 0 0;display:grid;grid-template-columns:1fr 2fr;z-index:0}
+.rc-tap button{background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rc-bas{position:relative;z-index:1;font-size:11px;color:var(--rc-muted);text-align:center;letter-spacing:.06em}
+.rc-lien{display:inline-flex;align-items:center;gap:8px;margin-top:12px;background:none;border:1px solid var(--ink);padding:9px 14px;font:inherit;font-size:10.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ink);cursor:pointer}
+.rc-lien:hover{background:var(--ink);color:var(--bg)}
+.rc-lien svg{width:9px;height:9px;fill:currentColor}
+@media (prefers-reduced-motion:reduce){.rc-scene>*,.rc-points i,.rc-jours i,.rc-ligne s i,.sem-zone i,.sem-jb i{animation:none}.rc-courbe path{animation:none;stroke-dashoffset:0}}
 /* palette : actions */
 .palette .act b{font-weight:500}
 .palette .eyebrow.sep-p{display:block;padding:12px 18px 4px}
@@ -885,6 +980,16 @@ dialog.veille::backdrop{background:#000}
   </div>
   <div class="v-alerte" id="vAlerte"></div>
 </dialog>
+<dialog class="recap" id="recap" aria-label="Récap de la semaine">
+  <div class="rc-fond" id="rcFond"></div>
+  <div class="rc-cadre">
+    <div class="rc-barres" id="rcBarres"></div>
+    <div class="rc-haut"><span class="eyebrow" id="rcSur">Ton récap</span><button class="fermer" id="rcFermer" aria-label="Fermer le récap"><svg viewBox="0 0 14 14"><path d="M1 1l12 12M13 1 1 13"/></svg></button></div>
+    <div class="rc-tap"><button id="rcPrec" aria-label="Précédent"></button><button id="rcSuiv" aria-label="Suivant"></button></div>
+    <div class="rc-scene" id="rcScene"></div>
+    <div class="rc-bas">Touche à droite pour avancer · reste appuyé pour mettre en pause</div>
+  </div>
+</dialog>
 <dialog class="tour" id="tour" aria-label="Salle des marchés">
   <div class="t-tete"><div><span class="eyebrow" id="tCompteur"></span><br><b>Salle des marchés</b></div><button class="fermer" id="tFermer" aria-label="Fermer"><svg viewBox="0 0 14 14"><path d="M1 1l12 12M13 1 1 13"/></svg></button></div>
   <div class="t-ctrl" id="tCtrl"></div>
@@ -983,7 +1088,7 @@ function plan(a, risquePct){
           gain2: a.tp2 != null ? m / 2 * r(a.tp2) : null, gainTotal: a.tp2 != null ? m * r(a.tp2) : null};
 }
 const ECHELLES = [["15m", "15 min"], ["1h", "1 h"], ["4h", "4 h"]];
-const NOMS_TF = {"15m": "15 min", "1h": "1 h", "4h": "4 h", "1d": "1 jour"};
+const NOMS_TF = {"5m": "5 min", "15m": "15 min", "1h": "1 h", "4h": "4 h", "1d": "1 jour"};
 const MIN_TF = {"15m": 15, "1h": 60, "4h": 240, "1d": 1440};
 const nomTF = tf => NOMS_TF[tf] || tf;
 let TF = store.get("tf2", "1h");
@@ -1488,7 +1593,7 @@ function hero(){
         <div><span>Prix actuel</span><b class="num">${prix(cur)}</b></div>
       </div>
       <div class="actions">${iPos >= 0 ? `<button class="btn plein" data-cloturer="${iPos}" data-sortie-vue="${esc(cle)}">J'ai fermé ma position</button>` : `<button class="btn plein" data-sortie-vue="${esc(cle)}">C'est fait</button>`}
-        <button class="btn" data-pourquoi-sortie>Pourquoi sortir avant ?</button>${sorties.length > 1 ? `<span class="petit muted" style="align-self:center">Aussi à fermer : ${sorties.slice(1).map(x => esc(nomCourt(x))).join(", ")}.</span>` : ""}</div>`;
+        <button class="btn" data-fermer-pas="${esc(cle)}">Fermer pas à pas</button><button class="btn leger" data-pourquoi-sortie>Pourquoi ?</button>${sorties.length > 1 ? `<span class="petit muted" style="align-self:center">Aussi à fermer : ${sorties.slice(1).map(x => esc(nomCourt(x))).join(", ")}.</span>` : ""}</div>`;
   } else if (go.length) {
     const a = go[0], p = plan(a), achat = a.decision === "ACHAT";
     h.className = "hero " + (achat ? "achat" : "vente");
@@ -1712,6 +1817,23 @@ document.addEventListener("click", e => {
   if (v) { const l = store.get("sortiesVues", []); l.push(v.dataset.sortieVue); store.set("sortiesVues", l.slice(-50)); vibrer(14); setTimeout(() => rendre(), 50); }
   if (e.target.closest("[data-pourquoi-sortie]")) pourquoiSortie();
 });
+function fermerPasAPas(cle){
+  const j = JOURNAL.find(x => cleOrdre(x) === cle); if (!j) return;
+  const a = DATA.actifs.find(x => x.ticker === j.ticker) || {}, achat = j.vers === "ACHAT", cur = prixActuel(j.ticker, j.tf);
+  const R = Math.abs(j.prix - j.stop) || 1, rCur = (achat ? 1 : -1) * ((cur ?? j.sortie_prix) - j.prix) / R, eur = rCur * (j.risque || DATA.risque || 0.01) * capital();
+  const iPos = mesPositions().findIndex(p => ordreDePosition(p) === j);
+  ouvrirFeuille(`<div class="eyebrow">Sortie avant l'objectif · ${nomTF(j.tf)}</div><h3>Fermer ta position : ${esc(nomCourt(j))}</h3>`,
+    `<div class="kpis" style="margin-top:14px"><div><span>Prix actuel</span><b class="num">${prix(cur)}</b></div><div><span>Résultat si tu fermes</span><b class="num ${eur >= 0 ? "gain" : "perte"}">${eurosS(eur)}</b><em>${rr(rCur)}</em></div></div>
+     <ol class="etapes" style="margin-top:14px">
+       <li><div>Ouvre <b>Capital.com</b> (l'appli ou le site).<br><a class="btn leger" style="margin-top:10px" href="https://capital.com/trading/platform/" target="_blank" rel="noopener">Ouvrir Capital.com</a></div></li>
+       <li><div>Va dans <b>Portefeuille</b> (ou « Positions », « Portfolio »).</div></li>
+       <li><div>Touche ta position <b>« ${esc(a.capital_com || j.nom)} »</b>, ${achat ? "à l'achat" : "à la vente"}, ouverte vers <b>${prix(j.prix)}</b>.</div></li>
+       <li><div>Appuie sur <b>Clôturer</b> (« Close »), puis confirme. Le stop loss et le take profit s'annulent tout seuls.</div></li>
+       <li><div>Reviens ici et confirme.</div></li></ol>
+     <div class="boutons" style="margin-top:6px">${iPos >= 0 ? `<button class="btn plein" data-fermer-feuille data-cloturer="${iPos}" data-sortie-vue="${esc(cle)}">J'ai fermé ma position</button>` : `<button class="btn plein" data-fermer-feuille data-sortie-vue="${esc(cle)}">C'est fait</button>`}</div>
+     <p class="sous-note">Si tu n'avais pas pris ce trade, appuie simplement sur « C'est fait » pour enlever l'alerte.</p>`);
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-fermer-pas]"); if (b) { vibrer(); fermerPasAPas(b.dataset.fermerPas); } });
 function pourquoiSortie(){
   const s = RAPPORT && RAPPORT.sorties;
   ouvrirFeuille(`<div class="eyebrow">Sortie avant l'objectif</div><h3>Pourquoi sortir maintenant ?</h3>`,
@@ -1850,6 +1972,8 @@ function ouvrirRecherche(){
 }
 const ACTIONS = () => [
   {t: "Salle des marchés", s: "Tous les marchés en grand", fn: () => ouvrirSalle()},
+  {t: "Récap de la semaine", s: "Ta semaine en plein écran", fn: () => ouvrirRecap()},
+  {t: "Notifications sur l'iPhone", s: "Prévenu même appli fermée", fn: () => ouvrirPush()},
   {t: "Mode veille", s: "Écran allumé, il te prévient", fn: () => ouvrirVeille()},
   {t: "Calculer une position", s: "Quantité, marge, perte, gain", fn: () => ouvrirCalculatrice()},
   {t: "Réglages", s: "Capital, levier, thème, alertes", fn: () => ouvrirReglages()},
@@ -1968,6 +2092,7 @@ function rendrePositions(){
       <div class="note ${cls}" style="margin-top:20px">${msg}</div>
       <div class="boutons">
         ${action ? `<button class="btn plein" data-remonte="${i}">C'est fait, stop remonté</button>` : ""}
+        ${fini === "sortie" && ordreDePosition(p) ? `<button class="btn plein" data-fermer-pas="${esc(cleOrdre(ordreDePosition(p)))}">Fermer pas à pas</button>` : ""}
         <button class="btn leger" data-graphe-pos="${i}">${SVG.courbe}Graphique</button>
         <button class="btn ${fini ? "plein" : "leger"}" data-cloturer="${i}">Position clôturée</button>
       </div></article>`;
@@ -2104,6 +2229,7 @@ function rendrePerf(){
       <div><span>Avec ${euros(capital())}</span><b class="num ${totalPct >= 0 ? "gain" : "perte"}">${fini.length ? eurosS(totalPct * capital()) : "–"}</b><em>${fini.length ? pct(totalPct) + " si tout avait été suivi" : ""}</em></div></div>
     ${fini.length < 20 ? `<p class="sous-note" style="margin-top:12px">Moins de 20 ordres terminés : trop tôt pour juger, le hasard pèse encore beaucoup.</p>` : ""}
     ${fini.length > 1 ? `<div class="zone-graphe" id="zgPerf" style="height:220px;margin-top:22px"></div><div class="info-graphe" id="infoPerf"></div>` : ""}
+    ${tableauPro(fini)}
     ${calendrierPerf()}
     <div class="deux" style="margin-top:8px">
       <div><div class="titre"><h2>Tous les ordres</h2><span class="aside">touche pour voir la courbe</span></div>
@@ -2121,6 +2247,37 @@ function rendrePerf(){
     gr.donner({type: "ligne", t: [Math.floor(utc(fini[0].date) / 60000), ...fini.map(j => Math.floor(utc(j.fin || j.date) / 60000))], c: [0, ...fini.map(j => (cum += j.r || 0))],
       couleur: cs.getPropertyValue(cum >= 0 ? "--up" : "--down").trim(), niveaux: [{y: 0, couleur: "muted", plein: true}]});
   }
+}
+function tableauPro(fini){
+  if (fini.length < 3) return "";
+  const rs = fini.map(j => j.r || 0), eurs = fini.map(eurDe);
+  const gains = fini.filter(j => (j.r || 0) > 0), pertes = fini.filter(j => (j.r || 0) < 0);
+  const moy = l => l.length ? l.reduce((a, b) => a + b, 0) / l.length : 0;
+  const sG = gains.reduce((t, j) => t + (j.r || 0), 0), sP = Math.abs(pertes.reduce((t, j) => t + (j.r || 0), 0));
+  let serie = 0, pire = 0, cum = 0, haut = 0, creux = 0;
+  fini.forEach((j, i) => { serie = (j.r || 0) < 0 ? serie + 1 : 0; pire = Math.max(pire, serie); cum += eurs[i]; haut = Math.max(haut, cum); creux = Math.min(creux, cum - haut); });
+  const durees = fini.filter(j => j.fin).map(j => (utc(j.fin) - utc(j.date)) / 3600000).filter(h => h >= 0);
+  const dm = moy(durees), duree = dm < 1 ? Math.round(dm * 60) + " min" : dm < 48 ? dm.toFixed(1).replace(".", ",") + " h" : (dm / 24).toFixed(1).replace(".", ",") + " jours";
+  const groupe = cle => { const g = {}; fini.forEach(j => { const k = cle(j); (g[k] = g[k] || {n: 0, r: 0, eur: 0, g: 0}); g[k].n++; g[k].r += j.r || 0; g[k].eur += eurDe(j); g[k].g += (j.r || 0) > 0; }); return g; };
+  const ORDRE_TF = ["5m", "15m", "1h", "4h", "1d", "ACHAT", "VENTE"];
+  const barres = (g, nom) => { const l = Object.entries(g).sort((a, b) => ORDRE_TF.indexOf(a[0]) - ORDRE_TF.indexOf(b[0])), mx = Math.max(1, ...l.map(([, x]) => Math.abs(x.eur)));
+    return l.map(([k, x]) => `<div class="pro-barre"><span>${esc(nom(k))} <small class="muted">· ${x.n} ordre${x.n > 1 ? "s" : ""}, ${Math.round(x.g / x.n * 100)} % gagnés</small></span>
+      <s><i class="${x.eur >= 0 ? "up" : "down"}" style="width:${Math.abs(x.eur) / mx * 50}%"></i></s><em class="${x.eur >= 0 ? "gain" : "perte"}">${eurosS(x.eur)}</em></div>`).join(""); };
+  const pf = sP ? sG / sP : null;
+  return `<section class="pro"><div class="titre"><h2>Tableau de bord</h2><span class="aside">${fini.length} ordres terminés</span></div>
+    <div class="pro-grille">
+      <div><span>Gain moyen</span><b class="num gain">${gains.length ? eurosS(moy(gains.map(eurDe))) : "–"}</b><em>${gains.length ? rr(moy(gains.map(j => j.r || 0))) + " par trade gagnant" : "aucun gagnant"}</em></div>
+      <div><span>Perte moyenne</span><b class="num perte">${pertes.length ? eurosS(moy(pertes.map(eurDe))) : "–"}</b><em>${pertes.length ? rr(moy(pertes.map(j => j.r || 0))) + " par trade perdant" : "aucun perdant"}</em></div>
+      <div><span>Gains ÷ pertes</span><b class="num ${pf == null || pf >= 1 ? "gain" : "perte"}">${pf == null ? "–" : pf.toFixed(2).replace(".", ",")}</b><em>au-dessus de 1 : ça rapporte</em></div>
+      <div><span>Par ordre en moyenne</span><b class="num ${moy(eurs) >= 0 ? "gain" : "perte"}">${eurosS(moy(eurs))}</b><em>${rr(moy(rs))}</em></div>
+      <div><span>Pire série</span><b class="num">${pire}</b><em>perte${pire > 1 ? "s" : ""} d'affilée</em></div>
+      <div><span>Plus grosse baisse</span><b class="num ${creux < 0 ? "perte" : ""}">${creux < 0 ? eurosS(creux) : "0 €"}</b><em>du plus haut au plus bas</em></div>
+      <div><span>Durée moyenne</span><b class="num">${durees.length ? duree : "–"}</b><em>de l'entrée à la sortie</em></div>
+      <div><span>Sorties anticipées</span><b class="num">${fini.filter(j => j.resultat === "sorti").length}</b><em>« Sors maintenant » suivis</em></div>
+    </div>
+    <div class="pro-repart"><h4>Par échelle de temps</h4>${barres(groupe(j => j.tf), nomTF)}
+      <h4>Achats et ventes</h4>${barres(groupe(j => j.vers), k => k === "ACHAT" ? "Achats" : "Ventes")}</div>
+    ${fini.length < 30 ? `<p class="sous-note" style="margin-top:12px">Moins de 30 ordres terminés : ces chiffres bougent encore beaucoup.</p>` : ""}</section>`;
 }
 function rendreRapport(){
   const r = RAPPORT;
@@ -2426,7 +2583,8 @@ function rendrePoint(){
   const p4 = enCours ? ` ${enCours} trade${enCours > 1 ? "s" : ""} de l'appli ${enCours > 1 ? "sont" : "est"} en cours.` : "";
   const p5 = evs[0] ? ` Prochaine annonce importante : <b>${esc(evs[0].nom)}</b>, ${utc(evs[0].date).toLocaleString("fr-FR", {weekday: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris"})}.` : "";
   const p6 = semaine.length ? ` Sur 7 jours, les ordres terminés font <b class="${rSem >= 0 ? "gain" : "perte"}">${rr(rSem)}</b> (${(n => `${n} gagné${n > 1 ? "s" : ""}`)(semaine.filter(j => (j.r || 0) > 0).length)} sur ${semaine.length}).` : "";
-  el.innerHTML = `<span class="eyebrow">Le point · ${esc(jour)}</span><p>${p1}${p2}${p3}${p4}</p>${p5 || p6 ? `<p>${p5}${p6}</p>` : ""}`;
+  const aRecap = JOURNAL.some(j => FINIS.includes(j.resultat));
+  el.innerHTML = `<span class="eyebrow">Le point · ${esc(jour)}</span><p>${p1}${p2}${p3}${p4}</p>${p5 || p6 ? `<p>${p5}${p6}</p>` : ""}${aRecap ? `<button class="rc-lien" data-recap><svg viewBox="0 0 10 10"><path d="M1 0l9 5-9 5z"/></svg>Récap de la semaine</button>` : ""}`;
 }
 
 /* =====================================================================
@@ -2774,8 +2932,6 @@ function rendreFil(){
 /* =====================================================================
    Calendrier des performances (résultat de chaque jour, en R)
    ===================================================================== */
-const CAL = {decal: 0, jour: null};   // mois affiché (0 = ce mois-ci, -1 = le mois dernier…) et jour touché
-let CAL_LISTE = [];
 const cleJour = d => d.toLocaleDateString("fr-CA", {timeZone: "Europe/Paris"});
 const eurCourt = x => { const a = Math.abs(x), t = a >= 10000 ? Math.round(a / 1000) + " k" : a >= 1000 ? (a / 1000).toFixed(1).replace(".", ",") + " k" : Math.round(a).toString();
   return (x > 0.5 ? "+" : x < -0.5 ? "−" : "") + t + " €"; };
@@ -2788,87 +2944,231 @@ function joursPerf(){   // ordres terminés, regroupés par jour de sortie (heur
   });
   return parJour;
 }
-function calendrierPerf(){
-  return Object.keys(joursPerf()).length ? `<section class="calp" id="calPerf">${contenuCalendrier()}</section>` : "";
-}
-function contenuCalendrier(){
+/* ---------- Semaine par semaine ---------- */
+const SEM = {cle: null, jour: null};
+let SEM_LISTE = [];
+const ajoutJour = (k, n) => { const d = new Date(k + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const lundiDe = k => ajoutJour(k, -((new Date(k + "T12:00:00Z").getUTCDay() + 6) % 7));
+const dateFr = (k, o) => new Date(k + "T12:00:00Z").toLocaleDateString("fr-FR", {timeZone: "UTC", ...o});
+const majuscule = t => t.charAt(0).toUpperCase() + t.slice(1);
+const eurDe = j => (j.r || 0) * (j.risque || (DATA && DATA.risque) || 0.01) * capital();
+function perfParSemaine(){
   const parJour = joursPerf(), cles = Object.keys(parJour).sort();
-  const auj = new Date(new Date().toLocaleString("en-US", {timeZone: "Europe/Paris"}));
-  const premier = new Date(cles[0] + "T12:00:00"), minDecal = (premier.getFullYear() - auj.getFullYear()) * 12 + premier.getMonth() - auj.getMonth();
-  CAL.decal = Math.min(0, Math.max(minDecal, CAL.decal));
-  const m0 = new Date(auj.getFullYear(), auj.getMonth() + CAL.decal, 1), an = m0.getFullYear(), mois = m0.getMonth();
-  const nbJours = new Date(an, mois + 1, 0).getDate(), decalLundi = (m0.getDay() + 6) % 7;
-  const cleMois = d => d.slice(0, 7), ceMois = `${an}-${String(mois + 1).padStart(2, "0")}`;
-  const jm = cles.filter(k => cleMois(k) === ceMois).map(k => [k, parJour[k]]);
-  const tot = jm.reduce((t, [, x]) => ({r: t.r + x.r, eur: t.eur + x.eur, n: t.n + x.n}), {r: 0, eur: 0, n: 0});
-  const gagnants = jm.filter(([, x]) => x.r > 0).length, perdants = jm.filter(([, x]) => x.r < 0).length;
-  const meilleur = jm.slice().sort((a, b) => b[1].r - a[1].r)[0], pire = jm.slice().sort((a, b) => a[1].r - b[1].r)[0];
-  const maxAbs = Math.max(0.5, ...jm.map(([, x]) => Math.abs(x.r)));
-  if (!CAL.jour || cleMois(CAL.jour) !== ceMois) CAL.jour = jm.length ? jm[jm.length - 1][0] : null;
-  const nomMois = m0.toLocaleDateString("fr-FR", {month: "long", year: "numeric"});
-  const jourCourt = k => new Date(k + "T12:00:00").toLocaleDateString("fr-FR", {weekday: "short", day: "numeric"});
-  // grille : semaines du lundi au dimanche, total de la semaine à droite
-  const cases = [];
-  for (let i = 0; i < decalLundi; i++) cases.push(null);
-  for (let d = 1; d <= nbJours; d++) cases.push(d);
-  while (cases.length % 7) cases.push(null);
-  let lignes = "";
-  for (let w = 0; w < cases.length / 7; w++) {
-    const sem = cases.slice(w * 7, w * 7 + 7);
-    let rSem = 0, eurSem = 0, nSem = 0;
-    const cellules = sem.map((d, i) => {
-      if (d == null) return `<span class="calp-c hors"></span>`;
-      const k = `${ceMois}-${String(d).padStart(2, "0")}`, x = parJour[k], date = new Date(an, mois, d);
-      const futur = date > auj, today = k === cleJour(new Date()), we = i >= 5;
-      if (x) { rSem += x.r; eurSem += x.eur; nSem += x.n; }
-      const force = x ? Math.round(18 + 62 * Math.min(1, Math.abs(x.r) / maxAbs)) : 0;
-      const fond = x && x.r !== 0 ? `style="--f:${force}%"` : "";
-      const cl = ["calp-c", x ? (x.r > 0 ? "up" : x.r < 0 ? "down" : "zero") : "", futur ? "futur" : "", today ? "auj" : "", we ? "we" : "", force >= 58 ? "fort" : "", k === CAL.jour ? "sel" : ""].filter(Boolean).join(" ");
-      const titre = `${date.toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "long"})}${x ? ` : ${x.n} ordre${x.n > 1 ? "s" : ""} terminé${x.n > 1 ? "s" : ""}, ${eurosS(x.eur)} (${rr(x.r)})` : " : aucun ordre terminé"}`;
-      return `<button class="${cl}" ${fond} ${x ? `data-cal-jour="${k}"` : "disabled"} title="${esc(titre)}" aria-label="${esc(titre)}">
-        <i>${d}</i>${x ? `<b class="num">${eurCourt(x.eur)}</b><em>${"•".repeat(Math.min(3, x.n))}${x.n > 3 ? "+" : ""}</em>` : ""}</button>`;
-    }).join("");
-    lignes += `${cellules}<span class="calp-s ${nSem ? (rSem > 0 ? "up" : rSem < 0 ? "down" : "") : "vide"}">${nSem ? `<b class="num">${eurCourt(eurSem)}</b><em>${nSem} ordre${nSem > 1 ? "s" : ""}</em>` : "–"}</span>`;
+  if (!cles.length) return [];
+  const auj = cleJour(new Date()), out = [];
+  for (let l = lundiDe(cles[0]); l <= lundiDe(auj); l = ajoutJour(l, 7)) {
+    const jours = [0, 1, 2, 3, 4, 5, 6].map(i => { const k = ajoutJour(l, i); return {k, x: parJour[k] || null, futur: k > auj}; });
+    const ordres = jours.flatMap(j => j.x ? j.x.ordres : []);
+    out.push({lundi: l, dimanche: ajoutJour(l, 6), jours, ordres, r: ordres.reduce((t, j) => t + (j.r || 0), 0), eur: ordres.reduce((t, j) => t + eurDe(j), 0),
+      g: ordres.filter(j => (j.r || 0) > 0).length, p: ordres.filter(j => (j.r || 0) < 0).length, courante: l === lundiDe(auj)});
   }
-  // mois par mois (pour naviguer)
-  const parMois = {};
-  cles.forEach(k => { const m = cleMois(k), x = parMois[m] || (parMois[m] = {r: 0, eur: 0}); x.r += parJour[k].r; x.eur += parJour[k].eur; });
-  const listeMois = Object.entries(parMois).slice(-6);
-  // détail du jour touché
-  const dj = CAL.jour && parJour[CAL.jour];
-  CAL_LISTE = dj ? dj.ordres.slice().sort((a, b) => utc(a.fin) - utc(b.fin)) : [];
-  const detail = dj ? `<div class="calp-detail">
-      <div class="calp-dt"><b>${esc((t => t.charAt(0).toUpperCase() + t.slice(1))(new Date(CAL.jour + "T12:00:00").toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "long"})))}</b>
-        <span class="num ${dj.eur >= 0 ? "gain" : "perte"}">${eurosS(dj.eur)} · ${rr(dj.r)}</span></div>
-      <div class="liste">${CAL_LISTE.map((j, i) => { const r = j.r || 0, eur = r * (j.risque || DATA.risque || 0.01) * capital();
-        return `<button class="ligne clic" data-cal-trade="${i}"><span class="tag ${j.vers === "ACHAT" ? "up" : "down"}">${j.vers === "ACHAT" ? "Achat" : "Vente"}</span>
-          <div style="min-width:0"><div class="nom"><span>${esc(nomCourt(j))}</span></div><div class="sous">${nomTF(j.tf)} · entré ${jourHeure(utc(j.date))} à ${prix(j.prix)} · ${esc(ISSUE[j.resultat] || "terminé")} à ${hm(utc(j.fin))}</div></div>
-          <div class="droite"><span class="num ${eur >= 0 ? "gain" : "perte"}">${eurosS(eur)}</span><small class="num muted">${rr(r)}</small></div></button>`; }).join("")}</div></div>`
-    : `<p class="calp-aide" style="margin-top:14px">Aucun ordre terminé ce mois-ci.</p>`;
-  return `<div class="calp-tete">
-      <div><span class="eyebrow">Calendrier des résultats</span><h3>${esc(nomMois.charAt(0).toUpperCase() + nomMois.slice(1))}</h3></div>
-      <div class="calp-nav"><button data-cal-mois="-1" ${CAL.decal <= minDecal ? "disabled" : ""} aria-label="Mois précédent">‹</button><button data-cal-mois="1" ${CAL.decal >= 0 ? "disabled" : ""} aria-label="Mois suivant">›</button></div>
-    </div>
-    <div class="calp-resume">
-      <div><span>Ce mois</span><b class="num ${tot.eur >= 0 ? "gain" : "perte"}">${jm.length ? eurosS(tot.eur) : "–"}</b><em>${jm.length ? `${rr(tot.r)} · ${tot.n} ordre${tot.n > 1 ? "s" : ""}` : "aucun ordre terminé"}</em></div>
-      <div><span>Jours</span><b class="num">${jm.length ? `<span class="gain">${gagnants}</span> / <span class="perte">${perdants}</span>` : "–"}</b><em>gagnants / perdants</em></div>
-      <div><span>Meilleur jour</span><b class="num gain">${meilleur && meilleur[1].r > 0 ? eurosS(meilleur[1].eur) : "–"}</b><em>${meilleur && meilleur[1].r > 0 ? jourCourt(meilleur[0]) : ""}</em></div>
-      <div><span>Pire jour</span><b class="num perte">${pire && pire[1].r < 0 ? eurosS(pire[1].eur) : "–"}</b><em>${pire && pire[1].r < 0 ? jourCourt(pire[0]) : ""}</em></div>
-    </div>
-    <p class="calp-aide">Chaque case est un jour. Le montant, c'est ce qu'ont rapporté <span class="gain">(en vert)</span> ou coûté <span class="perte">(en rouge)</span> les ordres de l'appli terminés ce jour-là, pour ton capital de ${euros(capital())}. Plus la couleur est forte, plus le jour a compté. Les points = nombre d'ordres. À droite, le total de chaque semaine. <b>Touche un jour</b> pour voir ses trades.</p>
-    <div class="calp-grille"><span class="calp-h">L</span><span class="calp-h">M</span><span class="calp-h">M</span><span class="calp-h">J</span><span class="calp-h">V</span><span class="calp-h we">S</span><span class="calp-h we">D</span><span class="calp-h s">Semaine</span>${lignes}</div>
-    ${listeMois.length > 1 ? `<div class="calp-mois">${listeMois.map(([m, x]) => { const d = new Date(m + "-15T12:00:00"), dec = (d.getFullYear() - auj.getFullYear()) * 12 + d.getMonth() - auj.getMonth();
-      return `<button class="${dec === CAL.decal ? "on" : ""}" data-cal-aller="${dec}"><span>${d.toLocaleDateString("fr-FR", {month: "short"})}</span><b class="num ${x.eur >= 0 ? "gain" : "perte"}">${eurCourt(x.eur)}</b></button>`; }).join("")}</div>` : ""}
-    ${detail}`;
+  return out;
 }
-function majCalendrier(){ const el = $("#calPerf"); if (el) el.innerHTML = contenuCalendrier(); }
+function periodeSemaine(s){
+  const m1 = dateFr(s.lundi, {month: "long"}), m2 = dateFr(s.dimanche, {month: "long"});
+  return `du ${dateFr(s.lundi, {day: "numeric"})}${m1 !== m2 ? " " + m1 : ""} au ${dateFr(s.dimanche, {day: "numeric", month: "long"})}`;
+}
+function calendrierPerf(){
+  return perfParSemaine().length ? `<section class="sem" id="semPerf">${contenuSemaines()}</section>` : "";
+}
+function contenuSemaines(){
+  const S = perfParSemaine(); if (!S.length) return "";
+  if (!SEM.cle || !S.some(s => s.lundi === SEM.cle)) { const c = S[S.length - 1]; SEM.cle = c.ordres.length || S.length < 2 ? c.lundi : S[S.length - 2].lundi; SEM.jour = null; }
+  const vis = S.slice(-16), max = Math.max(1, ...vis.map(s => Math.abs(s.eur)));
+  const sel = S.find(s => s.lundi === SEM.cle);
+  const auj = new Date(), cleMois = auj.toLocaleDateString("fr-CA", {timeZone: "Europe/Paris"}).slice(0, 7);
+  const duMois = S.flatMap(s => s.ordres).filter(j => cleJour(utc(j.fin)).slice(0, 7) === cleMois);
+  const eurMois = duMois.reduce((t, j) => t + eurDe(j), 0);
+  const barres = vis.map((s, k) => {
+    const cl = !s.ordres.length ? "vierge" : s.eur > 0.5 ? "up" : s.eur < -0.5 ? "down" : "zero";
+    return `<button class="sem-b ${cl} ${s.lundi === SEM.cle ? "on" : ""}" data-sem="${s.lundi}" aria-label="Semaine ${esc(periodeSemaine(s))} : ${s.ordres.length ? esc(eurosS(s.eur)) : "aucun ordre terminé"}">
+      <span class="sem-v num">${s.ordres.length ? eurCourt(s.eur) : ""}</span>
+      <span class="sem-zone"><i style="--h:${Math.round(Math.abs(s.eur) / max * 100)}%;--k:${k}"></i></span>
+      <span class="sem-d">${s.courante ? "Cette sem." : dateFr(s.lundi, {day: "numeric", month: "short"}).replace(".", "")}</span></button>`;
+  }).join("");
+  // détail de la semaine choisie
+  SEM_LISTE = [];
+  const maxJ = Math.max(1, ...sel.jours.map(j => j.x ? Math.abs(j.x.eur) : 0));
+  const jours = sel.jours.map(j => {
+    const x = j.x, cl = !x ? "" : x.eur > 0.5 ? "up" : x.eur < -0.5 ? "down" : "zero";
+    return `<button class="sem-j ${cl} ${j.futur ? "futur" : ""} ${SEM.jour === j.k ? "on" : ""}" ${x ? `data-sem-jour="${j.k}"` : "disabled"} aria-label="${esc(majuscule(dateFr(j.k, {weekday: "long", day: "numeric"})))}${x ? " : " + esc(eurosS(x.eur)) : ""}">
+      <em>${dateFr(j.k, {weekday: "short"}).replace(".", "").slice(0, 3).toUpperCase()}</em><b>${dateFr(j.k, {day: "numeric"})}</b>
+      <span class="sem-jb">${x ? `<i style="--h:${Math.round(Math.abs(x.eur) / maxJ * 100)}%"></i>` : ""}</span>
+      <small class="num ${x ? "" : "rien"}">${x ? eurCourt(x.eur) : "–"}</small></button>`;
+  }).join("");
+  const joursAvec = sel.jours.filter(j => j.x && (!SEM.jour || SEM.jour === j.k));
+  const liste = joursAvec.map(j => {
+    const ordres = j.x.ordres.slice().sort((a, b) => utc(a.fin) - utc(b.fin));
+    return `<div class="sem-jt"><b>${esc(majuscule(dateFr(j.k, {weekday: "long", day: "numeric", month: "long"})))}</b><span class="num ${j.x.eur >= 0 ? "gain" : "perte"}">${eurosS(j.x.eur)}</span></div>
+      <div class="liste">${ordres.map(o => { const i = SEM_LISTE.push(o) - 1, eur = eurDe(o);
+        return `<button class="ligne clic" data-sem-trade="${i}"><span class="tag ${o.vers === "ACHAT" ? "up" : "down"}">${o.vers === "ACHAT" ? "Achat" : "Vente"}</span>
+          <div style="min-width:0"><div class="nom"><span>${esc(nomCourt(o))}</span></div><div class="sous">${nomTF(o.tf)} · ${esc(ISSUE[o.resultat] || "terminé")} à ${hm(utc(o.fin))} · entré ${jourHeure(utc(o.date))}</div></div>
+          <div class="droite"><span class="num ${eur >= 0 ? "gain" : "perte"}">${eurosS(eur)}</span><small class="num muted">${rr(o.r || 0)}</small></div></button>`; }).join("")}</div>`;
+  }).join("");
+  const enCoursSem = JOURNAL.filter(j => j.resultat === "en_cours").length;
+  return `<div class="sem-entete"><div><span class="eyebrow">Semaine par semaine</span><h3>Tes résultats</h3></div>
+      <button class="rc-lien" data-recap="${sel.lundi}"><svg viewBox="0 0 10 10"><path d="M1 0l9 5-9 5z"/></svg>Récap</button></div>
+    <p class="sem-aide">Chaque barre est une semaine : vers le haut, ce qu'ont rapporté les ordres de l'appli terminés cette semaine-là ; vers le bas, ce qu'ils ont coûté. En euros, pour ton capital de ${euros(capital())}. Touche une semaine pour voir le détail.</p>
+    <div class="sem-barres" id="semBarres">${barres}</div>
+    <p class="sem-mois">${majuscule(auj.toLocaleDateString("fr-FR", {month: "long"}))} jusqu'ici : <b class="${eurMois >= 0 ? "gain" : "perte"}">${duMois.length ? eurosS(eurMois) : "–"}</b> sur ${duMois.length} ordre${duMois.length > 1 ? "s" : ""} terminé${duMois.length > 1 ? "s" : ""}.</p>
+    <div class="sem-detail">
+      <div class="sem-tete"><div><span class="eyebrow">Semaine ${esc(periodeSemaine(sel))}${sel.courante ? " · en cours" : ""}</span>
+        <b class="sem-total num ${sel.ordres.length ? (sel.eur >= 0 ? "gain" : "perte") : "muted"}">${sel.ordres.length ? eurosS(sel.eur) : "0 €"}</b>
+        <small>${sel.ordres.length ? `${rr(sel.r)} · ${sel.ordres.length} ordre${sel.ordres.length > 1 ? "s" : ""} terminé${sel.ordres.length > 1 ? "s" : ""} : ${sel.g} gagné${sel.g > 1 ? "s" : ""}, ${sel.p} perdu${sel.p > 1 ? "s" : ""}` : "Aucun ordre terminé cette semaine"}${sel.courante && enCoursSem ? ` · ${enCoursSem} en cours` : ""}</small></div></div>
+      <div class="sem-jours">${jours}</div>
+      ${chronologie(sel)}
+      ${sel.ordres.length ? liste : `<div class="sem-vide">Aucun ordre ne s'est terminé cette semaine. L'appli n'a rien trouvé d'assez sûr, ou les trades sont encore en cours : ne rien faire, c'est aussi protéger ton argent.</div>`}
+      ${SEM.jour ? `<button class="sem-tout" data-sem-jour="">Voir toute la semaine</button>` : ""}
+    </div>`;
+}
+function decalageParis(k){   // minutes d'avance de Paris sur UTC ce jour-là (heure d'hiver ou d'été)
+  const d = new Date(k + "T12:00:00Z");
+  return (new Date(d.toLocaleString("en-US", {timeZone: "Europe/Paris"})) - new Date(d.toLocaleString("en-US", {timeZone: "UTC"}))) / 60000;
+}
+function chronologie(s){   // chaque trade de la semaine, de son entrée à sa sortie
+  const t0 = Date.parse(s.lundi + "T00:00:00Z") - decalageParis(s.lundi) * 60000, t1 = t0 + 7 * 86400000, mtn = Date.now();
+  const enCours = s.courante ? JOURNAL.filter(j => j.resultat === "en_cours" && j.tf && j.stop != null) : [];
+  const lignes = [...s.ordres, ...enCours].filter(o => utc(o.date) < t1 && (o.fin ? utc(o.fin) : mtn) > t0)
+    .sort((a, b) => utc(a.date) - utc(b.date)).slice(0, 14);
+  if (!lignes.length) return "";
+  const pos = t => Math.max(0, Math.min(100, (t - t0) / (t1 - t0) * 100));
+  return `<div class="chrono"><div class="chrono-h"><span class="eyebrow">Chronologie</span><div>${s.jours.map(j => `<span>${dateFr(j.k, {weekday: "short"}).slice(0, 1).toUpperCase()}</span>`).join("")}</div></div>
+    ${lignes.map((o, k) => {
+      const i = SEM_LISTE.push(o) - 1, debut = pos(+utc(o.date)), fin = pos(o.fin ? +utc(o.fin) : mtn);
+      const r = o.resultat === "en_cours" ? null : o.r || 0, cl = r == null ? "cours" : r > 0 ? "up" : r < 0 ? "down" : "zero";
+      const lib = r == null ? "en cours" : eurCourt(eurDe(o)), droite = fin > 78;
+      return `<button class="chrono-l" data-sem-trade="${i}" aria-label="${esc(nomCourt(o))} : ${esc(lib)}"><span class="chrono-n">${esc(nomCourt(o))}<small>${o.vers === "ACHAT" ? "Achat" : "Vente"} · ${nomTF(o.tf)}</small></span>
+        <span class="chrono-p"><i class="${cl}" style="left:${debut}%;width:${Math.max(0.6, fin - debut)}%;--k:${k}"></i>
+        <b class="${r == null ? "" : r >= 0 ? "gain" : "perte"}" style="${droite ? `right:${100 - debut}%` : `left:${fin}%`}">${esc(lib)}</b></span></button>`;
+    }).join("")}
+    <p class="sous-note" style="margin-top:8px">Chaque barre va de l'entrée à la sortie du trade. Hachurée : trade encore en cours.</p></div>`;
+}
+function majSemaines(){
+  const el = $("#semPerf"); if (!el) return;
+  el.innerHTML = contenuSemaines();
+  const b = $("#semBarres"), on = b && b.querySelector(".on");
+  if (b && on) b.scrollLeft = on.offsetLeft - b.clientWidth + on.offsetWidth + 8;
+}
 document.addEventListener("click", e => {
-  const m = e.target.closest("[data-cal-mois]"), a = e.target.closest("[data-cal-aller]"), j = e.target.closest("[data-cal-jour]"), t = e.target.closest("[data-cal-trade]");
-  if (m) { CAL.decal += +m.dataset.calMois; CAL.jour = null; vibrer(8); majCalendrier(); }
-  else if (a) { CAL.decal = +a.dataset.calAller; CAL.jour = null; vibrer(8); majCalendrier(); }
-  else if (j) { CAL.jour = j.dataset.calJour; vibrer(8); majCalendrier(); }
-  else if (t) { vibrer(); ouvrirCourbe(courbeJournal(CAL_LISTE[+t.dataset.calTrade])); }
+  const s = e.target.closest("[data-sem]"), j = e.target.closest("[data-sem-jour]"), t = e.target.closest("[data-sem-trade]");
+  if (s) { SEM.cle = s.dataset.sem; SEM.jour = null; vibrer(8); majSemaines(); }
+  else if (j) { SEM.jour = j.dataset.semJour === SEM.jour ? null : j.dataset.semJour || null; vibrer(8); majSemaines(); }
+  else if (t) { vibrer(); ouvrirCourbe(courbeJournal(SEM_LISTE[+t.dataset.semTrade])); }
 });
+
+/* ---------- Récap de la semaine, plein écran ---------- */
+const recap = $("#recap");
+const RC = {scenes: [], i: 0, minuterie: null, pause: false, appui: null};
+function scenesRecap(s){
+  const n = s.ordres.length, cl = v => v > 0.5 ? "rc-up" : v < -0.5 ? "rc-down" : "rc-gris";
+  const glow = v => v > 0.5 ? "rgba(65,207,143,.20)" : v < -0.5 ? "rgba(255,107,93,.20)" : "rgba(255,255,255,.07)";
+  const sc = [];
+  sc.push({glow: "rgba(255,255,255,.08)", h: `<span class="rc-sur" style="--d:0">Ton récap · ${s.courante ? "semaine en cours" : "semaine passée"}</span>
+    <h2 class="rc-titre" style="--d:1">${esc(majuscule(periodeSemaine(s)))}</h2>
+    <p class="rc-texte" style="--d:2">Ce qu'aurait donné chaque conseil de l'appli, suivi à la lettre, avec ton capital de <b>${euros(capital())}</b>.</p>`});
+  if (!n) {
+    sc.push({glow: glow(0), h: `<span class="rc-sur" style="--d:0">Cette semaine</span><div class="rc-geant rc-gris" style="--d:1">0</div>
+      <p class="rc-texte" style="--d:2">Aucun ordre terminé. L'appli n'a rien trouvé d'assez sûr. <b>Ne rien faire, c'est aussi protéger ton argent.</b></p>`});
+  } else {
+    const maxJ = Math.max(1, ...s.jours.map(j => j.x ? Math.abs(j.x.eur) : 0));
+    sc.push({glow: glow(s.eur), h: `<span class="rc-sur" style="--d:0">Résultat de la semaine</span>
+      <div class="rc-geant ${cl(s.eur)}" style="--d:1" data-rc-compte="${s.eur}">${eurosS(0)}</div>
+      <p class="rc-texte" style="--d:2">Soit <b>${rr(s.r)}</b>${s.r >= 0 ? " de gain" : " de perte"} : ${Math.abs(s.r).toFixed(1).replace(".", ",")} fois la mise risquée sur un ordre.</p>
+      <div class="rc-jours" style="--d:3">${s.jours.map((j, k) => `<div>${j.x ? `<i class="${j.x.eur >= 0 ? "up" : "down"}" style="--h:${Math.round(Math.abs(j.x.eur) / maxJ * 100)}%;--k:${k}"></i>` : ""}<span>${dateFr(j.k, {weekday: "short"}).slice(0, 1).toUpperCase()}</span></div>`).join("")}</div>`});
+    const pc = s.g + s.p ? Math.round(s.g / (s.g + s.p) * 100) : 0;
+    sc.push({glow: "rgba(255,255,255,.06)", h: `<span class="rc-sur" style="--d:0">Les ordres</span>
+      <div class="rc-geant" style="--d:1">${n}</div>
+      <p class="rc-texte" style="--d:2">ordre${n > 1 ? "s" : ""} terminé${n > 1 ? "s" : ""} : <b class="rc-up">${s.g} gagné${s.g > 1 ? "s" : ""}</b>, <b class="rc-down">${s.p} perdu${s.p > 1 ? "s" : ""}</b>${s.g + s.p ? `. Réussite : <b>${pc} %</b>` : ""}.</p>
+      <div class="rc-points" style="--d:3">${s.ordres.slice().sort((a, b) => utc(a.fin) - utc(b.fin)).map((o, k) => `<i class="${(o.r || 0) > 0 ? "up" : (o.r || 0) < 0 ? "down" : "zero"}" style="--k:${k}" title="${esc(nomCourt(o))}"></i>`).join("")}</div>
+      ${s.g && s.p ? `<p class="rc-texte" style="--d:4">Avec des gains plus grands que les pertes, on peut gagner de l'argent en perdant plus souvent qu'on ne gagne.</p>` : ""}`});
+    const trie = s.ordres.slice().sort((a, b) => eurDe(b) - eurDe(a));
+    const courbe = o => {
+      const c = o.courbe && o.courbe.c; if (!c || c.length < 3) return "";
+      const W = 300, H = 150, mn = Math.min(...c, o.prix), mx = Math.max(...c, o.prix), y = v => H - 8 - (v - mn) / ((mx - mn) || 1) * (H - 16);
+      const d = c.map((v, i) => `${i ? "L" : "M"}${(i / (c.length - 1) * W).toFixed(1)},${y(v).toFixed(1)}`).join("");
+      return `<svg class="rc-courbe" style="--d:3;--l:1200" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><line x1="0" x2="${W}" y1="${y(o.prix)}" y2="${y(o.prix)}"/><path d="${d}" stroke="${eurDe(o) >= 0 ? "var(--rc-up)" : "var(--rc-down)"}" pathLength="1200"/></svg>`;
+    };
+    const fiche = (o, titre, phrase) => ({glow: glow(eurDe(o)), h: `<span class="rc-sur" style="--d:0">${titre}</span>
+      <h2 class="rc-titre" style="--d:1">${esc(nomCourt(o))}</h2>
+      <div class="rc-geant ${cl(eurDe(o))}" style="--d:2" data-rc-compte="${eurDe(o)}">${eurosS(0)}</div>
+      <p class="rc-texte" style="--d:3">${o.vers === "ACHAT" ? "Achat" : "Vente"} · ${nomTF(o.tf)} · ${esc(ISSUE[o.resultat] || "terminé")} · ${rr(o.r || 0)}. ${phrase}</p>${courbe(o)}`});
+    if (eurDe(trie[0]) > 0) sc.push(fiche(trie[0], "Le meilleur trade", trie[0].resultat === "sorti" ? "Sorti avant l'objectif, au bon moment." : "Le take profit a fait son travail."));
+    const pire = trie[trie.length - 1];
+    if (eurDe(pire) < 0) sc.push(fiche(pire, "Le trade le plus dur", "Le stop loss a limité la perte à la mise prévue : c'est son rôle."));
+    const parMarche = {};
+    s.ordres.forEach(o => { const k = nomCourt(o); parMarche[k] = (parMarche[k] || 0) + eurDe(o); });
+    const marches = Object.entries(parMarche).sort((a, b) => b[1] - a[1]), maxM = Math.max(1, ...marches.map(m => Math.abs(m[1])));
+    if (marches.length > 1) sc.push({glow: "rgba(255,255,255,.06)", h: `<span class="rc-sur" style="--d:0">Par marché</span>
+      <h2 class="rc-titre" style="--d:1">${marches.length} marchés tradés</h2>
+      <div class="rc-lignes" style="--d:2">${marches.slice(0, 6).map(([m, v], k) => `<div class="rc-ligne"><b>${esc(m)}</b><em class="${cl(v)}">${eurosS(v)}</em>
+        <s><i style="--w:${Math.round(Math.abs(v) / maxM * 100)}%;--k:${k};background:${v >= 0 ? "var(--rc-up)" : "var(--rc-down)"}"></i></s></div>`).join("")}</div>`});
+    const sortis = s.ordres.filter(o => o.resultat === "sorti");
+    if (sortis.length) { const v = sortis.reduce((t, o) => t + eurDe(o), 0);
+      sc.push({glow: glow(v), h: `<span class="rc-sur" style="--d:0">Sorties avant l'objectif</span><div class="rc-geant" style="--d:1">${sortis.length}</div>
+        <p class="rc-texte" style="--d:2">fois, l'appli t'a dit « Sors maintenant » quand le signal s'est arrêté. Résultat de ces sorties : <b class="${cl(v)}">${eurosS(v)}</b>.</p>`}); }
+  }
+  // la suite
+  const f = (DATA && DATA.feries) || {}, fermes = (f.prochains || []).filter(x => x.ferme), enCours = JOURNAL.filter(j => j.resultat === "en_cours").length;
+  const tot = JOURNAL.filter(j => FINIS.includes(j.resultat)).reduce((t, j) => t + eurDe(j), 0);
+  sc.push({glow: "rgba(255,255,255,.08)", h: `<span class="rc-sur" style="--d:0">Et maintenant</span>
+    <h2 class="rc-titre" style="--d:1">L'appli surveille ${DATA ? DATA.actifs.length : 20} marchés toutes les 2 minutes.</h2>
+    <p class="rc-texte" style="--d:2">${enCours ? `<b>${enCours} trade${enCours > 1 ? "s" : ""} en cours.</b> ` : ""}${f.fetes ? "Fêtes de fin d'année : mise réduite de moitié. " : ""}${fermes.length ? `Marchés fermés ${esc(listeFr(fermes.map(x => dateFr(x.date, {weekday: "long", day: "numeric"}))))}. ` : ""}Depuis le début, en suivant tout : <b class="${cl(tot)}">${eurosS(tot)}</b>.</p>
+    <p class="rc-texte" style="--d:3">Tu es prévenu à chaque ordre. Le reste du temps, laisse faire.</p>
+    <div class="rc-actions" style="--d:4"><button class="btn" data-rc-fin>Fermer</button><button class="btn leger" data-rc-partager>Partager</button><button class="btn leger" data-rc-rejouer>Revoir</button></div>`, partage:
+      `Ma semaine ${periodeSemaine(s)} avec Signaux : ${n ? `${eurosS(s.eur)} (${rr(s.r)}), ${n} ordre${n > 1 ? "s" : ""} terminé${n > 1 ? "s" : ""}, ${s.g} gagné${s.g > 1 ? "s" : ""}, ${s.p} perdu${s.p > 1 ? "s" : ""}.` : "aucun ordre terminé, l'appli a attendu."}`});
+  return sc;
+}
+function ouvrirRecap(lundi){
+  const S = perfParSemaine(); if (!S.length) { toast("Pas encore de résultat à récapituler."); return; }
+  const s = S.find(x => x.lundi === lundi) || S.slice().reverse().find(x => x.ordres.length) || S[S.length - 1];
+  RC.scenes = scenesRecap(s); RC.i = 0;
+  $("#rcSur").textContent = `Récap · semaine ${periodeSemaine(s)}`;
+  $("#rcBarres").innerHTML = RC.scenes.map(() => "<span><i></i></span>").join("");
+  if (!recap.open) { if (feuille.open) fermerFeuille(); recap.showModal(); history.pushState({recap: 1}, ""); }
+  vibrer(14); sceneRecap(0);
+}
+function sceneRecap(i){
+  RC.i = Math.max(0, Math.min(RC.scenes.length - 1, i));
+  const sc = RC.scenes[RC.i], el = $("#rcScene");
+  $("#rcFond").style.setProperty("--rc-glow", sc.glow);
+  el.innerHTML = sc.h;
+  $$("#rcBarres span").forEach((b, k) => { b.className = k < RC.i ? "vu" : k === RC.i ? "en" : ""; });
+  el.querySelectorAll("[data-rc-compte]").forEach(n => {
+    const cible = +n.dataset.rcCompte, t0 = performance.now(), duree = 1300;
+    const pas = t => { const x = Math.min(1, (t - t0) / duree), v = cible * (1 - Math.pow(1 - x, 4)); n.textContent = eurosS(v); if (x < 1 && recap.open) requestAnimationFrame(pas); };
+    setTimeout(() => requestAnimationFrame(pas), 250);
+  });
+  clearTimeout(RC.minuterie);
+  const duree = RC.i === RC.scenes.length - 1 ? 0 : 6500;
+  $("#rcBarres").style.setProperty("--duree", duree / 1000 + "s");
+  if (duree && !RC.pause) RC.minuterie = setTimeout(() => sceneRecap(RC.i + 1), duree);
+}
+function fermerRecap(depuisHistorique){
+  if (!recap.open) return;
+  clearTimeout(RC.minuterie); recap.close();
+  if (!depuisHistorique && history.state && history.state.recap) history.back();
+}
+(() => {
+  const pauser = on => { RC.pause = on; $("#rcBarres").classList.toggle("pause", on);
+    if (on) clearTimeout(RC.minuterie);
+    else if (RC.i < RC.scenes.length - 1) { const b = $$("#rcBarres span")[RC.i]; RC.minuterie = setTimeout(() => sceneRecap(RC.i + 1), 3000); } };
+  ["rcPrec", "rcSuiv"].forEach(id => {
+    const b = $("#" + id);
+    b.addEventListener("pointerdown", () => { RC.appui = Date.now(); setTimeout(() => { if (RC.appui && Date.now() - RC.appui >= 280) pauser(true); }, 300); });
+    b.addEventListener("pointerup", () => { const court = RC.appui && Date.now() - RC.appui < 280; RC.appui = null;
+      if (RC.pause) { pauser(false); return; }
+      if (court) { vibrer(6); sceneRecap(RC.i + (id === "rcSuiv" ? 1 : -1)); } });
+    b.addEventListener("pointerleave", () => { RC.appui = null; if (RC.pause) pauser(false); });
+  });
+  $("#rcFermer").onclick = () => fermerRecap();
+  recap.addEventListener("cancel", e => { e.preventDefault(); fermerRecap(); });
+  recap.addEventListener("click", async e => { if (e.target.closest("[data-rc-fin]")) fermerRecap(); if (e.target.closest("[data-rc-rejouer]")) sceneRecap(0);
+    if (e.target.closest("[data-rc-partager]")) { const t = RC.scenes[RC.scenes.length - 1].partage + " " + location.href.split("#")[0];
+      try { if (navigator.share) await navigator.share({title: "Mon récap Signaux", text: t}); else { await navigator.clipboard.writeText(t); toast("Récap copié : colle-le où tu veux."); } } catch(_) {} } });
+  addEventListener("keydown", e => { if (!recap.open) return; if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); sceneRecap(RC.i + 1); } if (e.key === "ArrowLeft") sceneRecap(RC.i - 1); });
+  addEventListener("popstate", () => { if (recap.open) fermerRecap(true); });
+  document.addEventListener("click", e => { const b = e.target.closest("[data-recap]"); if (b) { e.preventDefault(); ouvrirRecap(b.dataset.recap || null); } });
+})();
 
 /* =====================================================================
    Simulateur : 2 000 avenirs possibles en suivant tous les ordres
