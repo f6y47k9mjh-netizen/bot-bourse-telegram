@@ -30,4 +30,4 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-trading.txt
       - run: pip install -q -r requirements-trading.txt numba
-      - run: cd labo && python simuler.py 2>&1 | grep -v "Failed download\|possibly delisted\|^$"
+      - run: cd labo && python hypotheses.py 2>&1 | grep -v "Failed download\|possibly delisted\|^$"
