@@ -18,9 +18,14 @@ Règles, identiques en test et en direct (c'est CE module qui sert aux deux) :
 - entrée à l'ouverture suivante, stop de départ à 3 × ATR (c'est le « 1 R » : la perte acceptée) ;
 - pas d'objectif : une fois par semaine, après la clôture du jeudi, le stop remonte à 4 × ATR sous la plus haute clôture
   depuis l'entrée (jamais plus bas). C'est lui qui encaisse le gain. Remonté chaque jour, il coupe les gains trop tôt ;
-- une position par marché, 15 au maximum, 3 par famille ou par secteur (quatre cryptos, c'est presque un seul pari).
+- renforcer : si un marché déjà acheté refait une première clôture au-dessus de son plus haut, on rachète à demi-mise (2 positions
+  par marché au maximum). Dans les tests, ces renforts sont les meilleurs ordres : on ajoute à ce qui gagne, jamais à ce qui perd ;
+- 20 positions au maximum, 3 par famille ou par secteur (quatre cryptos, c'est presque un seul pari) ;
+- rejoindre : une position ouverte depuis moins de 3 semaines peut encore être prise, au prix du moment et avec le stop du moment.
+  Dans les tests, ces entrées en retard valent presque les entrées à l'heure ; après 6 semaines, elles ne valent plus rien.
 """
 import datetime as dt
+import itertools
 
 import numpy as np
 import pandas as pd
@@ -33,8 +38,9 @@ CASSURE, FILTRE = 20, 200
 STOP_ATR, SUIVI_ATR, JOUR_SUIVI = 3.0, 4.0, 3      # stop de départ ; stop suiveur ; remonté après la clôture du jeudi
 NB_FORTS = 8                                       # marchés : les 8 plus forts des 13
 NB_ACTIONS, NB_ACTIONS_FORTES = 20, 10             # actions : la moitié la plus forte des 20 plus échangées en dollars
-MAX_POSITIONS, MAX_FAMILLE = 15, 3
-MISE_ACTION = 0.5
+MAX_POSITIONS, MAX_FAMILLE, MAX_MARCHE = 20, 3, 2
+MISE_ACTION, MISE_RENFORT = 0.5, 0.5
+REJOINDRE_JOURS, REJOINDRE_ATR = 21, 1.5           # jusqu'à quand, et à quelle distance minimale du stop, on peut encore entrer
 CHAUFFE = 260                      # bougies nécessaires avant le premier signal (élan 12 mois)
 CLOTURE_UTC = 22                   # une bougie journalière hors crypto est finie à 22 h UTC (New York fermé)
 
@@ -70,15 +76,16 @@ def stops(clotures: np.ndarray, jours: np.ndarray, entree: float, depart: float,
     return np.maximum(np.maximum.accumulate(np.where(jours == JOUR_SUIVI, haut - suivi, -np.inf)), depart)
 
 
-def trades(df: pd.DataFrame, cout: float = 0.0, financement: float = 0.0, permis: np.ndarray | None = None) -> tuple[list[dict], bool]:
-    """Rejoue les règles sur tout l'historique. Renvoie (trades, signal tout frais sur la dernière bougie ?).
+def trades(df: pd.DataFrame, cout: float = 0.0, financement: float = 0.0, permis: np.ndarray | None = None) -> list[dict]:
+    """Ce que donne chaque signal de l'historique, pris isolément (le tri des places se fait dans `portefeuille`).
     `permis` : jours où le marché fait partie des plus forts (les autres signaux sont ignorés).
+    Le signal de la dernière bougie est « en attente » : il sera pris à la prochaine ouverture.
 
     Réalisme : entrée à l'ouverture suivante ; si le marché ouvre sous le stop, la perte est celle de l'ouverture (plus grande
     que 1 R) ; frais aller-retour et financement de nuit déduits."""
     n = len(df)
     if n < CHAUFFE + 2:
-        return [], False
+        return []
     C, L = df["Close"].to_numpy(float), df["Low"].to_numpy(float)
     O = df["Open"].to_numpy(float) if "Open" in df else C
     O = np.where(np.isfinite(O) & (O > 0), O, C)
@@ -87,11 +94,8 @@ def trades(df: pd.DataFrame, cout: float = 0.0, financement: float = 0.0, permis
     if permis is not None:
         S &= permis
     date, semaine = df.index.values.astype("datetime64[D]").astype(np.int64), df.index.day_of_week.to_numpy()
-    out, i = [], 0
-    while i < n - 1:
-        if not S[i]:
-            i += 1
-            continue
+    out = []
+    for i in np.flatnonzero(S[:-1]):
         e, d = O[i + 1], STOP_ATR * A[i]
         apres = stops(C[i + 1:], semaine[i + 1:], e, e - d, SUIVI_ATR * A[i])
         vigueur = np.r_[e - d, apres[:-1]]
@@ -101,12 +105,13 @@ def trades(df: pd.DataFrame, cout: float = 0.0, financement: float = 0.0, permis
         k = i + 1 + j
         sortie = C[k] if ouvert else min(O[k], vigueur[j])
         nuits = int(date[k] - date[i + 1])
-        out.append({"signal": df.index[i], "fin": df.index[k], "entree": float(e), "distance": float(d), "ouvert": ouvert, "jours": nuits,
+        out.append({"signal": df.index[i], "fin": df.index[k], "entree": float(e), "distance": float(d), "suivi": float(SUIVI_ATR * A[i]),
+                    "ouvert": ouvert, "attente": False, "jours": nuits, "haut": float(max(e, C[i + 1:k + 1].max())),
                     "r": float((sortie - e) / d - (2 * cout + financement * nuits) * e / d), "stop": float(apres[-1] if ouvert else vigueur[j])})
-        i = k
-        if ouvert:
-            break
-    return out, bool(S[n - 1])
+    if S[n - 1]:
+        out.append({"signal": df.index[-1], "fin": pd.Timestamp.max, "entree": None, "distance": float(STOP_ATR * A[-1]), "suivi": float(SUIVI_ATR * A[-1]),
+                    "ouvert": True, "attente": True, "jours": 0, "haut": None, "r": 0.0, "stop": None})
+    return out
 
 
 def familles() -> dict[str, str]:
@@ -135,22 +140,32 @@ def _t(r: np.ndarray, dates: list) -> float:
 
 
 def portefeuille(tous: list[dict], risque: float = config.RISQUE_PAR_TRADE) -> tuple[list[dict], list[tuple]]:
-    """Garde les trades réellement prenables (places limitées), dans l'ordre du temps, et calcule le capital."""
+    """Garde les trades réellement prenables, dans l'ordre du temps, et calcule le capital. Le même jour : les nouveaux marchés
+    d'abord (le plus fort en tête), les renforts ensuite. Les trades écartés reçoivent la raison dans `refus`."""
     ouverts, pris, cap, courbe = [], [], 1.0, []
 
-    def fermer(jusqua):
+    def fermer(jusqua=None):
+        """Encaisse les trades finis à cette date. Sans date : la fin du test, les positions encore ouvertes comptent à leur dernier prix."""
         nonlocal cap, ouverts
-        for x in sorted((o for o in ouverts if o["fin"] <= jusqua), key=lambda o: o["fin"]):
-            cap *= 1 + x["r"] * risque * x.get("mise", 1.0)
+        finis = [o for o in ouverts if jusqua is None or (o["fin"] <= jusqua and not o["ouvert"])]
+        for x in sorted((o for o in finis if not o.get("attente")), key=lambda o: o["fin"]):
+            cap *= 1 + x["r"] * risque * x["mise"]
             courbe.append((x["fin"], cap))
-        ouverts = [o for o in ouverts if o["fin"] > jusqua]
-    for x in sorted(tous, key=lambda x: (x["signal"], x["rang"])):
-        fermer(x["signal"])
-        if len(ouverts) >= MAX_POSITIONS or sum(o["famille"] == x["famille"] for o in ouverts) >= MAX_FAMILLE:
-            continue
-        ouverts.append(x)
-        pris.append(x)
-    fermer(pd.Timestamp.max)
+        ouverts = [o for o in ouverts if not any(o is f for f in finis)]
+    deja = lambda x: sum(o["ticker"] == x["ticker"] for o in ouverts)
+    for jour, groupe in itertools.groupby(sorted(tous, key=lambda x: x["signal"]), key=lambda x: x["signal"]):
+        fermer(jour)
+        for x in sorted(groupe, key=lambda x: (deja(x), x["rang"])):
+            n = deja(x)
+            refus = "marche" if n >= MAX_MARCHE else "places" if len(ouverts) >= MAX_POSITIONS else \
+                "famille" if sum(o["famille"] == x["famille"] for o in ouverts) >= MAX_FAMILLE else None
+            if refus:
+                x["refus"] = refus
+                continue
+            x = {**x, "renfort": n, "mise": x.get("mise", 1.0) * (MISE_RENFORT if n else 1.0)}
+            ouverts.append(x)
+            pris.append(x)
+    fermer()
     return pris, courbe
 
 
@@ -160,23 +175,30 @@ def systeme(series: dict[str, pd.DataFrame], maintenant: pd.Timestamp | None = N
     finies = {t: bougies_finies(df, fam[t] == "Crypto", maintenant) for t, df in series.items() if t in fam}
     finies = {t: df for t, df in finies.items() if df is not None and len(df) > CHAUFFE + 2}
     tous, etat = [], {}
-    for groupe, nb in ((config.ACTIONS, NB_ACTIONS_FORTES), (None, NB_FORTS)):
-        panier = {t: df for t, df in finies.items() if (t in config.ACTIONS) == (groupe is not None)}
+    for action, nb in ((True, NB_ACTIONS_FORTES), (False, NB_FORTS)):
+        panier = {t: df for t, df in finies.items() if (t in config.ACTIONS) == action}
         if not panier:
             continue
-        rangs = classement(panier, plus_echangees(panier) if groupe else None)
+        rangs = classement(panier, plus_echangees(panier) if action else None)
         for t, df in panier.items():
             r = rangs[t].reindex(df.index).to_numpy(float)
-            l, frais = trades(df, config.cout(t), nuit(t), r < nb)
-            etat[t] = {"famille": fam[t], "action": bool(groupe), "mise": MISE_ACTION if groupe else 1.0, "rang": None if np.isnan(r[-1]) else int(r[-1]),
-                       "sur": NB_ACTIONS if groupe else len(panier), "fort": bool(r[-1] < nb), "signal": frais, "atr": float(ind.atr(df).iloc[-1]),
-                       "plus_haut": float(df["High"].iloc[-CASSURE:].max()), "mm200": float(df["Close"].iloc[-FILTRE:].mean()),
-                       "cloture": float(df["Close"].iloc[-1]), "jour": df.index[-1].date().isoformat(), "position": None}
-            tous += [{**x, "ticker": t, "famille": fam[t], "mise": etat[t]["mise"], "rang": float(r[df.index.get_loc(x["signal"])])} for x in l]
+            mise = MISE_ACTION if action else 1.0
+            l = [{**x, "ticker": t, "famille": fam[t], "mise": mise, "rang": float(r[df.index.get_loc(x["signal"])])} for x in trades(df, config.cout(t), nuit(t), r < nb)]
+            tous += l
+            C = df["Close"]
+            etat[t] = {"famille": fam[t], "action": action, "mise": mise, "rang": None if np.isnan(r[-1]) else int(r[-1]),
+                       "sur": NB_ACTIONS if action else len(panier), "fort": bool(r[-1] < nb), "signal": bool(l and l[-1]["attente"]), "refus": None,
+                       "atr": float(ind.atr(df).iloc[-1]), "plus_haut": float(df["High"].iloc[-CASSURE:].max()), "mm200": float(C.iloc[-FILTRE:].mean()),
+                       "au_dessus": bool(C.iloc[-1] > df["High"].iloc[-CASSURE - 1:-1].max()), "cloture": float(C.iloc[-1]),
+                       "jour": df.index[-1].date().isoformat(), "positions": []}
     pris, courbe = portefeuille(tous)
+    for x in tous:
+        if x["attente"]:
+            etat[x["ticker"]]["refus"] = x.get("refus")
     for x in pris:
         if x["ouvert"]:
-            etat[x["ticker"]]["position"] = {"depuis": x["signal"].date().isoformat(), "entree": x["entree"], "distance": x["distance"], "stop": x["stop"], "r": x["r"]}
+            etat[x["ticker"]]["positions"].append({"signal": x["signal"].date().isoformat(), **{k: x[k] for k in (
+                "attente", "entree", "distance", "suivi", "haut", "stop", "r", "jours", "renfort", "mise")}})
     return {"etat": etat, "bilan": bilan(pris, courbe), "trades": pris}
 
 
@@ -188,6 +210,7 @@ def nuit(ticker: str) -> float:
 
 def bilan(pris: list[dict], courbe: list[tuple]) -> dict | None:
     """Ce qu'aurait donné le système, sans rien cacher : par année, pire baisse, plus longue série de pertes, 12 et 36 derniers mois."""
+    pris = [x for x in pris if not x.get("attente")]
     if len(pris) < 10:
         return None
     r = np.array([x["r"] for x in pris])
