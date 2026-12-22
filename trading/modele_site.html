@@ -62,7 +62,6 @@ dialog:focus-visible{outline:none}
 .num{font-feature-settings:'tnum' 1,'ss01' 1;font-variant-numeric:tabular-nums}
 .muted{color:var(--muted)}.faint{color:var(--faint)}
 .gain{color:var(--up)}.perte{color:var(--down)}.attente{color:var(--wait)}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
 /* ---------- typographie ---------- */
 .eyebrow{font-size:10.5px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
@@ -638,7 +637,6 @@ dialog.tour::backdrop{background:var(--bg)}
 /* ---------- salle des marchés 2.0 ---------- */
 .t-ctrl{display:flex;gap:6px;align-items:center;padding:10px 20px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;flex:0 0 auto}
 .t-ctrl::-webkit-scrollbar{display:none}
-.t-page .t-flash{animation:majup 1.4s var(--ease)}
 .t-focus{position:absolute;inset:0;z-index:3;background:var(--bg);display:flex;flex-direction:column;animation:pop .4s var(--ease-out) both}
 .f-tete{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 14px) 28px 12px;border-bottom:1px solid var(--line)}
 .f-nav{display:flex;gap:6px}
@@ -1048,18 +1046,10 @@ dialog.cine::backdrop{background:#000}
 [data-sous]{display:none}[data-sous].on{display:block;animation:apparait .5s var(--ease-out)}
 [data-sous]>.titre:first-child,[data-sous]>div:first-child>.titre:first-child{margin-top:32px}
 /* bilan : la courbe, puis un relevé */
-.bilan-g{display:grid;gap:14px}
-@media (min-width:900px){.bilan-g{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:56px;align-items:center}}
-.releve>div{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14.5px;color:var(--ink2)}
-.releve>div:first-child{border-top:1px solid var(--ink)}
-.releve b{font-weight:650;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
-.releve b.gain{color:var(--up)}.releve b.perte{color:var(--down)}
 .bilan-n{padding:14px 0 8px}
 .bilan-n b{display:block;font-family:var(--display);font-weight:800;font-size:clamp(40px,11.5vw,84px);letter-spacing:-.036em;line-height:.95}
 .bilan-n p{margin:18px 0 0;font-size:15px;line-height:1.55;color:var(--ink2);max-width:52ch}
 .bilan-n p b{display:inline;font:inherit;font-weight:650;letter-spacing:0;color:var(--ink)}
-.voir-plus{display:block;width:100%;padding:15px 0;border-bottom:1px solid var(--line);font-size:13.5px;font-weight:600;text-align:center}
-.voir-plus:hover{background:var(--s2)}
 /* la preuve */
 .preuve{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--ink);border-bottom:1px solid var(--line);margin-top:18px}
 .preuve>div{padding:18px 14px 18px 0}.preuve>div+div{padding-left:16px;border-left:1px solid var(--line)}
@@ -1130,7 +1120,7 @@ dialog.cine::backdrop{background:#000}
 
 /* ---------- radar des ordres ---------- */
 .radar-p{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
-.radar{position:relative;width:min(100vw - 12px,620px);aspect-ratio:1;margin:14px 0 0 50%;transform:translateX(-50%);touch-action:manipulation}
+.radar{position:relative;width:min(100vw - 12px,620px);aspect-ratio:1;margin:14px 0 0 50%;transform:translateX(-50%);touch-action:manipulation;cursor:pointer}
 .radar>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .radar circle,.radar line{fill:none;stroke:var(--line2)}
 .radar .coeur{fill:rgba(246,245,241,.07);stroke:var(--ink);stroke-width:1.2}
@@ -1172,7 +1162,6 @@ dialog.cine::backdrop{background:#000}
   .radar-p{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:64px}
   .radar-p .ra-t{grid-column:2;grid-row:1}.radar-p .ra-z{grid-column:1;grid-row:1/3;align-self:center}.radar-p .ra-d{grid-column:2;grid-row:2}
   .radar{width:100%;margin:0;transform:none}
-  .ra-listes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:56px}
 }
 @media (prefers-reduced-motion:reduce){.balai,.ra-pt i{animation:none!important}}
 
@@ -1618,7 +1607,10 @@ dialog.cine::backdrop{background:#000}
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 /* Un bloc n'est touché que s'il change, et seulement là où il change : ce que tu as ouvert reste ouvert, rien ne clignote, rien ne saute. */
 const ECRITS = new WeakMap(), BOUGES = [], ODO = new Map();   // dernier contenu de chaque bloc ; chiffres qui viennent de changer ; compteurs à rouleaux
-const ecrire = (el, texte) => { if (typeof el === "string") el = $(el); texte = typo(String(texte)); if (el && el.textContent !== texte) el.textContent = texte; };
+const ecrire = (el, texte) => {   // le texte change sur place : dans Safari, un texte remplacé pendant qu'on appuie dessus emporte le clic
+  if (typeof el === "string") el = $(el); texte = typo(String(texte)); if (!el || el.textContent === texte) return;
+  const t = el.firstChild; if (t && t === el.lastChild && t.nodeType === 3) t.nodeValue = texte; else el.textContent = texte;
+};
 function poser(el, html){
   if (typeof el === "string") el = $(el);
   if (!el || ECRITS.get(el) === html) return false;
@@ -1672,7 +1664,7 @@ let DATA = null, JOURNAL = [], RAPPORT = null;
 const FINIS = ["gagne", "perdu", "neutre", "expire", "sorti"];   // ordres terminés (stop, objectif ou sortie anticipée)
 
 /* <calculs> */   // calculs purs, sans rien lire d'autre que leurs arguments (testés par tests/test_modele_site.py)
-const typo = h => h.replace(/ (?=[:;?!»€%])/g, "\u00a0").replace(/« /g, "«\u00a0").replace(/(\d) (?=(?:h|min)\b)/g, "$1\u00a0");   // un « € », un « : » ou le « h » de « 4 h » ne se retrouve jamais seul au début d'une ligne
+const typo = h => h.replace(/ (?=[:;?!»€%])/g, "\u00a0").replace(/« /g, "«\u00a0").replace(/(\d) (?=(?:h|min)\b)/g, "$1\u00a0").replace(/(\d\u00a0h) (?=\d\d\b)/g, "$1\u00a0");   // un « € », un « : », le « h » de « 4 h » ou le « 46 » de « 18 h 46 » ne se retrouve jamais seul au début d'une ligne
 const pct = x => { const v = (Math.abs(x) * 100).toFixed(1); return (+v ? x > 0 ? "+" : "−" : "") + v.replace(".", ",") + "\u00a0%"; };
 const ton = x => +(Math.abs(x) * 100).toFixed(1) ? x > 0 ? "gain" : "perte" : "";   // sa couleur : aucune quand elle s'affiche 0,0 %
 const pc = x => Math.round(x * 100) + "\u00a0%";
@@ -1834,13 +1826,19 @@ async function chiffrer(abo, contenu){
   return "SIA1." + b64u(new Uint8Array([...iv, ...new Uint8Array(await crypto.subtle.encrypt({name: "AES-GCM", iv}, cle, octets(JSON.stringify(contenu))))]));
 }
 
+/* Un relais MQTT 5 n'attend que deux messages : « bonjour », puis le dépôt, à garder 24 heures (0x15180 secondes) pour le robot. */
+const paquetMqtt = (genre, corps) => { const n = []; let l = corps.length; do { n.push(l % 128 + (l > 127 ? 128 : 0)); l >>= 7; } while (l); return new Uint8Array([genre, ...n, ...corps]); };
+const motMqtt = t => { const b = octets(t); return [b.length >> 8, b.length & 255, ...b]; };
+const bonjourMqtt = qui => paquetMqtt(0x10, [...motMqtt("MQTT"), 5, 2, 0, 30, 0, ...motMqtt(qui)]);
+const depotMqtt = (sujet, texte) => paquetMqtt(0x33, [...motMqtt(sujet), 0, 1, 5, 2, 0, 1, 0x51, 0x80, ...octets(texte)]);
+
 /* ---------- Demande-moi : comprendre une question écrite n'importe comment ---------- */
 const plat = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/œ/g, "oe").replace(/[’`´]/g, "'").replace(/\s+/g, " ").trim();
 const ABREGES = [[/\b(pk|pq|pkoi|prkoi|pourkoi|pr ?quoi)\b/g, "pourquoi"], [/\bpcq\b/g, "parce que"], [/\bjv\b/g, "je veux"], [/\bjpeu[xt]?\b/g, "je peux"], [/\bjperd[s]?\b/g, "je perds"], [/\bjdois\b/g, "je dois"], [/\bjai\b/g, "j'ai"], [/\bjachete\b/g, "j'achete"],
   [/\b(ya|y'a|il y a)\b/g, "y a"], [/\bdordre/g, "d'ordre"], [/\b(c|cest|c est|s'est)\b(?!')/g, "c'est"], [/\btjrs?\b/g, "toujours"], [/\b(qd|kan|kand)\b/g, "quand"], [/\b(cb|cbien|cmb|combi1)\b/g, "combien"], [/\b(auj|ajd|ojd)\b/g, "aujourd'hui"],
   [/\b(stp+|svp)\b/g, ""], [/\b(koi|kwa)\b/g, "quoi"], [/\btt\b/g, "tout"], [/\bmtn\b/g, "maintenant"], [/\bfo\b/g, "faut"], [/\best ce\b/g, "est-ce"], [/\bqu'est ce\b/g, "qu'est-ce"]];
 /* le plus précis d'abord : « mines d'or » n'est pas l'or, « j'ai perdu de l'argent » ne parle pas du métal */
-const QUI = [["GDX", /\b(gdx|mines?( d'or)?)\b/], ["GC=F", /\b(or|gold|xau(usd)?)\b/], ["SI=F", /\b(silver|xag(usd)?)\b|\b(achete[rz]?|achat|vend(re|s)?|prix|cours)( de| du)? l'argent\b|(?<!\bde )\bl'argent\b(?! que)|^argent$/], ["PL=F", /\b(platine|platinum|xpt)\b/], ["HG=F", /\b(cuivre|copper)\b/],
+const QUI = [["GDX", /\b(gdx|mines?( d'or)?)\b/], ["GC=F", /\b(or|gold|xau(usd)?)\b/], ["SI=F", /\b(silver|xag(usd)?)\b|\b(achete[rz]?|achat|vend(re|s)?|prix|cours)( de| du)? l'argent\b|\bl'argent\b(?! que)|^argent$/], ["PL=F", /\b(platine|platinum|xpt)\b/], ["HG=F", /\b(cuivre|copper)\b/],
   ["BZ=F", /\b(petrole? )?brent\b/], ["CL=F", /\b(petrole?( wti)?|wti|crude|oil)\b/], ["NG=F", /\b(gaz|gas|natgas)( naturel)?\b/], ["ZW=F", /\b(ble|wheat)\b/], ["ZC=F", /\b(corn|m_ais)\b|\b(le|du|prix|cours) mais\b/],
   ["^GSPC", /\bs ?& ?p( ?500)?\b|\b(sp ?500|spx|us ?500|wall street)\b/], ["^NDX", /\b(nasdaq( ?100)?|nas ?100|ndx|us ?(tech ?)?100)\b/], ["^FCHI", /\b(cac( ?40)?|france ?40|fra ?40)\b/], ["^GDAXI", /\b(dax( ?40)?|germany ?40|ger ?40|de ?40)\b/],
   ["EURUSD=X", /\beuros?( (en|contre|vs))?( le)? ?\/? ?(usd|dollars?)\b|\beur ?\/? ?usd\b|\bl'euro\b/], ["JPY=X", /\b(usd ?\/? ?jpy|jpy|(dollar[ /]?)?yen)\b/], ["BTC-USD", /\b(bitcoins?|btc)\b/], ["ETH-USD", /\b(ethereum|ether|eth)\b/], ["SOL-USD", /\b(solana|sol)\b/], ["DOGE-USD", /\b(dogecoins?|doge)\b/]];
@@ -1880,8 +1878,8 @@ function comprendre(question, tickers, sujet = null){   // sujet : le marché do
   let x = plat(String(question ?? "").replace(/ma[ïÏ]s/gi, "m_ais")).replace(/[?!…«»"()]+/g, " ").replace(/[.,;:]+(?=\s|$)/g, " ").replace(/\s+/g, " ").trim();
   for (const [de, a] of ABREGES) x = x.replace(de, a); x = x.replace(/\s+/g, " ").trim(); if (!x) return {i: "perdu", t: null};
   x = x.replace(/^(salut|bonjour|bonsoir|slt|cc|coucou|hello|hey|yo|wesh|claude)\b[ ,]*/, "");
-  let t = null, reste = x;
-  for (const [k, r] of QUI) { const m = r.exec(x); if (m) { if (tickers.includes(k)) t = k; reste = x.replace(m[0], " "); break; } }
+  let t = null, reste = x; const nomme = x.replace(/\b(achete[rz]?|achat|vend(?:re|s)?|prix|cours) de l'argent\b/g, "$1 l'argent").replace(/\bde l'argent\b/g, "des sous");   // « perdre de l'argent » ne parle pas du métal
+  for (const [k, r] of QUI) { const m = r.exec(nomme); if (m) { if (tickers.includes(k)) t = k; reste = x.replace(m[0], " "); break; } }
   if (!t) for (const mot of x.split(/[^a-z]+/)) { const y = mot.length > 4 && PROCHES.find(([n]) => ecartMots(mot, n) <= (n.length > 7 ? 2 : 1)); if (y && tickers.includes(y[1])) { t = y[1]; break; } }
   const dit = t; t = t || sujet; const mot = (MOTS_CONNUS.find(([, r]) => r.test(x)) || [])[0], i = (INTENTIONS.find(([nom, r, avec]) => r.test(x) && (avec === undefined || avec === !!t) && (nom !== "mot" || mot)) || ["perdu"])[0], c = {i, t: dit || (AVEC_MARCHE.has(i) ? t : null)};
   if (i === "mot") c.mot = mot;
@@ -2413,6 +2411,8 @@ function ouvrirOnglet(nom, {anim = true, reprendre = false} = {}){
 $$("#onglets button").forEach(b => b.onclick = () => { vibrer(); ouvrirOnglet(b.dataset.onglet, {reprendre: true}); });
 document.addEventListener("click", e => { const a = e.target.closest("[data-aller]"); if (a) ouvrirOnglet(a.dataset.aller); });
 addEventListener("resize", () => { placerIndic(); placerCurseurSeg(); }, {passive: true});
+/* Safari sur iPhone ne fait un clic d'un toucher que si un cadre, sous le doigt, écoute : une écoute posée sur toute la page ne lui suffit pas. Celle-ci suffit pour tout ce que contient l'appli. */
+$("main").addEventListener("click", () => {});
 // glisser d'un onglet à l'autre (téléphone)
 (() => {
   let x0 = null, y0 = 0, t0 = 0;
@@ -3581,8 +3581,29 @@ function surveillerNouveaux(){
    Alertes de prix personnalisées
    ===================================================================== */
 const alertesPrix = () => store.get("alertesPrix", []), sonnees = () => store.get("alertesSonnees", []);
-/* Appli fermée, c'est le robot qui surveille. La liste lui arrive chiffrée, par un relais public (voir trading/alertes.py) ; il répond dans signaux.json : ce qu'il a reçu, ce qui a sonné. */
-const RELAIS = "https://ntfy.sh/", ROBOT = {m: 0};
+/* Appli fermée, c'est le robot qui surveille. La liste lui arrive chiffrée, par des relais publics (voir trading/alertes.py) ; il répond dans signaux.json : ce qu'il a reçu, ce qui a sonné.
+   Aucun relais n'est garanti : elle part sur tous à la fois, un seul qui marche suffit. Les mêmes que dans trading/relais.py. */
+const RELAIS = ["https://ntfy.hostux.net/", "https://ntfy.adminforge.de/", "wss://broker.hivemq.com:8884/mqtt", "wss://broker.emqx.io:8084/mqtt"];
+const PATIENCE_RELAIS = 12000, ROBOT = {m: 0};
+async function deposerHttp(adresse, sujet, texte){
+  const x = await fetch(adresse + sujet, {method: "POST", body: texte, keepalive: true, signal: AbortSignal.timeout?.(PATIENCE_RELAIS)}); if (!x.ok) throw new Error(x.status);
+}
+const deposerMqtt = (adresse, sujet, texte) => new Promise((ok, non) => {
+  const w = new WebSocket(adresse, "mqtt"); let recu = [];
+  const fin = refus => { clearTimeout(trop); w.onopen = w.onmessage = w.onerror = w.onclose = null; if (w.readyState === 1) w.send(new Uint8Array([0xE0, 0])); w.close(); refus ? non(new Error(refus)) : ok(); };
+  const trop = setTimeout(() => fin("trop long"), PATIENCE_RELAIS);
+  w.binaryType = "arraybuffer"; w.onopen = () => w.send(bonjourMqtt("s" + Math.random().toString(36).slice(2, 14))); w.onerror = w.onclose = () => fin("coupé");
+  w.onmessage = e => {   // une réponse peut arriver en morceaux : on attend qu'elle soit entière
+    recu.push(...new Uint8Array(e.data));
+    for (;;) {
+      let n = 0, k = 1, rang = 0; do { if (k >= recu.length) return; n |= (recu[k] & 127) << rang; rang += 7; } while (recu[k++] & 128);
+      if (recu.length < k + n) return; const genre = recu[0], corps = recu.slice(k, k + n); recu = recu.slice(k + n);
+      if (genre === 0x20) { if (corps[1]) return fin("refus"); w.send(depotMqtt(sujet, texte)); }
+      if (genre === 0x40) return fin((corps[2] || 0) > 127 && "refus");
+    }
+  };
+});
+const deposer = (sujet, texte) => Promise.any(RELAIS.map(r => (r.startsWith("ws") ? deposerMqtt : deposerHttp)(r, sujet, texte)));
 const sec = d => Math.floor(new Date(d).getTime() / 1000), recuRobot = () => { const i = store.get("pushInfo", null); return (i && DATA && DATA.push && (DATA.push.alertes || {})[i.empreinte]) || null; };
 const abonnement = () => { try { return JSON.parse(new TextDecoder().decode(deB64u(store.get("pushInfo", null).code.slice(5)))); } catch(e) { return null; } };
 function aSurveiller(){   // une alerte vue par l'appli ouverte reste un quart d'heure : le robot doit encore faire sonner tes autres appareils
@@ -3591,12 +3612,13 @@ function aSurveiller(){   // une alerte vue par l'appli ouverte reste un quart d
   return {a, p, ...(t ? {t} : {})};
 }
 const synchroniser = () => { if (!ROBOT.m) ROBOT.m = setTimeout(() => { ROBOT.m = 0; confier(); }, 1500); };
+document.addEventListener("visibilitychange", () => { if (document.hidden && ROBOT.m) { clearTimeout(ROBOT.m); ROBOT.m = 0; confier(); } });   // alerte créée, appli fermée aussitôt : elle part quand même
 async function confier(){
   if (!DATA || PUSH.etat !== "actif") return; const abo = abonnement(), c = aSurveiller(), cle = JSON.stringify(c), e = store.get("envoiAlertes", {}), r = recuRobot() || {};
   if (!abo || (!e.q && !c.a.length && !c.p.length && !c.t)) return;   // jamais servi : rien à dire
   if (!e.rate && e.cle === cle && (r.q >= e.q || Date.now() - e.quand < 360000)) return;   // déjà chez lui, ou en route depuis moins de six minutes
   const q = Math.max(sec(Date.now()), (e.q || 0) + 1, (r.q || 0) + 1);
-  try { const x = await fetch(RELAIS + await sujetRelais(abo), {method: "POST", body: await chiffrer(abo, {v: 1, q, ...c})}); if (!x.ok) throw new Error(x.status); store.set("envoiAlertes", {q, cle, quand: Date.now()}); }
+  try { await deposer(await sujetRelais(abo), await chiffrer(abo, {v: 1, q, ...c})); store.set("envoiAlertes", {q, cle, quand: Date.now()}); }
   catch (err) { store.set("envoiAlertes", {...e, rate: 1}); }
   A_DESSINER.add("out-alertes"); if (affiche() === "out-alertes" && !ALERTE.tire) dessiner("out-alertes");
 }
@@ -4619,7 +4641,7 @@ const QUESTIONS = ["Pourquoi j'ai pas d'ordre ?", "L'or est ouvert ?", "Je mets 
 function animerOutils(){
   clearTimeout(TAPE.m); const el = $("#oTape"); if (!el || affiche() !== "out-galerie" || document.hidden) return;
   if (calme.matches) { ecrire(el, QUESTIONS[0]); return; }
-  const q = QUESTIONS[TAPE.q]; TAPE.i += TAPE.sens; el.textContent = q.slice(0, TAPE.i); let ms = TAPE.sens > 0 ? 58 : 22;
+  const q = QUESTIONS[TAPE.q]; TAPE.i += TAPE.sens; ecrire(el, q.slice(0, TAPE.i)); let ms = TAPE.sens > 0 ? 58 : 22;
   if (TAPE.i >= q.length && TAPE.sens > 0) { TAPE.sens = -1; ms = 2400; } else if (TAPE.i <= 0 && TAPE.sens < 0) { TAPE.sens = 1; TAPE.q = (TAPE.q + 1) % QUESTIONS.length; ms = 420; }
   TAPE.m = setTimeout(animerOutils, ms);
 }

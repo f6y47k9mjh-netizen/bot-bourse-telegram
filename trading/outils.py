@@ -86,9 +86,14 @@ def fichier(marches: dict[str, dict], maintenant: dt.datetime) -> dict:
     """Le contenu d'outils.json ; marches = {"GC=F": {"1h": bougies, "1d": bougies}}."""
     out = {"heures": {}, "saisons": {}}
     for t, m in marches.items():
-        h, s = heures(m["1h"]), saisons(m["1d"], maintenant)
+        try:
+            h, s = heures(m["1h"]), saisons(m["1d"], maintenant)
+            j = jours(m["1d"]) if h else None
+        except Exception as e:                       # des prix abîmés sur un marché ne privent pas les autres
+            print(f"  ⚠️ heures et saisons de {t} : {e!r}")
+            continue
         if h:
-            out["heures"][t] = {**h, "j": jours(m["1d"])}
+            out["heures"][t] = {**h, "j": j}
         if s:
             out["saisons"][t] = s
     return out

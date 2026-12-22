@@ -102,45 +102,40 @@ def test_une_liste_abimee_ne_bloque_rien():
     assert noms(c, 110, bougies((101, 99))) == [("h", "prix")]
 
 
-# ---------- le relais ----------
-class Reponse:
-    def __init__(self, lignes, ok=True, code=200):
-        self.text, self.ok, self.status_code = "\n".join(json.dumps(x) if isinstance(x, dict) else x for x in lignes), ok, code
+# ---------- la boîte aux lettres (les échanges avec les relais : test_relais.py) ----------
+def message(abo, contenu):
+    return alertes.sujet(abo), alertes.chiffrer(abo, contenu)
 
 
-def message(abo, contenu, t=T0):
-    return {"id": "i", "time": t, "event": "message", "topic": alertes.sujet(abo), "message": alertes.chiffrer(abo, contenu)}
+def relais(monkeypatch, *messages, pannes=()):
+    """Ce que les relais répondent. Rend la liste des demandes faites."""
+    vus = []
+    monkeypatch.setattr(alertes.relais, "relever", lambda sujets, depuis: vus.append((sujets, depuis)) or (list(messages), list(pannes)))
+    return vus
 
 
 def test_la_derniere_liste_gagne(monkeypatch):
-    """Catch : une vieille liste renvoyée (par erreur ou exprès) qui remet des alertes supprimées."""
-    vus = []
-    monkeypatch.setattr(alertes.requests, "get", lambda url, **k: vus.append((url, k["params"])) or Reponse(
-        [{"event": "open", "topic": alertes.sujet(ABO)}, message(ABO, liste(q=T0 + 90), T0 + 90), message(ABO, liste(["x", "GC=F", 1, 110, T0], q=T0 + 50), T0 + 95), "pas du json"]))
+    """Catch : une vieille liste renvoyée (par erreur, exprès, ou par un relais en retard) qui remet des alertes supprimées."""
+    vus = relais(monkeypatch, message(ABO, liste(q=T0 + 90)), message(ABO, liste(["x", "GC=F", 1, 110, T0], q=T0 + 50)), (alertes.sujet(ABO), "bonjour"), ("ailleurs", "SIA1.x"))
     e = alertes.relever([ABO, AUTRE], {}, T0 + 100)
     n = push.empreinte(ABO["e"])
     assert set(e) == {n} and alertes.dechiffrer(ABO, e[n]["c"]) == liste(q=T0 + 90) and e[n]["q"] == T0 + 90
-    url, params = vus[0]
-    assert len(vus) == 1 and all(alertes.sujet(a) in url for a in (ABO, AUTRE)) and params["poll"] == 1
+    assert vus == [([alertes.sujet(ABO), alertes.sujet(AUTRE)], T0 + 100 - 12 * 3600)]
 
 
-def test_le_relais_en_panne_ne_perd_rien(monkeypatch):
+def test_les_relais_en_panne_ne_perdent_rien(monkeypatch, capsys):
     n = push.empreinte(ABO["e"])
     avant = {n: {"q": T0, "c": alertes.chiffrer(ABO, liste(q=T0)), "faites": {"x": T0}}}
-
-    def panne(*a, **k):
-        raise alertes.requests.ConnectionError("coupé")
-    monkeypatch.setattr(alertes.requests, "get", panne)
+    relais(monkeypatch, pannes=["un (répond 403)", "deux (TimeoutError)"])
     assert alertes.relever([ABO], avant, T0 + 100) == avant
-    monkeypatch.setattr(alertes.requests, "get", lambda *a, **k: Reponse(["trop de demandes"], ok=False, code=429))
-    assert alertes.relever([ABO], avant, T0 + 100) == avant
+    assert "un (répond 403), deux (TimeoutError)" in capsys.readouterr().out
     assert alertes.relever([], avant, T0 + 100) == {}                                # appareil retiré : sa liste part avec lui
 
 
 def test_une_nouvelle_liste_oublie_les_alertes_retirees(monkeypatch):
     n = push.empreinte(ABO["e"])
     avant = {n: {"q": T0, "c": "", "faites": {"x": T0, "vieille": T0}}}
-    monkeypatch.setattr(alertes.requests, "get", lambda *a, **k: Reponse([message(ABO, liste(["x", "GC=F", 1, 110, T0], q=T0 + 5))]))
+    relais(monkeypatch, message(ABO, liste(["x", "GC=F", 1, 110, T0], q=T0 + 5)))
     assert alertes.relever([ABO], avant, T0 + 100)[n]["faites"] == {"x": T0}
 
 
@@ -154,8 +149,7 @@ def test_une_alerte_sonne_une_seule_fois_sur_tous_les_appareils(monkeypatch, tmp
     maintenant = int(pd.Timestamp.now("UTC").timestamp())
     c = liste(["haut01", "BTC-USD", -1, prix["BTC-USD"] * 1.5, maintenant], ["loin01", "GC=F", 1, prix["GC=F"] * 3, maintenant],
               positions=[["pos001", "GC=F", 1, prix["GC=F"] * 1.2, prix["GC=F"] * 2, maintenant]], q=maintenant)
-    boite = [message(ABO, c, maintenant)]
-    monkeypatch.setattr(alertes.requests, "get", lambda *a, **k: Reponse(boite))
+    relais(monkeypatch, message(ABO, c), message(ABO, c))                          # la même liste, par deux relais
     avant = len(recus["telephone"])
     p = passer()
     titres = [t for t, _ in recus["telephone"][avant:]]
@@ -173,8 +167,7 @@ def test_essai_demande_depuis_l_appli(monkeypatch, tmp_path):
     passer, recus, _ = installer(monkeypatch, tmp_path)
     monkeypatch.setattr(push, "abonnements", lambda *a: [ABO, AUTRE])
     passer()
-    boite = [message(ABO, liste(t=T0 + 60))]
-    monkeypatch.setattr(alertes.requests, "get", lambda *a, **k: Reponse(boite))
+    relais(monkeypatch, message(ABO, liste(t=T0 + 60)))
     avant = len(recus["telephone"])
     passer(), passer()
     assert [t for t, _ in recus["telephone"][avant:]] == ["🔔 Essai réussi"]              # seulement sur l'appareil qui l'a demandé, une fois

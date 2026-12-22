@@ -131,10 +131,16 @@ confirme que tout marche.
 ## Alertes de prix, même appli fermée
 
 Le téléphone n'a aucun serveur à qui parler. Quand tu crées une alerte (ou que tu notes un trade), il **chiffre** sa liste avec
-une clé tirée du code `SIG1.…` déjà enregistré, et dépose ce message illisible sur un relais public (ntfy.sh, rien à installer), à
-une adresse secrète. Le robot la relève à chaque passage, la compare aux prix, bougies de 15 min comprises, et envoie la
-notification à tous les appareils enregistrés, une seule fois. Il garde la dernière liste connue si le relais est en panne ; l'appli
-la redépose tant que le robot n'a pas dit qu'il l'avait. Voir `trading/alertes.py`.
+une clé tirée du code `SIG1.…` déjà enregistré, et dépose ce message illisible, à une adresse secrète, sur quatre relais publics et
+gratuits à la fois (rien à installer, aucun compte) : deux serveurs ntfy en https et deux serveurs MQTT, tenus par des gens
+différents. Un seul qui marche suffit. Le robot les relève tous à chaque passage et garde la liste la plus récente, la compare aux
+prix, bougies de 15 min comprises, et envoie la notification à tous les appareils enregistrés, une seule fois. Si tous les relais
+sont en panne, il garde la dernière liste connue ; l'appli la redépose tant que le robot n'a pas dit qu'il l'avait. Le message
+s'efface tout seul des relais. Voir `trading/alertes.py` et `trading/relais.py`.
+
+ntfy.sh n'en fait pas partie : il refuse les serveurs de GitHub, où tourne le robot (« blocked », mesuré le 22/12/2026 depuis quatre
+serveurs). `labo/relais.py` essaie la chaîne complète sur les vrais relais, puis chaque relais seul ; pour en changer, modifier la
+liste dans `trading/relais.py` et dans `modele_site.html` (un test vérifie qu'elles sont identiques).
 
 Délais honnêtes : le robot passe toutes les 2 minutes environ, avec des prix gratuits jusqu'à 10 minutes en retard (cryptos en
 direct). Une alerte prévient, elle ne ferme rien : ce qui protège l'argent, c'est le stop posé sur Capital.com.
@@ -181,8 +187,8 @@ ou coupé, nouvelle version publiée pendant la visite, prix en direct, rien de 
 
 Le dossier `labo/` sert de banc d'essai sur GitHub Actions (`.github/workflows/labo.yml`, lancé quand ses fichiers
 changent) : un passage complet à blanc sur de vrais prix (`essai.py`), ouvert page par page dans WebKit, le moteur de
-Safari sur iPhone (`iphone.py`) ; toutes les visites des tests dans ce même moteur ; les alertes de bout en bout sur le
-vrai relais (`relais.py`) ; et `comparer.py`, qui rejoue les mêmes instants passés avec la version en ligne et avec la
+Safari sur iPhone (`iphone.py`) ; toutes les visites des tests dans ce même moteur ; les alertes de bout en bout sur les
+vrais relais (`relais.py`) ; et `comparer.py`, qui rejoue les mêmes instants passés avec la version en ligne et avec la
 nouvelle, et vérifie que chaque ordre est identique, chiffre par chiffre.
 
 Données : Yahoo Finance, avec Stooq en secours, mises en cache dans `~/.cache/trading_or`. Ce sont des cours **quotidiens** :

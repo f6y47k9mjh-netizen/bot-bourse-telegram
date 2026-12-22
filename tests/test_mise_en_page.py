@@ -9,6 +9,7 @@ VISITE = r"""
 const {chromium} = require('playwright');
 const noter = () => {                                                  // retient ce que chaque graphique écrit, dans l'ordre : sinon un texte caché par une étiquette ne se verrait pas
   const P = CanvasRenderingContext2D.prototype, M = window.__ecrits = new WeakMap();
+  const ajouter = EventTarget.prototype.addEventListener; window.__ecoutes = new WeakSet(); EventTarget.prototype.addEventListener = function(n, ...a){ if (this instanceof Element && /^(click|mousedown|mouseup)$/.test(n)) __ecoutes.add(this); return ajouter.call(this, n, ...a); };
   for (const f of ['clearRect', 'fillRect', 'fillText']) { const vrai = P[f]; P[f] = function(...a){ vrai.apply(this, a); const cv = this.canvas; if (f === 'clearRect' || !M.has(cv)) M.set(cv, []); if (f === 'clearRect') return;
     const m = this.getTransform(), k = cv.clientWidth / cv.width, texte = f === 'fillText'; let [x, y, w, h] = a;
     if (texte) { w = this.measureText(a[0]).width; h = parseFloat(this.font.match(/([\d.]+)px/)[1]) * .72; x = a[1] - (/center/.test(this.textAlign) ? w / 2 : /right|end/.test(this.textAlign) ? w : 0); y = a[2] - (this.textBaseline === 'middle' ? h / 2 : h); }
@@ -16,6 +17,8 @@ const noter = () => {                                                  // retien
 };
 const controle = () => {                                               // ce qui dépasse, ce qui défile de travers, les textes superposés ou coupés
   const VOULUS = '.filtres,.agenda,.defile,.t-piste,.g-outils,.t-ctrl,.sem-barres,.sous-onglets,.piste', W = innerWidth, r = new Set(), styles = new Map();   // VOULUS : ce qui défile de côté exprès
+  // tout ce que la page cherche sous le doigt : les [data-…] de ses « closest(…) », et le fond du radar ; glisse et outils ne sont que des cadres
+  const TOUCHER = [...new Set([...document.scripts].flatMap(s => [...s.textContent.matchAll(/closest\((["'`])(.*?)\1\)/g)].flatMap(m => m[2].match(/\[data-[\w-]+/g) || [])))].filter(a => !/-(glisse|outils)$/.test(a)).map(a => a + ']').concat('#raZone').join();
   const racine = document.querySelector('.t-focus') || [...document.querySelectorAll('dialog[open]')].pop() || document.body, st = el => styles.get(el) || (styles.set(el, getComputedStyle(el)), styles.get(el));
   const nom = el => (typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/).join('.') : el.tagName.toLowerCase()) + (el.id ? '#' + el.id : '');
   const vu = el => el.checkVisibility({opacityProperty: true, visibilityProperty: true, contentVisibilityAuto: true}), monter = (el, f) => { for (let e = el; e; e = e === racine ? null : e.parentElement) if (f(e)) return e; return null; };
@@ -23,6 +26,9 @@ const controle = () => {                                               // ce qui
   for (const el of tous) { const b = el.getBoundingClientRect(); if (b.width < 1 || b.height < 1 || (b.right <= W + 1 && b.left >= -1) || monter(el, e => e.matches(VOULUS))) continue;
     if (!monter(el.parentElement, e => { const k = e.getBoundingClientRect(); return st(e).overflowX === 'hidden' && k.right <= W + 1 && k.left >= -1; })) r.add(`hors de l'écran : ${nom(el)}`); }
   for (const el of [racine, ...tous]) if (/auto|scroll/.test(st(el).overflowX) && el.scrollWidth > el.clientWidth + 1 && !el.matches(VOULUS + ',input,textarea')) r.add(`défile de côté : ${nom(el)}`);
+  // Safari sur iPhone ne fait un clic d'un toucher que sur un bouton, un lien, un champ, ou là où un cadre écoute lui-même : une écoute posée sur toute la page ne suffit pas
+  const ecoute = e => e !== document.body && (e.matches('button,a[href],input,select,textarea,label,summary,[tabindex]') || e.onclick || window.__ecoutes.has(e));
+  for (const el of racine.querySelectorAll(TOUCHER)) if (vu(el) && !monter(el, ecoute)) r.add(`ne réagit pas au doigt sur iPhone : ${nom(el)}`);
   for (const el of tous) if (/fixed|sticky/.test(st(el).position) && el.textContent.trim() && /^rgba\(.*, 0?\.\d+\)$/.test(st(el).backgroundColor)) r.add(`barre à travers laquelle on lit : ${nom(el)}`);
   const textes = [], w = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT);
   for (let n = w.nextNode(); n; n = w.nextNode()) { const el = n.parentElement; if (!n.data.trim() || /^(script|style|title|option)$/i.test(el.tagName) || !vu(el)) continue; if (/undefined|NaN|Infinity|\[object|\bnull\b/.test(n.data)) r.add(`texte cassé : ${n.data.trim()}`);
@@ -51,7 +57,7 @@ const controle = () => {                                               // ce qui
     const c = await b.newContext({viewport: {width: largeur, height: hauteur}, isMobile: largeur < 900, hasTouch: largeur < 900}), p = await c.newPage(); p.on('pageerror', e => R.erreurs.push(e.message));
     await c.addInitScript(g => { const Vrai = Date; window.Date = class extends Vrai { constructor(...a){ if (a.length) super(...a); else super(g); } static now(){ return g; } };
       localStorage.setItem('bienvenue', '1'); localStorage.setItem('installMasque', 'true'); sessionStorage.setItem('intro', '1'); }, g);
-    await c.addInitScript(noter); await p.goto(url); await p.waitForFunction(() => CHARGE); await p.addStyleTag({content: '*,*::before,*::after{animation-duration:1ms!important;animation-delay:0s!important;transition-duration:1ms!important}'});
+    await c.addInitScript(noter); await p.goto(url); await p.waitForFunction(() => CHARGE); await p.addStyleTag({content: '*,*::before,*::after{animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:1ms!important}'});
     const voir = async (nom, code, ms = 250) => { try { if (code) await p.evaluate(code); } catch (e) { R.erreurs.push(`${nom} : ${e.message.split('\n')[0]}`); } await p.waitForTimeout(ms); R.vues++;
       for (const x of await p.evaluate(controle)) R.defauts.push(`${largeur} px, ${nom} · ${x}`); }, fermer = async code => { await p.evaluate(code); await p.waitForTimeout(350); };
     for (const o of ['maintenant', 'positions', 'marches']) await voir(o, `ouvrirOnglet("${o}", {anim: false})`, 1000);     // les chiffres ont fini de rouler

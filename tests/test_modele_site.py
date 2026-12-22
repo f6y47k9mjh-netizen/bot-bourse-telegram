@@ -112,6 +112,7 @@ def test_unites_et_ponctuation_jamais_seules():
     """Catch : dans « Passer l'ordre », le grand « 125 » en fin de ligne et son « € » tout seul sur la suivante."""
     assert js("[euros(1250), eurosS(-53), pct(.018), pc(.84), rr(-1), euro2(1.4)].map(x => / /.test(x))") == [False] * 6
     assert js("typo(D.h)", h='<b class="a b">Or : 3 %</b> « Gold » ! 5 € ? a ; b') == '<b class="a b">Or\u00a0: 3\u00a0%</b> «\u00a0Gold\u00a0»\u00a0! 5\u00a0€\u00a0? a\u00a0; b'
+    assert js("typo('Ça commence dans 18 h 46, soit 1 h 05 min.')") == "Ça commence dans 18\u00a0h\u00a046, soit 1\u00a0h\u00a005\u00a0min."      # « 18 h » en bout de ligne, « 46 » tout seul dessous
 
 
 def test_ordre_arrete_sans_date_de_fin():
@@ -133,6 +134,11 @@ def test_textes_fixes_sans_unite_seule():
     corps = HTML[HTML.index("<body"):]
     corps = corps[:corps.index("<script")]
     assert re.findall(r"\d (?:h|min)\b|\d [%€]| [:;?!»€%](?![\w-])|« ", " ".join(re.findall(r">([^<>]+)<", corps))) == []
+
+
+def test_aucune_formule_que_les_vieux_safari_refusent():
+    """Catch : « (?<!…) » n'existe que depuis iOS 16.4. Avant, une seule de ces formules et toute l'appli reste blanche."""
+    assert re.findall(r"\(\?<[=!][^)]*\)", HTML) == []
 
 
 def test_etiquettes_de_prix_ecartees():

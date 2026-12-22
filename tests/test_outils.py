@@ -9,7 +9,7 @@ import pytest
 from trading import moteur, outils, page
 from trading.robustesse import Validation
 
-from test_passage import MARCHES, monde  # noqa: F401 (fixture)
+from test_passage import MARCHES, monde, valider_un_achat  # noqa: F401 (fixture)
 
 UTC = dt.timezone.utc
 
@@ -122,3 +122,24 @@ def test_le_fichier_du_moteur_est_bien_le_sien(monde):  # noqa: F811
     passer()
     assert outils.fichier_moteur("GC=F|1h").exists() and outils.fichier_moteur("BTC-USD|15m").exists()
     assert page.nom_fichier("GC=F") == "GC_F"
+
+
+@pytest.mark.parametrize("morceau", ["fichier", "heures", "saisons", "examens", "fichier_moteur"])
+def test_une_panne_des_outils_n_arrete_jamais_les_ordres(monde, monkeypatch, morceau):  # noqa: F811
+    """Catch : des prix abîmés font échouer un calcul de l'onglet Outils, et plus rien n'est publié : ni ordres, ni résultats."""
+    passer, recus, dossier = monde
+    valider_un_achat(monkeypatch)
+
+    def panne(*a, **k):
+        raise RuntimeError("imprévu")
+    monkeypatch.setattr(outils, morceau, panne)
+    p = passer()
+    assert p["signaux"]["actifs"] and p["journal"] and "version" in p and recus["telephone"]
+
+
+def test_un_marche_abime_ne_prive_pas_les_autres():
+    index = pd.date_range("2025-01-01", periods=3000, freq="1h")
+    sain = pd.DataFrame({"Open": 100.0, "High": 101.0, "Low": 99.0, "Close": 100.0, "Volume": 1.0}, index=index)
+    abime = sain.drop(columns="High")
+    o = outils.fichier({"GC=F": {"1h": abime, "1d": abime}, "BTC-USD": {"1h": sain, "1d": sain}}, dt.datetime(2026, 12, 22, tzinfo=UTC))
+    assert list(o["heures"]) == ["BTC-USD"] and len(o["heures"]["BTC-USD"]["h"]) == 24

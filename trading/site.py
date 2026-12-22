@@ -126,6 +126,15 @@ def alerter_github(texte: str, url_site: str | None) -> bool:
     return r.ok
 
 
+def sans_risque(calcul, *a):
+    """Un calcul qui ne sert qu'à l'affichage : en panne, il ne doit jamais empêcher un ordre de partir."""
+    try:
+        return calcul(*a)
+    except Exception as e:
+        print(f"  ⚠️ {getattr(calcul, '__name__', 'calcul')} : {e!r}")
+        return None
+
+
 def echelle_vers_dict(s: Signal, df) -> dict:
     """Résumé compact d'un signal à une échelle de temps donnée (site + alertes)."""
     v = s.validation
@@ -860,7 +869,7 @@ def main(argv=None):
             h1 = horaire[actif.ticker] = bougies_fermees(d1h, 60)
             sources = {"15m": d15, "1h": d1h, "4h": donnees.en_4h(h1)}
             d["mini"] = d["graphique"]["cours"][-60:]
-            d["v1h"] = page.agitation(h1)
+            d["v1h"] = sans_risque(page.agitation, h1)
             actuel = float((d15 if len(d15) else d1h)["Close"].iloc[-1]) if len(d15) or len(d1h) else None
             for tf, dtf in sources.items():
                 dtf = bougies_fermees(dtf, MINUTES_TF[tf])   # signaux sur bougies fermées uniquement
@@ -872,7 +881,7 @@ def main(argv=None):
                 if st:
                     d["echelles"][tf] = echelle_vers_dict(st, dtf)
                     au_prix_actuel(d["echelles"][tf], actuel)
-                    d["echelles"][tf]["examens"] = outils.examens(f"{actif.ticker}|{tf}", durcir_15m if tf == "15m" else None)
+                    d["echelles"][tf]["examens"] = sans_risque(outils.examens, f"{actif.ticker}|{tf}", durcir_15m if tf == "15m" else None)
                     validations[tf] = st.validation
             confirmer_echelles(d["echelles"])
             appliquer_pauses(actif.ticker, d["echelles"], pauses)
@@ -941,8 +950,9 @@ def main(argv=None):
         (sortie / "graphes" / f"{nom}.json").write_text(_json(g), encoding="utf-8")
     (sortie / "rapport.json").write_text(json.dumps(_propre(rapport_tests(tests)), ensure_ascii=False),
                                          encoding="utf-8")
-    marches = {t: {"1h": h, "1d": quotidien[t]} for t, h in horaire.items()}
-    (sortie / "outils.json").write_text(_json(outils.fichier(marches, dt.datetime.now(dt.timezone.utc))), encoding="utf-8")
+    heures_saisons = sans_risque(outils.fichier, {t: {"1h": h, "1d": quotidien[t]} for t, h in horaire.items()}, dt.datetime.now(dt.timezone.utc))
+    if heures_saisons:                               # sinon, le fichier du passage précédent reste en place
+        (sortie / "outils.json").write_text(_json(heures_saisons), encoding="utf-8")
     (sortie / "alertes.json").write_text(_json(choisies), encoding="utf-8")   # chiffrées : seuls le téléphone et le robot peuvent les lire
     (sortie / "version.json").write_text(json.dumps({"genere_le": data["genere_le"], "page": version}), encoding="utf-8")
     (sortie / "journal.json").write_text(json.dumps(_propre(journal), ensure_ascii=False), encoding="utf-8")

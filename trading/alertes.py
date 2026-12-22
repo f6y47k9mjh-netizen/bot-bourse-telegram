@@ -2,8 +2,8 @@
 
 Le téléphone n'a aucun serveur à qui parler. Il chiffre donc la liste de ce qu'il surveille (alertes de prix, stop et objectif des
 trades notés) avec une clé que lui et le robot sont seuls à connaître : elle vient du code « SIG1.… » déjà enregistré pour les
-notifications. Il dépose le message sur un relais public (ntfy.sh) à une adresse secrète, tirée de la même clé. À chaque passage, le
-robot relève la boîte, compare avec les prix, et envoie la notification. Le relais et le site publié ne voient qu'un message illisible.
+notifications. Il dépose le message sur des relais publics (voir relais.py) à une adresse secrète, tirée de la même clé. À chaque passage,
+le robot relève la boîte, compare avec les prix, et envoie la notification. Les relais et le site publié ne voient qu'un message illisible.
 
 La liste (JSON) : {"v": 1, "q": quand, "a": [[id, marché, 1 au-dessus / -1 en dessous, prix, créée le]],
                    "p": [[id, marché, 1 achat / -1 vente, stop, objectif, depuis]], "t": essai demandé le}   (dates en secondes)
@@ -15,13 +15,11 @@ import os
 from pathlib import Path
 
 import pandas as pd
-import requests
 
-from . import config, push
+from . import config, push, relais
 
-RELAIS = "https://ntfy.sh"                       # la page utilise la même adresse
 PREFIXE = "SIA1."
-GARDE_H = 12                                     # le relais garde un message 12 heures
+GARDE_H = 12                                     # les relais gardent un message au moins 12 heures
 NOMS = {a.ticker: a.nom.split(" (")[0] for a in config.ACTIFS}
 
 
@@ -31,7 +29,7 @@ def _empreinte(usage: str, abo: dict) -> bytes:
 
 
 def sujet(abo: dict) -> str:
-    """L'adresse secrète de cet appareil sur le relais."""
+    """L'adresse secrète de cet appareil sur les relais."""
     return "sig" + _empreinte("sujet", abo).hex()[:40]
 
 
@@ -65,28 +63,17 @@ def charger(source: str | None) -> dict:
 
 
 def relever(abos: list[dict], etat: dict, maintenant: int) -> dict:
-    """Relève la boîte de chaque appareil : la liste la plus récente remplace la précédente. Relais en panne : on garde la dernière connue."""
+    """Relève la boîte de chaque appareil : la liste la plus récente remplace la précédente. Relais tous en panne : on garde la dernière connue."""
     par_sujet = {sujet(a): a for a in abos}
     cles = {s: push.empreinte(a["e"]) for s, a in par_sujet.items()}
     out = {k: etat[k] for k in cles.values() if k in etat}
     if not abos:
         return out
     depuis = max(maintenant - GARDE_H * 3600, min(out.get(k, {}).get("q", 0) for k in cles.values()) - 600)
-    try:
-        r = requests.get(f"{RELAIS}/{','.join(par_sujet)}/json", params={"poll": 1, "since": depuis}, timeout=10)
-        if not r.ok:
-            print(f"  ⚠️ alertes de l'appli : le relais répond {r.status_code}")
-            return out
-        lignes = r.text.splitlines()
-    except requests.RequestException as e:
-        print(f"  ⚠️ alertes de l'appli : relais injoignable ({type(e).__name__})")
-        return out
-    for ligne in lignes:
-        try:
-            m = json.loads(ligne)
-            s, texte = m["topic"], m["message"]
-        except (ValueError, KeyError, TypeError):
-            continue
+    messages, pannes = relais.relever(list(par_sujet), depuis)
+    if pannes:
+        print(f"  ⚠️ alertes de l'appli, relais en panne : {', '.join(pannes)}")
+    for s, texte in messages:
         contenu = dechiffrer(par_sujet[s], texte) if s in par_sujet else None
         if contenu is None or contenu["q"] <= out.get(cles[s], {}).get("q", 0):   # une liste plus ancienne ne remplace jamais la dernière
             continue

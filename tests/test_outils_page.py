@@ -182,6 +182,8 @@ def test_argent_et_mais_ne_sont_pas_toujours_des_marches():
     """Catch : « j'ai perdu de l'argent » compris comme le cours du métal, « mais » pris pour le maïs."""
     f = lambda q: js("comprendre(D.q, D.t).t", q=q, t=[a.ticker for a in config.ACTIFS])
     assert [f(q) for q in ("j'ai perdu de l'argent", "combien d'argent je risque", "mon argent", "mais pourquoi y a rien", "ça vaut 20 euros")] == [None] * 5
+    assert [f(q) for q in ("comment gagner de l'argent", "j'ai peur de perdre de l'argent", "l'argent que j'ai perdu", "tu fais de l'argent avec quoi")] == [None] * 4
+    assert [f(q) for q in ("l'argent est ouvert ?", "je veux l'argent", "une commande sur l'argent", "prix de l'argent", "vendre de l'argent", "alerte 40 l'argent", "l'argent")] == ["SI=F"] * 7
     assert [f(q) for q in ("le maïs est ouvert ?", "prix du mais", "les mines d'or", "le pétrole", "acheter de l'argent", "l'euro")] == ["ZC=F", "ZC=F", "GDX", "CL=F", "SI=F", "EURUSD=X"]
 
 

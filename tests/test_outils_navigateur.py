@@ -9,25 +9,33 @@ import pytest
 from trading import alertes, push
 
 from test_page_navigateur import fabriquer, naviguer, playwright
+from test_relais import decoder
 
 pytestmark = pytest.mark.skipif(not playwright(), reason="Node ou Playwright absent")
 
 OUVRIR = r"""
 const {chromium} = require('playwright');
 const visiter = async (code, stock = {}) => {
-  const url = process.argv[1], R = {erreurs: []}, b = await chromium.launch(), c = await b.newContext({viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true});
+  const url = process.argv[1], R = {erreurs: []}, b = await chromium.launch(), c = await b.newContext({viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true, serviceWorkers: 'block'});   // sans lui, Safari enverrait pour de vrai ce que la visite simule
   const g = Date.parse((await (await fetch(url + 'signaux.json')).json()).genere_le) + 60000;
   await c.addInitScript(([g, stock]) => { const Vrai = Date; window.Date = class extends Vrai { constructor(...a){ if (a.length) super(...a); else super(g); } static now(){ return g; } };
     if (!localStorage.getItem('bienvenue')) for (const [k, v] of Object.entries({bienvenue: 1, installMasque: true, ...stock})) localStorage.setItem(k, JSON.stringify(v)); sessionStorage.setItem('intro', '1');
     window.__dessins = 0; const s = CanvasRenderingContext2D.prototype.clearRect; CanvasRenderingContext2D.prototype.clearRect = function(...a){ __dessins++; return s.apply(this, a); }; }, [g, stock]);
   const p = await c.newPage(); p.on('pageerror', e => R.erreurs.push(e.message)); p.on('console', m => m.type() === 'error' && R.erreurs.push(m.text() + ' ' + (m.location().url || '')));
   const pret = async () => { await p.waitForFunction(() => typeof CHARGE !== 'undefined' && CHARGE); await p.waitForTimeout(400); };
-  await c.route('https://ntfy.sh/**', r => r.abort());
+  // les relais publics, imités : « marche(nom) » dit lesquels acceptent. Ceux de type MQTT répondent en deux morceaux, avec des propriétés longues, comme les vrais
+  R.depots = []; const relais = async marche => {
+    await c.route(/^https:\/\/ntfy\./, async r => { const q = r.request(), h = new URL(q.url()).hostname; if (!marche(h)) return r.abort(); R.depots.push([h, q.method(), q.url(), q.postData(), q.headers()['content-type'] || '']);
+      await r.fulfill({status: 200, contentType: 'application/json', headers: {'access-control-allow-origin': '*'}, body: '{}'}); });
+    await c.routeWebSocket(/^wss:/, w => { const h = new URL(w.url()).hostname, vus = []; if (!marche(h)) return w.close();
+      w.onMessage(m => { m = Buffer.from(m); vus.push(m.toString('base64')); if (m[0] === 0x10) { const x = Buffer.concat([Buffer.from([0x20, 0xCF, 1, 0, 0, 0xCB, 1, 0x1F, 0, 200]), Buffer.alloc(200, 120)]); w.send(x.subarray(0, 5)); w.send(x.subarray(5)); }
+        if (m[0] === 0x33) { R.depots.push([h, 'MQTT', w.url(), vus.join(' '), '']); w.send(Buffer.from([0x40, 2, 0, 1])); } }); }); };
+  await relais(() => false);
   const f = async (nom, code, x) => { try { R[nom] = await p.evaluate(code, x); } catch(e) { R[nom] = 'ERREUR ' + e.message.split('\n')[0]; } }, att = ms => p.waitForTimeout(ms);
   await p.addInitScript(() => { window.att = ms => new Promise(r => setTimeout(r, ms)); window.vu = s => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0; };
     window.texte = s => (document.querySelector(s) || {innerText: ''}).innerText.replace(/\s+/g, ' ').trim();
     window.changements = (el, f) => { const o = new MutationObserver(() => {}); o.observe(el, {childList: true, subtree: true, attributes: true, characterData: true}); f(); const l = o.takeRecords(); o.disconnect(); return l.length; }; });
-  await code({p, c, R, f, att, url, pret}); console.log(JSON.stringify(R)); await b.close();
+  await code({p, c, R, f, att, url, pret, relais}); console.log(JSON.stringify(R)); await b.close();
 };
 """
 
@@ -38,9 +46,12 @@ visiter(async ({p, R, f, att, url, pret}) => {
   await f('pages_simples', () => { const dans = (n, s) => !!document.querySelector(`[data-panneau="${n}"] ${s}`);
     return {reste: ['#point', '#barometre', '#fil', '#horloge'].filter(s => dans('maintenant', s)).concat(['#liens', '#actus'].filter(s => dans('marches', s)), ['#simulateur', '#objectif'].filter(s => dans('resultats', s))),
       ranges: ['#point', '#barometre', '#fil', '#horloge', '#liens', '#simulateur', '#actus', '#objectif'].filter(s => dans('outils', s)).length, gardes: ['#agenda', '#bientot', '#apercu', '#enCours', '#ordres'].filter(s => dans('maintenant', s)).length, carte: dans('marches', '#thermique')}; });
-  await p.click('#onglets [data-onglet="outils"]'); await att(700);
+  await p.click('#onglets [data-onglet="outils"]'); await p.waitForFunction(() => document.body.dataset.vue === 'outils', null, {timeout: 5000}).catch(() => {}); await att(700);
   await f('galerie', () => [document.body.dataset.vue, OUTIL, [...document.querySelectorAll('[data-outil="galerie"] [data-ouvre]')].filter(e => e.getClientRects().length).map(e => e.dataset.ouvre), vu('#ouBarre')]);
   await f('rien_de_neuf', () => { rendre(); return changements(document.querySelector('[data-outil="galerie"]'), () => rendre()); });
+  // un texte qui change sous le doigt : la question qui s'écrit toute seule sur la tuile
+  await f('meme_texte', async () => { const d = document.createElement('i'); d.textContent = 'a'; const n = d.firstChild; ecrire(d, 'b'); const e = document.querySelector('#oTape'), m = e.firstChild, avant = e.textContent; await att(400); return [d.firstChild === n && d.textContent === 'b', e.firstChild === m, e.textContent !== avant]; });
+  { const z = await p.locator('#oTape').boundingBox(); await p.waitForFunction(() => document.querySelector('#oTape').textContent.length > 8); await p.mouse.move(z.x + 40, z.y + 14); await p.mouse.down(); await att(130); await p.mouse.up(); await att(500); R.appui = await p.evaluate(() => OUTIL); if (R.appui !== 'galerie') { await p.goBack(); await att(450); } }
   // chaque outil s'ouvre, montre quelque chose, et le geste « retour » ramène à la galerie
   R.outils = {};
   for (const o of ['radar', 'demande', 'alertes', 'heures', 'saisons', 'point', 'actus', 'barometre', 'horloge', 'liens', 'fil', 'objectif', 'simulateur']) {
@@ -87,6 +98,11 @@ def test_les_pages_de_base_restent_simples(visite):
 def test_la_galerie_mene_a_chaque_outil(visite):
     vue, outil, tuiles, barre = visite["galerie"]
     assert (vue, outil, barre) == ("outils", "galerie", False) and [o for o in OUTILS if o not in tuiles] == []
+
+
+def test_un_clic_n_est_jamais_perdu_quand_le_texte_change_dessous(visite):
+    """Catch : dans Safari, cliquer sur la question qui s'écrit toute seule ne faisait rien : son texte, remplacé pendant l'appui, emportait le clic."""
+    assert visite["meme_texte"] == [True, True, True] and visite["appui"] == "demande"
 
 
 @pytest.mark.parametrize("outil", OUTILS)
@@ -313,10 +329,9 @@ def dossier_push(dossier, tmp_path_factory):
 
 VISITE_ALERTES = OUVRIR + r"""
 const [INFO, TRADE, EMP] = ENTREE;
-visiter(async ({p, c, R, f, att, url, pret}) => {
-  R.envois = []; let etat = {}, panne = false;
-  await c.unroute('https://ntfy.sh/**');
-  await c.route('https://ntfy.sh/**', async r => { const q = r.request(); if (panne) return r.abort(); R.envois.push([q.method(), q.url(), q.postData(), q.headers()['content-type'] || '']); await r.fulfill({status: 200, contentType: 'application/json', headers: {'access-control-allow-origin': '*'}, body: '{}'}); });
+visiter(async ({p, c, R, f, att, url, pret, relais}) => {
+  let etat = {}, panne = false; await relais(() => !panne);
+  Object.defineProperty(R, 'envois', {get: () => R.depots.filter(x => x[0] === 'ntfy.hostux.net'), enumerable: true});   // vus d'un seul relais : un envoi, une ligne
   await c.route('**/signaux.json*', async r => { const x = await r.fetch(), d = await x.json(); d.push.alertes = etat; await r.fulfill({response: x, json: d}); });
   await p.addInitScript(() => { if (window.PushManager) PushManager.prototype.getSubscription = async () => ({endpoint: 'x'}); });
   const or = () => p.evaluate(() => prixActuel('GC=F', '15m'));
@@ -358,9 +373,20 @@ visiter(async ({p, c, R, f, att, url, pret}) => {
 
 
 def recu(visite, k=-1):
-    """Ce que le robot lirait dans le k-ième message déposé sur le relais."""
-    methode, url, corps, genre = visite["envois"][k]
-    assert (methode, url, genre.split(";")[0]) == ("POST", f"{alertes.RELAIS}/{alertes.sujet(ABO)}", "text/plain") and len(corps) < 4000
+    """Ce que le robot lirait dans le k-ième message déposé."""
+    return lire(visite["envois"][k])
+
+
+def lire(depot):
+    """Un dépôt, sur un relais ou l'autre, tel que le robot le comprend."""
+    hote, methode, url, corps, genre = depot
+    if methode == "MQTT":
+        bonjour, message = (decoder(base64.b64decode(x))[0] for x in corps.split())
+        assert bonjour["quoi"] == "bonjour" and bonjour["neuf"] and message["garde"] and message["expire"] == 86400 and message["sujet"] == alertes.sujet(ABO)
+        corps = message["texte"]
+    else:
+        assert (methode, url, genre.split(";")[0]) == ("POST", f"https://{hote}/{alertes.sujet(ABO)}", "text/plain")
+    assert re.fullmatch(r"SIA1\.[\w-]{60,}", corps) and len(corps) < 4000        # rien de lisible : ni accolade, ni signe égal, ni nom
     return alertes.dechiffrer(ABO, corps)
 
 
@@ -372,7 +398,7 @@ def avertir(dossier_push):
 
 def test_les_trades_notes_sont_confies_au_robot_sans_rien_faire(avertir):
     """Promis : « Pareil quand un de tes trades touche son stop ou son objectif. »"""
-    assert [e for e in avertir["erreurs"] if "ntfy.sh" not in e] == [] and avertir["premier"] == 1   # la coupure du relais, voulue plus bas, laisse une ligne dans la console
+    assert [e for e in avertir["erreurs"] if "ntfy." not in e and "wss://" not in e] == [] and avertir["premier"] == 1   # la coupure des relais, voulue plus bas, laisse une ligne dans la console
     m = recu(avertir, 0)
     assert m["a"] == [] and m["p"] == [["EURUSD=X|1h|1.17|1", "EURUSD=X", 1, 1.0, 9.9, 1796119200]]
 
@@ -392,11 +418,17 @@ def test_une_alerte_creee_part_chiffree_vers_le_robot(avertir):
     """Promis : « Tu choisis un prix, ton iPhone sonne quand il est touché, même appli fermée. »"""
     (ticker, sens, prix), = avertir["creee"][0]
     assert (ticker, sens) == ("GC=F", "dessus") and "Or" in avertir["creee"][1] and avertir["creee"][2] is False
-    message = avertir["envois"][1][2]
-    assert avertir["apres_creation"] == 2 and re.fullmatch(r"SIA1\.[\w-]{60,}", message) and avertir["id"] not in message   # rien de lisible : ni accolade, ni signe égal, ni nom
+    assert avertir["apres_creation"] == 2 and avertir["id"] not in avertir["envois"][1][3]
     m = recu(avertir, 1)
     assert m["a"][0][:4] == [avertir["id"], "GC=F", 1, prix] and len(m["p"]) == 1 and m["q"] > recu(avertir, 0)["q"]
     assert "en route" in avertir["en_route"].lower()
+
+
+def test_la_liste_part_sur_tous_les_relais_a_la_fois(avertir):
+    """Catch : ntfy.sh, seul relais prévu, refuse les serveurs du robot : aucune alerte « appli fermée » n'aurait sonné."""
+    premiers = avertir["depots"][:4]
+    assert sorted(x[0] for x in premiers) == sorted(["ntfy.hostux.net", "ntfy.adminforge.de", "broker.hivemq.com", "broker.emqx.io"])
+    assert all(lire(x) == recu(avertir, 0) for x in premiers)
 
 
 def test_la_page_dit_quand_le_robot_surveille_et_ce_qui_a_sonne(avertir):
@@ -424,9 +456,42 @@ def test_une_analyse_identique_ne_retouche_pas_les_alertes(avertir):
     assert avertir["identique"] == 0
 
 
+VISITE_RELAIS = OUVRIR + r"""
+visiter(async ({p, c, R, f, att, url, pret, relais}) => {
+  let marchent = []; await relais(h => marchent.includes(h));
+  await p.addInitScript(() => { if (window.PushManager) PushManager.prototype.getSubscription = async () => ({endpoint: 'x'}); });
+  await p.goto(url); await pret(); let k = 1;
+  const creer = () => p.evaluate(async k => { creerAlerte('GC=F', prixActuel('GC=F', '15m') * (1 + k / 100)); clearTimeout(ROBOT.m); ROBOT.m = 0; const t = performance.now(); await confier(); return [etatRobot(), Math.round(performance.now() - t)]; }, k++);
+  R.aucun = await creer(); R.seuls = {};
+  for (const h of await p.evaluate(() => RELAIS.map(u => new URL(u).hostname))) { marchent = [h]; const n = R.depots.length; R.seuls[h] = [...await creer(), R.depots.length - n, R.depots[R.depots.length - 1]]; }
+  // l'alerte est créée, et l'appli fermée dans la seconde
+  marchent = ['ntfy.hostux.net']; const n = R.depots.length;
+  await p.evaluate(() => { creerAlerte('GC=F', 1); Object.defineProperty(document, 'hidden', {get: () => true, configurable: true}); document.dispatchEvent(new Event('visibilitychange')); }); await att(600); R.fermee = R.depots.slice(n);
+  await att(1500); R.fermee_total = R.depots.length - n;
+}, {pushInfo: ENTREE});
+"""
+
+
+@pytest.fixture(scope="module")
+def relayer(dossier_push):
+    entree = {"code": CODE, "empreinte": EMPREINTE, "date": "2026-12-20T10:00:00.000Z"}
+    return naviguer("const ENTREE = " + json.dumps(entree) + ";\n" + VISITE_RELAIS, dossier_push)
+
+
+def test_un_seul_relais_qui_marche_suffit(relayer):
+    assert relayer["aucun"][0] == "rate" and len(relayer["seuls"]) == 4
+    for n, (hote, (etat, _, depots, dernier)) in enumerate(relayer["seuls"].items()):
+        assert (etat, depots, dernier[0]) == ("attente", 1, hote) and len(lire(dernier)["a"]) == n + 2, hote
+
+
+def test_une_alerte_part_meme_si_on_ferme_l_appli_aussitot(relayer):
+    """Catch : l'envoi attendait 1,5 s. Appli fermée avant : l'alerte ne partait qu'à la prochaine ouverture."""
+    assert len(relayer["fermee"]) == 1 and lire(relayer["fermee"][0])["a"][-1][3] == 1 and relayer["fermee_total"] == 1
+
+
 VISITE_SANS_PUSH = OUVRIR + r"""
-visiter(async ({p, c, R, f, att, url, pret}) => {
-  R.envois = 0; await c.unroute('https://ntfy.sh/**'); await c.route('https://ntfy.sh/**', r => { R.envois++; return r.abort(); });
+visiter(async ({p, c, R, f, att, url, pret, relais}) => {
+  R.envois = 0; await relais(() => { R.envois++; return false; });
   await p.goto(url); await pret();
   await p.evaluate(() => ouvrirOutil('alertes')); await att(900);
   await f('dit', () => [texte('#alRobot'), vu('#oAlertes [data-push]')]);
@@ -605,18 +670,23 @@ def test_chaque_question_recoit_une_vraie_reponse(demande):
     assert demande["dates"] == ["vendredi 1er janvier", "jeudi 31 décembre", "lundi 21 décembre"]
 
 
+def colle(x):
+    """Sans les espaces : à la lecture, Safari oublie celui qui tombe en fin de ligne (à l'écran, le mot est bien à la ligne)."""
+    return re.sub(r"\s", "", x)
+
+
 def test_un_jour_ferie_est_dit_en_bon_francais(demande):
     assert demande["noms_feries"] == ["Noël", "le jour de l'an", "la veille de Noël", "la Saint-Sylvestre", "le lendemain de Noël", "le 1er mai", "le Martin Luther King Day"]
     (an, _, liste), (king, detail, _) = demande["demain_ferie"]["r"]
     assert "Jour de l'an" in liste
     if not demande["demain_ferie"]["weekend"]:   # « demain » dépend du jour où ce test tourne
-        assert an == "Non, demain c'est le jour de l'an" and king.startswith("Oui, demain") and "Bourse de New York fermée" in detail
+        assert colle(an) == colle("Non, demain c'est le jour de l'an") and colle(king).startswith(colle("Oui, demain")) and "Bourse de New York fermée" in detail
 
 
 def test_une_somme_un_jour_un_sens_un_mois_sont_compris(demande):
     assert "500" in demande["cinq_cents"][1] and "levier" in demande["levier"][1].lower()
-    (fete, fete500), (normal, normal500) = [[x.replace("\xa0", " ").replace("\u202f", " ") for x in y] for y in demande["mises"]]
-    assert "50 € par trade" in fete and "2,5 € par trade" in fete500.replace("2,50", "2,5") and "100 € par trade" in normal and "5 € par trade" in normal500   # pendant les fêtes, la mise est divisée par deux
+    (fete, fete500), (normal, normal500) = [[colle(x).lower() for x in y] for y in demande["mises"]]
+    assert "risque50€partrade" in fete and "risque2,5€partrade" in fete500.replace("2,50", "2,5") and "risque100€partrade" in normal and "risque5€partrade" in normal500   # pendant les fêtes, la mise est divisée par deux
     assert demande["dimanche_or"][0].startswith("Non") and demande["dimanche_btc"][0].startswith("Oui") and "emain" in demande["demain"][0]
     assert demande["deja"][2] == 0 and "déjà" in demande["deja"][1]
     assert demande["pire_mois"][2] in demande["pire_mois"][0]

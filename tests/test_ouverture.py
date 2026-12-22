@@ -27,8 +27,8 @@ const {chromium} = require('playwright');
   const c = await contexte(); let p = await ouvrir(c);                                 // première visite
   await attend(p, () => CHARGE); await dit(p, async () => { await navigator.serviceWorker.ready; while (!navigator.serviceWorker.controller) await new Promise(r => setTimeout(r, 30)); await charger(); });
   await p.waitForTimeout(400); R.police = await dit(p, () => document.fonts.check('600 20px "Inter Tight"') && [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family.replace(/"/g, '')).sort());
-  const cdp = await c.newCDPSession(p), pages = async () => (await cdp.send('Performance.getMetrics')).metrics.find(m => m.name === 'LayoutCount').value;
-  await cdp.send('Performance.enable'); await p.waitForTimeout(3000); const avant = await pages(); await p.waitForTimeout(2000); R.repos = await pages() - avant;   // page ouverte, personne n'y touche
+  const cdp = process.env.MOTEUR ? null : await c.newCDPSession(p), pages = async () => cdp ? (await cdp.send('Performance.getMetrics')).metrics.find(m => m.name === 'LayoutCount').value : 0;   // cette mesure n'existe que dans Chrome
+  if (cdp) await cdp.send('Performance.enable'); await p.waitForTimeout(3000); const avant = await pages(); await p.waitForTimeout(2000); R.repos = await pages() - avant;   // page ouverte, personne n'y touche
   R.retard = await dit(p, () => { const vu = () => !!document.querySelector('#notesHero .retard'), l = [vu()], g = DATA.genere_le; DATA.genere_le = new Date(Date.now() - 1500000).toISOString(); tic(); l.push(vu()); DATA.genere_le = g; tic(); return [...l, vu()]; });
   await dit(p, () => localStorage.setItem('vus3', '[]')); await p.close();             // comme si l'ordre en cours n'avait encore jamais été vu
 
