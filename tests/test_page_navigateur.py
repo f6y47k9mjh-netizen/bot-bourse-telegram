@@ -53,6 +53,10 @@ const {chromium} = require('playwright');
   await f('courbe_gardee', async () => { ouvrirSous('bilan'); const cv = document.querySelector('#zgPerf canvas'); rendre(); await att(50); return [!!cv, !!cv && cv.isConnected, document.querySelectorAll('#zgPerf canvas').length]; });
   await f('prets_d_avance', async () => { ouvrirOnglet('maintenant', {anim: false}); bouger(1.002); rendre(); await att(2500);
     return changements(document.querySelector('[data-panneau="marches"] #marches'), () => ouvrirOnglet('marches', {anim: false})); });
+  await f('prix_du_moment', () => { const dit = (t, source) => { const a = marche(t), avant = [DATA.source_prix, a.intraday.ouvert]; DATA.source_prix = source; a.intraday.ouvert = true;
+    const x = verifications(t, '1h').find(x => x.t === 'Le marché est ouvert').d; [DATA.source_prix, a.intraday.ouvert] = avant; return /retard/.test(x); }; return [dit('GC=F', 'yahoo'), dit('GC=F', 'capital'), dit('BTC-USD', 'yahoo')]; });
+  await f('bas_marches', async () => { const attend = () => ['#liens', '#actus'].filter(s => getComputedStyle(document.querySelector(s)).contentVisibility === 'auto').length; ouvrirOnglet('positions', {anim: false}); ouvrirOnglet('marches', {anim: false});
+    const debut = attend(); await att(900); const apres = attend(); scrollTo(0, 1e6); await att(60); const y = scrollY; ouvrirOnglet('positions', {anim: false}); await att(60); ouvrirOnglet('marches', {anim: false, reprendre: true}); return [debut, apres, y > 400, Math.round(scrollY - y)]; });
   // la salle des marchés, un marché en grand, une fiche et un ordre en train d'être passé restent en place quand une analyse arrive
   const redessine = async () => { const n = __traits; Graphe.tous.forEach(g => g.dessiner()); const une = __traits - n; bouger(1.0007); rendre(); await att(1000); return [une, __traits - n - une]; };
   await p.evaluate(f => { window.redessine = eval(f); }, '(' + redessine + ')');
@@ -201,3 +205,13 @@ def test_la_fiche_ouverte_suit_l_analyse(visite):
 def test_un_ordre_retire_disparait_partout(visite):
     """Catch : l'ordre n'est plus valable, mais la fiche ou le pas à pas ouverts continuent de le proposer."""
     assert visite["fiche"]["ordre"] == [1, 0] and visite["fiche"]["guide"] == [False, True]
+
+
+def test_puis_je_entrer_dit_si_le_prix_est_en_retard(visite):
+    """Catch : « le prix affiché est le prix du moment » sur l'or, dont le prix gratuit a dix minutes de retard."""
+    assert visite["prix_du_moment"] == [True, False, False]
+
+
+def test_l_onglet_marches_s_ouvre_sans_attendre_le_bas_de_la_page(visite):
+    """Le bas (liens, actus) se met en page juste après l'ouverture, avant qu'on y arrive. Catch : revenir en bas de l'onglet et se retrouver ailleurs."""
+    assert visite["bas_marches"] == [2, 0, True, 0]

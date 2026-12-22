@@ -39,11 +39,11 @@ def test_temps_des_bougies():
 
 
 def test_nombres_rapides_identiques():
-    """Les formats préparés d'avance écrivent exactement comme toLocaleString, en bien plus vite."""
+    """Les formats préparés d'avance écrivent exactement comme toLocaleString, en bien plus vite ; le « € » reste collé au nombre (espace insécable)."""
     v = [None, 0, 0.5, -0.5, 1.23456, 9.99999, 10, -10, 12.345, 1234.5, -98765.432, 1e7, "1234.5", "abc"]
     assert js("""D.v.map(x => [prix(x), euros(x), eurosS(x)])""", v=v) == js("""D.v.map(x => x == null || isNaN(x) ? ["–", "–", "–"] : [
-        (+x).toLocaleString("fr-FR", {maximumFractionDigits: Math.abs(x) < 10 ? 4 : 2}), Math.round(x).toLocaleString("fr-FR") + " €",
-        (Math.round(x) === 0 ? "" : x > 0 ? "+" : "−") + Math.abs(Math.round(x)).toLocaleString("fr-FR") + " €"])""", v=v)
+        (+x).toLocaleString("fr-FR", {maximumFractionDigits: Math.abs(x) < 10 ? 4 : 2}), Math.round(x).toLocaleString("fr-FR") + "\\u00a0€",
+        (Math.round(x) === 0 ? "" : x > 0 ? "+" : "−") + Math.abs(Math.round(x)).toLocaleString("fr-FR") + "\\u00a0€"])""", v=v)
 
 
 BOURSES = ["Europe/Paris", "America/New_York", "Asia/Tokyo", "Europe/Berlin"]
@@ -99,6 +99,21 @@ def test_simulateur_leger():
     assert js("simuler(D.st, 4, 10000).etapes", st={"p": 0.36, "e": -0.03}) == [0, 1, 2, 3, 4]
 
 
+def test_unites_et_ponctuation_jamais_seules():
+    """Catch : dans « Passer l'ordre », le grand « 125 » en fin de ligne et son « € » tout seul sur la suivante."""
+    assert js("[euros(1250), eurosS(-53), pct(.018), pc(.84), rr(-1), euro2(1.4)].map(x => / /.test(x))") == [False] * 6
+    assert js("typo(D.h)", h='<b class="a b">Or : 3 %</b> « Gold » ! 5 € ? a ; b') == '<b class="a b">Or\u00a0: 3\u00a0%</b> «\u00a0Gold\u00a0»\u00a0! 5\u00a0€\u00a0? a\u00a0; b'
+
+
+def test_etiquettes_de_prix_ecartees():
+    """Catch : sur un graphique, l'étiquette du prix cachait celle du niveau voisin. Elles s'écartent juste assez, dans l'ordre des prix, sans sortir du cadre."""
+    assert js("ecarter([50, 100], 19, 14, 300)") == [50, 100]                 # assez loin : rien ne bouge
+    assert js("ecarter([100, 104], 19, 14, 300)") == [92.5, 111.5]            # chacune fait la moitié du chemin
+    assert js("ecarter([200, 105, 100], 19, 14, 300)") == [200, 112, 93]      # rendues dans l'ordre reçu, placées dans l'ordre des prix
+    assert js("[ecarter([16, 18], 19, 14, 300), ecarter([299, 298], 19, 14, 300)]") == [[14, 33], [300, 281]]     # jamais au-dehors
+    assert js("[ecarter([10, 10, 10], 19, 0, 20), ecarter([], 19, 0, 20)]") == [[0, 10, 20], []]                  # trop serré : la place est partagée
+
+
 def test_bougie_en_cours():
     """Le graphique finit au prix affiché : la bougie qui se forme est ajoutée aux bougies fermées. Catch : un graphique 4 h en retard de plusieurs heures."""
     g = {"t": [0, 240], "o": [10, 11], "h": [12, 13], "l": [9, 10], "cours": [11, 12]}
@@ -120,7 +135,7 @@ def test_raisons_en_francais_simple():
     m = ["probabilité d'espérance positive 74% (< 95%)", "gains / pertes = 1.08 (< 1.4)", "seulement 15 trades testés dans ce sens (minimum 20)",
          "perd de l'argent sur ses 16 trades les plus récents (le marché a changé)", "volatilité extrême en ce moment",
          "échelle 15 min : historique court, il faut ≥ 30 trades et ≥ 98% (ici 12 trades, 91%)", "contredit par une échelle plus longue"]
-    assert js("D.m.map(motif)", m=m) == [
+    assert js("D.m.map(m => motif(m).replaceAll('\\u00a0', ' '))", m=m) == [
         "pas assez fiable dans les tests (74 %, il faut 95 %)", "les tests gagnent trop peu (1,08 € gagné pour 1 € perdu, il faut 1,40 €)", "trop peu de tests pour juger (15, il en faut 20)",
         "perdant sur ses 16 derniers tests, le marché a changé", "le marché bouge trop fort en ce moment",
         "sur 15 min, il faut 30 tests et 98 % de fiabilité (ici 12 et 91 %)", "contredit par une échelle plus longue"]

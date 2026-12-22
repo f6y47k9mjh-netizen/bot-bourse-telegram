@@ -18,7 +18,7 @@
 @font-face{font-family:Inter;font-weight:400 700;font-display:swap;src:url(inter.woff2) format("woff2")}
 @font-face{font-family:"Inter Tight";font-weight:500 800;font-display:swap;src:url(inter-tight.woff2) format("woff2")}
 /* =====================================================================
-   Signaux — charte « maison » : noir, blanc, filets fins, chiffres légers.
+   Signaux — charte « maison » : noir, blanc, filets fins, chiffres en gras.
    ===================================================================== */
 :root{
   --bg:#fafaf8;--surface:#ffffff;--s2:#f3f2ee;--s3:#e9e7e1;
@@ -26,7 +26,7 @@
   --line:#e7e5df;--line2:#d4d1ca;
   --up:#0f7a4f;--up-soft:rgba(15,122,79,.09);--down:#c0392b;--down-soft:rgba(192,57,43,.08);
   --wait:#8a6a1f;--wait-soft:rgba(138,106,31,.09);
-  --verre:rgba(250,250,248,.92);--voile:rgba(10,10,10,.38);
+  --voile:rgba(10,10,10,.38);
   --ease:cubic-bezier(.2,.8,.2,1);--ease-out:cubic-bezier(.16,1,.3,1);
   --tab-h:64px;--display:"Inter Tight",Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;
   color-scheme:light;
@@ -37,14 +37,14 @@
   --line:#1f1f1f;--line2:#2d2d2d;
   --up:#41cf8f;--up-soft:rgba(65,207,143,.1);--down:#ff6b5d;--down-soft:rgba(255,107,93,.1);
   --wait:#dcb75e;--wait-soft:rgba(220,183,94,.1);
-  --verre:rgba(0,0,0,.86);--voile:rgba(0,0,0,.6);color-scheme:dark}}
+  --voile:rgba(0,0,0,.6);color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#000;--surface:#0a0a0a;--s2:#131313;--s3:#1c1c1c;
   --ink:#f3f2ee;--ink2:#cbc9c3;--muted:#8d8a84;--faint:#5a5853;
   --line:#1f1f1f;--line2:#2d2d2d;
   --up:#41cf8f;--up-soft:rgba(65,207,143,.1);--down:#ff6b5d;--down-soft:rgba(255,107,93,.1);
   --wait:#dcb75e;--wait-soft:rgba(220,183,94,.1);
-  --verre:rgba(0,0,0,.86);--voile:rgba(0,0,0,.6);color-scheme:dark}
+  --voile:rgba(0,0,0,.6);color-scheme:dark}
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
@@ -102,8 +102,7 @@ header.tete{display:flex;align-items:center;justify-content:space-between;gap:12
 .recherche-btn kbd{margin-left:auto;font:500 11px Inter;border:1px solid var(--line2);padding:1px 6px;color:var(--muted)}
 
 /* ---------- réglages rapides (collants) ---------- */
-.barre{position:sticky;top:0;z-index:20;margin:0 -16px;padding:10px 16px;background:var(--verre);
-  backdrop-filter:saturate(1.4) blur(18px);-webkit-backdrop-filter:saturate(1.4) blur(18px);
+.barre{position:sticky;top:0;z-index:20;margin:0 -16px;padding:10px 16px;background:var(--bg);
   border-top:1px solid var(--ink);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .seg{display:inline-flex;border:1px solid var(--line2);position:relative;isolation:isolate}
 .seg button{position:relative;z-index:1;padding:8px 13px;font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);transition:color .3s var(--ease)}
@@ -117,8 +116,7 @@ header.tete{display:flex;align-items:center;justify-content:space-between;gap:12
 @media (max-width:520px){.pastille small{display:none}.seg button{padding:8px 10px}.bougie{flex-direction:column;align-items:flex-end;gap:0;line-height:1.2}.bougie span{font-size:9px;letter-spacing:.14em;text-transform:uppercase}}
 
 /* ---------- onglets ---------- */
-nav.onglets{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:var(--verre);
-  backdrop-filter:saturate(1.4) blur(18px);-webkit-backdrop-filter:saturate(1.4) blur(18px);border-top:1px solid var(--line);
+nav.onglets{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:var(--bg);border-top:1px solid var(--line);
   padding-bottom:env(safe-area-inset-bottom);view-transition-name:onglets}
 nav.onglets button{flex:1;height:var(--tab-h);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
   font-size:9.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);position:relative;transition:color .3s}
@@ -132,6 +130,7 @@ nav.onglets .indic{position:absolute;top:-1px;left:0;height:1.5px;background:var
 
 /* ---------- panneaux ---------- */
 .panneau{display:none}
+.plus-tard{content-visibility:auto;contain-intrinsic-size:auto 900px}   /* mis en page juste après l'ouverture de l'onglet */
 .panneau.on{display:block}
 .anim>*{animation:apparait .7s var(--ease-out) both;animation-delay:calc(var(--i,0) * 55ms)}
 @keyframes apparait{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -444,7 +443,7 @@ dialog.palette::backdrop{background:var(--voile);backdrop-filter:blur(3px)}
   header.tete{padding:26px 0 20px}
   .recherche-btn{display:flex}
   .barre{margin:0 -40px;padding:12px 40px}
-  nav.onglets{position:sticky;top:0;bottom:auto;z-index:21;background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none;border-top:0;border-bottom:1px solid var(--line);padding:0;gap:40px;justify-content:flex-start;margin:0 -40px;padding:0 40px}
+  nav.onglets{position:sticky;top:0;bottom:auto;z-index:21;border-top:0;border-bottom:1px solid var(--line);padding:0;gap:40px;justify-content:flex-start;margin:0 -40px;padding:0 40px}
   nav.onglets button{flex:0 0 auto;height:52px;flex-direction:row;gap:10px;font-size:10.5px}
   nav.onglets svg{display:none}
   nav.onglets .indic{top:auto;bottom:-1px}
@@ -1241,20 +1240,20 @@ dialog.cine::backdrop{background:#000}
       <div class="sous" data-sous="bilan"><div id="perf"></div><div id="enCoursRes"></div><div id="objectif"></div><div id="perfListe"></div></div>
       <div class="sous" data-sous="semaines"><div id="perfSem"></div></div>
       <div class="sous" data-sous="analyse"><div id="perfAnalyse"></div>
-        <div class="titre"><h2>Et si tu suivais tous les ordres ?</h2></div>
-        <p class="chapo">2 000 avenirs tirés au hasard à partir des vrais résultats de l'appli. La bande sombre contient la moitié des avenirs, la bande claire 90 %. Ce n'est pas une promesse.</p>
+        <div class="titre"><h2>Et si tu suivais tous les ordres&nbsp;?</h2></div>
+        <p class="chapo">2 000 avenirs tirés au hasard à partir des vrais résultats de l'appli. La bande sombre contient la moitié des avenirs, la bande claire 90&nbsp;%. Ce n'est pas une promesse.</p>
         <div id="simulateur"></div></div>
       <div class="sous" data-sous="preuve"><div id="preuve"></div><div id="examen"></div>
         <div class="titre"><h2>Ce que l'appli a appris</h2><span class="aside">de ses erreurs</span></div>
         <ol class="etapes">
-        <li><div><b>Un seul ordre ouvert par marché.</b> La moitié des ordres avaient été donnés alors qu'un autre ordre sur le même marché courait encore (Ethereum quatre fois le 5/12, gaz trois fois le 9/12). Ordres empilés : −1,8 R ; ordres seuls : +0,8 R.</div></li>
-        <li><div><b>Signaux décidés sur bougies fermées.</b> Des ordres apparaissaient puis disparaissaient en 2 minutes (Brent, 17/12) : ils étaient décidés sur une bougie pas encore finie.</div></li>
+        <li><div><b>Un seul ordre ouvert par marché.</b> La moitié des ordres avaient été donnés alors qu'un autre ordre sur le même marché courait encore (Ethereum quatre fois le 5/12, gaz trois fois le 9/12). Ordres empilés&nbsp;: −1,8 R&nbsp;; ordres seuls&nbsp;: +0,8 R.</div></li>
+        <li><div><b>Signaux décidés sur bougies fermées.</b> Des ordres apparaissaient puis disparaissaient en 2 minutes (Brent, 17/12)&nbsp;: ils étaient décidés sur une bougie pas encore finie.</div></li>
         <li><div><b>Un ordre, un seul trade.</b> Après un stop, le même ordre était reproposé avec de nouveaux niveaux (Brent, 16/12).</div></li>
         <li><div><b>Au moins deux méthodes d'accord.</b> Les ventes Brent perdantes ne reposaient que sur une seule méthode d'analyse.</div></li>
-        <li><div><b>Coupe-circuit.</b> Deux pertes réelles de suite sur un même marché et un même sens : pause de 14 jours.</div></li>
+        <li><div><b>Coupe-circuit.</b> Deux pertes réelles de suite sur un même marché et un même sens&nbsp;: pause de 14 jours.</div></li>
         <li><div><b>Jamais d'ordre marché fermé.</b> Une vente d'or donnée un dimanche, au prix du vendredi, a été annulée (20/12).</div></li>
         <li><div><b>Mise réduite de moitié</b> quand une grosse actualité touche le marché (géopolitique, OPEP, banques centrales).</div></li>
-        <li><div><b>Sortir avant l'objectif quand le signal s'arrête.</b> Comme un trader qui sent qu'il faut couper : sur chaque marché, l'appli a testé de sortir dès que ses méthodes ne vont plus dans le sens du trade. Elle ne le fait que là où ça a mieux marché qu'attendre, et les résultats comptent la vraie sortie.</div></li>
+        <li><div><b>Sortir avant l'objectif quand le signal s'arrête.</b> Comme un trader qui sent qu'il faut couper&nbsp;: sur chaque marché, l'appli a testé de sortir dès que ses méthodes ne vont plus dans le sens du trade. Elle ne le fait que là où ça a mieux marché qu'attendre, et les résultats comptent la vraie sortie.</div></li>
         <li><div><b>Jours fériés.</b> Pas de nouvel ordre quand les marchés sont fermés ou écourtés (Noël, Jour de l'an, Vendredi saint, Thanksgiving…), et mise réduite de moitié pendant les fêtes.</div></li>
       </ol>
         <div class="titre"><h2>Rapport des tests</h2><span class="aside">sur le passé, donc optimiste</span></div>
@@ -1263,16 +1262,16 @@ dialog.cine::backdrop{background:#000}
         <button class="ecole-carte" data-ecole><span class="eyebrow">Apprendre en jouant</span><b>Les 7 règles pour trader sans se brûler</b><span id="ecoleProg">CFD, stop loss, R, levier, séries de pertes… une leçon courte et une question à chaque fois.</span><i>Commencer →</i></button>
         <div class="titre"><h2>Les mots expliqués</h2></div>
         <dl class="lexique">
-        <dt>Échelle de temps</dt><dd>La durée de chaque bougie analysée. 15 min : trades de quelques heures (rapide, plus de faux signaux). 1 h et 4 h : de quelques heures à quelques jours. Un trade dure jusqu'à ce que le stop loss ou le take profit soit touché, ou que l'appli te dise de sortir avant.</dd>
-        <dt>Sortie anticipée</dt><dd>Fermer un trade avant le take profit, quand la raison de l'avoir pris a disparu (le signal retombe ou se retourne). L'appli te le dit par un « Sors maintenant », seulement sur les marchés où les tests montrent que ça rapporte plus qu'attendre.</dd>
+        <dt>Échelle de temps</dt><dd>La durée de chaque bougie analysée. 15 min&nbsp;: trades de quelques heures (rapide, plus de faux signaux). 1 h et 4 h&nbsp;: de quelques heures à quelques jours. Un trade dure jusqu'à ce que le stop loss ou le take profit soit touché, ou que l'appli te dise de sortir avant.</dd>
+        <dt>Sortie anticipée</dt><dd>Fermer un trade avant le take profit, quand la raison de l'avoir pris a disparu (le signal retombe ou se retourne). L'appli te le dit par un «&nbsp;Sors maintenant&nbsp;», seulement sur les marchés où les tests montrent que ça rapporte plus qu'attendre.</dd>
         <dt>Bougie fermée</dt><dd>Un signal n'est décidé qu'à la clôture d'une bougie, exactement comme dans les tests. Le compteur en haut de l'écran indique la prochaine clôture.</dd>
-        <dt>Levier</dt><dd>Sur Capital.com, le levier permet une position plus grosse que l'argent bloqué (la marge). La quantité conseillée ne change pas avec le levier : elle est calculée pour ne risquer que 1 % de ton argent. Le levier change seulement la marge bloquée. Maximum pour un particulier : 30:1 forex, 20:1 or et indices, 10:1 autres matières premières, 2:1 crypto.</dd>
-        <dt>Stop loss et take profit</dt><dd>Sur le ticket d'ordre Capital.com, coche ces deux cases et saisis les prix indiqués : la position se ferme toute seule en cas de perte (stop) ou de gain (take profit). Ne jamais enlever le stop.</dd>
-        <dt>Acheter, vendre</dt><dd>Acheter : tu gagnes si le prix monte. Vendre (CFD) : tu peux vendre sans rien posséder, tu gagnes si le prix baisse.</dd>
+        <dt>Levier</dt><dd>Sur Capital.com, le levier permet une position plus grosse que l'argent bloqué (la marge). La quantité conseillée ne change pas avec le levier&nbsp;: elle est calculée pour ne risquer que 1&nbsp;% de ton argent. Le levier change seulement la marge bloquée. Maximum pour un particulier&nbsp;: 30:1 forex, 20:1 or et indices, 10:1 autres matières premières, 2:1 crypto.</dd>
+        <dt>Stop loss et take profit</dt><dd>Sur le ticket d'ordre Capital.com, coche ces deux cases et saisis les prix indiqués&nbsp;: la position se ferme toute seule en cas de perte (stop) ou de gain (take profit). Ne jamais enlever le stop.</dd>
+        <dt>Acheter, vendre</dt><dd>Acheter&nbsp;: tu gagnes si le prix monte. Vendre (CFD)&nbsp;: tu peux vendre sans rien posséder, tu gagnes si le prix baisse.</dd>
         <dt>R</dt><dd>La somme que tu risques sur un ordre, c'est-à-dire ta perte si le stop est touché. +2 R = tu gagnes deux fois ta mise risquée.</dd>
         <dt>Fiabilité</dt><dd>Chaque ordre est rejoué sur des années de prix sans connaître l'avenir, puis 10 000 simulations. Il n'est validé que si la méthode a gagné de façon solide. Ce n'est jamais une garantie.</dd>
-        <dt>Fibonacci, pivots</dt><dd>Des prix où le marché réagit souvent : après une hausse, le prix redescend souvent d'environ 38 %, 50 % ou 62 % de cette hausse. Les pivots sont calculés à partir de la journée d'hier (support = plancher, résistance = plafond).</dd>
-        <dt>Combien mettre</dt><dd>Calculé pour que tu ne perdes que 1 % de ton argent si le stop est touché (0,5 % quand l'ordre est sûr mais pas « très sûr »).</dd>
+        <dt>Fibonacci, pivots</dt><dd>Des prix où le marché réagit souvent&nbsp;: après une hausse, le prix redescend souvent d'environ 38&nbsp;%, 50&nbsp;% ou 62&nbsp;% de cette hausse. Les pivots sont calculés à partir de la journée d'hier (support = plancher, résistance = plafond).</dd>
+        <dt>Combien mettre</dt><dd>Calculé pour que tu ne perdes que 1&nbsp;% de ton argent si le stop est touché (0,5&nbsp;% quand l'ordre est sûr mais pas «&nbsp;très sûr&nbsp;»).</dd>
         <dt>Toutes les 2 minutes</dt><dd>L'appli refait toute son analyse environ toutes les 2 minutes et se met à jour toute seule. Les prix gratuits ont environ 10 minutes de retard (or, pétrole, indices), sauf si l'accès Capital.com est configuré. Les cryptos sont en temps réel.</dd>
       </dl></div>
     </section>
@@ -1299,7 +1298,7 @@ dialog.cine::backdrop{background:#000}
 </dialog>
 <dialog class="cine" id="cine" aria-label="Revivre un trade" tabindex="-1">
   <div class="ci-h"><div><span class="eyebrow" id="ciSur"></span><b id="ciNom"></b></div><button class="fermer" id="ciFermer" aria-label="Fermer"><svg viewBox="0 0 14 14"><path d="M1 1l12 12M13 1 1 13"/></svg></button></div>
-  <div class="ci-r"><b id="ciMontant">0 €</b><span id="ciQuand"></span></div>
+  <div class="ci-r"><b id="ciMontant">0&nbsp;€</b><span id="ciQuand"></span></div>
   <div class="ci-z" id="ciZone"><canvas id="ciToile"></canvas><div class="ci-v" id="ciVerdict"></div></div>
   <div class="ci-c"><button class="jouer" id="ciJouer" aria-label="Lecture"></button><input type="range" id="ciCurseur" min="0" max="1000" value="0" aria-label="Avancer dans le trade"><button id="ciVitesse" aria-label="Vitesse">1×</button></div>
 </dialog>
@@ -1344,14 +1343,14 @@ dialog.cine::backdrop{background:#000}
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 /* Un bloc n'est touché que s'il change, et seulement là où il change : ce que tu as ouvert reste ouvert, rien ne clignote, rien ne saute. */
 const ECRITS = new WeakMap(), BOUGES = [], ODO = new Map();   // dernier contenu de chaque bloc ; chiffres qui viennent de changer ; compteurs à rouleaux
-const ecrire = (el, texte) => { if (typeof el === "string") el = $(el); if (el && el.textContent !== texte) el.textContent = texte; };
+const ecrire = (el, texte) => { if (typeof el === "string") el = $(el); texte = typo(String(texte)); if (el && el.textContent !== texte) el.textContent = texte; };
 function poser(el, html){
   if (typeof el === "string") el = $(el);
   if (!el || ECRITS.get(el) === html) return false;
-  if (ECRITS.has(el)) { const t = document.createElement("template"); t.innerHTML = html; accorder(el, t.content); } else el.innerHTML = html;
+  if (ECRITS.has(el)) { const t = document.createElement("template"); t.innerHTML = typo(html); accorder(el, t.content); } else el.innerHTML = typo(html);
   ECRITS.set(el, html); return true;
 }
-const remplacer = (el, html) => { el = $(el); el.innerHTML = html; ECRITS.set(el, html); };   // tout refaire (autre contenu)
+const remplacer = (el, html) => { el = $(el); el.innerHTML = typo(html); ECRITS.set(el, html); };   // tout refaire (autre contenu)
 const cleDe = x => x && x.nodeType === 1 ? x.dataset.cle || x.id : "";
 function accorder(v, n){   // rend le contenu de v identique à celui de n, en gardant tout ce qui peut l'être
   let a = v.firstChild;
@@ -1378,9 +1377,6 @@ function accorder(v, n){   // rend le contenu de v identique à celui de n, en g
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const EMOJI = /[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\uFE0F\u200D]/gu;
 const net = s => String(s ?? "").replace(EMOJI, "").replace(/\s{2,}/g, " ").trim();   // textes du serveur, sans émojis
-const pct = x => (x >= 0 ? "+" : "−") + Math.abs(x * 100).toFixed(1).replace(".", ",") + " %";
-const pc = x => Math.round(x * 100) + " %";
-const rr = x => (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(2).replace(".", ",") + " R";
 const utc = iso => new Date(/[Zz]|[+-]\d\d:?\d\d$/.test(iso) ? iso : iso + "Z");
 const HM = new Intl.DateTimeFormat("fr-FR", {hour: "2-digit", minute: "2-digit"}), JH = new Intl.DateTimeFormat("fr-FR", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"});
 const HM_PARIS = new Intl.DateTimeFormat("fr-FR", {hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris"});
@@ -1401,6 +1397,10 @@ let DATA = null, JOURNAL = [], RAPPORT = null;
 const FINIS = ["gagne", "perdu", "neutre", "expire", "sorti"];   // ordres terminés (stop, objectif ou sortie anticipée)
 
 /* <calculs> */   // calculs purs, sans rien lire d'autre que leurs arguments (testés par tests/test_modele_site.py)
+const typo = h => h.replace(/ (?=[:;?!»€%])/g, "\u00a0").replace(/« /g, "«\u00a0");   // un « € », un « % » ou un « : » ne se retrouve jamais seul au début d'une ligne
+const pct = x => (x >= 0 ? "+" : "−") + Math.abs(x * 100).toFixed(1).replace(".", ",") + "\u00a0%";
+const pc = x => Math.round(x * 100) + "\u00a0%";
+const rr = x => (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(2).replace(".", ",") + "\u00a0R";
 const nomFichier = t => t.replace(/[^A-Za-z0-9-]/g, "_");
 function decoderTemps(g){   // temps des bougies codés en écarts (données plus légères) : t[i] = t[0] + écarts
   if (g && g.dt) { for (let i = 1; i < g.t.length; i++) g.t[i] += g.t[i - 1]; delete g.dt; }
@@ -1409,8 +1409,8 @@ function decoderTemps(g){   // temps des bougies codés en écarts (données plu
 // préparer un format coûte cher, s'en servir ne coûte presque rien : chacun est préparé une seule fois
 const NOMBRE = [0, 2, 4].reduce((m, n) => (m[n] = new Intl.NumberFormat("fr-FR", {maximumFractionDigits: n}), m), {});
 const prix = x => x == null || isNaN(x) ? "–" : NOMBRE[Math.abs(x) < 10 ? 4 : 2].format(+x);
-const euros = x => x == null || isNaN(x) ? "–" : NOMBRE[0].format(Math.round(x)) + " €";
-const eurosS = x => x == null || isNaN(x) ? "–" : (Math.round(x) === 0 ? "" : x > 0 ? "+" : "−") + NOMBRE[0].format(Math.abs(Math.round(x))) + " €";
+const euros = x => x == null || isNaN(x) ? "–" : NOMBRE[0].format(Math.round(x)) + "\u00a0€";
+const eurosS = x => x == null || isNaN(x) ? "–" : (Math.round(x) === 0 ? "" : x > 0 ? "+" : "−") + NOMBRE[0].format(Math.abs(Math.round(x))) + "\u00a0€";
 const FUSEAUX = {}, DECALAGES = new Map();
 function decalage(tz, t){   // avance de cette ville sur l'heure universelle, en ms (les changements d'heure tombent sur un quart d'heure)
   const cle = tz + Math.floor(t / 900000);
@@ -1452,6 +1452,14 @@ function simuler(st, nbTrades, cap){   // 2 000 avenirs tirés au hasard, résum
   return {etapes, bandes, med: q(fin, .5), p05: q(fin, .05), p95: q(fin, .95), gagnant: fin.filter(x => x > cap).length / N, creux: q(creux.sort(), .5), W, p};
 }
 // La bougie qui se forme, ajoutée aux bougies fermées : le graphique finit au prix affiché. q : les bougies 15 min (le détail de cette bougie) ; min : durée d'une bougie ; m : l'heure, en minutes
+/* étiquettes de prix : écartées juste assez pour ne jamais se cacher, dans l'ordre des prix, sans sortir du cadre */
+function ecarter(ys, pas, haut, bas){
+  const ordre = ys.map((_, i) => i).sort((a, b) => ys[a] - ys[b]), n = ordre.length, e = Math.min(pas, (bas - haut) / Math.max(1, n - 1)), place = []; if (!n) return place;
+  const pousser = l => { let v = -Infinity; return l.map(y => v = Math.max(y, v + e)); }, remonter = l => { let v = Infinity; return [...l].reverse().map(y => v = Math.min(y, v - e)).reverse(); };
+  const l = ordre.map(i => Math.min(bas, Math.max(haut, ys[i]))), d = pousser(l), r = remonter(l), milieu = d.map((y, k) => (y + r[k]) / 2);
+  pousser(remonter(milieu.map(y => Math.min(bas, y))).map(y => Math.max(haut, y))).forEach((y, k) => { place[ordre[k]] = y; });
+  return place;
+}
 function avecBougieEnCours(g, q, min, prix, m){
   const n = g.t.length, t = Math.floor(m / min) * min, dernier = g.t[n - 1];
   if (!g.o || prix == null || t < dernier) return g;
@@ -1470,7 +1478,7 @@ const MOTIFS = [
   [/^volatilité extrême/, () => "le marché bouge trop fort en ce moment"],
   [/^échelle 15 min .*≥ (\d+) trades et ≥ (\d+)% \(ici (\d+) trades, (\d+)%\)/, (n, f, x, y) => `sur 15 min, il faut ${n} tests et ${f} % de fiabilité (ici ${x} et ${y} %)`],
 ];
-const euro2 = x => (+x).toFixed(2).replace(".", ",") + " €";
+const euro2 = x => (+x).toFixed(2).replace(".", ",") + "\u00a0€";
 function motif(m){ for (const [quoi, dire] of MOTIFS) { const x = quoi.exec(m); if (x) return dire(...x.slice(1)); } return m; }
 /* </calculs> */
 
@@ -1728,12 +1736,24 @@ class Graphe {
     const pas = Wp / n, X = i => L + (i + .5) * pas, Y = v => T + (mx - v) / (mx - mn) * Hp;
     const p = Math.min(1, (performance.now() - this.debut) / 800), ease = 1 - Math.pow(1 - p, 3);
     c.font = "500 10.5px Inter, sans-serif"; c.textBaseline = "middle";
+    // étiquettes de prix (niveaux, dernier prix, réticule) : placées en premier, pour qu'aucune n'en cache une autre ni une graduation
+    const haut = v => Math.round(Y(v)) + .5, der = d.c[n - 1], etiq = (d.niveaux || []).map(nv => ({...nv, py: haut(nv.y), coul: C[nv.couleur] || nv.couleur || C.ink})).filter(e => e.y != null && e.py >= T - 1 && e.py <= T + Hp + 1);
+    if (der != null && !d.sansDernier) etiq.push({y: der, py: haut(der), coul: C.ink, prix: true});
+    ecarter(etiq.map(e => e.py), 19, T, T + Hp).forEach((y, k) => { etiq[k].ey = y; });
+    let cur = null;
+    if (this.curseur != null && !this.glisse) { const i = Math.max(0, Math.min(n - 1, Math.floor((this.curseur - L) / pas))); cur = {i, v: d.c[i], x: Math.round(X(i)) + .5, y: haut(d.c[i])};
+      if (d.t) { cur.quand = new Date(d.t[i] * 60000).toLocaleString("fr-FR", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}); cur.w = c.measureText(cur.quand).width + 12; cur.bx = Math.max(L, Math.min(L + Wp - cur.w, cur.x - cur.w / 2)); } }
+    const prises = [...etiq.map(e => e.ey), ...(cur ? [cur.y] : [])], etiquette = (v, y, coul) => { c.fillStyle = coul; c.fillRect(L + Wp, y - 9, R, 18); c.fillStyle = C.bg; c.textAlign = "left"; c.fillText(fmt(v), L + Wp + 6, y); };
+    // mots écrits dans le dessin (entrée, stop, objectif…) : si la place est prise, on se décale d'une ligne
+    const mots = [], ecrire = (t, x, y, sens, droite) => { c.font = "600 9px Inter, sans-serif"; const w = c.measureText(t).width, l = droite ? x - w : x, libre = y => !mots.some(m => Math.abs(m.y - y) < 11 && l < m.r + 4 && l + w > m.l - 4);
+      const trouver = s => { let yy = y; while (!libre(yy)) yy += s * 11; return yy; }; let yy = trouver(sens); if (yy < 6 || yy > T + Hp - 4) yy = trouver(-sens);
+      mots.push({l, r: l + w, y: yy}); c.textAlign = droite ? "right" : "left"; c.strokeStyle = C.bg; c.lineWidth = 3; c.lineJoin = "round"; c.strokeText(t, x, yy); c.lineWidth = 1; c.fillText(t, x, yy); c.font = "500 10.5px Inter, sans-serif"; };
     // grille
     c.strokeStyle = C.line; c.lineWidth = 1; c.fillStyle = C.muted; c.textAlign = "left";
     for (let k = 0; k <= 4; k++) {
       const v = mn + (mx - mn) * (k + .5) / 5, y = Math.round(Y(v)) + .5;
       c.beginPath(); c.moveTo(L, y); c.lineTo(L + Wp, y); c.stroke();
-      c.fillText(fmt(v), L + Wp + 8, y);
+      if (!prises.some(q => Math.abs(q - y) < 16)) c.fillText(fmt(v), L + Wp + 8, y);
     }
     // temps
     if (d.t) {
@@ -1741,7 +1761,7 @@ class Graphe {
       const lab = m => { const dt = new Date(m * 60000); return span > 72 ? dt.toLocaleDateString("fr-FR", {day: "numeric", month: "short"}) : hm(dt); };
       c.textAlign = "center"; c.fillStyle = C.muted;
       const nb = Math.max(2, Math.min(5, Math.floor(Wp / 90)));
-      for (let k = 0; k < nb; k++) { const i = Math.round((n - 1) * (k + .5) / nb); c.fillText(lab(d.t[i]), X(i), H - B / 2 + 2); }
+      for (let k = 0; k < nb; k++) { const i = Math.round((n - 1) * (k + .5) / nb), t = lab(d.t[i]), w = c.measureText(t).width / 2 + 5; if (!cur || !cur.w || X(i) + w < cur.bx || X(i) - w > cur.bx + cur.w) c.fillText(t, X(i), H - B / 2 + 2); }
     }
     c.save(); c.beginPath(); c.rect(L, T - 4, Wp * ease + 2, Hp + 8 + hR); c.clip();
     // zones (entre deux prix)
@@ -1802,35 +1822,26 @@ class Graphe {
     // repères verticaux (entrée, sortie)
     (d.reperes || []).forEach(r => {
       const i = r.i; if (i == null || i < 0 || i >= n) return;
-      const x = Math.round(X(i)) + .5; c.strokeStyle = C.muted; c.setLineDash([2, 3]); c.beginPath(); c.moveTo(x, T); c.lineTo(x, T + Hp); c.stroke(); c.setLineDash([]);
-      c.fillStyle = C.muted; c.textAlign = i > n * .8 ? "right" : "left"; c.fillText(r.label.toUpperCase(), x + (i > n * .8 ? -5 : 5), T + 6);
+      const x = Math.round(X(i)) + .5; c.strokeStyle = C.muted; c.lineWidth = 1; c.setLineDash([2, 3]); c.beginPath(); c.moveTo(x, T); c.lineTo(x, T + Hp); c.stroke(); c.setLineDash([]);
+      c.fillStyle = C.muted; ecrire(r.label.toUpperCase(), x + (i > n * .8 ? -5 : 5), T + 6, 1, i > n * .8);
     });
     // niveaux (stop, objectif, entrée)
-    const prises = [];
-    (d.niveaux || []).forEach(nv => {
-      const y = Math.round(Y(nv.y)) + .5, coul = C[nv.couleur] || nv.couleur || C.ink;
-      if (y < T - 1 || y > T + Hp + 1) return;
-      let ly = y - 8; while (prises.some(q => Math.abs(q - ly) < 11)) ly -= 11; prises.push(ly);
-      c.strokeStyle = coul; c.lineWidth = 1; c.setLineDash(nv.plein ? [] : [5, 4]); c.beginPath(); c.moveTo(L, y); c.lineTo(L + Wp, y); c.stroke(); c.setLineDash([]);
-      c.fillStyle = coul; c.fillRect(L + Wp, y - 9, R, 18); c.fillStyle = C.bg; c.textAlign = "left"; c.fillText(fmt(nv.y), L + Wp + 6, y);
-      if (nv.label) { c.fillStyle = coul; c.textAlign = "left"; c.font = "600 9px Inter, sans-serif"; c.fillText(nv.label.toUpperCase(), L + 6, ly); c.font = "500 10.5px Inter, sans-serif"; }
+    etiq.forEach(e => {
+      if (!e.prix) { c.strokeStyle = e.coul; c.lineWidth = 1; c.setLineDash(e.plein ? [] : [5, 4]); c.beginPath(); c.moveTo(L, e.py); c.lineTo(L + Wp, e.py); c.stroke(); c.setLineDash([]);
+        if (e.label) { c.fillStyle = e.coul; ecrire(e.label.toUpperCase(), L + 6, e.py - 8, -1); } }
+      etiquette(e.y, e.ey, e.coul);
     });
-    // dernier prix
-    const der = d.c[n - 1];
-    if (der != null && !d.sansDernier) { const y = Math.round(Y(der)) + .5; c.fillStyle = C.ink; c.fillRect(L + Wp, y - 9, R, 18); c.fillStyle = C.bg; c.textAlign = "left"; c.fillText(fmt(der), L + Wp + 6, y); }
     // fenêtre zoomée : indication discrète
-    if (this.fen) { c.fillStyle = C.muted; c.textAlign = "right"; c.font = "600 9px Inter, sans-serif"; c.fillText(`${n} BOUGIES · DOUBLE-CLIC : TOUT`, L + Wp - 4, T + 4); c.font = "500 10.5px Inter, sans-serif"; }
+    if (this.fen) { c.fillStyle = C.muted; ecrire(`${n} BOUGIES · DOUBLE-CLIC : TOUT`, L + Wp - 4, T + 4, 1, true); }
     // réticule
-    let i = n - 1;
-    if (this.curseur != null && !this.glisse) {
-      i = Math.max(0, Math.min(n - 1, Math.floor((this.curseur - L) / pas)));
-      const x = Math.round(X(i)) + .5, v = d.c[i], y = Math.round(Y(v)) + .5;
+    const i = cur ? cur.i : n - 1;
+    if (cur) {
+      const {x, y, v} = cur;
       c.strokeStyle = C.ink; c.globalAlpha = .55; c.setLineDash([1, 3]);
       c.beginPath(); c.moveTo(x, T); c.lineTo(x, T + Hp + hR); c.moveTo(L, y); c.lineTo(L + Wp, y); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
       c.fillStyle = C.ink; c.beginPath(); c.arc(x, y, 3, 0, 7); c.fill();
-      c.fillRect(L + Wp, y - 9, R, 18); c.fillStyle = C.bg; c.textAlign = "left"; c.fillText(fmt(v), L + Wp + 6, y);
-      if (d.t) { const lab = new Date(d.t[i] * 60000).toLocaleString("fr-FR", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}), w = c.measureText(lab).width + 12;
-        const bx = Math.max(L, Math.min(L + Wp - w, x - w / 2)); c.fillStyle = C.ink; c.fillRect(bx, H - B + 3, w, 17); c.fillStyle = C.bg; c.textAlign = "left"; c.fillText(lab, bx + 6, H - B / 2 + 2); }
+      etiquette(v, y, C.ink);
+      if (cur.w) { c.fillStyle = C.ink; c.fillRect(cur.bx, H - B + 3, cur.w, 17); c.fillStyle = C.bg; c.textAlign = "left"; c.fillText(cur.quand, cur.bx + 6, H - B / 2 + 2); }
     }
     if (this.info) {
       const quand = d.t ? new Date(d.t[i] * 60000).toLocaleString("fr-FR", {weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}) : "";
@@ -1901,7 +1912,7 @@ feuille.addEventListener("click", e => { if (e.target === feuille || e.target.cl
 })();
 function toast(msg, {type = "", action = null, duree = 3800} = {}){
   const t = document.createElement("div"); t.className = "toast " + type;
-  t.innerHTML = `<i></i><span>${msg}</span>${action ? `<button>${esc(action.texte)}</button>` : ""}`;
+  t.innerHTML = `<i></i><span>${typo(msg)}</span>${action ? `<button>${esc(action.texte)}</button>` : ""}`;
   if (action) t.querySelector("button").onclick = () => { action.fn(); retirer(); };
   const retirer = () => { t.classList.add("sort"); setTimeout(() => t.remove(), 360); };
   $("#toasts").appendChild(t); setTimeout(retirer, duree);
@@ -1942,16 +1953,23 @@ function placerIndic(){
   else { ind.style.width = 34 / n + "%"; ind.style.transform = `translateX(${(ONGLETS.indexOf(ONGLET) + .33) / .34 * 100}%)`; }   // téléphone : sans rien mesurer
 }
 const DEFIL = {};   // où tu en étais dans chaque onglet
+/* Marchés : la liste s'affiche tout de suite, le bas de la page (liens, actus) se met en place juste après, un bloc à la fois, avant qu'on y arrive */
+let BAS = 0;
+function plusTard(y){
+  const l = ["#liens", "#actus"].map(s => $(s)), suite = () => { const el = l.find(x => x.classList.contains("plus-tard")); if (el) { el.classList.remove("plus-tard"); BAS = setTimeout(suite, 120); } };
+  l.forEach(x => x.classList.toggle("plus-tard", y < 200)); clearTimeout(BAS); BAS = setTimeout(suite, 300);
+}
 function ouvrirOnglet(nom, {anim = true, reprendre = false} = {}){
   if (!ONGLETS.includes(nom)) nom = "maintenant";
   if (reprendre && nom === ONGLET) { scrollTo({top: 0, behavior: "smooth"}); return; }
   const changer = () => {
     if (nom !== ONGLET) DEFIL[ONGLET] = scrollY;
+    const y = reprendre && nom !== "maintenant" ? DEFIL[nom] || 0 : 0; plusTard(y);
     ONGLET = nom;
     $$(".panneau").forEach(p => p.classList.toggle("on", p.dataset.panneau === nom));
     $$("#onglets button").forEach(b => b.classList.toggle("on", b.dataset.onglet === nom));
     document.body.dataset.vue = nom; store.set("onglet", nom); montrer(); placerIndic();
-    scrollTo({top: reprendre && nom !== "maintenant" ? DEFIL[nom] || 0 : 0});
+    scrollTo({top: y});
   };
   if (anim && document.startViewTransition && nom !== ONGLET) document.startViewTransition(changer); else changer();
 }
@@ -2390,12 +2408,12 @@ function ouvrirMarche(ticker, tf){
       if (e.decision && e.decision !== "NEUTRE" && e.stop != null) nv.push({y: e.stop, couleur: "down", label: "stop"}, {y: e.tp2, couleur: "up", label: "objectif"});
       const series = tf === "1d" && gr.mm50 ? [{v: gr.mm50, couleur: "", pointille: true}, {v: gr.mm200, couleur: ""}] : [];
       g[nouveau ? "donner" : "suivre"]({...gr, niveaux: nv, series});
-      $("#energieM").innerHTML = htmlEnergie(a);
+      $("#energieM").innerHTML = typo(htmlEnergie(a));
     });
     $$("[data-tf-fiche]").forEach(b => b.onclick = () => { vibrer(); ouvrirMarche(ticker, b.dataset.tfFiche); });
     $("#alCreer").onclick = () => { const v = +$("#alPrix").value, cur = +(e.prix ?? a.prix); if (!v || v === cur) { toast("Indique un prix différent du prix actuel."); return; }
       const l = alertesPrix(); l.push({id: Date.now() + "", ticker, nom: nomCourt(a), prix: v, sens: v > cur ? "dessus" : "dessous", cree: new Date().toISOString()});
-      store.set("alertesPrix", l); vibrer(14); $("#alListe").innerHTML = listeAlertes(ticker);
+      store.set("alertesPrix", l); vibrer(14); $("#alListe").innerHTML = typo(listeAlertes(ticker));
       toast(`Alerte créée : ${esc(nomCourt(a))} ${v > cur ? "au-dessus de" : "en dessous de"} ${prix(v)}`); };
     $("#btnFav").onclick = () => { const f = favoris(); f.has(ticker) ? f.delete(ticker) : f.add(ticker); store.set("favoris", [...f]); vibrer(12);
       toast(f.has(ticker) ? `${esc(nomCourt(a))} ajouté aux favoris` : `${esc(nomCourt(a))} retiré des favoris`); ouvrirMarche(ticker, tf); rendreMarches(false); };
@@ -2650,9 +2668,9 @@ function ouvrirCalculatrice(){
         const p = plan({prix: e, stop: st, tp1: tp, tp2: tp, levier_max: a.levier_max, euro: a.euro}, +$("#kR").value);
         const mauvais = e && st && s * (e - st) <= 0;
         $("#kOut").style.gridTemplateColumns = "1fr 1fr";
-        $("#kOut").innerHTML = mauvais ? `<div style="grid-column:1/-1"><div class="note alerte">Le stop loss doit être ${s > 0 ? "sous" : "au-dessus du"} prix d'entrée.</div></div>` : p ? `
+        $("#kOut").innerHTML = typo(mauvais ? `<div style="grid-column:1/-1"><div class="note alerte">Le stop loss doit être ${s > 0 ? "sous" : "au-dessus du"} prix d'entrée.</div></div>` : p ? `
           <div><span>Quantité</span><b class="num">${prix(p.unites)}</b><em>levier ${p.levier}:1</em></div><div><span>Marge bloquée</span><b class="num">${euros(p.marge)}</b></div>
-          <div><span>Perte si stop</span><b class="num perte">${euros(p.perte)}</b></div><div><span>Gain si objectif</span><b class="num gain">${tp ? euros(p.gainTotal) : "–"}</b><em>${tp && p.perte ? (p.gainTotal / p.perte).toFixed(1).replace(".", ",") + " fois le risque" : ""}</em></div>` : "";
+          <div><span>Perte si stop</span><b class="num perte">${euros(p.perte)}</b></div><div><span>Gain si objectif</span><b class="num gain">${tp ? euros(p.gainTotal) : "–"}</b><em>${tp && p.perte ? (p.gainTotal / p.perte).toFixed(1).replace(".", ",") + " fois le risque" : ""}</em></div>` : "");
         $("#kEuro").textContent = mauvais || !p ? "" : phraseEuro(a); };
       seg.querySelectorAll("button").forEach(b => b.onclick = e => { e.preventDefault(); seg.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); s = +b.dataset.s; place(); remplir(); });
       $("#kM").onchange = remplir; ["#kE", "#kL", "#kT", "#kR"].forEach(k => $(k).addEventListener("input", calc));
@@ -2819,8 +2837,8 @@ function contenuLecon(){
 }
 function brancherLecon(){
   $$("[data-q]").forEach(b => b.onclick = () => { const k = +b.dataset.q, L = LECONS[ECOLE.i]; ECOLE.rep[ECOLE.i] = k; store.set("ecole", ECOLE.rep); vibrer(k === L.b ? 14 : [20, 40, 20]);
-    const c = $(".feuille-corps") || $("#feuille"); const lec = $(".lecon"); lec.outerHTML = contenuLecon(); brancherLecon(); majEcole(); });
-  $$("[data-lecon]").forEach(b => b.onclick = () => { ECOLE.i = +b.dataset.lecon; const t = $("#feuille h3"); if (t) t.textContent = `Leçon ${ECOLE.i + 1} sur ${LECONS.length}`; $(".lecon").outerHTML = contenuLecon(); brancherLecon(); vibrer(6); });
+    const c = $(".feuille-corps") || $("#feuille"); const lec = $(".lecon"); lec.outerHTML = typo(contenuLecon()); brancherLecon(); majEcole(); });
+  $$("[data-lecon]").forEach(b => b.onclick = () => { ECOLE.i = +b.dataset.lecon; const t = $("#feuille h3"); if (t) t.textContent = `Leçon ${ECOLE.i + 1} sur ${LECONS.length}`; $(".lecon").outerHTML = typo(contenuLecon()); brancherLecon(); vibrer(6); });
 }
 function majEcole(){ const el = $("#ecoleProg"); if (!el) return; const n = Object.keys(ECOLE.rep).length, ok = Object.entries(ECOLE.rep).filter(([k, v]) => LECONS[k] && v === LECONS[k].b).length;
   if (n) el.textContent = `${n} leçon${n > 1 ? "s" : ""} sur ${LECONS.length} faite${n > 1 ? "s" : ""} · ${ok} bonne${ok > 1 ? "s" : ""} réponse${ok > 1 ? "s" : ""}.`; }
@@ -3125,7 +3143,7 @@ function listeAlertes(ticker){
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-suppr-alerte]"); if (!b) return;
   store.set("alertesPrix", alertesPrix().filter(x => x.id !== b.dataset.supprAlerte)); vibrer();
-  const t = $("#alListe"), u = $("#alListeTout"); if (t) t.innerHTML = listeAlertes(G_FICHE); if (u) u.innerHTML = listeAlertes();
+  const t = $("#alListe"), u = $("#alListeTout"); if (t) t.innerHTML = typo(listeAlertes(G_FICHE)); if (u) u.innerHTML = typo(listeAlertes());
 });
 let G_FICHE = null;
 function verifierAlertes(){
@@ -3194,7 +3212,7 @@ document.addEventListener("click", e => { if (e.target.closest("[data-veille]"))
 function alerteVeille(type, titre, texte, fn){
   const a = $("#vAlerte");
   a.className = "v-alerte on " + type;
-  a.innerHTML = `<span class="eyebrow" style="color:#f3f2ee">${esc(titre)}</span><b>${esc(texte)}</b><p class="v-sous" style="color:#f3f2ee">Touche l'écran pour continuer.</p>`;
+  a.innerHTML = typo(`<span class="eyebrow" style="color:#f3f2ee">${esc(titre)}</span><b>${esc(texte)}</b><p class="v-sous" style="color:#f3f2ee">Touche l'écran pour continuer.</p>`);
   a.onclick = () => { a.className = "v-alerte"; fn && fn(); };
   let n = 0; const sonne = () => { if (!a.classList.contains("on") || n++ > 5) return; carillon(); vibrer([30, 120, 30]); setTimeout(sonne, 4000); }; sonne();
 }
@@ -3294,7 +3312,7 @@ function ouvrirGuide(a){
 function etapeGuide(i, sens){
   G.i = i; const et = G.etapes[i], c = $("#gCorps");
   c.className = "g-corps " + (sens > 0 ? "entre-d" : "entre-g");
-  c.innerHTML = `${G.perime ? `<div class="note perte g-perime"><b>Cet ordre n'est plus valable.</b> L'analyse vient de le retirer : si tu ne l'as pas encore passé, ne le passe pas. Si c'est déjà fait, garde ton stop loss et ton take profit.</div>` : ""}<span class="eyebrow">${esc(nomCourt(G.a))} · ${nomTF(G.a.tf)}</span>${et.h}${et.copie ? `<button class="btn leger g-copier" data-copie="${esc(et.copie)}">${SVG.copier}Copier</button>` : ""}`;
+  c.innerHTML = typo(`${G.perime ? `<div class="note perte g-perime"><b>Cet ordre n'est plus valable.</b> L'analyse vient de le retirer : si tu ne l'as pas encore passé, ne le passe pas. Si c'est déjà fait, garde ton stop loss et ton take profit.</div>` : ""}<span class="eyebrow">${esc(nomCourt(G.a))} · ${nomTF(G.a.tf)}</span>${et.h}${et.copie ? `<button class="btn leger g-copier" data-copie="${esc(et.copie)}">${SVG.copier}Copier</button>` : ""}`);
   $("#gEtape").textContent = `Étape ${String(i + 1).padStart(2, "0")} / ${String(G.etapes.length).padStart(2, "0")} · ${et.e}`;
   $$("#gBarres span").forEach((b, k) => b.classList.toggle("on", k <= i));
   $("#gPrec").style.visibility = i ? "visible" : "hidden";
@@ -3315,8 +3333,8 @@ $("#gSuiv").onclick = () => {
   if (G.etapes[G.i].fin) {
     ajouterPosition(depuisOrdre(G.a));
     $("#gCorps").className = "g-corps entre-d";
-    $("#gCorps").innerHTML = `<svg class="g-ok" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><path d="M31 52l13 13 26-29"/></svg>
-      <div class="g-valeur" style="font-size:clamp(34px,9vw,60px)">Trade enregistré</div><p class="g-texte">Il est dans l'onglet Positions : l'appli te dira quoi faire pendant le trade.</p>`;
+    $("#gCorps").innerHTML = typo(`<svg class="g-ok" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><path d="M31 52l13 13 26-29"/></svg>
+      <div class="g-valeur" style="font-size:clamp(34px,9vw,60px)">Trade enregistré</div><p class="g-texte">Il est dans l'onglet Positions : l'appli te dira quoi faire pendant le trade.</p>`);
     $("#gSuiv").textContent = "Voir mes positions"; $("#gPrec").style.visibility = "hidden";
     G.etapes[G.i].fin = false; G.termine = true; vibrer([14, 60, 14]); carillon();
     return;
@@ -3706,7 +3724,7 @@ function sceneRecap(i){
   RC.i = Math.max(0, Math.min(RC.scenes.length - 1, i));
   const sc = RC.scenes[RC.i], el = $("#rcScene");
   $("#rcFond").style.setProperty("--rc-glow", sc.glow);
-  el.innerHTML = sc.h;
+  el.innerHTML = typo(sc.h);
   $$("#rcBarres span").forEach((b, k) => { b.className = k < RC.i ? "vu" : k === RC.i ? "en" : ""; });
   el.querySelectorAll("[data-rc-compte]").forEach(n => {
     const cible = +n.dataset.rcCompte, t0 = performance.now(), duree = 1300;
@@ -3978,8 +3996,8 @@ function choisirNoeud(i, silencieux){
   $$("#liens .nd").forEach(g => g.classList.toggle("on", +g.dataset.nd === i));
   $$("#liens .arc-l").forEach(p => { const m = +p.dataset.i === i || +p.dataset.k === i; p.style.strokeOpacity = m ? Math.max(.55, +p.dataset.o) : +p.dataset.o * .13; });
   const l = liensDe(tk, DATA.actifs.length), fort = l.filter(x => Math.abs(x.v) >= .7), d = $("#liensD"); if (!d) return;
-  d.innerHTML = `<h3>${esc(nomDe(tk))}</h3><p>${fort.length ? `Ne prends pas en même temps ${esc(nomDe(tk))} et ${esc(listeFr(fort.slice(0, 3).map(x => nomDe(x.ticker))))} : ce serait presque le même trade.` : "Aucun marché ne le suit de très près : il diversifie bien."}</p>
-    ${l.slice(0, 5).map(x => `<div class="lien-l"><span>${esc(nomDe(x.ticker))}</span><em>${Math.round(Math.abs(x.v) * 100)} %${x.v < 0 ? " à l'opposé" : ""}</em><s><i style="width:${Math.abs(x.v) * 100}%"></i></s></div>`).join("")}`;
+  d.innerHTML = typo(`<h3>${esc(nomDe(tk))}</h3><p>${fort.length ? `Ne prends pas en même temps ${esc(nomDe(tk))} et ${esc(listeFr(fort.slice(0, 3).map(x => nomDe(x.ticker))))} : ce serait presque le même trade.` : "Aucun marché ne le suit de très près : il diversifie bien."}</p>
+    ${l.slice(0, 5).map(x => `<div class="lien-l"><span>${esc(nomDe(x.ticker))}</span><em>${Math.round(Math.abs(x.v) * 100)} %${x.v < 0 ? " à l'opposé" : ""}</em><s><i style="width:${Math.abs(x.v) * 100}%"></i></s></div>`).join("")}`);
 }
 document.addEventListener("click", e => { const g = e.target.closest("[data-nd]"); if (g) choisirNoeud(+g.dataset.nd); if (e.target.closest("[data-fond-ecran]")) fondEcran(); });
 
@@ -3994,7 +4012,7 @@ function verifications(ticker, tf){
   else if (e.trop_tard && e.valide) add("non", "Trop tard pour cet ordre", "Le prix est déjà parti trop loin du prix conseillé. On ne court pas après.");
   else add("non", "Aucun ordre validé", autre ? `Rien sur ${nomTF(tf)}, mais il y a un ordre sur ${nomTF(autre.tf)}.` : "L'appli n'a pas trouvé d'avantage prouvé ici. Entrer maintenant, ce serait jouer à pile ou face, avec les frais en plus.");
   const ouvert = crypto || (a.intraday && a.intraday.ouvert);
-  add(ouvert ? "ok" : "non", ouvert ? "Le marché est ouvert" : "Le marché est fermé", ouvert ? "Le prix affiché est le prix du moment." : "Le prix peut sauter à la réouverture : attends.");
+  add(ouvert ? "ok" : "non", ouvert ? "Le marché est ouvert" : "Le marché est fermé", !ouvert ? "Le prix peut sauter à la réouverture : attends." : crypto || DATA.source_prix === "capital" ? "Le prix affiché est le prix du moment." : "Le prix affiché a environ 10 min de retard : regarde celui de Capital.com avant d'entrer.");
   const age = (Date.now() - utc(DATA.genere_le)) / 60000;
   add(age < 10 ? "ok" : "non", age < 10 ? "L'analyse est fraîche" : "L'analyse est trop vieille", age < 10 ? `Faite il y a ${Math.max(0, Math.round(age))} min.` : `Elle date de ${Math.round(age)} min : attends que l'appli soit de nouveau en direct.`);
   if (v.ok && e.avance_r != null) { const x = Math.abs(e.avance_r); add(x < .2 ? "ok" : "bof", x < .2 ? "Le prix est encore bon" : "Le prix a un peu bougé", `Il s'est éloigné de ${Math.round(x * 100)} % de la distance du stop depuis l'ordre (maximum 40 %).`); }
@@ -4062,7 +4080,8 @@ function dessinerCine(t = 0){
   const zone = (v1, v2, col) => { x.fillStyle = `rgba(${col},.075)`; x.fillRect(X(Math.min(a, pos)), Math.min(Y(v1), Y(v2)), Math.max(0, X(pos) - X(Math.min(a, pos))), Math.abs(Y(v1) - Y(v2))); };
   if (pos >= a) { zone(o.entree, o.tp, RVB.up); zone(o.entree, o.stop, RVB.down); }
   x.font = "600 10.5px Inter, sans-serif"; x.textAlign = "left"; x.textBaseline = "middle";
-  [[o.tp, RVB.up, "Objectif"], [o.entree, enc, "Entrée"], [o.stop, RVB.down, "Stop"]].forEach(([v, col, nom]) => { if (v == null) return; x.strokeStyle = `rgba(${col},.5)`; x.lineWidth = 1; x.setLineDash([2, 5]); x.beginPath(); x.moveTo(14, Y(v)); x.lineTo(W - md + 4, Y(v)); x.stroke(); x.setLineDash([]); x.fillStyle = `rgb(${col})`; x.fillText(nom, W - md + 9, Y(v)); });
+  const niv = [[o.tp, RVB.up, "Objectif"], [o.entree, enc, "Entrée"], [o.stop, RVB.down, "Stop"]].filter(([v]) => v != null), place = ecarter(niv.map(([v]) => Y(v)), 13, 8, H - 8);
+  niv.forEach(([v, col, nom], k) => { x.strokeStyle = `rgba(${col},.5)`; x.lineWidth = 1; x.setLineDash([2, 5]); x.beginPath(); x.moveTo(14, Y(v)); x.lineTo(W - md + 4, Y(v)); x.stroke(); x.setLineDash([]); x.fillStyle = `rgb(${col})`; x.fillText(nom, W - md + 9, place[k]); });
   const trace = (d0, d1, col, ep) => { if (d1 <= d0) return; x.strokeStyle = col; x.lineWidth = ep; x.lineJoin = x.lineCap = "round"; x.beginPath(); for (let k = Math.floor(d0); k <= Math.min(i, Math.floor(d1)); k++) k === Math.floor(d0) ? x.moveTo(X(k), Y(o.c[k])) : x.lineTo(X(k), Y(o.c[k])); if (d1 >= pos) x.lineTo(X(pos), Y(cv)); x.stroke(); };
   trace(0, Math.min(a, pos), `rgba(${enc},.38)`, 1.6);
   for (let k = a; k < Math.min(b, pos); k++) { const v0 = o.c[k], bout = k + 1 > pos, v1 = bout ? cv : o.c[k + 1], pl = o.sens * ((v0 + v1) / 2 - o.entree) >= 0; x.strokeStyle = `rgb(${pl ? RVB.up : RVB.down})`; x.lineWidth = 2.6; x.lineCap = "round"; x.beginPath(); x.moveTo(X(k), Y(v0)); x.lineTo(X(bout ? pos : k + 1), Y(v1)); x.stroke(); }
@@ -4080,7 +4099,7 @@ function finCine(){
   if (fin > 0 && r[bas] < -.25) suite += ` Il était pourtant descendu à ${eurosS(r[bas] * k)} : le stop l'a laissé respirer.`;
   if (fin < 0 && r[haut] <= .25) suite += " Il n'a presque jamais été gagnant : le signal était mauvais dès le départ.";
   else if (fin < 0 && r[haut] >= .8) suite += " C'est exactement le genre de trade que la sortie anticipée doit maintenant couper plus tôt.";
-  $("#ciVerdict").innerHTML = `<p>${verdict}${suite}</p>`; $("#ciVerdict").classList.add("on"); vibrer(fin >= 0 ? [16, 50, 16] : 40);
+  $("#ciVerdict").innerHTML = typo(`<p>${verdict}${suite}</p>`); $("#ciVerdict").classList.add("on"); vibrer(fin >= 0 ? [16, 50, 16] : 40);
 }
 function fermerCine(depuisHistorique){ if (!cine.open) return; CI.joue = false; cancelAnimationFrame(CI.raf); CI.raf = 0; cine.close(); if (!depuisHistorique && CI.pousse && history.state && history.state.cine) history.back(); }
 $("#ciFermer").onclick = () => fermerCine();
