@@ -1,0 +1,56 @@
+name: Essai provisoire d'un relais
+on:
+  push:
+    paths: [.github/workflows/essai-relais.yml]
+permissions:
+  contents: read
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - shell: python3 {0}
+        run: |
+          import socket, ssl, secrets, time
+          from concurrent.futures import ThreadPoolExecutor
+          mot = lambda s: len(s.encode()).to_bytes(2, "big") + s.encode()
+          def taille(n):
+              b = b""
+              while True:
+                  n, o = divmod(n, 128); b += bytes([o | (128 if n else 0)])
+                  if not n: return b
+          paquet = lambda g, c: bytes([g]) + taille(len(c)) + c
+          def lire(s):
+              def n(k):
+                  b = b""
+                  while len(b) < k:
+                      x = s.recv(k - len(b))
+                      if not x: raise ConnectionError("fermé")
+                      b += x
+                  return b
+              g, t, r = n(1)[0], 0, 0
+              while True:
+                  o = n(1)[0]; t |= (o & 127) << r; r += 7
+                  if not o & 128: return g, n(t)
+          def ouvrir(h, v):
+              s = ssl.create_default_context().wrap_socket(socket.create_connection((h, 8883), 8), server_hostname=h); s.settimeout(8)
+              s.sendall(paquet(0x10, mot("MQTT") + bytes([v, 2, 0, 60]) + (b"\0" if v == 5 else b"") + mot("s" + secrets.token_hex(8)))); return s, lire(s)
+          def depot(h, v, duree, sujet, corps):
+              s, a = ouvrir(h, v); p = b"" if v == 4 else (b"\x05\x02" + duree.to_bytes(4, "big") if duree else b"\0")
+              s.sendall(paquet(0x33, mot(sujet) + b"\0\1" + p + corps)); r = lire(s); s.sendall(b"\xe0\0"); s.close(); return a, r
+          def releve(h, v, sujet, attente=6):
+              s, a = ouvrir(h, v); s.sendall(paquet(0x82, b"\0\1" + (b"\0" if v == 5 else b"") + mot(sujet) + b"\0")); vus, t0 = [], time.time()
+              while time.time() - t0 < attente:
+                  s.settimeout(max(.05, attente - time.time() + t0))
+                  try: g, c = lire(s); vus.append((round(time.time() - t0, 2), hex(g), len(c), c[:4].hex() if g >> 4 == 9 else c[-12:]))
+                  except TimeoutError: break
+              s.close(); return vus
+          def cas(x):
+              h, v, duree, vl, attendre = x; sujet = "sig" + secrets.token_hex(20)
+              try:
+                  a, r = depot(h, v, duree, sujet, b"SIA1." + b"x" * 300 + b"-fin-du-texte"); time.sleep(attendre)
+                  return x, "accueil", a[1][:40].hex(), "accord", r[1].hex(), "relevé", releve(h, vl, sujet)
+              except Exception as e: return x, repr(e)[:200]
+          l = [(h, v, d, vl, w) for h in ("broker.emqx.io", "broker.hivemq.com") for v, d in ((4, 0), (5, 0), (5, 86400), (5, 3600), (5, 600)) for vl, w in ((4, 1), (5, 1), (5, 10))]
+          with ThreadPoolExecutor(6) as p:
+              for r in p.map(cas, l): print("@@", *r, flush=True)
