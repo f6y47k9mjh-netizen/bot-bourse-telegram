@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from trading import actualites, calendrier, config, donnees, fond, push, site
+from trading import actualites, calendrier, config, donnees, fond, page, push, site
 
 MARCHES = ("GC=F", "CL=F", "BTC-USD")
 
@@ -45,7 +45,7 @@ def monde(monkeypatch, tmp_path):
     monkeypatch.setattr(config, "ACTIONS", {"NVDA": ("Nvidia", "Tech"), "META": ("Meta (Facebook)", "Internet et médias")})
     monkeypatch.setattr(donnees, "CACHE", tmp_path / "cache")
     monkeypatch.setattr(donnees, "charger", lambda t, *a, **k: quotidien.get(t, pd.DataFrame(columns=donnees.COLONNES)))
-    monkeypatch.setattr(donnees, "charger_intraday", lambda t, intervalle="15m", *a, **k: rapide(t, 60 if intervalle == "60m" else 15, 1300))
+    monkeypatch.setattr(donnees, "charger_intraday", lambda t, intervalle="15m", *a, **k: rapide(t, 60, 4300) if intervalle == "60m" else rapide(t, 15, 1300))
     monkeypatch.setattr(donnees, "charger_crypto", lambda t, *a, **k: rapide(t, 15, 1300))
     monkeypatch.setattr(donnees, "charger_lot", lambda tickers, intervalle, *a, **k: {t: quotidien[t] if intervalle == "1d" else rapide(t, 15, 130) for t in tickers})
     monkeypatch.setattr(actualites, "recuperer", lambda *a, **k: [])
@@ -76,6 +76,22 @@ def test_passage_complet_courts_et_longs(monde):
     n = len(recus["telephone"])
     p = passer()                                                       # deux minutes plus tard : rien de nouveau, rien de renvoyé
     assert len([j for j in p["journal"] if j["tf"] == "fond"]) == 2 and not any("ACHETER Nvidia" in t for t, _ in recus["telephone"][n:])
+
+
+def test_donnees_legeres_de_la_page(monde):
+    """Catch : un graphique resté dans signaux.json (téléchargé toutes les deux minutes), ou un marché sans fichier de graphique."""
+    passer, _, dossier = monde
+    p = passer()
+    s = p["signaux"]
+    assert "graphique" not in json.dumps(s) and s["liens"]["t"] == [*MARCHES, "META", "NVDA"]
+    for a in s["actifs"]:
+        assert len(a["relief"]) == 120 and max(a["relief"]) >= 100 and a["v1h"] > 0 and len(a["mini"]) == 60 and a["prix"]
+        g = json.loads((dossier / "graphes" / f"{page.nom_fichier(a['ticker'])}.json").read_text())
+        assert set(g) == {"1d", "15m", "1h", "4h"} and len(g["1d"]["haut20"]) == len(g["1d"]["cours"]) == 180
+    assert [a["ticker"] for a in s["actions"]] == ["META", "NVDA"] and p["preuve"] is not None
+    (dossier / "graphes" / "VIEILLE.json").write_text("{}")
+    passer()
+    assert not (dossier / "graphes" / "VIEILLE.json").exists() and (dossier / "graphes" / "NVDA.json").exists()
 
 
 def test_les_ordres_courts_sont_toujours_la():

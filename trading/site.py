@@ -8,7 +8,6 @@ import datetime as dt
 import json
 import math
 import os
-import re
 import shutil
 import time
 import traceback
@@ -18,7 +17,7 @@ import numpy as np
 import pandas as pd
 import requests
 
-from . import actualites, calendrier, push, capital_api, config, donnees, fond, intermarche, intraday, rapport, tendance
+from . import actualites, calendrier, push, capital_api, config, donnees, fond, intermarche, intraday, page, rapport, tendance
 from . import indicateurs as ind
 from .__main__ import charger_macro
 from .moteur import Signal, analyser_actif
@@ -46,23 +45,6 @@ def _json(x) -> str:
     return json.dumps(_propre(x), ensure_ascii=False, separators=(",", ":"))
 
 
-def nom_fichier(ticker: str) -> str:
-    """^GSPC -> _GSPC, GC=F -> GC_F : la page applique la même règle."""
-    return re.sub(r"[^A-Za-z0-9-]", "_", ticker)
-
-
-def separer_graphes(actifs: list[dict]) -> dict[str, dict]:
-    """Les graphiques pèsent 80 % des données : un fichier par marché, que la page charge seulement quand elle en a besoin."""
-    out = {}
-    for a in actifs:
-        out[a["ticker"]] = {"1d": a.pop("graphique")}
-        for tf, e in a["echelles"].items():
-            g = e.pop("graphique", None)
-            if g and tf != "1d":
-                out[a["ticker"]][tf] = g
-    return out
-
-
 PAR_MARCHE = ("ouvert", "var", "heure", "mini", "fond")
 
 
@@ -70,7 +52,7 @@ def longs_en_panne(precedent: dict | None, actifs: list[dict]) -> dict:
     """La partie « ordres longs » a échoué : la page garde ce qu'elle savait, et les ordres courts partent normalement."""
     precedent = precedent or {}
     avant = {a["ticker"]: a for a in precedent.get("actifs", [])}
-    return {"marches": {d["ticker"]: {k: avant.get(d["ticker"], {}).get(k) for k in PAR_MARCHE} for d in actifs}, "nouveaux": [], "messages": [],
+    return {"marches": {d["ticker"]: {k: avant.get(d["ticker"], {}).get(k) for k in PAR_MARCHE} for d in actifs}, "nouveaux": [], "messages": [], "jours": {},
             "actions": precedent.get("actions", []), "regles": precedent.get("regles", {}), "preuve": None, "graphes": {}}
 
 
@@ -91,7 +73,7 @@ def strategie_de_fond(quotidien: dict, bougies_15m: dict, journal: list[dict], m
         c = fond.cours(bougies_15m.get(t), fin, maintenant)
         f = fond.fiche(t, etats[t], c, fin) if t in etats else {**c, "mini": [_n(x) for x in fin["Close"].iloc[-60:]], "fond": None}
         marches[t] = {k: f[k] for k in PAR_MARCHE}
-    return {**r, "messages": fond.messages(r["annonces"]), "marches": marches, "preuve": fond.preuve(syst),
+    return {**r, "messages": fond.messages(r["annonces"]), "marches": marches, "preuve": fond.preuve(syst), "jours": {t: jours[t] for t in suivies},
             "actions": [fond.fiche(t, etats[t], r["cours"][t], jours[t]) for t in suivies],
             "graphes": {t: {"1d": graphique_jour(jours[t])} for t in suivies},
             "regles": {k.lower(): getattr(tendance, k) for k in ("CASSURE", "FILTRE", "STOP_ATR", "SUIVI_ATR", "MAX_POSITIONS", "MAX_FAMILLE", "MAX_MARCHE",
@@ -924,8 +906,9 @@ def main(argv=None):
             d["capital_com"], d["levier_max"] = config.CAPITAL_COM.get(actif.ticker, (actif.nom, 1))
             d["echelles"] = {"1d": echelle_vers_dict(s, df)}
             validations = {"1d": s.validation}
-            sources = {"15m": d15, "1h": d1h,
-                       "4h": donnees.en_4h(bougies_fermees(d1h, 60))}
+            h1 = bougies_fermees(d1h, 60)
+            sources = {"15m": d15, "1h": d1h, "4h": donnees.en_4h(h1)}
+            d["relief"], d["v1h"] = page.relief(h1, dt.datetime.now(dt.timezone.utc)), page.agitation(h1)
             actuel = float((d15 if len(d15) else d1h)["Close"].iloc[-1]) if len(d15) or len(d1h) else None
             for tf, dtf in sources.items():
                 dtf = bougies_fermees(dtf, MINUTES_TF[tf])   # signaux sur bougies fermées uniquement
@@ -991,18 +974,19 @@ def main(argv=None):
                                                   **push.JOURNAL}.items() if k in appareils}},
             "etats": etats, "calendrier": cal, "feries": feries, "source_prix": "capital" if capital else "yahoo",
             "contexte": ctx, "capital_defaut": config.CAPITAL_DEFAUT, "risque": config.RISQUE_PAR_TRADE,
-            "actifs": actifs, "actions": longs["actions"], "regles": longs["regles"]}
-    graphes = {**separer_graphes(actifs), **longs["graphes"]}
+            "actifs": actifs, "actions": longs["actions"], "regles": longs["regles"],
+            "liens": page.liens({**quotidien, **longs["jours"]}), "pendant": page.pendant(journal, quotidien)}
+    graphes = {**page.separer_graphes(actifs), **longs["graphes"]}
 
     sortie = Path(a.sortie)
     sortie.mkdir(parents=True, exist_ok=True)
     (sortie / "signaux.json").write_text(_json(data), encoding="utf-8")
     (sortie / "graphes").mkdir(exist_ok=True)
-    utiles = {nom_fichier(x["ticker"]) for x in actifs + longs["actions"]}
+    utiles = {page.nom_fichier(x["ticker"]) for x in actifs + longs["actions"]}
     for vieux in (x for x in (sortie / "graphes").glob("*.json") if x.stem not in utiles):
         vieux.unlink()                       # action sortie du classement
     for t, g in graphes.items():
-        (sortie / "graphes" / f"{nom_fichier(t)}.json").write_text(_json(g), encoding="utf-8")
+        (sortie / "graphes" / f"{page.nom_fichier(t)}.json").write_text(_json(g), encoding="utf-8")
     if longs["preuve"]:
         (sortie / "preuve.json").write_text(_json(longs["preuve"]), encoding="utf-8")
     (sortie / "rapport.json").write_text(json.dumps(_propre(rapport_tests(tests)), ensure_ascii=False),
