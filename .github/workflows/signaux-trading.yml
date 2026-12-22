@@ -26,9 +26,11 @@ permissions:
   actions: write
 
 jobs:
-  site:
+  garde:
     runs-on: ubuntu-latest
-    timeout-minutes: 355
+    timeout-minutes: 5
+    outputs:
+      occupe: ${{ steps.garde.outputs.occupe }}
     steps:
       - name: Une analyse tourne-t-elle déjà ?
         id: garde
@@ -36,40 +38,44 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           # Une relance automatique démarre quelques secondes AVANT la fin de la tâche qui l'a lancée :
-          # elle ne doit pas la prendre pour une analyse concurrente.
+          # elle ne doit pas la prendre pour une analyse concurrente (elle attend son tour, voir « concurrency »).
           if [ "${{ inputs.relance }}" = "true" ]; then echo "occupe=0" >> "$GITHUB_OUTPUT"; exit 0; fi
-          n=$(gh api "repos/${{ github.repository }}/actions/workflows/signaux-trading.yml/runs?status=in_progress" \
-              --jq '[.workflow_runs[] | select(.id != ${{ github.run_id }})] | length')
+          # La liste complète, triée ici : celle que GitHub filtre lui-même (status=in_progress) oublie parfois une analyse en cours.
+          n=$(gh api "repos/${{ github.repository }}/actions/workflows/signaux-trading.yml/runs?per_page=30" \
+              --jq '[.workflow_runs[] | select(.status == "in_progress" and .id != ${{ github.run_id }})] | length')
           echo "occupe=$n" >> "$GITHUB_OUTPUT"
           [ "$n" = "0" ] || echo "Une analyse tourne déjà : rien à faire."
 
+  site:
+    needs: garde
+    if: needs.garde.outputs.occupe == '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    concurrency:   # jamais deux analyses à la fois, sinon chaque ordre sonne deux fois : une deuxième attend que la première finisse
+      group: analyse-en-continu
+      cancel-in-progress: false
+    steps:
       - uses: actions/checkout@v4
-        if: steps.garde.outputs.occupe == '0'
       - name: Récupération de la dernière version du site (mémoire des signaux)
-        if: steps.garde.outputs.occupe == '0'
         uses: actions/checkout@v4
         with:
           ref: gh-pages
           path: site
       - name: Données et calculs lourds gardés d'un cycle à l'autre (historique crypto 3 ans, tests)
-        if: steps.garde.outputs.occupe == '0'
         uses: actions/cache/restore@v4
         with:
           path: ~/.cache/trading_or
           key: donnees-${{ github.run_id }}
           restore-keys: donnees-
       - uses: actions/setup-python@v5
-        if: steps.garde.outputs.occupe == '0'
         with:
           python-version: '3.12'
           cache: pip
           cache-dependency-path: requirements-trading.txt
-      - if: steps.garde.outputs.occupe == '0'
-        run: pip install -r requirements-trading.txt && python -m pytest -q tests
+      - run: pip install -r requirements-trading.txt && python -m pytest -q tests
 
       - name: Analyse en continu (environ toutes les 2 minutes)
         id: analyse
-        if: steps.garde.outputs.occupe == '0'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Notifications téléphone (appli ntfy) : s'abonner à ce sujet dans l'appli. Modifiable via la variable NTFY_TOPIC.
@@ -110,7 +116,7 @@ jobs:
           done
 
       - name: Sauvegarde des données et calculs (reprise rapide à la relance)
-        if: ${{ !cancelled() && steps.garde.outputs.occupe == '0' && steps.analyse.outcome != 'skipped' }}
+        if: ${{ !cancelled() && steps.analyse.outcome != 'skipped' }}
         uses: actions/cache/save@v4
         with:
           path: ~/.cache/trading_or
@@ -119,7 +125,7 @@ jobs:
       - name: Relance pour les 6 heures suivantes (ou sur la nouvelle version)
         # Relance seulement si l'analyse a vraiment tourné : si les tests échouent, pas de relance en boucle
         # (le lancement horaire de secours réessaiera).
-        if: ${{ !cancelled() && steps.garde.outputs.occupe == '0' && steps.analyse.outcome != 'skipped' }}
+        if: ${{ !cancelled() && steps.analyse.outcome != 'skipped' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh api -X POST "repos/${{ github.repository }}/actions/workflows/signaux-trading.yml/dispatches" -f ref=main -f "inputs[relance]=true"

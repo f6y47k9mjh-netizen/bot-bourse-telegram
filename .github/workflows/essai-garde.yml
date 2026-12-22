@@ -1,0 +1,62 @@
+name: Essai provisoire de la file d'attente du robot
+on:
+  push:
+    paths: [.github/workflows/essai-garde.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  garde:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      occupe: ${{ steps.garde.outputs.occupe }}
+    steps:
+      - name: Une analyse tourne-t-elle déjà ?
+        id: garde
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Une relance automatique démarre quelques secondes AVANT la fin de la tâche qui l'a lancée :
+          # elle ne doit pas la prendre pour une analyse concurrente (elle attend son tour, voir « concurrency »).
+          if [ "${{ inputs.relance }}" = "true" ]; then echo "occupe=0" >> "$GITHUB_OUTPUT"; exit 0; fi
+          # La liste complète, triée ici : celle que GitHub filtre lui-même (status=in_progress) oublie parfois une analyse en cours.
+          n=$(gh api "repos/${{ github.repository }}/actions/workflows/signaux-trading.yml/runs?per_page=30" \
+              --jq '[.workflow_runs[] | select(.status == "in_progress" and .id != ${{ github.run_id }})] | length')
+          echo "occupe=$n" >> "$GITHUB_OUTPUT"
+          [ "$n" = "0" ] || echo "Une analyse tourne déjà : rien à faire."
+
+  dit:
+    needs: garde
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "@@ la vérification répond occupe=${{ needs.garde.outputs.occupe }}"
+
+  saute:
+    needs: garde
+    if: needs.garde.outputs.occupe == '0'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "@@ ne doit pas démarrer tant que le robot tourne"
+
+  premiere:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: essai-en-continu
+      cancel-in-progress: false
+    steps:
+      - run: echo "@@ première commence $(date -u +%T)"; sleep 45; echo "@@ première finit $(date -u +%T)"
+
+  attente:
+    runs-on: ubuntu-latest
+    steps:
+      - run: sleep 10
+
+  deuxieme:
+    needs: attente
+    runs-on: ubuntu-latest
+    concurrency:
+      group: essai-en-continu
+      cancel-in-progress: false
+    steps:
+      - run: echo "@@ deuxième commence $(date -u +%T)"
