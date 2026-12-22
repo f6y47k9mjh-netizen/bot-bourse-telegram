@@ -17,11 +17,11 @@ jobs:
   labo:
     name: ${{ matrix.essai }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 70
     strategy:
       fail-fast: false
       matrix:
-        essai: [essai, comparer]
+        essai: [essai, comparer, comparer large]
     defaults:
       run:
         shell: bash      # avec « pipefail » : un script en échec se voit, même suivi d'un filtre
@@ -41,8 +41,8 @@ jobs:
       - run: pip install -q -r ../requirements-trading.txt
       - if: matrix.essai == 'essai'
         run: python essai.py 2>&1 | grep -v "Failed download\|possibly delisted\|^$"
-      - if: matrix.essai == 'comparer'
+      - if: startsWith(matrix.essai, 'comparer')
         run: |
           sudo apt-get install -y -qq faketime > /dev/null
           git fetch -q --depth=1 origin main && git worktree add -q /tmp/main FETCH_HEAD && mkdir -p /tmp/cmp
-          python comparer.py /tmp/main /tmp/cmp 2026-11-10 2026-12-21 2>&1 | grep -v "Failed download\|possibly delisted\|^$"
+          python comparer.py /tmp/main /tmp/cmp 2026-11-10 2026-12-21 ${{ matrix.essai == 'comparer large' && 'large' || '' }} 2>&1 | grep -v "Failed download\|possibly delisted\|^$"

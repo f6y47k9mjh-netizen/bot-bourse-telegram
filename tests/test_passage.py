@@ -1,5 +1,6 @@
 """Un passage complet du générateur, sans réseau : le vrai moteur, de l'analyse jusqu'à la notification."""
 import json
+import re
 
 import numpy as np
 import pandas as pd
@@ -118,6 +119,29 @@ def test_donnees_legeres_de_la_page(monde):
     (dossier / "graphes" / "VIEILLE.json").write_text("{}")
     passer()
     assert not (dossier / "graphes" / "VIEILLE.json").exists() and (dossier / "graphes" / "GC_F.json").exists()       # marché retiré : son graphique part aussi
+
+
+def test_version_de_la_page(monde, monkeypatch, tmp_path):
+    """Catch : une nouvelle page publiée sans que les appareils ouverts le sachent, ou un rechargement à chaque analyse alors que rien n'a changé."""
+    passer, _, dossier = monde
+    lire = lambda: re.search(r'<html lang="fr" data-page="(\w+)">', (dossier / "index.html").read_text(encoding="utf-8")).group(1)
+    p = passer()
+    v = lire()
+    assert len(v) == 10 and p["version"] == {"genere_le": p["signaux"]["genere_le"], "page": v} and p["signaux"]["page"] == v
+    assert passer()["version"]["page"] == lire() == v
+    autre = tmp_path / "autre.html"
+    autre.write_text(site.MODELE.read_text(encoding="utf-8").replace("<title>Signaux</title>", "<title>Autre</title>"), encoding="utf-8")
+    monkeypatch.setattr(site, "MODELE", autre)
+    assert passer()["version"]["page"] == lire() != v
+
+
+def test_appli_complete_hors_ligne(monde):
+    """Catch : un fichier oublié dans la liste du service worker : il ne s'installe plus du tout, donc plus de mode hors ligne ni de notifications."""
+    passer, _, dossier = monde
+    passer()
+    liste = json.loads(re.search(r"COQUILLE = (\[.*?\]);", (dossier / "sw.js").read_text(encoding="utf-8"), re.S).group(1))
+    assert "./" in liste and {"inter.woff2", "inter-tight.woff2"} < set(liste)
+    assert [f for f in liste if not (dossier / (f if f != "./" else "index.html")).exists()] == []
 
 
 def test_cours_de_l_euro_pour_chaque_marche(monde, monkeypatch):

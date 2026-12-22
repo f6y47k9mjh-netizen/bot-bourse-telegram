@@ -4,6 +4,7 @@
 """
 import argparse
 import datetime as dt
+import hashlib
 import json
 import math
 import os
@@ -793,6 +794,13 @@ def precharger(actifs, avec_news: bool = True) -> dict:
     return dict(res_news)
 
 
+def page_accueil() -> tuple[str, str]:
+    """La page et sa version, écrite dedans et dans version.json : un appareil resté sur l'ancienne se met à jour tout seul."""
+    html = MODELE.read_text(encoding="utf-8")
+    version = hashlib.sha256(html.encode()).hexdigest()[:10]
+    return html.replace('<html lang="fr">', f'<html lang="fr" data-page="{version}">', 1), version
+
+
 def main(argv=None):
     p = argparse.ArgumentParser()
     p.add_argument("--sortie", default="site")
@@ -905,7 +913,8 @@ def main(argv=None):
     for d in actifs:                                 # cours absent pendant un passage : le dernier connu
         d["euro"] = page.euro(d["ticker"], quotidien) or connus.get(d["ticker"])
     expires = [x for x in ((precedent or {}).get("push") or {}).get("expires", []) if x in appareils]
-    data = {"genere_le": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "intervalle_min": 2,
+    accueil, version = page_accueil()
+    data = {"genere_le": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "intervalle_min": 2, "page": version,
             "push": {"appareils": appareils, "expires": expires,
                      "envois": {k: v for k, v in {**(((precedent or {}).get("push") or {}).get("envois") or {}),
                                                   **push.JOURNAL}.items() if k in appareils}},
@@ -924,9 +933,9 @@ def main(argv=None):
         (sortie / "graphes" / f"{nom}.json").write_text(_json(g), encoding="utf-8")
     (sortie / "rapport.json").write_text(json.dumps(_propre(rapport_tests(tests)), ensure_ascii=False),
                                          encoding="utf-8")
-    (sortie / "version.json").write_text(json.dumps({"genere_le": data["genere_le"]}), encoding="utf-8")
+    (sortie / "version.json").write_text(json.dumps({"genere_le": data["genere_le"], "page": version}), encoding="utf-8")
     (sortie / "journal.json").write_text(json.dumps(_propre(journal), ensure_ascii=False), encoding="utf-8")
-    shutil.copy(MODELE, sortie / "index.html")
+    (sortie / "index.html").write_text(accueil, encoding="utf-8")
     for f in STATIQUE.iterdir():
         shutil.copy(f, sortie / f.name)
     (sortie / ".nojekyll").touch()

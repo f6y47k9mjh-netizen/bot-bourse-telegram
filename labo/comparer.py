@@ -1,7 +1,9 @@
 """Preuve que les ordres sont inchangés : l'appli en ligne (branche main) et cette version rejouent les mêmes instants, sur les mêmes
 vrais prix, chacune avec son propre journal. Tout doit être identique, ordre par ordre, chiffre par chiffre.
-    python comparer.py <dépôt en ligne> <dossier> <premier jour> <dernier jour>      (heures : voir HEURES, en UTC)"""
+    python comparer.py <dépôt en ligne> <dossier> <premier jour> <dernier jour> [large]      (heures : voir HEURES, en UTC)
+« large » : examen élargi de la même façon des deux côtés, pour comparer sur beaucoup d'ordres et pas seulement sur les rares qui passent."""
 import base64
+import collections
 import datetime as dt
 import io
 import json
@@ -62,12 +64,12 @@ if not (T / "gel.pkl").exists():
     t0 = time.time()
     geler()
     print(f"prix gelés en {time.time() - t0:.0f} s")
-total, n_ordres = 0, 0
+total, donnes = 0, {}
 for d in ("en_ligne", "nouvelle"):
     shutil.rmtree(T / d, ignore_errors=True)
 for instant in INSTANTS:
     t0 = time.time()
-    p = [subprocess.Popen(["faketime", instant, sys.executable, str(ICI / "rejouer.py"), str(depot), str(T / "gel.pkl"), str(T / f"memoire_{d}"), str(T / d)],
+    p = [subprocess.Popen(["faketime", instant, sys.executable, str(ICI / "rejouer.py"), str(depot), str(T / "gel.pkl"), str(T / f"memoire_{d}"), str(T / d), *sys.argv[5:]],
                           stdout=open(T / f"{d}.log", "w"), stderr=subprocess.STDOUT, env={**os.environ, "TZ": "UTC"})
          for d, depot in (("en_ligne", MAIN), ("nouvelle", ICI.parent))]
     codes = [x.wait() for x in p]
@@ -84,12 +86,13 @@ for instant in INSTANTS:
         e += ecarts(x["graphique"], {k: v for k, v in g["1d"].items() if k in x["graphique"]}, x["ticker"] + " graphique 1 jour")
         for tf in ("15m", "1h", "4h"):
             e += ecarts((x["echelles"].get(tf) or {}).get("graphique"), g.get(tf), f"{x['ticker']} graphique {tf}")
-    total, n_ordres = total + len(e), max(n_ordres, sum(j["vers"] != "NEUTRE" for j in ja))
+    total += len(e)
+    donnes.update({(j["ticker"], j["tf"], j["date"]): j.get("resultat") for j in ja if j["vers"] != "NEUTRE"})
     valides = [f"{x['ticker']} {tf} {v['decision']}" for x in b["actifs"] for tf, v in x["echelles"].items() if v["valide"]]
     print(f"{instant} : {time.time() - t0:.0f} s, {len(e)} écart(s) ; lignes au journal {len(ja)} = {len(jb)} ; affichés : {valides}")
     for x in e[:12]:
         print("     ÉCART", x)
-print(f"===== {len(INSTANTS)} instants, {n_ordres} ordres donnés : {total} écart(s)")
+print(f"===== {len(INSTANTS)} instants, {len(donnes)} ordres donnés {dict(collections.Counter(donnes.values()))} : {total} écart(s)")
 # état final de la nouvelle version, sur de vrais prix : sert à travailler la page
 b = io.BytesIO()
 with tarfile.open(fileobj=b, mode="w:xz") as t:

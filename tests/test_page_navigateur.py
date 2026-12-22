@@ -58,11 +58,10 @@ const {chromium} = require('playwright');
 """
 
 
-@pytest.fixture(scope="module")
-def visite(tmp_path_factory):
-    """Une visite complète sur un téléphone ; chaque test regarde une seule chose."""
+def fabriquer(tmp):
+    """Un vrai passage du générateur (trois marchés, un ordre en cours), avec quatorze ordres terminés, un par semaine."""
     with pytest.MonkeyPatch.context() as m:
-        passer, _, dossier = installer(m, tmp_path_factory.mktemp("page"))
+        passer, _, dossier = installer(m, tmp)
         valider_un_achat(m)
         passer()
     f = dossier / "journal.json"
@@ -74,18 +73,30 @@ def visite(tmp_path_factory):
         passes.append({**ordre, "date": d.isoformat(timespec="minutes"), "fin": (d + timedelta(hours=9)).isoformat(timespec="minutes"),
                        "resultat": "gagne" if gagne else "perdu", "r": 1.5 if gagne else -1.0})
     f.write_text(json.dumps([*passes, ordre]), encoding="utf-8")
+    return dossier
 
-    class Muet(http.server.SimpleHTTPRequestHandler):
-        def log_message(self, *a):
-            pass
-    serveur = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Muet, directory=str(dossier)))
+
+class Muet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+
+def naviguer(script, dossier, sorte=Muet):
+    """Sert le dossier, lance la visite dans le navigateur, rend ce qu'elle a relevé."""
+    serveur = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(sorte, directory=str(dossier)))
     threading.Thread(target=serveur.serve_forever, daemon=True).start()
     try:
-        r = subprocess.run(["node", "-e", VISITE, f"http://127.0.0.1:{serveur.server_port}/"], capture_output=True, text=True, timeout=90)
+        r = subprocess.run(["node", "-e", script, f"http://127.0.0.1:{serveur.server_port}/"], capture_output=True, text=True, timeout=90)
     finally:
         serveur.shutdown()
     assert r.returncode == 0, r.stderr[-1500:]
     return json.loads(r.stdout.strip().splitlines()[-1])
+
+
+@pytest.fixture(scope="module")
+def visite(tmp_path_factory):
+    """Une visite complète sur un téléphone ; chaque test regarde une seule chose."""
+    return naviguer(VISITE, fabriquer(tmp_path_factory.mktemp("page")))
 
 
 def test_aucune_erreur(visite):
