@@ -26,15 +26,19 @@ const controle = () => {                                               // ce qui
   for (const el of tous) if (/fixed|sticky/.test(st(el).position) && el.textContent.trim() && /^rgba\(.*, 0?\.\d+\)$/.test(st(el).backgroundColor)) r.add(`barre à travers laquelle on lit : ${nom(el)}`);
   const textes = [], w = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT);
   for (let n = w.nextNode(); n; n = w.nextNode()) { const el = n.parentElement; if (!n.data.trim() || /^(script|style|title|option)$/i.test(el.tagName) || !vu(el)) continue; if (/undefined|NaN|Infinity|\[object|\bnull\b/.test(n.data)) r.add(`texte cassé : ${n.data.trim()}`);
+    const M = el.ownerSVGElement && el.getScreenCTM(), taille = parseFloat(st(el).fontSize) * (M ? Math.hypot(M.a, M.b) : 1); if (taille < 9.5) r.add(`texte trop petit : ${n.data.trim().slice(0, 30)} (${taille.toFixed(1)} px)`);
     const g = document.createRange(), fixe = monter(el, e => /fixed|sticky/.test(st(e).position)), ligne = i => { g.setStart(n, i); g.setEnd(n, i + 1); return g.getBoundingClientRect(); };
     for (const m of n.data.matchAll(/\S\s(?=[:;?!»€%])|«\s(?=\S)/g)) { const u = ligne(m.index), v = ligne(m.index + 2); if (u.width && v.top - u.top > 4) r.add(`coupé en fin de ligne : ${n.data.slice(Math.max(0, m.index - 14), m.index + 1)} | ${n.data.slice(m.index + 2, m.index + 14)}`); }
     g.selectNodeContents(n);
     for (const q of g.getClientRects()) { const b = {l: q.left, r: q.right, t: q.top, b: q.bottom};
       monter(el, e => { const s = st(e), k = e.getBoundingClientRect(); if (e === document.body) return true; if (s.overflowX !== 'visible') { b.l = Math.max(b.l, k.left); b.r = Math.min(b.r, k.right); } if (s.overflowY !== 'visible') { b.t = Math.max(b.t, k.top); b.b = Math.min(b.b, k.bottom); } });
-      if (b.r - b.l < 1 || b.b - b.t < 1) continue; if (q.width - (b.r - b.l) > 2 && !monter(el, e => e.matches(VOULUS))) r.add(`texte coupé : ${n.data.trim()}`);
+      if (b.r - b.l < 1 || b.b - b.t < 1) continue; if (M && (b.l < -1 || b.r > W + 1)) r.add(`dessin, texte hors de l'écran : ${n.data.trim()}`); if (q.width - (b.r - b.l) > 2 && !monter(el, e => e.matches(VOULUS))) r.add(`texte coupé : ${n.data.trim()}`);
       const m = (b.t + b.b) / 2, h = Math.min((b.b - b.t) / 2, parseFloat(st(el).fontSize) * .36); textes.push({el, fixe, x: n.data.trim().slice(0, 30), l: b.l, r: b.r, t: m - h, b: m + h}); } }
   const croise = (a, b) => Math.min(a.r, b.r) - Math.max(a.l, b.l) > 2 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 2;
   textes.forEach((a, i) => { for (const b of textes.slice(i + 1)) if (a.el !== b.el && a.fixe === b.fixe && croise(a, b)) r.add(`textes superposés : ${a.x} / ${b.x}`); });
+  for (const z of racine.querySelectorAll('.kpis,.cv-n,.resume')) { const rangs = new Map(); if (vu(z)) for (const c of z.children) { const v = c.querySelector('b'); if (!v || !v.textContent.trim()) continue;
+      const g = document.createRange(); g.selectNodeContents(v); const q = (v.querySelector('x-odo') || g).getBoundingClientRect(), k = Math.round(c.getBoundingClientRect().top); rangs.set(k, [...(rangs.get(k) || []), q.top + q.height / 2]); }
+    for (const l of rangs.values()) if (Math.max(...l) - Math.min(...l) > 1.5) r.add(`chiffres d'une même rangée décalés : ${nom(z)}`); }
   for (const z of racine.querySelectorAll('.zone-graphe,.t-graphe')) { if (!vu(z)) continue; const k = z.getBoundingClientRect(), cadre = {l: k.left, r: k.right, t: k.top, b: k.bottom};
     for (const t of textes) if (!z.contains(t.el) && !t.fixe && croise(t, cadre)) r.add(`texte sur un graphique : ${t.x}`); }
   for (const cv of racine.querySelectorAll('canvas')) { const l = vu(cv) && cv.clientWidth ? window.__ecrits.get(cv) || [] : [];
@@ -42,7 +46,7 @@ const controle = () => {                                               // ce qui
   return [...r].slice(0, 8);
 };
 (async () => {
-  const url = process.argv[1], b = await chromium.launch(), g = Date.parse((await (await fetch(url + 'signaux.json')).json()).genere_le) + 60000, R = {vues: 0, defauts: [], erreurs: [], sous: []};
+  const url = process.argv[1], b = await chromium.launch(), g = Date.parse((await (await fetch(url + 'signaux.json')).json()).genere_le) + 60000, R = {vues: 0, defauts: [], erreurs: [], sous: [], marges: [], jours: [], collants: [], suivi: [], tailles: []};
   const visiter = async (largeur, hauteur) => {
     const c = await b.newContext({viewport: {width: largeur, height: hauteur}, isMobile: largeur < 900, hasTouch: largeur < 900}), p = await c.newPage(); p.on('pageerror', e => R.erreurs.push(e.message));
     await c.addInitScript(g => { const Vrai = Date; window.Date = class extends Vrai { constructor(...a){ if (a.length) super(...a); else super(g); } static now(){ return g; } };
@@ -51,8 +55,17 @@ const controle = () => {                                               // ce qui
     const voir = async (nom, code, ms = 250) => { try { if (code) await p.evaluate(code); } catch (e) { R.erreurs.push(`${nom} : ${e.message.split('\n')[0]}`); } await p.waitForTimeout(ms); R.vues++;
       for (const x of await p.evaluate(controle)) R.defauts.push(`${largeur} px, ${nom} · ${x}`); }, fermer = async code => { await p.evaluate(code); await p.waitForTimeout(350); };
     for (const o of ['maintenant', 'positions', 'marches']) await voir(o, `ouvrirOnglet("${o}", {anim: false})`, 900);     // le bas de l'onglet Marchés se met en place juste après l'ouverture
+    const bords = l => p.evaluate(l => l.map(s => Math.round(document.querySelector(s).getBoundingClientRect().left)), l); await p.evaluate('ouvrirOnglet("marches", {anim: false})'); const bas = await bords(['.panneau.on .titre h2', '#liens h2']);
+    await p.evaluate('ouvrirOnglet("maintenant", {anim: false})'); R.marges.push([...new Set([...await bords(['.marque b', '.cv-t h1', '.cv-s > *', '.panneau.on .titre h2', ...(largeur < 900 ? ['.pv-pied'] : [])]), ...bas])]);
+    R.jours.push(await p.evaluate(() => [...document.querySelectorAll('#cvPays canvas')].map(cv => window.__ecrits.get(cv).filter(e => e.x).map(e => e.x).join(' '))));
     for (const s of ['semaines', 'analyse', 'preuve', 'ecole', 'bilan']) await voir('résultats ' + s, `ouvrirOnglet("resultats", {anim: false}); ouvrirSous("${s}")`);
-    R.sous.push(await p.evaluate(() => { const z = document.querySelector('#sousOnglets'); return z.scrollWidth - z.clientWidth; }));
+    await p.evaluate('ouvrirSous("analyse")'); await p.waitForTimeout(300); R.collants.push(await p.evaluate(async () => { scrollTo(0, 700); await new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f))); const a = document.querySelector('.barre').getBoundingClientRect(), z = document.querySelector('.sous-onglets'), s = z.getBoundingClientRect();
+      z.querySelector('[data-sous-aller="preuve"]').click(); await new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f))); await Promise.all(document.querySelector('.sous.on').getAnimations().map(a => a.finished)); const debut = document.querySelector('.sous.on').getBoundingClientRect().top - z.getBoundingClientRect().bottom; scrollTo(0, 0); return [Math.round(s.top - a.bottom), Math.round(s.left - a.left), Math.round(s.right - a.right), Math.round(debut)]; }));
+    R.tailles.push(await p.evaluate(() => { ouvrirSous('analyse'); const g = document.querySelector('.chaleur').offsetHeight; ouvrirSous('semaines'); const b = document.querySelector('.sem-entete button').getBoundingClientRect(), h = document.querySelector('.sem-entete h3').getBoundingClientRect(); ouvrirSous('bilan'); return [g > 100 && g <= 420, Math.round(b.bottom - h.bottom)]; }));
+    if (largeur >= 980) for (const l of [['maintenant', ''], ['maintenant', '#enCours,#blocOrdres,#presque,#joues'], ['positions', '']]) R.suivi.push(await p.evaluate(async ([o, sans]) => { ouvrirOnglet(o, {anim: false}); const caches = sans ? [...document.querySelectorAll(sans)] : []; caches.forEach(e => e.style.display = 'none'); await new Promise(f => setTimeout(f, 300)); const z = document.querySelector('.panneau.on .deux'), haut = 132; let pire = 0;   // ce qu'une colonne pourrait montrer et ne montre pas
+      for (let y = 0; y <= document.documentElement.scrollHeight - innerHeight; y += 120) { scrollTo(0, y); await new Promise(f => requestAnimationFrame(f)); const k = z.getBoundingClientRect(); if (k.top > haut) continue; const bas = Math.min(innerHeight, k.bottom);
+        for (const c of z.children) { const q = c.getBoundingClientRect(); pire = Math.max(pire, Math.min(q.height, bas - haut) - Math.max(0, Math.min(q.bottom, bas) - Math.max(q.top, haut))); } } scrollTo(0, 0); caches.forEach(e => e.style.display = ''); return Math.round(pire); }, l));
+    await p.evaluate('ouvrirOnglet("resultats", {anim: false})'); R.sous.push(await p.evaluate(() => { const z = document.querySelector('#sousOnglets'); return z.scrollWidth - z.clientWidth; }));
     await voir('fiche', 'ouvrirMarche("GC=F", "4h")', 500);
     for (const [n, code] of [['feu vert', 'ouvrirFeu("GC=F", "1h")'], ['calculatrice', 'ouvrirCalculatrice()'], ['réglages', 'ouvrirReglages()'], ['pourquoi sortir', 'pourquoiSortie()'], ['bienvenue', 'bienvenue()'], ['notifications', 'ouvrirPush()'], ['leçon', 'ouvrirEcole(0)']]) await voir(n, code);
     await voir('courbe d’un trade', 'avecCourbe(JOURNAL.filter(j => j.fin && j.stop != null).pop(), ouvrirCourbe)', 500); await voir('film d’un trade', 'ouvrirCine(COURBE_VUE); CI.p = .99', 700); await fermer('fermerCine()');
@@ -85,3 +98,35 @@ def test_rien_ne_depasse_ni_ne_se_chevauche(vues):
 def test_les_onglets_des_resultats_tiennent_sur_l_ecran(vues):
     """Catch : « Bilan » à moitié caché dès qu'on ouvre « Fiabilité » ou « Apprendre » sur un téléphone."""
     assert vues["sous"] == [0, 0]
+
+
+def test_tout_est_aligne_sur_la_meme_marge(vues):
+    """Catch : le grand titre de l'accueil 24 points plus à gauche que le reste de la page sur ordinateur."""
+    assert [len(m) for m in vues["marges"]] == [1, 1], vues["marges"]
+
+
+def test_les_jours_du_relief_restent_lisibles_sous_la_lumiere(vues):
+    """La lumière qui passe est une copie plus claire du dessin. Catch : une copie sans les jours, qui effaçait leur nom au passage."""
+    for base, claire in vues["jours"]:
+        assert base and base == claire
+
+
+def test_sous_onglets_colles_sous_la_barre(vues):
+    """Catch : sur ordinateur, les sous-onglets des résultats qui passaient sous la barre en défilant, avec une ligne plus courte que la sienne."""
+    for ecart, gauche, droite, _ in vues["collants"]:
+        assert -2 <= ecart <= 1 and gauche == 0 and droite == 0, vues["collants"]
+
+
+def test_changer_de_sous_onglet_ramene_au_debut(vues):
+    """Catch : passer d'Analyse à Fiabilité au milieu de la page, et atterrir au milieu de Fiabilité."""
+    assert [abs(x[3]) <= 2 for x in vues["collants"]] == [True, True], vues["collants"]
+
+
+def test_la_colonne_courte_suit_la_lecture(vues):
+    """Catch : sur ordinateur, deux écrans de vide à gauche de « Les marchés en un coup d'œil » parce que la colonne de gauche était finie."""
+    assert len(vues["suivi"]) == 3 and max(vues["suivi"]) <= 40, vues["suivi"]
+
+
+def test_proportions(vues):
+    """Catch : la grille « Quand tombent les ordres » haute de 650 points sur ordinateur, et le bouton Récap 26 points sous son titre."""
+    assert vues["tailles"] == [[True, 0], [True, 0]], vues["tailles"]

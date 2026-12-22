@@ -105,6 +105,20 @@ def test_unites_et_ponctuation_jamais_seules():
     assert js("typo(D.h)", h='<b class="a b">Or : 3 %</b> « Gold » ! 5 € ? a ; b') == '<b class="a b">Or\u00a0: 3\u00a0%</b> «\u00a0Gold\u00a0»\u00a0! 5\u00a0€\u00a0? a\u00a0; b'
 
 
+def test_ordre_arrete_sans_date_de_fin():
+    """Catch : un vieil ordre arrêté par l'ancienne règle des 48 h, sans date de fin, compté dans le bilan mais absent des semaines et de l'objectif du mois."""
+    vieux = {"date": "2026-12-06T11:34+00:00", "resultat": "expire", "r": 0.39}
+    autres = [{"date": "2026-12-20T23:13+00:00", "resultat": "en_cours"}, {"date": "2026-12-20T08:32+00:00", "resultat": "annule"}, {"date": "2026-12-04T17:45+00:00"},
+              {"date": "2026-12-07T12:42+00:00", "resultat": "perdu", "fin": "2026-12-08T02:30:00"}]
+    assert js("avecFin(D.l)", l=[vieux, *autres]) == [{**vieux, "fin": "2026-12-08T11:34:00"}, *autres]
+
+
+def test_variation_nulle_sans_signe_ni_couleur():
+    """Catch : « −0,0 % » en rouge pour un marché qui n'a pas bougé."""
+    assert js("[-0.0003, 0, 0.0004, 0.0006, -0.017].map(pct)") == ["0,0\u00a0%", "0,0\u00a0%", "0,0\u00a0%", "+0,1\u00a0%", "−1,7\u00a0%"]
+    assert js("[-0.0003, 0, 0.0006, -0.017].map(ton)") == ["", "", "gain", "perte"]
+
+
 def test_etiquettes_de_prix_ecartees():
     """Catch : sur un graphique, l'étiquette du prix cachait celle du niveau voisin. Elles s'écartent juste assez, dans l'ordre des prix, sans sortir du cadre."""
     assert js("ecarter([50, 100], 19, 14, 300)") == [50, 100]                 # assez loin : rien ne bouge

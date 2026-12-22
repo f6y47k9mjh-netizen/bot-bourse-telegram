@@ -79,7 +79,8 @@ dialog:focus-visible{outline:none}
 @keyframes respire{50%{opacity:.25}}
 
 /* ---------- en-tête ---------- */
-.app{max-width:1240px;margin:0 auto;padding:0 16px}
+:root{--bord:16px}   /* la marge de la page, la même partout */
+.app{max-width:1240px;margin:0 auto;padding:0 var(--bord)}
 header.tete{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(env(safe-area-inset-top) + 18px) 0 16px}
 .marque{display:flex;flex-direction:column;gap:5px;min-width:0}
 .marque b{font-family:var(--display);font-size:15px;font-weight:500;letter-spacing:.42em;text-transform:uppercase}
@@ -113,7 +114,8 @@ header.tete{display:flex;align-items:center;justify-content:space-between;gap:12
 .pastille small{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 .bougie{margin-left:auto;font-size:11.5px;color:var(--muted);white-space:nowrap;display:flex;gap:6px;align-items:center}
 .bougie b{color:var(--ink);font-weight:500}
-@media (max-width:520px){.pastille small{display:none}.seg button{padding:8px 10px}.bougie{flex-direction:column;align-items:flex-end;gap:0;line-height:1.2}.bougie span{font-size:9px;letter-spacing:.14em;text-transform:uppercase}}
+@media (max-width:520px){.pastille small{display:none}.seg button{padding:8px 10px}.bougie{flex-direction:column;align-items:flex-end;gap:0;line-height:1.2}.bougie span{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase}}
+@media (max-width:380px){.barre{gap:7px}.seg button{padding:8px 7px;letter-spacing:.1em}.pastille{padding:0 8px}}
 
 /* ---------- onglets ---------- */
 nav.onglets{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:var(--bg);border-top:1px solid var(--line);
@@ -299,7 +301,7 @@ button.ligne,a.ligne{width:100%;text-align:left;text-decoration:none}
 .resume>div:nth-child(odd){border-right:1px solid var(--line);padding-right:12px}
 .resume>div:nth-child(even){padding-left:16px}
 .resume span{display:block;font-size:9.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
-.resume b{display:block;font-family:var(--display);font-weight:600;font-size:30px;letter-spacing:-.03em;margin-top:6px}
+.resume b{display:block;font-family:var(--display);font-weight:600;font-size:30px;letter-spacing:-.03em;line-height:1.1;margin:12px 0 6px}
 .pos{padding:20px;margin-bottom:14px}
 .pos .t{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
 .pos h3{margin:8px 0 0;font-family:var(--display);font-weight:600;font-size:22px;letter-spacing:-.02em}
@@ -322,7 +324,7 @@ button.ligne,a.ligne{width:100%;text-align:left;text-decoration:none}
 .kpis>div:nth-child(odd){border-right:1px solid var(--line);padding-right:12px}
 .kpis>div:nth-child(even){padding-left:16px}
 .kpis span{display:block;font-size:9.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
-.kpis b{display:block;font-family:var(--display);font-weight:600;font-size:32px;letter-spacing:-.03em;margin-top:6px}
+.kpis b{display:block;font-family:var(--display);font-weight:600;font-size:32px;letter-spacing:-.03em;line-height:1.1;margin:12px 0 6px}
 .kpis em{font-style:normal;font-size:11.5px;color:var(--muted)}
 .res{font-size:9.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase}
 .res.gagne{color:var(--up)}.res.perdu{color:var(--down)}.res.en_cours,.res.neutre,.res.expire,.res.annule{color:var(--muted)}.res.sorti{color:var(--wait)}
@@ -439,7 +441,7 @@ dialog.palette::backdrop{background:var(--voile);backdrop-filter:blur(3px)}
 }
 @media (min-width:980px){
   body{padding-bottom:0}
-  .app{padding:0 40px}
+  :root{--bord:40px}
   header.tete{padding:26px 0 20px}
   .recherche-btn{display:flex}
   .barre{margin:0 -40px;padding:12px 40px}
@@ -451,7 +453,7 @@ dialog.palette::backdrop{background:var(--voile);backdrop-filter:blur(3px)}
   .badge.on{display:inline-block;transform:none}
   .barre{top:52px}
   .deux{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:56px;align-items:start}
-  .collant{position:sticky;top:132px}
+  .deux>*{position:sticky;top:132px}
   .collant .haut0{margin-top:0}
   .hero{padding:64px 0 48px}
   .ordre h3{font-size:34px}
@@ -465,8 +467,9 @@ dialog.palette::backdrop{background:var(--voile);backdrop-filter:blur(3px)}
   dl.lexique dd{break-inside:avoid}
 }
 @media (min-width:980px){#btnRecherche2{display:none}.marche .mob{display:none}}
-.matrice-c{display:none;flex-direction:column;gap:4px;align-items:flex-start}
-.matrice-c small{font-size:9px;letter-spacing:.12em;color:var(--faint);text-transform:uppercase}
+.matrice-c{display:none;flex-direction:column;gap:5px;align-items:stretch;width:92px}
+.matrice-c .matrice,.matrice-c small{display:grid;grid-template-columns:repeat(4,1fr);gap:0;justify-items:center}
+.matrice-c small{font-size:10px;font-weight:500;color:var(--muted)}
 
 /* ---------- écran d'ouverture ---------- */
 #intro{position:fixed;inset:0;z-index:300;background:var(--bg);display:grid;place-items:center;transition:opacity .5s var(--ease),visibility .5s,transform .7s var(--ease-out)}
@@ -569,7 +572,7 @@ x-odc{display:inline-block;height:1.1em;line-height:1.1em;white-space:pre}
 .anneau .fond{stroke:var(--line2)}
 .anneau .val{stroke:var(--ink);stroke-dasharray:var(--c);stroke-dashoffset:var(--c);animation:anneau 1.6s .2s var(--ease-out) forwards}
 .anneau b{font-family:var(--display);font-weight:600;font-size:17px;letter-spacing:-.02em}
-.anneau b small{font-size:9px;margin-left:1px}
+.anneau b small{font-size:10px;margin-left:1px}
 @keyframes anneau{to{stroke-dashoffset:var(--v)}}
 
 /* ---------- graphique du héros, apparitions ---------- */
@@ -658,7 +661,7 @@ dialog.tour::backdrop{background:var(--bg)}
 /* ---------- Résultats semaine par semaine ---------- */
 .sem{margin-top:30px;border-top:1px solid var(--ink);padding-top:18px}
 .sem-entete{display:flex;justify-content:space-between;align-items:flex-end;gap:14px}
-.sem-entete h3{font-family:var(--display);font-size:26px;font-weight:600;letter-spacing:-.02em;margin-top:6px}
+.sem-entete h3{font-family:var(--display);font-size:26px;font-weight:600;letter-spacing:-.02em;line-height:1.2;margin:6px 0 0}
 .sem-aide{font-size:12.5px;color:var(--muted);line-height:1.55;margin-top:10px;max-width:60ch}
 .sem-barres{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(54px,1fr);gap:4px;margin-top:16px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;scroll-snap-type:x proximity}
 .sem-barres::-webkit-scrollbar{display:none}
@@ -714,6 +717,8 @@ dialog.tour::backdrop{background:var(--bg)}
 @keyframes aiguille{from{transform:rotate(-90deg)}}
 .baro-v{font-family:var(--display);font-weight:700;font-size:clamp(22px,6vw,30px);letter-spacing:-.03em;line-height:1.05}
 .baro-v small{display:block;line-height:1.5;font-family:Inter,sans-serif;font-size:12px;font-weight:500;letter-spacing:0;color:var(--muted);margin-top:6px}
+.baro-c text{font:600 12px Inter;fill:var(--muted)}
+@media (min-width:980px){.baro-c text{font-size:8.5px}}
 .baro-cats{display:grid;gap:7px;margin-top:16px}
 .baro-cat{display:grid;grid-template-columns:minmax(0,118px) minmax(0,1fr) 50px;gap:10px;align-items:center;font-size:12.5px;background:none;border:0;padding:0;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .baro-cat s{position:relative;height:8px;background:var(--s2);text-decoration:none}
@@ -762,6 +767,7 @@ dialog.tour::backdrop{background:var(--bg)}
 .chaleur span{display:grid;place-items:center;font-weight:600;letter-spacing:.06em}
 .chaleur i{aspect-ratio:1.5/1;background:color-mix(in srgb,var(--ink) var(--f),var(--s2));display:grid;place-items:center;font-style:normal;font-size:10px;font-weight:700;color:var(--bg)}
 .chaleur i.z{background:var(--s2);color:transparent}
+@media (min-width:980px){.chaleur{font-size:11px}.chaleur i{aspect-ratio:auto;height:40px;font-size:12.5px}}
 /* école */
 .ecole-carte{display:grid;gap:8px;width:100%;text-align:left;padding:22px;background:var(--ink);color:var(--bg);border:0;font:inherit;cursor:pointer;transition:transform .3s var(--ease)}
 .ecole-carte:hover{transform:translateY(-2px)}
@@ -929,8 +935,8 @@ dialog.veille::backdrop{background:#000}
   --up:#41cf8f;--down:#ff6b5d;--wait:#dcb75e;color-scheme:dark;
   background:#050505;color:var(--ink);width:100vw;margin-left:calc(50% - 50vw);padding:0;border:0;position:relative;overflow:hidden}
 .cv-grille{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr)}
-.cv-t{padding:30px 20px 0;position:relative;z-index:2;pointer-events:none}
-.cv-s{padding:2px 20px 34px;position:relative;z-index:2}
+.cv-t{padding:30px var(--bord) 0;position:relative;z-index:2;pointer-events:none}
+.cv-s{padding:2px var(--bord) 34px;position:relative;z-index:2}
 .cv-t:empty,.cv-s:empty{display:none}
 .cv-t .eyebrow{display:flex;gap:9px;align-items:center;color:var(--muted)}
 .cv-t .eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--muted);flex:0 0 7px}
@@ -945,7 +951,7 @@ dialog.veille::backdrop{background:#000}
 .cv-n{display:flex;flex-wrap:wrap;gap:0;margin-top:22px;border-top:1px solid var(--line)}
 .cv-n>div{flex:1 1 auto;min-width:33%;padding:12px 14px 12px 0;border-bottom:1px solid var(--line)}
 .cv-n span{display:block;font-size:9.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
-.cv-n b{display:block;font-family:var(--display);font-weight:700;font-size:21px;letter-spacing:-.02em;margin-top:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cv-n b{display:block;font-family:var(--display);font-weight:700;font-size:21px;letter-spacing:-.02em;line-height:1.1;margin:8px 0 4px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .cv-a{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
 .couv .btn{border-color:var(--ink);color:var(--ink)}
 .couv .btn.plein{background:var(--ink);color:#050505}
@@ -972,17 +978,17 @@ dialog.veille::backdrop{background:#000}
 @keyframes point{from{transform:scale(.7)}to{transform:scale(1.25)}}
 @keyframes rideau{from{transform:translateY(100%)}}
 @keyframes pousse-m{from{transform:translateY(-100%) scaleY(.35)}}
-.pv-info{position:absolute;left:20px;right:20px;bottom:34px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px 11px 14px;background:rgba(12,12,12,.86);
+.pv-info{position:absolute;left:var(--bord);right:var(--bord);bottom:34px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px 11px 14px;background:rgba(12,12,12,.86);
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line2);opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .3s,transform .4s var(--ease-out);z-index:3}
 .pv-info.on{opacity:1;transform:none;pointer-events:auto}
 .pv-info b{font-size:14.5px;font-weight:650}.pv-info small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
 .pv-info .btn{min-height:34px;padding:0 12px;font-size:9.5px}
-.pv-pied{position:absolute;left:20px;right:20px;bottom:10px;display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:500;color:var(--faint);z-index:2;pointer-events:none}
+.pv-pied{position:absolute;left:var(--bord);right:var(--bord);bottom:10px;display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:500;color:var(--faint);z-index:2;pointer-events:none}
 .pv-pied button{pointer-events:auto;font-size:10px;font-weight:600;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
 @media (min-width:900px){
   .cv-grille{grid-template-columns:minmax(0,9fr) minmax(0,11fr);grid-template-rows:1fr auto auto 1fr;min-height:620px}
-  .cv-t{grid-column:1;grid-row:2;padding:0 0 0 16px}
-  .cv-s{grid-column:1;grid-row:3;padding:22px 0 0 16px}
+  .cv-t{grid-column:1;grid-row:2;padding:0 0 0 var(--bord)}
+  .cv-s{grid-column:1;grid-row:3;padding:22px 0 0 var(--bord)}
   .cv-p{grid-column:2;grid-row:1/-1;height:auto;margin:0 calc(-1 * max(0px,(100vw - 1240px) / 2)) 0 0}
   .couv h1{font-size:clamp(70px,7.2vw,128px)}.couv h1.nombre{font-size:clamp(104px,11vw,190px)}
 }
@@ -1058,7 +1064,7 @@ dialog.cine::backdrop{background:#000}
 
 /* ---------- la carte des liens ---------- */
 .liens{background:#050505;color:#f6f5f1;--ink:#f6f5f1;--muted:#96938c;--line:#242424;--line2:#343434;--up:#41cf8f;--down:#ff6b5d;width:100vw;margin:40px 0 0 calc(50% - 50vw);padding:34px 0 38px}
-.liens>div{max-width:1240px;margin:0 auto;padding:0 20px}
+.liens>div{max-width:1240px;margin:0 auto;padding:0 var(--bord)}
 .liens h2{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(38px,10.8vw,72px);letter-spacing:-.036em;line-height:.92}
 .liens .chapo2{margin:14px 0 0;font-size:14.5px;line-height:1.55;color:#d3d1cb;max-width:54ch}
 .liens-g{display:grid;gap:18px;margin-top:16px}
@@ -1067,7 +1073,8 @@ dialog.cine::backdrop{background:#000}
 .liens .arc-l.inv{stroke-dasharray:3 4}
 .liens .nd{cursor:pointer}
 .liens .nd circle{fill:#050505;stroke:#f6f5f1;stroke-width:1.4;transition:fill .3s,r .3s}
-.liens .nd text{fill:#96938c;font:600 9.5px Inter;transition:fill .3s}
+.liens .nd text{fill:#a9a69f;font:600 9.5px Inter;transition:fill .3s}
+.liens .petit .nd text{font-size:13px}
 .liens .nd.on circle{fill:#f6f5f1}.liens .nd.on text{fill:#f6f5f1}
 .liens-d{min-height:190px}
 .liens-d h3{margin:0;font-family:var(--display);font-weight:700;font-size:24px;letter-spacing:-.03em}
@@ -1086,7 +1093,7 @@ dialog.cine::backdrop{background:#000}
 .energie p{margin:0;font-size:13.5px;color:var(--ink2);line-height:1.5}
 
 /* ---------- résultats : sous-onglets ---------- */
-.sous-onglets{position:sticky;top:55px;z-index:15;display:flex;gap:0;margin:0 -16px;padding:0 16px;background:var(--bg);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.sous-onglets{position:sticky;top:calc(var(--haut,56px) - 1px);z-index:15;display:flex;gap:0;margin:0 calc(-1 * var(--bord));padding:0 var(--bord);background:var(--bg);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
 .sous-onglets::-webkit-scrollbar{display:none}
 .sous-onglets button{position:relative;flex:1 0 auto;padding:16px 12px 15px;font-size:13.5px;font-weight:600;color:var(--muted);white-space:nowrap;transition:color .25s}
 .sous-onglets button.on{color:var(--ink)}
@@ -1398,7 +1405,8 @@ const FINIS = ["gagne", "perdu", "neutre", "expire", "sorti"];   // ordres termi
 
 /* <calculs> */   // calculs purs, sans rien lire d'autre que leurs arguments (testés par tests/test_modele_site.py)
 const typo = h => h.replace(/ (?=[:;?!»€%])/g, "\u00a0").replace(/« /g, "«\u00a0");   // un « € », un « % » ou un « : » ne se retrouve jamais seul au début d'une ligne
-const pct = x => (x >= 0 ? "+" : "−") + Math.abs(x * 100).toFixed(1).replace(".", ",") + "\u00a0%";
+const pct = x => { const v = (Math.abs(x) * 100).toFixed(1); return (+v ? x > 0 ? "+" : "−" : "") + v.replace(".", ",") + "\u00a0%"; };
+const ton = x => +(Math.abs(x) * 100).toFixed(1) ? x > 0 ? "gain" : "perte" : "";   // sa couleur : aucune quand elle s'affiche 0,0 %
 const pc = x => Math.round(x * 100) + "\u00a0%";
 const rr = x => (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(2).replace(".", ",") + "\u00a0R";
 const nomFichier = t => t.replace(/[^A-Za-z0-9-]/g, "_");
@@ -1452,6 +1460,8 @@ function simuler(st, nbTrades, cap){   // 2 000 avenirs tirés au hasard, résum
   return {etapes, bandes, med: q(fin, .5), p05: q(fin, .05), p95: q(fin, .95), gagnant: fin.filter(x => x > cap).length / N, creux: q(creux.sort(), .5), W, p};
 }
 // La bougie qui se forme, ajoutée aux bougies fermées : le graphique finit au prix affiché. q : les bougies 15 min (le détail de cette bougie) ; min : durée d'une bougie ; m : l'heure, en minutes
+/* les premiers ordres s'arrêtaient au bout de 48 h, parfois sans noter la fin : on la retrouve, sinon ils manqueraient aux semaines et aux mois */
+const avecFin = l => l.map(j => j.fin || j.resultat !== "expire" ? j : {...j, fin: new Date(+new Date(j.date) + 48 * 3600000).toISOString().slice(0, 19)});
 /* étiquettes de prix : écartées juste assez pour ne jamais se cacher, dans l'ordre des prix, sans sortir du cadre */
 function ecarter(ys, pas, haut, bas){
   const ordre = ys.map((_, i) => i).sort((a, b) => ys[a] - ys[b]), n = ordre.length, e = Math.min(pas, (bas - haut) / Math.max(1, n - 1)), place = []; if (!n) return place;
@@ -2329,9 +2339,9 @@ function ligneMarche(a, compact, i = 0){
   return `<button class="ligne clic ${compact ? "" : "marche"}" data-marche="${esc(a.ticker)}" data-cle="${esc(a.ticker)}" style="--i:${Math.min(i, 12)}">
     ${compact ? et.tag : ""}
     <div style="min-width:0"><div class="nom">${fav ? SVG.etoile : ""}<span>${esc(nomCourt(a))}</span></div><div class="sous">${compact ? esc(et.txt) : `${esc(cat(a))} · ${esc(et.txt)}`}${ferme ? " · fermé" : ""}</div></div>
-    ${compact ? "" : `<div class="matrice-c">${matrice(a)}<small>15m 1h 4h 1j</small></div>`}
+    ${compact ? "" : `<div class="matrice-c">${matrice(a)}<small><span>15m</span><span>1h</span><span>4h</span><span>1j</span></small></div>`}
     ${compact ? "" : spark(a)}
-    <div class="droite">${pointDirect(a)}<span class="num" data-v="${pv}">${prix(pv)}</span>${v == null ? "" : `<small class="var ${v >= 0 ? "gain" : "perte"}">${pct(v)} auj.</small>`}</div>
+    <div class="droite">${pointDirect(a)}<span class="num" data-v="${pv}">${prix(pv)}</span>${v == null ? "" : `<small class="var ${ton(v)}">${pct(v)} auj.</small>`}</div>
     ${compact ? "" : `<div style="grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:-4px">${et.tag}<span class="mini muted mob">${matrice(a)}</span></div>`}
   </button>`;
 }
@@ -2350,7 +2360,7 @@ function rendreMarches(anim){
     const k = Math.min(1, Math.abs(v) / 0.03), fond = v ? `color-mix(in srgb, var(${v >= 0 ? "--up" : "--down"}) ${Math.round(6 + k * 34)}%, var(--surface))` : "var(--surface)";
     return `<button class="tuile" data-marche="${esc(a.ticker)}" data-cle="${esc(a.ticker)}" style="background:${fond}"><b>${esc(nomCourt(a))}</b>
       <i class="${e.decision === "ACHAT" ? "up" : e.decision === "VENTE" ? "down" : ""} ${vu2 && vu2.ok ? "ok" : ""}"></i>
-      <span><span class="tv ${v >= 0 ? "gain" : "perte"}">${pct(v)}</span><br><span class="tp">${prix(e.prix ?? a.prix)}</span></span></button>`; }).join(""));
+      <span><span class="tv ${ton(v)}">${pct(v)}</span><br><span class="tp">${prix(e.prix ?? a.prix)}</span></span></button>`; }).join(""));
   poser("#marches", l.length ? l.map((a, i) => ligneMarche(a, false, i)).join("") : `<div class="vide">${FILTRE === "Favoris" ? "Aucun favori. Ouvre un marché et touche l'étoile." : "Aucun marché ne correspond."}</div>`);
   if (anim) entrer("#marches");
 }
@@ -2366,7 +2376,7 @@ function ouvrirMarche(ticker, tf){
   tf = tf || TF; G_FICHE = ticker;
   const fav = favoris().has(ticker), v = a.intraday && a.intraday.variation_jour, vu = vueActif(a, tf) || {}, e = (a.echelles || {})[tf] || {};
   const tete = `<div class="eyebrow">${esc(cat(a))} · « ${esc(a.capital_com || a.nom)} » · levier max ${a.levier_max || 1}:1</div>
-    <h3>${esc(nomCourt(a))} <span class="num" style="font-size:.7em;color:var(--muted);font-family:var(--display)">${prix(e.prix ?? a.prix)}</span>${v == null ? "" : ` <span class="petit ${v >= 0 ? "gain" : "perte"}" style="font-family:Inter;letter-spacing:0">${pct(v)}</span>`}</h3>`;
+    <h3>${esc(nomCourt(a))} <span class="num" style="font-size:.7em;color:var(--muted);font-family:var(--display)">${prix(e.prix ?? a.prix)}</span>${v == null ? "" : ` <span class="petit ${ton(v)}" style="font-family:Inter;letter-spacing:0">${pct(v)}</span>`}</h3>`;
   const ligneTF = t => { const x = vueActif(a, t); if (!x) return "";
     const val = x.validation || {}, etat = x.ok ? "Ordre validé" : x.decision === "NEUTRE" ? "Rien de clair" : x.joue && x.joue.sens === x.decision ? "Déjà joué" : x.presque ? "Presque" : t === "1d" ? "Sert à confirmer" : "Pas assez sûr";
     return `<tr><td>${nomTF(t)}</td><td><span class="tag ${x.decision === "ACHAT" ? "up" : x.decision === "VENTE" ? "down" : "neutre"} ${x.ok ? "plein" : ""}">${x.decision === "ACHAT" ? "Hausse" : x.decision === "VENTE" ? "Baisse" : "Neutre"}</span></td>
@@ -2563,10 +2573,10 @@ function rendrePositions(){
         <button class="btn ${fini ? "plein" : "leger"}" data-cloturer="${i}">Position clôturée</button>
       </div></article>`;
   });
-  poser("#positions", l.length ? cartes.join("") : `<div class="vide"><b>Aucune position suivie</b>Appuie sur « J'ai pris ce trade » sous un ordre validé, ou retrouve un conseil passé ci-dessous.</div>`);
+  poser("#positions", l.length ? cartes.join("") : `<div class="vide"><b>Aucune position suivie</b>Appuie sur « J'ai pris ce trade » sous un ordre validé, ou retrouve un conseil passé <span style="white-space:nowrap">ci-dessous</span>.</div>`);
   poser("#resumePos", `<div class="resume">
     <div><span>Positions ouvertes</span><b class="num" data-odo="r-pos">${l.length}</b></div>
-    <div><span>Résultat en cours</span><b class="num ${latent >= 0 ? "gain" : "perte"}" data-v="${n ? latent : ""}" data-fmt="euros">${n ? eurosS(latent) : "–"}</b></div>
+    <div><span>Résultat en cours</span><b class="num ${!n ? "" : latent >= 0 ? "gain" : "perte"}" data-v="${n ? latent : ""}" data-fmt="euros">${n ? eurosS(latent) : "–"}</b></div>
     <div><span>Risque engagé</span><b class="num">${l.length ? euros(risque) : "–"}</b></div>
     <div><span>Part du capital</span><b class="num">${l.length ? (risque / capital() * 100).toFixed(1).replace(".", ",") + " %" : "–"}</b></div></div>`);
   const ilYa3j = Date.now() - 3 * 86400000;
@@ -2727,10 +2737,10 @@ function rendreBarometre(){
   const arc = (a0, a1, col) => { const pt = a => [100 + 80 * Math.cos(Math.PI * (1 - a)), 100 - 80 * Math.sin(Math.PI * (1 - a))];
     const [x0, y0] = pt(a0), [x1, y1] = pt(a1); return `<path class="arc" d="M${x0.toFixed(1)},${y0.toFixed(1)} A80,80 0 0 1 ${x1.toFixed(1)},${y1.toFixed(1)}" stroke="${col}"/>`; };
   poser(el, `<section class="baro"><div class="baro-h"><span class="eyebrow">Baromètre des marchés · ${nomTF(TF)}</span><span class="aside petit muted">${h} à la hausse · ${b} à la baisse · ${n - h - b} neutres</span></div>
-    <div class="baro-c"><svg viewBox="0 0 200 112" role="img" aria-label="Ambiance : ${mots}">
+    <div class="baro-c"><svg viewBox="0 0 200 116" role="img" aria-label="Ambiance : ${mots}">
         ${arc(0, .19, "var(--down)")}${arc(.205, .395, "color-mix(in srgb,var(--down) 45%,var(--line2))")}${arc(.41, .59, "var(--line2)")}${arc(.605, .795, "color-mix(in srgb,var(--up) 45%,var(--line2))")}${arc(.81, 1, "var(--up)")}
         <g class="aiguille" style="transform:rotate(${angle.toFixed(1)}deg)"><line x1="100" y1="100" x2="100" y2="30" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><circle cx="100" cy="100" r="6" fill="var(--ink)"/></g>
-        <text x="14" y="112" font-size="9" fill="var(--muted)" font-weight="600">VENTE</text><text x="186" y="112" font-size="9" fill="var(--muted)" font-weight="600" text-anchor="end">ACHAT</text></svg>
+        <text x="20" y="114" text-anchor="middle">Vente</text><text x="180" y="114" text-anchor="middle">Achat</text></svg>
       <div class="baro-v">${mots}<small>Ce que disent les méthodes d'analyse sur les ${n} marchés, échelle ${nomTF(TF)}. Ce n'est pas un ordre.</small></div></div>
     <div class="baro-cats">${Object.entries(cats).map(([c, x]) => { const v = x.s / x.n;
       return `<button class="baro-cat" data-baro-cat="${esc(c)}"><span>${esc(c)}</span><s><i class="${v >= 0 ? "up" : "down"}" style="width:${Math.abs(v) * 50}%"></i></s><em class="${v > 0 ? "gain" : v < 0 ? "perte" : "muted"}">${v > .2 ? "hausse" : v < -.2 ? "baisse" : "neutre"}</em></button>`; }).join("")}</div></section>`);
@@ -2791,7 +2801,7 @@ function pendantCeTemps(fini){
   const l = [{nom: "L'appli", v: appli, app: true}, ...autres.l.map(([t, v]) => ({nom: nomDe(t), v}))];
   const mx = Math.max(0.005, ...l.map(x => Math.abs(x.v)));
   return `<section class="bench"><div class="titre"><h2>Pendant ce temps</h2><span class="aside">depuis le ${depuis.toLocaleDateString("fr-FR", {day: "numeric", month: "long"})}</span></div>
-    ${l.map(x => `<div class="bench-l ${x.app ? "app" : ""}"><span>${esc(x.nom)}${x.app ? "" : ` <small class="muted">acheté et gardé</small>`}</span><s><i class="${x.v >= 0 ? "up" : "down"}" style="width:${Math.abs(x.v) / mx * 50}%"></i></s><em class="${x.v >= 0 ? "gain" : "perte"}">${pct(x.v)}</em></div>`).join("")}
+    ${l.map(x => `<div class="bench-l ${x.app ? "app" : ""}"><span>${esc(x.nom)}${x.app ? "" : ` <small class="muted">acheté et gardé</small>`}</span><s><i class="${x.v >= 0 ? "up" : "down"}" style="width:${Math.abs(x.v) / mx * 50}%"></i></s><em class="${ton(x.v)}">${pct(x.v)}</em></div>`).join("")}
     <p class="sous-note" style="margin-top:10px">L'appli : résultat de tous ses ordres, en % de ton capital (1 % risqué par ordre au plus). « Acheté et gardé » : variation du prix sur la même période, sans stop ni levier, donc avec un risque bien plus grand.</p></section>`;
 }
 /* ---------- Quand tombent les ordres ---------- */
@@ -2864,7 +2874,7 @@ function tableauPro(fini){
     <div class="pro-grille">
       <div><span>Gain moyen</span><b class="num gain">${gains.length ? eurosS(moy(gains.map(eurDe))) : "–"}</b><em>${gains.length ? rr(moy(gains.map(j => j.r || 0))) + " par trade gagnant" : "aucun gagnant"}</em></div>
       <div><span>Perte moyenne</span><b class="num perte">${pertes.length ? eurosS(moy(pertes.map(eurDe))) : "–"}</b><em>${pertes.length ? rr(moy(pertes.map(j => j.r || 0))) + " par trade perdant" : "aucun perdant"}</em></div>
-      <div><span>Gains ÷ pertes</span><b class="num ${pf == null || pf >= 1 ? "gain" : "perte"}">${pf == null ? "–" : pf.toFixed(2).replace(".", ",")}</b><em>au-dessus de 1 : ça rapporte</em></div>
+      <div><span>Gains ÷ pertes</span><b class="num ${pf == null ? "" : pf >= 1 ? "gain" : "perte"}">${pf == null ? "–" : pf.toFixed(2).replace(".", ",")}</b><em>au-dessus de 1 : ça rapporte</em></div>
       <div><span>Par ordre en moyenne</span><b class="num ${moy(eurs) >= 0 ? "gain" : "perte"}">${eurosS(moy(eurs))}</b><em>${rr(moy(rs))}</em></div>
       <div><span>Pire série</span><b class="num">${pire}</b><em>perte${pire > 1 ? "s" : ""} d'affilée</em></div>
       <div><span>Plus grosse baisse</span><b class="num ${creux < 0 ? "perte" : ""}">${creux < 0 ? eurosS(creux) : "0 €"}</b><em>du plus haut au plus bas</em></div>
@@ -2881,7 +2891,7 @@ function rendreRapport(){
   const v = r.valides || {n: 0}, sims = r.simulations && r.simulations.length ? r.simulations : null;
   const phraseSim = m => `Sur <b>${m.nb_sim.toLocaleString("fr-FR")} simulations de ${m.nb_trades} ordres</b> (1 % risqué par ordre) :
     <b class="${m.proba_gain >= .5 ? "gain" : "perte"}">${pc(m.proba_gain)} finissent gagnantes</b>, résultat médian <b>${pct(m.mediane)}</b>,
-    dans les 5 % pires cas <b class="${m.p5 >= 0 ? "gain" : "perte"}">${pct(m.p5)}</b>, dans les 5 % meilleurs <b class="${m.p95 >= 0 ? "gain" : "perte"}">${pct(m.p95)}</b>.
+    dans les 5 % pires cas <b class="${ton(m.p5)}">${pct(m.p5)}</b>, dans les 5 % meilleurs <b class="${ton(m.p95)}">${pct(m.p95)}</b>.
     Baisse passagère typique ${pct(m.baisse_mediane)} ; prévois jusqu'à <b>${m.serie_pertes_p90} pertes d'affilée</b>.`;
   poser("#rapport", `<div class="kpis">
       <div><span>Trades rejoués</span><b class="num">${r.global.n.toLocaleString("fr-FR")}</b></div>
@@ -3236,7 +3246,7 @@ function majVeille(){
 function rendreDefilant(){
   const signal = a => { const v = vueActif(a, TF); return v && v.decision !== "NEUTRE" ? (v.decision === "ACHAT" ? "up" : "down") : ""; };
   const items = DATA.actifs.map(a => { const v = (a.intraday && a.intraday.variation_jour) || 0;
-    return `<button data-marche="${esc(a.ticker)}"><i class="${signal(a)}"></i><b>${esc(nomCourt(a))}</b><span class="px">${prix(((a.echelles || {})["15m"] || {}).prix ?? a.prix)}</span><span class="v ${v >= 0 ? "gain" : "perte"}">${pct(v)}</span></button>`; }).join("");
+    return `<button data-marche="${esc(a.ticker)}"><i class="${signal(a)}"></i><b>${esc(nomCourt(a))}</b><span class="px">${prix(((a.echelles || {})["15m"] || {}).prix ?? a.prix)}</span><span class="v ${ton(v)}">${pct(v)}</span></button>`; }).join("");
   poser("#piste", items + items); $("#piste").style.setProperty("--duree", Math.max(40, DATA.actifs.length * 4.2) + "s");
 }
 
@@ -3386,7 +3396,7 @@ function pageSalle(a, i, n){
   return `<section class="t-page" data-i="${i}" data-t="${esc(a.ticker)}" data-cle="${esc(a.ticker)}">
     <span class="eyebrow">${esc(cat(a))} · ${String(i + 1).padStart(2, "0")} / ${n}</span>
     <div class="t-nom">${esc(nomCourt(a))}</div>
-    <div class="t-prix">${pointDirect(a)}<b class="num" data-tsp="${esc(a.ticker)}">${prix(e.prix ?? a.prix)}</b><span class="${v >= 0 ? "gain" : "perte"} num">${pct(v)}</span>${etat}${a.intraday && !a.intraday.ouvert && a.categorie !== "Crypto" ? `<span class="mini muted">marché fermé</span>` : ""}</div>
+    <div class="t-prix">${pointDirect(a)}<b class="num" data-tsp="${esc(a.ticker)}">${prix(e.prix ?? a.prix)}</b><span class="${ton(v)} num">${pct(v)}</span>${etat}${a.intraday && !a.intraday.ouvert && a.categorie !== "Crypto" ? `<span class="mini muted">marché fermé</span>` : ""}</div>
     <div class="t-graphe"></div>
     ${lectures(a)}
     <div class="t-actions"><button class="btn leger" data-t-fiche="${esc(a.ticker)}">Voir la fiche</button>${vu2.ok && tf !== "1d" ? `<button class="btn plein" data-guide="${esc(a.ticker)}" data-tf="${tf}">Passer l'ordre</button>` : `<button class="btn leger" data-t-zoom="${esc(a.ticker)}">Graphique en grand</button>`}</div>
@@ -3443,7 +3453,7 @@ function ouvrirFocus(ticker, silencieux){
       <div class="f-gauche">
         <span class="eyebrow">${esc(cat(a))} · « ${esc(a.capital_com || a.nom)} » · levier max ${a.levier_max || 1}:1</span>
         <div class="t-nom" style="font-size:clamp(38px,5vw,60px)">${esc(nomCourt(a))}</div>
-        <div class="t-prix">${pointDirect(a)}<b class="num">${prix(e.prix ?? a.prix)}</b><span class="${v >= 0 ? "gain" : "perte"} num">${pct(v)}</span>${vu2.ok ? `<span class="tag plein ${vu2.decision === "ACHAT" ? "up" : "down"}">${vu2.decision === "ACHAT" ? "Acheter" : "Vendre"}</span>` : etatMarche(a).tag}</div>
+        <div class="t-prix">${pointDirect(a)}<b class="num">${prix(e.prix ?? a.prix)}</b><span class="${ton(v)} num">${pct(v)}</span>${vu2.ok ? `<span class="tag plein ${vu2.decision === "ACHAT" ? "up" : "down"}">${vu2.decision === "ACHAT" ? "Acheter" : "Vendre"}</span>` : etatMarche(a).tag}</div>
         ${outilsGraphe("focus")}
         <div class="zone-graphe" id="zgF"></div><div class="info-graphe" id="infoF"></div>
       </div>
@@ -3531,7 +3541,7 @@ function rendreFil(){
    ===================================================================== */
 const cleJour = jourParis;
 const eurCourt = x => { const a = Math.abs(x), t = a >= 10000 ? Math.round(a / 1000) + " k" : a >= 1000 ? (a / 1000).toFixed(1).replace(".", ",") + " k" : Math.round(a).toString();
-  return (x > 0.5 ? "+" : x < -0.5 ? "−" : "") + t + " €"; };
+  return (x > 0.5 ? "+" : x < -0.5 ? "−" : "") + t + "\u00a0€"; };
 function joursPerf(){   // ordres terminés, regroupés par jour de sortie (heure de Paris)
   const parJour = {};
   JOURNAL.filter(j => FINIS.includes(j.resultat) && j.fin).forEach(j => {
@@ -3858,7 +3868,7 @@ function peindreRelief(x, W, H, L, o){
     x.lineWidth = (o.ep || 1.25) * (ved ? 1.7 : 1) * (1 + .8 * e); x.lineJoin = "round"; x.stroke(crete); x.globalAlpha = 1;
   }
   if (o.axe) {   // un repère à chaque minuit (heure de Paris)
-    x.font = `600 ${o.axe}px Inter, sans-serif`; x.textAlign = "left"; x.fillStyle = "rgba(150,147,140,.9)";
+    x.font = `600 ${o.axe}px Inter, sans-serif`; x.textAlign = "left"; x.fillStyle = o.lumiere ? `rgb(${c})` : "rgba(150,147,140,.9)";
     for (let k = 1; k < RELIEF_H; k++) { const d = new Date((L[0].fin - (RELIEF_H - 1 - k)) * 3600000);
       if (heureLocale("Europe/Paris", +d).min < 60) {
         const px = k / (RELIEF_H - 1) * W; if (px > W - o.axe * 4) continue;
@@ -3897,7 +3907,7 @@ class Relief {
   dessin(x, plus){ if (!this.W || !this.L.length) return; x.clearRect(0, 0, this.W, this.H); peindreRelief(x, this.W, this.H, this.L, {top: this.top, bas: this.bas, vedettes: this.vedettes, fond: "#050505", bord: .82, ...plus}); }
   peindre(){ this.dessin(this.x, {leve: this.leve, axe: 9.5}); }
   eclairer(){   // la copie claire, et un point vivant au bout des marchés en cours
-    this.dessin(this.x2, {lumiere: true, bord: 1});
+    this.dessin(this.x2, {lumiere: true, bord: 1, axe: 9.5});
     poser(this.hote.querySelector(".pv-points"), this.L.map((l, i) => this.vedettes[l.ticker] && l.pts ? `<i class="${this.vedettes[l.ticker]}" style="top:${(this.top + i * this.gap - l.pts[l.pts.length - 1] * this.gap * 1.14).toFixed(1)}px"></i>` : "").join(""));
   }
   choisir(i, h, tactile){
@@ -3909,7 +3919,7 @@ class Relief {
     const l = this.L[this.sel]; if (!l) { this.info.classList.remove("on"); return; }
     const a = DATA.actifs.find(x => x.ticker === l.ticker), v = a.intraday && a.intraday.variation_jour, b = l.brut[this.heure];
     const quand = this.heure >= 0 ? new Date((l.fin - (RELIEF_H - 1 - this.heure)) * 3600000).toLocaleString("fr-FR", {weekday: "short", hour: "numeric", timeZone: "Europe/Paris"}) : "";
-    poser(this.info, `<div style="min-width:0"><b>${esc(nomCourt(a))} <span class="num">${prix(prixActuel(a.ticker, "1h"))}</span>${v == null ? "" : ` <span class="num ${v >= 0 ? "gain" : "perte"}">${pct(v)}</span>`}</b>
+    poser(this.info, `<div style="min-width:0"><b>${esc(nomCourt(a))} <span class="num">${prix(prixActuel(a.ticker, "1h"))}</span>${v == null ? "" : ` <span class="num ${ton(v)}">${pct(v)}</span>`}</b>
       <small>${this.heure < 0 ? "Relief des 5 derniers jours" : !b ? `${esc(quand)} : marché fermé` : `${esc(quand)} : ${b < .75 ? "plus calme que d'habitude" : b < 1.35 ? "agitation normale" : `${b >= 5 ? "plus de 5" : b.toFixed(1).replace(".", ",")} fois plus agité que d'habitude`}`}</small></div>
       <button class="btn" data-marche="${esc(a.ticker)}">Ouvrir</button>`);
     this.info.classList.add("on");
@@ -3978,8 +3988,8 @@ const nomDe = t => nomCourt(marche(t) || {nom: t});
 let NOEUD = null, LIENS_VUS = "";
 function rendreLiens(){
   const el = $("#liens"); if (!el || !DATA) return;
-  const cle = JSON.stringify(liens()); if (cle === LIENS_VUS) return; LIENS_VUS = cle;   // ils changent une fois par jour
-  const n = DATA.actifs.length, t = liens().t.slice(0, n), R = 148, X = 210, Y = 206, pt = (i, r = R) => { const a = i / n * 2 * Math.PI - Math.PI / 2; return [X + r * Math.cos(a), Y + r * Math.sin(a)]; };
+  const petit = innerWidth < 700, cle = JSON.stringify([petit, liens()]); if (cle === LIENS_VUS) return; LIENS_VUS = cle;   // ils changent une fois par jour
+  const n = DATA.actifs.length, t = liens().t.slice(0, n), R = petit ? 134 : 148, X = 210, Y = 206, pt = (i, r = R) => { const a = i / n * 2 * Math.PI - Math.PI / 2; return [X + r * Math.cos(a), Y + r * Math.sin(a)]; };
   let arcs = "";
   for (let i = 0; i < n; i++) for (let k = i + 1; k < n; k++) { const v = lienEntre(t[i], t[k]); if (v == null || Math.abs(v) < .3) continue;
     const [x1, y1] = pt(i), [x2, y2] = pt(k), f = .22; const f2 = (.05 + .95 * Math.pow((Math.abs(v) - .3) / .7, 1.4));
@@ -3988,7 +3998,7 @@ function rendreLiens(){
     return `<g class="nd" data-nd="${i}" tabindex="0" role="button" aria-label="${esc(nomDe(tk))}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="20" style="fill:transparent;stroke:none"/><circle class="p" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5"/><text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${g ? "end" : "start"}" dominant-baseline="middle" transform="rotate(${(g ? a + 180 : a).toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)})">${esc(nomDe(tk).replace("Mines d'or", "Mines or").replace("Pétrole ", ""))}</text></g>`; }).join("");
   poser(el, `<div><h2>Qui bouge avec qui</h2>
     <p class="chapo2">Deux marchés très liés, c'est <b>un seul pari joué deux fois</b> : s'ils se trompent, tu perds sur les deux. Plus le trait est épais, plus ils bougent ensemble. En pointillé : ils bougent à l'opposé. Touche un marché.</p>
-    <div class="liens-g"><svg viewBox="-34 -28 488 468" role="img" aria-label="Carte des liens entre les marchés">${arcs}${noeuds}</svg><div class="liens-d" id="liensD"></div></div></div>`);
+    <div class="liens-g"><svg class="${petit ? "petit" : ""}" viewBox="${petit ? "0 0 402 424" : "-34 -28 488 468"}" role="img" aria-label="Carte des liens entre les marchés">${arcs}${noeuds}</svg><div class="liens-d" id="liensD"></div></div></div>`);
   choisirNoeud(NOEUD ?? t.indexOf("GC=F"), true);
 }
 function choisirNoeud(i, silencieux){
@@ -4139,6 +4149,18 @@ function rendrePreuve(){
     <div class="jauge-p"><div class="b"><i style="width:${Math.min(100, n)}%"></i></div><div class="t"><span>${n} ordres terminés</span><span>100 pour conclure</span></div></div>`);
 }
 
+/* ---------- ce qui se colle en haut ---------- */
+let HAUT = 0;   // bas de la barre une fois collée : elle est plus haute sur un petit écran, et sous les onglets sur ordinateur
+function mesurerBarre(){
+  const b = $("#barre"), h = (parseFloat(getComputedStyle(b).top) || 0) + b.offsetHeight; if (h === HAUT) return;
+  HAUT = h; document.documentElement.style.setProperty("--haut", h + "px"); $$(".deux>*").forEach(coller);
+}
+/* sur ordinateur, la colonne la plus courte suit la lecture : jamais un grand vide à côté de l'autre. Plus haute que l'écran, elle se colle par le bas. */
+const deuxColonnes = matchMedia("(min-width:980px)");
+const coller = c => { if (deuxColonnes.matches) c.style.top = Math.min(HAUT + 20, innerHeight - c.offsetHeight - 24) + "px"; };
+{ const o = new ResizeObserver(l => l.forEach(x => x.target.id === "barre" ? mesurerBarre() : coller(x.target))); mesurerBarre(); [$("#barre"), ...$$(".deux>*")].forEach(x => o.observe(x));
+  addEventListener("resize", () => $$(".deux>*").forEach(coller)); }
+
 /* ---------- Résultats : sous-onglets ---------- */
 const SOUS = [["bilan", "Bilan"], ["semaines", "Semaines"], ["analyse", "Analyse"], ["preuve", "Fiabilité"], ["ecole", "Apprendre"]];
 let SOUS_ON = "bilan";
@@ -4146,7 +4168,7 @@ function ouvrirSous(nom, defiler){
   if (!SOUS.some(s => s[0] === nom)) nom = "bilan"; SOUS_ON = nom; store.set("sousRes", nom);
   $$("#sousOnglets button").forEach(b => b.classList.toggle("on", b.dataset.sousAller === nom)); $$(".sous").forEach(s => s.classList.toggle("on", s.dataset.sous === nom));
   const b = $(`#sousOnglets button[data-sous-aller="${nom}"]`), o = $("#sousOnglets"); if (b && o) o.scrollTo({left: b.offsetLeft - o.clientWidth / 2 + b.offsetWidth / 2, behavior: defiler ? "smooth" : "auto"});
-  if (defiler) { const y = o.getBoundingClientRect().top + scrollY - ($("#barre").offsetHeight || 0); if (scrollY > y) scrollTo({top: y}); }
+  if (defiler) { let y = 1 - HAUT - o.offsetHeight; for (let e = $(".sous.on"); e; e = e.offsetParent) y += e.offsetTop; if (scrollY > y) scrollTo({top: y}); }   // toujours au début du nouveau sous-onglet
   montrer();
 }
 $("#sousOnglets").innerHTML = SOUS.map(([k, t]) => `<button data-sous-aller="${k}">${t}</button>`).join("");
@@ -4281,7 +4303,7 @@ async function dejaVu(){   // ta dernière visite, affichée tout de suite : rie
   try {
     const [d, j, r] = await Promise.all(["signaux.json", "journal.json", "rapport.json"].map(f => caches.match(f).then(x => x && x.json())));
     if (DATA || !d || !j || (d.page || "") !== PAGE) return;
-    DATA = d; JOURNAL = j; RAPPORT = r || null; rendre({anim: true}); attendre(true); reprendre();
+    DATA = d; JOURNAL = avecFin(j); RAPPORT = r || null; rendre({anim: true}); attendre(true); reprendre();
   } catch (e) { if (!CHARGE) { DATA = null; JOURNAL = []; } }
 }
 async function verifier(retour){
@@ -4307,7 +4329,7 @@ function reprendre(){   // après ce rechargement : au même endroit
 async function charger(){
   try {
     const [d, j] = await Promise.all([lire("signaux.json"), lire("journal.json").catch(() => null)]);
-    const premier = !DATA; DATA = d; JOURNAL = j || JOURNAL; appliquerDirect();
+    const premier = !DATA; DATA = d; if (j) JOURNAL = avecFin(j); appliquerDirect();
     lire("rapport.json").then(x => { RAPPORT = x; ["res-preuve", "res-analyse"].forEach(n => A_DESSINER.add(n)); dessiner(affiche()); enAvance(); }).catch(() => {});
     rendre({anim: premier}); if (premier) reprendre();
     if (!CHARGE && !store.get("bienvenue", 0) && !store.get("positions", []).length) setTimeout(bienvenue, 700);

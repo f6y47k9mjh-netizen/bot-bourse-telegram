@@ -53,6 +53,7 @@ const {chromium} = require('playwright');
   await f('courbe_gardee', async () => { ouvrirSous('bilan'); const cv = document.querySelector('#zgPerf canvas'); rendre(); await att(50); return [!!cv, !!cv && cv.isConnected, document.querySelectorAll('#zgPerf canvas').length]; });
   await f('prets_d_avance', async () => { ouvrirOnglet('maintenant', {anim: false}); bouger(1.002); rendre(); await att(2500);
     return changements(document.querySelector('[data-panneau="marches"] #marches'), () => ouvrirOnglet('marches', {anim: false})); });
+  await f('meme_total', () => { const finis = JOURNAL.filter(j => FINIS.includes(j.resultat)), somme = l => Math.round(l.reduce((t, x) => t + x, 0)), S = perfParSemaine(); return [somme(S.map(s => s.eur)) === somme(finis.map(eurDe)), S.flatMap(s => s.ordres).length, finis.length]; });
   await f('prix_du_moment', () => { const dit = (t, source) => { const a = marche(t), avant = [DATA.source_prix, a.intraday.ouvert]; DATA.source_prix = source; a.intraday.ouvert = true;
     const x = verifications(t, '1h').find(x => x.t === 'Le marché est ouvert').d; [DATA.source_prix, a.intraday.ouvert] = avant; return /retard/.test(x); }; return [dit('GC=F', 'yahoo'), dit('GC=F', 'capital'), dit('BTC-USD', 'yahoo')]; });
   await f('bas_marches', async () => { const attend = () => ['#liens', '#actus'].filter(s => getComputedStyle(document.querySelector(s)).contentVisibility === 'auto').length; ouvrirOnglet('positions', {anim: false}); ouvrirOnglet('marches', {anim: false});
@@ -79,7 +80,7 @@ const {chromium} = require('playwright');
 
 
 def fabriquer(tmp):
-    """Un vrai passage du générateur (trois marchés, un ordre en cours), avec quatorze ordres terminés, un par semaine."""
+    """Un vrai passage du générateur (trois marchés, un ordre en cours), avec quatorze ordres terminés, un par semaine, et un vieil ordre arrêté sans date de fin."""
     with pytest.MonkeyPatch.context() as m:
         passer, _, dossier = installer(m, tmp)
         valider_un_achat(m)
@@ -92,7 +93,8 @@ def fabriquer(tmp):
         gagne = k % 2 == 0
         passes.append({**ordre, "date": d.isoformat(timespec="minutes"), "fin": (d + timedelta(hours=9)).isoformat(timespec="minutes"),
                        "resultat": "gagne" if gagne else "perdu", "r": 1.5 if gagne else -1.0})
-    f.write_text(json.dumps([*passes, ordre]), encoding="utf-8")
+    sans_fin = {**ordre, "date": (datetime.now(timezone.utc) - timedelta(days=40)).isoformat(timespec="minutes"), "resultat": "expire", "r": 0.39}   # l'ancienne règle des 48 h
+    f.write_text(json.dumps([*passes, {k: v for k, v in sans_fin.items() if k != "fin"}, ordre]), encoding="utf-8")
     return dossier
 
 
@@ -215,3 +217,8 @@ def test_puis_je_entrer_dit_si_le_prix_est_en_retard(visite):
 def test_l_onglet_marches_s_ouvre_sans_attendre_le_bas_de_la_page(visite):
     """Le bas (liens, actus) se met en page juste après l'ouverture, avant qu'on y arrive. Catch : revenir en bas de l'onglet et se retrouver ailleurs."""
     assert visite["bas_marches"] == [2, 0, True, 0]
+
+
+def test_les_semaines_et_le_bilan_disent_la_meme_chose(visite):
+    """Catch : +91 € dans le bilan et +53 € dans les semaines, pour les mêmes ordres."""
+    assert visite["meme_total"] == [True, 15, 15]
