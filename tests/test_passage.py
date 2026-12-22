@@ -1,12 +1,13 @@
 """Un passage complet du générateur, sans réseau : le vrai moteur, de l'analyse jusqu'à la notification."""
 import json
 import re
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import pytest
 
-from trading import actualites, calendrier, config, donnees, page, push, site
+from trading import actualites, calendrier, config, donnees, moteur, page, push, site
 
 MARCHES = ("GC=F", "EURUSD=X", "BTC-USD")
 
@@ -40,7 +41,7 @@ def installer(monkeypatch, tmp_path):
         d = bougies(n, minutes, len(t) + minutes)
         return d * fins[t] / d["Close"].iloc[-1]                       # même prix que la dernière clôture
     monkeypatch.setattr(config, "ACTIFS", [a for a in config.ACTIFS if a.ticker in MARCHES])
-    monkeypatch.setattr(donnees, "CACHE", tmp_path / "cache")
+    monkeypatch.setattr(donnees, "CACHE", tmp_path / "cache")          # celui du moteur (conftest.py) sert à tous les tests : ses calculs sont longs
     monkeypatch.setattr(donnees, "charger", lambda t, *a, **k: quotidien.get(t, pd.DataFrame(columns=donnees.COLONNES)))
     monkeypatch.setattr(donnees, "charger_intraday", lambda t, intervalle="15m", *a, **k: rapide(t, 60, 4300) if intervalle == "60m" else rapide(t, 15, 1300))
     monkeypatch.setattr(donnees, "charger_crypto", lambda t, *a, **k: rapide(t, 15, 1300))
@@ -62,6 +63,17 @@ def installer(monkeypatch, tmp_path):
 @pytest.fixture
 def monde(monkeypatch, tmp_path):
     return installer(monkeypatch, tmp_path)
+
+
+def test_les_tests_ne_touchent_pas_aux_vrais_calculs(monde):
+    """Catch (22/12/2026) : ces tests tournent au démarrage du robot, et rangeaient l'examen de leurs faux marchés à la place de ceux de l'or, de
+    l'euro et du Bitcoin : le robot s'en servait ensuite pendant une heure."""
+    vrais = Path.home() / ".cache" / "trading_or"
+    dates = lambda: {str(f): f.stat().st_mtime_ns for f in vrais.rglob("*.*")}
+    avant, (passer, *_) = dates(), monde
+    passer()
+    assert dates() == avant and len(list((moteur.CACHE / "lourd").glob("*.pkl"))) == 12
+    assert vrais not in (moteur.CACHE, *moteur.CACHE.parents)
 
 
 def valider_un_achat(monkeypatch, ticker="GC=F", tf="1h"):
