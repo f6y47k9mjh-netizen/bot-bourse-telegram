@@ -6,15 +6,19 @@ aucun avantage une fois les frais payés, toutes les ventes perdent, et le 15 mi
 gagné, sur les deux moitiés du temps et quel que soit le réglage : être ACHETEUR des marchés les plus forts, couper vite les
 pertes, laisser courir les gains. C'est l'effet le mieux documenté en finance (« trend following », élan relatif).
 
+Vérifiée le 22/12/2026 sur 195 grandes actions que la règle n'avait jamais vues : elle y gagne aussi. La règle des ordres courts
+(1 h, 4 h), elle, y perd : son bon score sur nos 20 marchés était de la chance, elle a été retirée.
+
 Règles, identiques en test et en direct (c'est CE module qui sert aux deux) :
-- marchés : ceux qui montent sur le long terme (actions, métaux, cryptos). Une monnaie, un baril ou une céréale n'ont pas de
+- marchés : ceux qui montent sur le long terme (indices, métaux, cryptos). Une monnaie, un baril ou une céréale n'ont pas de
   raison de monter pendant dix ans : dans les tests, y acheter les cassures ne rapporte rien une fois les frais payés ;
+- actions : chaque jour, les 20 plus échangées en dollars, à demi-mise (elles rapportent deux fois moins par ordre) ;
 - signal : première clôture journalière au-dessus du plus haut des 20 jours précédents, prix au-dessus de sa moyenne 200 jours,
   marché parmi les plus forts du moment (élan 6 et 12 mois rapporté à l'agitation, classement refait chaque jour) ;
 - entrée à l'ouverture suivante, stop de départ à 3 × ATR (c'est le « 1 R » : la perte acceptée) ;
 - pas d'objectif : une fois par semaine, après la clôture du jeudi, le stop remonte à 4 × ATR sous la plus haute clôture
   depuis l'entrée (jamais plus bas). C'est lui qui encaisse le gain. Remonté chaque jour, il coupe les gains trop tôt ;
-- une position par marché, 6 au maximum, 3 par famille (quatre cryptos, c'est presque un seul pari).
+- une position par marché, 15 au maximum, 3 par famille ou par secteur (quatre cryptos, c'est presque un seul pari).
 """
 import datetime as dt
 
@@ -27,7 +31,10 @@ from . import indicateurs as ind
 FAMILLES = ("Métaux précieux", "Métaux industriels", "Indices actions", "Crypto")
 CASSURE, FILTRE = 20, 200
 STOP_ATR, SUIVI_ATR, JOUR_SUIVI = 3.0, 4.0, 3      # stop de départ ; stop suiveur ; remonté après la clôture du jeudi
-NB_FORTS, MAX_POSITIONS, MAX_FAMILLE = 8, 6, 3
+NB_FORTS = 8                                       # marchés : les 8 plus forts des 13
+NB_ACTIONS, NB_ACTIONS_FORTES = 20, 10             # actions : la moitié la plus forte des 20 plus échangées en dollars
+MAX_POSITIONS, MAX_FAMILLE = 15, 3
+MISE_ACTION = 0.5
 CHAUFFE = 260                      # bougies nécessaires avant le premier signal (élan 12 mois)
 CLOTURE_UTC = 22                   # une bougie journalière hors crypto est finie à 22 h UTC (New York fermé)
 
@@ -102,9 +109,22 @@ def trades(df: pd.DataFrame, cout: float = 0.0, financement: float = 0.0, permis
     return out, bool(S[n - 1])
 
 
-def classement(series: dict[str, pd.DataFrame]) -> pd.DataFrame:
+def familles() -> dict[str, str]:
+    """Famille (ou secteur) de chaque marché suivi par la stratégie."""
+    return {**{a.ticker: a.categorie for a in config.ACTIFS if a.categorie in FAMILLES}, **{t: secteur for t, (_, secteur) in config.ACTIONS.items()}}
+
+
+def plus_echangees(series: dict[str, pd.DataFrame]) -> pd.DataFrame:
+    """Vrai, jour par jour, pour les actions les plus échangées en dollars sur les 60 derniers jours."""
+    v = pd.DataFrame({t: (d["Close"] * d["Volume"]).rolling(60, min_periods=40).mean() for t, d in series.items()})
+    return v.sort_index().ffill(limit=6).rank(axis=1, ascending=False) <= NB_ACTIONS
+
+
+def classement(series: dict[str, pd.DataFrame], eligibles: pd.DataFrame | None = None) -> pd.DataFrame:
     """Rang de chaque marché, jour par jour (0 = le plus fort), avec ce qui était connu ce jour-là."""
     f = pd.DataFrame({t: force(df) for t, df in series.items()}).sort_index().ffill(limit=6)
+    if eligibles is not None:
+        f = f.where(eligibles.reindex(index=f.index, columns=f.columns, fill_value=False))
     return f.rank(axis=1, ascending=False) - 1
 
 
@@ -121,7 +141,7 @@ def portefeuille(tous: list[dict], risque: float = config.RISQUE_PAR_TRADE) -> t
     def fermer(jusqua):
         nonlocal cap, ouverts
         for x in sorted((o for o in ouverts if o["fin"] <= jusqua), key=lambda o: o["fin"]):
-            cap *= 1 + x["r"] * risque
+            cap *= 1 + x["r"] * risque * x.get("mise", 1.0)
             courbe.append((x["fin"], cap))
         ouverts = [o for o in ouverts if o["fin"] > jusqua]
     for x in sorted(tous, key=lambda x: (x["signal"], x["rang"])):
@@ -135,54 +155,63 @@ def portefeuille(tous: list[dict], risque: float = config.RISQUE_PAR_TRADE) -> t
 
 
 def systeme(series: dict[str, pd.DataFrame], maintenant: pd.Timestamp | None = None) -> dict:
-    """Tout le système sur les bougies journalières réelles : résultats passés, positions virtuelles, signaux du jour."""
-    fam = {a.ticker: a.categorie for a in config.ACTIFS if a.categorie in FAMILLES}
+    """Tout le système sur les bougies journalières réelles : résultats passés, positions du portefeuille type, signaux du jour."""
+    fam = familles()
     finies = {t: bougies_finies(df, fam[t] == "Crypto", maintenant) for t, df in series.items() if t in fam}
     finies = {t: df for t, df in finies.items() if df is not None and len(df) > CHAUFFE + 2}
-    rangs = classement(finies)
     tous, etat = [], {}
-    for t, df in finies.items():
-        r = rangs[t].reindex(df.index).to_numpy(float)
-        l, frais = trades(df, config.cout(t), nuit(fam[t]), r < NB_FORTS)
-        a = float(ind.atr(df).iloc[-1])
-        etat[t] = {"rang": None if np.isnan(r[-1]) else int(r[-1]), "fort": bool(r[-1] < NB_FORTS), "signal": frais, "atr": a,
-                   "plus_haut": float(df["High"].iloc[-CASSURE:].max()), "mm200": float(df["Close"].iloc[-FILTRE:].mean()),
-                   "cloture": float(df["Close"].iloc[-1]), "jour": df.index[-1].date().isoformat(), "position": None}
-        tous += [{**x, "ticker": t, "famille": fam[t], "rang": float(r[df.index.get_loc(x["signal"])])} for x in l]
+    for groupe, nb in ((config.ACTIONS, NB_ACTIONS_FORTES), (None, NB_FORTS)):
+        panier = {t: df for t, df in finies.items() if (t in config.ACTIONS) == (groupe is not None)}
+        if not panier:
+            continue
+        rangs = classement(panier, plus_echangees(panier) if groupe else None)
+        for t, df in panier.items():
+            r = rangs[t].reindex(df.index).to_numpy(float)
+            l, frais = trades(df, config.cout(t), nuit(t), r < nb)
+            etat[t] = {"famille": fam[t], "action": bool(groupe), "mise": MISE_ACTION if groupe else 1.0, "rang": None if np.isnan(r[-1]) else int(r[-1]),
+                       "sur": NB_ACTIONS if groupe else len(panier), "fort": bool(r[-1] < nb), "signal": frais, "atr": float(ind.atr(df).iloc[-1]),
+                       "plus_haut": float(df["High"].iloc[-CASSURE:].max()), "mm200": float(df["Close"].iloc[-FILTRE:].mean()),
+                       "cloture": float(df["Close"].iloc[-1]), "jour": df.index[-1].date().isoformat(), "position": None}
+            tous += [{**x, "ticker": t, "famille": fam[t], "mise": etat[t]["mise"], "rang": float(r[df.index.get_loc(x["signal"])])} for x in l]
     pris, courbe = portefeuille(tous)
     for x in pris:
         if x["ouvert"]:
-            etat[x["ticker"]]["position"] = {"depuis": x["signal"].date().isoformat(), "entree": x["entree"], "stop": x["stop"], "r": x["r"]}
+            etat[x["ticker"]]["position"] = {"depuis": x["signal"].date().isoformat(), "entree": x["entree"], "distance": x["distance"], "stop": x["stop"], "r": x["r"]}
     return {"etat": etat, "bilan": bilan(pris, courbe), "trades": pris}
 
 
-def nuit(famille: str) -> float:
-    """Financement de nuit payé par jour : aucun sur les cryptos, que l'appli fait trader sans levier (1:1)."""
-    return 0.0 if famille == "Crypto" else config.financement(famille)
+def nuit(ticker: str) -> float:
+    """Financement de nuit payé par jour : aucun sur les cryptos et les actions, que l'appli fait trader sans levier (1:1)."""
+    famille = familles().get(ticker, "")
+    return 0.0 if famille == "Crypto" or ticker in config.ACTIONS else config.financement(famille)
 
 
 def bilan(pris: list[dict], courbe: list[tuple]) -> dict | None:
-    """Ce qu'aurait donné le système, sans rien cacher : par année, pire baisse, 12 et 36 derniers mois."""
+    """Ce qu'aurait donné le système, sans rien cacher : par année, pire baisse, plus longue série de pertes, 12 et 36 derniers mois."""
     if len(pris) < 10:
         return None
     r = np.array([x["r"] for x in pris])
     debut, fin = min(x["signal"] for x in pris), max(x["fin"] for x in pris)
     ans = (fin - debut).days / 365.25
-    cap = np.array([1.0] + [c for _, c in courbe])
-    creux = float((cap / np.maximum.accumulate(cap) - 1).min())
-    par_an = {}
-    for x in pris:
-        a = par_an.setdefault(x["signal"].year, [0, 0.0])
-        a[0] += 1
-        a[1] += x["r"]
-    depuis = lambda m: [x["r"] for x in pris if x["signal"] >= fin - pd.Timedelta(days=30.44 * m)]
-    s = pd.Series([c for _, c in courbe], index=pd.DatetimeIndex([d for d, _ in courbe])).resample("ME").last().ffill()
-    gains, pertes = r[r > 0].sum(), -r[r <= 0].sum()
+    cap = pd.Series([1.0] + [c for _, c in courbe], index=pd.DatetimeIndex([debut] + [d for d, _ in courbe]))
+    a_la_fin = lambda annee: float(cap[cap.index.year <= annee].iloc[-1]) if annee >= debut.year else 1.0
+    par_an = [{"an": a, "n": sum(x["signal"].year == a for x in pris), "r": round(sum(x["r"] for x in pris if x["signal"].year == a), 2),
+               "perf": a_la_fin(a) / a_la_fin(a - 1) - 1} for a in range(debut.year, fin.year + 1)]
+
+    def recents(mois):
+        d = fin - pd.DateOffset(months=mois)
+        avant = cap[cap.index <= d]
+        return {"n": sum(x["signal"] > d for x in pris), "perf": float(cap.iloc[-1] / (avant.iloc[-1] if len(avant) else 1.0) - 1)}
+    pire, serie = 0, 0
+    for x in sorted(pris, key=lambda x: x["fin"]):
+        serie = serie + 1 if x["r"] <= 0 else 0
+        pire = max(pire, serie)
+    mois = cap.resample("ME").last().ffill()
+    gains, pertes = r[r > 0], r[r <= 0]
     return {"n": len(r), "ans": round(ans, 1), "debut": debut.date().isoformat(), "fin": fin.date().isoformat(), "reussite": float((r > 0).mean()),
-            "moyenne_r": float(r.mean()), "pf": float(gains / pertes) if pertes else 99.0, "t": _t(r, [x["signal"] for x in pris]),
-            "par_mois": len(r) / ans / 12, "rendement_an": float(cap[-1] ** (1 / ans) - 1), "pire_baisse": creux,
-            "duree_jours": float(np.mean([x["jours"] for x in pris])), "gain_moyen": float(r[r > 0].mean()), "perte_moyenne": float(r[r <= 0].mean()),
-            "par_an": [{"an": a, "n": n, "r": round(x, 2)} for a, (n, x) in sorted(par_an.items())],
-            "r12": round(sum(depuis(12)), 2), "n12": len(depuis(12)), "r36": round(sum(depuis(36)), 2), "n36": len(depuis(36)),
-            "courbe": {"t": [int(d.timestamp() // 60) for d in s.index], "c": [round(float(v), 4) for v in s]},
+            "moyenne_r": float(r.mean()), "t": _t(r, [x["signal"] for x in pris]), "par_mois": len(r) / ans / 12,
+            "gain_moyen": float(gains.mean()) if len(gains) else 0.0, "perte_moyenne": float(pertes.mean()) if len(pertes) else 0.0,
+            "rendement_an": float(cap.iloc[-1] ** (1 / ans) - 1), "pire_baisse": float((cap / cap.cummax() - 1).min()), "pertes_de_suite": pire,
+            "duree_jours": float(np.mean([x["jours"] for x in pris])), "par_an": par_an, "m12": recents(12), "m36": recents(36),
+            "courbe": {"t": [int(d.timestamp() // 60) for d in mois.index], "c": [round(float(v), 4) for v in mois]},
             "calcule_le": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes")}

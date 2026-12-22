@@ -82,3 +82,101 @@ def test_la_journee_en_cours_ne_compte_pas():
     fini = lambda heure, crypto: len(tendance.bougies_finies(df, crypto, pd.Timestamp(f"2026-06-01 {heure}"))) == len(df)
     assert not fini("21:59", False) and fini("22:01", False)   # New York ferme à 22 h UTC au plus tard
     assert not fini("23:59", True)                             # une crypto cote jusqu'à minuit UTC
+
+
+# ---------------------------------------------------------------- le système complet : paniers, places, mises
+
+def hausse(pente, n=300, volume=1.0, casse=False, fin=LUNDI):
+    """Marché qui monte (ou baisse) régulièrement ; `casse` : le dernier jour, première clôture au-dessus du plus haut des 20 jours."""
+    c = 100 * (1 + pente) ** np.arange(n)
+    if casse:
+        c[-21:-1] = c[-21]                       # vingt jours à plat…
+        c[-1] = c[-21] * 1.02                    # … puis cassure
+    idx = pd.bdate_range(end=fin - pd.Timedelta(days=1), periods=n)
+    b = np.random.default_rng(int(abs(pente) * 1e7)).uniform(0.999, 1.001, n)      # un peu d'agitation : l'élan se divise par elle
+    c = c * b
+    return pd.DataFrame({"Open": c, "High": c * 1.005, "Low": c * 0.995, "Close": c, "Volume": volume}, index=idx)
+
+
+@pytest.fixture
+def actions(monkeypatch):
+    """24 actions fictives, réparties dans 8 secteurs."""
+    from trading import config
+    noms = {f"A{i:02d}": (f"Action {i}", f"Secteur {i % 8}") for i in range(24)}
+    monkeypatch.setattr(config, "ACTIONS", noms)
+    return noms
+
+
+SAMEDI = LUNDI - pd.Timedelta(days=2)       # après la dernière bougie (vendredi), avant la suivante
+
+
+def test_actions_seulement_les_plus_echangees_en_dollars(actions):
+    """Catch : classement sur toutes les actions (test flatteur), ou en nombre de titres au lieu de dollars."""
+    s = {t: hausse(0.001 + i * 1e-5, volume=1000.0 + i) for i, t in enumerate(actions)}
+    s["A23"] = s["A23"].assign(Volume=1.0)                         # la plus forte, mais presque pas échangée
+    s["A00"] = s["A00"].assign(**{k: s["A00"][k] / 100 for k in ("Open", "High", "Low", "Close")}, Volume=2000.0)   # beaucoup de titres, peu de dollars
+    e = tendance.systeme(s, SAMEDI)["etat"]
+    retenues = {t for t, x in e.items() if x["rang"] is not None}
+    assert len(retenues) == tendance.NB_ACTIONS == 20
+    assert not retenues & {"A23", "A00"}
+
+
+def test_seule_la_moitie_la_plus_forte_peut_donner_un_ordre(actions):
+    s = {t: hausse(0.0005 + i * 1e-4, volume=1000.0, casse=True) for i, t in enumerate(list(actions)[:20])}
+    e = tendance.systeme(s, SAMEDI)["etat"]
+    donnes = sorted(t for t, x in e.items() if x["signal"])
+    assert donnes == [f"A{i:02d}" for i in range(10, 20)]          # toutes cassent leur plus haut, seules les 10 plus fortes comptent
+
+
+def test_marches_sans_raison_de_monter_exclus():
+    """Catch : ordre de fond sur une monnaie, le pétrole ou une céréale."""
+    s = {t: hausse(0.001, casse=True) for t in ("EURUSD=X", "CL=F", "ZC=F", "GC=F", "BTC-USD")}
+    e = tendance.systeme(s, SAMEDI)["etat"]
+    assert {t for t, x in e.items() if x["signal"]} == {"GC=F", "BTC-USD"}
+
+
+def _x(jour, duree, famille, rang, r=1.0, **k):
+    d = pd.Timestamp("2026-01-01") + pd.Timedelta(days=jour)
+    return {"signal": d, "fin": d + pd.Timedelta(days=duree), "famille": famille, "rang": rang, "r": r, "ticker": f"{famille}{rang}", "jours": duree, "ouvert": False, **k}
+
+
+def test_places_limitees_les_plus_forts_d_abord():
+    tous = [_x(0, 10, "Crypto", r) for r in (3, 1, 0, 2)]
+    pris, _ = tendance.portefeuille(tous)
+    assert [x["rang"] for x in pris] == [0, 1, 2]                   # 3 par famille, dans l'ordre du classement
+    encore = _x(5, 10, "Crypto", 4), _x(12, 10, "Crypto", 5)
+    assert [x["rang"] for x in tendance.portefeuille(tous + list(encore))[0]] == [0, 1, 2, 5]    # la place se libère au bout de 10 jours
+    foule = [_x(0, 10, f"F{i}", i) for i in range(20)]
+    assert len(tendance.portefeuille(foule)[0]) == tendance.MAX_POSITIONS
+
+
+def test_capital_compose_avec_la_mise_de_chaque_ordre():
+    pris, courbe = tendance.portefeuille([_x(0, 5, "A", 0, 2.0), _x(1, 9, "B", 1, -1.0, mise=0.5)], risque=0.01)
+    assert [c for _, c in courbe] == pytest.approx([1.02, 1.02 * 0.995])
+
+
+def test_aucun_regard_sur_l_avenir():
+    """Catch : tout calcul qui utiliserait une donnée future. Couper la fin de l'historique ne doit rien changer au passé."""
+    rng = np.random.default_rng(5)
+    idx = pd.bdate_range("2021-01-04", periods=1300)
+    s = {}
+    for t in ("GC=F", "SI=F", "^GSPC", "^NDX", "BTC-USD", "ETH-USD", "HG=F"):
+        c = 100 * np.exp(np.cumsum(rng.normal(0.0004, 0.012, len(idx))))
+        s[t] = pd.DataFrame({"Open": np.r_[c[0], c[:-1]], "High": c * 1.006, "Low": c * 0.994, "Close": c, "Volume": 1.0}, index=idx)
+    cle = lambda r, fin: [(x["ticker"], x["signal"], x["fin"], round(x["r"], 9)) for x in r["trades"] if x["fin"] < fin]
+    entier = tendance.systeme(s, pd.Timestamp("2027-01-01"))
+    for coupe in (700, 1000):
+        fin = idx[coupe]
+        court = tendance.systeme({t: d.iloc[:coupe + 1] for t, d in s.items()}, pd.Timestamp("2027-01-01"))
+        assert len(cle(court, fin)) > 5 and cle(court, fin) == cle(entier, fin)
+
+
+def test_bilan_annonce_la_pire_baisse_et_chaque_annee():
+    l = [_x(i * 40, 10, f"F{i}", 0, r) for i, r in enumerate([2, -1, -1, -1, 3, -1, 2, -1, -1, 4, -1, 1])]
+    pris, courbe = tendance.portefeuille(l, risque=0.01)
+    b = tendance.bilan(pris, courbe)
+    assert b["n"] == 12 and b["reussite"] == pytest.approx(5 / 12) and b["moyenne_r"] == pytest.approx(5 / 12)
+    assert b["pire_baisse"] == pytest.approx(0.99 ** 3 - 1)          # les trois pertes d'affilée du début
+    total = np.prod([1 + 0.01 * r for r in (2, -1, -1, -1, 3, -1, 2, -1, -1, 4, -1, 1)])
+    assert np.prod([1 + a["perf"] for a in b["par_an"]]) == pytest.approx(total)      # les années, mises bout à bout, redonnent le total
+    assert sum(a["n"] for a in b["par_an"]) == 12
