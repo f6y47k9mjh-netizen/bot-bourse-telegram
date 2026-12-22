@@ -1,5 +1,5 @@
 """Les pages de base, dans la version du 21/12/2026 (demandé le 22/12 : « reviens à la base des bases ») : page blanche et simple, aucun graphique
-empilé à l'arrivée, rien d'écrit en énorme, et le choix 15 min / 1 h / 4 h seulement là où il change ce qu'on regarde. Sauté si Node ou Playwright est absent."""
+empilé à l'arrivée, rien d'écrit en énorme, et le choix 15 min / 1 h / 4 h seulement sur « Maintenant », où il trie les ordres. Sauté si Node ou Playwright est absent."""
 import json
 
 import pytest
@@ -59,7 +59,7 @@ const {chromium} = require('playwright');
       for (const x of tous.filter(e => e.matches('.titre') && trait(e, 'Bottom'))) { const q = x.getBoundingClientRect(); if (hauts.some(([e, r]) => !x.contains(e) && !e.contains(x) && r.top > q.bottom - 1 && r.top < q.bottom + 24 && r.width > q.width * .8 && r.left < q.left + 6)) l.push(nom + ' : ' + x.querySelector('h2').textContent.trim()); } };
     for (const o of ['maintenant', 'positions', 'marches']) { ouvrirOnglet(o, {anim: false}); await voir(o); } ouvrirOnglet('resultats', {anim: false}); for (const [s] of SOUS) { ouvrirSous(s); await voir(s); }
     ouvrirOnglet('outils', {anim: false}); placerOutil('galerie'); await voir('outils'); for (const [o] of OUTILLAGE) { ouvrirOutil(o); await voir(o); } placerOutil('galerie'); return l; });
-  await f('choix_ou', () => { const r = {}; for (const o of ['maintenant', 'positions', 'marches']) { ouvrirOnglet(o, {anim: false}); r[o] = vu('#echelles'); }
+  await f('choix_ou', () => { const r = {}; for (const o of ['maintenant', 'positions', 'marches']) { ouvrirOnglet(o, {anim: false}); r[o] = vu('#echelles') || vu('#barre'); }
     ouvrirOnglet('resultats', {anim: false}); for (const [s] of SOUS) { ouvrirSous(s); r['res ' + s] = vu('#echelles') || vu('#barre'); }
     ouvrirOnglet('outils', {anim: false}); r['out galerie'] = vu('#echelles') || vu('#barre'); for (const [o] of OUTILLAGE) { placerOutil(o); r['out ' + o] = vu('#echelles') || vu('#barre'); } placerOutil('galerie'); return r; });
   await f('ranges', () => Object.fromEntries(['point', 'horloge', 'fil', 'barometre', 'liens', 'simulateur', 'actus', 'objectif'].map(i => { const e = document.getElementById(i), z = e && e.closest('[data-outil]'); return [i, z ? z.dataset.outil : e ? 'page de base' : 'absent']; })));
@@ -76,7 +76,13 @@ const {chromium} = require('playwright');
     ouvrirOnglet('marches', {anim: false}); await att(200); const l = document.querySelector('#marches .ligne'); vu1.premier = [l.dataset.marche, l.querySelector('.tag').textContent]; vu1.cote = document.querySelector('#asideMarches').textContent;
     ouvrirOnglet('maintenant', {anim: false}); document.querySelector('#echelles [data-tf="1h"]').click(); await att(400);
     vu1.sur1h = [document.querySelector('#hero h1').textContent, document.querySelectorAll('#ordres .ordre').length, [...document.querySelectorAll('[data-tf-aller]')].filter(vu).map(x => x.textContent)];
+    vu1.badge1h = document.querySelector('#nOrdres').textContent; ouvrirOnglet('marches', {anim: false}); await att(200);                                 // 1 h reste choisi sur Maintenant
+    const k = document.querySelector('#marches .ligne'), carre = z => document.querySelector(z + ' [data-marche="GC=F"] i').className.trim();
+    vu1.ailleurs1h = [k.dataset.marche, k.querySelector('.tag').textContent, document.querySelector('#asideMarches').textContent, carre('#thermique'), carre('#piste')];
+    k.click(); await att(700); vu1.fiche1h = FICHE.tf; fermerFeuille(); await att(500);
+    ouvrirVeille(); await att(200); vu1.veille1h = [document.querySelector('#vEtat').textContent, document.querySelector('#vSous').textContent]; fermerVeille(); await att(300); ouvrirOnglet('maintenant', {anim: false}); vu1.choix1h = document.querySelector('#echelles .on').textContent;
     document.querySelector('#echelles button').click(); await att(400); vu1.retour = document.querySelectorAll('#ordres .ordre').length; return vu1; });
+  await f('recherche', async () => { ouvrirOnglet('marches', {anim: false}); const x = ACTIONS().find(a => a.t === 'Échelle 4 h'); x.fn(); await att(200); const v = [ONGLET, TF, x.s]; choisirTF(''); await att(100); return v; });
   await f('radar_sans_choix', async () => { ouvrirOutil('radar'); await att(500); return [RADAR.tf, document.querySelectorAll('#raZone .ra-pt').length]; });
   await f('fiche', async () => { ouvrirMarche('GC=F'); await att(900); const v = [FICHE.tf]; fermerFeuille(); await att(500); ouvrirMarche('EURUSD=X'); await att(700); v.push(FICHE.tf); return v; });
   const q = await ouvrir(1280, 800); await q.waitForFunction(() => CHARGE); await outils(q);
@@ -198,7 +204,7 @@ def test_les_titres_tiennent_sur_une_ligne(base):
 
 def test_l_echelle_ne_se_choisit_que_la_ou_elle_sert(base):
     """« Pourquoi j'ai le choix 15 minutes, 1 heure, 4 heures dans le résultat et dans le cours et tout ? »"""
-    assert {k for k, v in base["choix_ou"].items() if v} == {"maintenant", "marches"}
+    assert {k for k, v in base["choix_ou"].items() if v} == {"maintenant"}
 
 
 def test_toutes_les_echelles_ensemble_au_depart(base):
@@ -216,6 +222,19 @@ def test_un_ordre_4h_se_voit_sans_rien_choisir(base):
 def test_choisir_une_echelle_ne_cache_pas_un_ordre_en_silence(base):
     o = base["ordre_4h"]
     assert o["sur1h"][0] == "Rien à faire" and o["sur1h"][1] == 0 and o["sur1h"][2] == ["1 ordre sur 4 h"] and o["retour"] == 1
+
+
+def test_le_choix_fait_sur_maintenant_ne_change_rien_ailleurs(base):
+    """Catch : 1 h choisi sur « Maintenant », l'ordre 4 h de l'or disparaissait aussi de « Marchés » et du bandeau, sans que rien ne le dise."""
+    o = base["ordre_4h"]
+    assert o["ailleurs1h"][:2] == ["GC=F", "Vendre"] and "échelle" not in o["ailleurs1h"][2] and o["ailleurs1h"][3:] == ["down ok", "down"], o["ailleurs1h"]
+    assert (o["fiche1h"], o["badge1h"], o["choix1h"]) == ("4h", "1", "1 h"), o
+    assert o["veille1h"][0].startswith("Vends") and o["veille1h"][1].startswith("Prochaine décision"), o["veille1h"]
+
+
+def test_choisir_une_echelle_dans_la_recherche_mene_a_maintenant(base):
+    """Catch : l'échelle choisie dans la recherche depuis « Marchés », et rien ne bouge à l'écran."""
+    assert base["recherche"] == ["maintenant", "4h", "Les ordres montrés sur Maintenant"]
 
 
 def test_l_accueil_du_21_decembre(base):

@@ -61,7 +61,8 @@ deuxième attend son tour, sinon chaque ordre sonnerait deux fois.
     monte ou baisse le plus souvent, sur 10 ans de prix). Pour information : les ordres ne s'en servent pas.
   - Point du jour, actus, baromètre, horloge des marchés, qui bouge avec qui, fil en direct, objectif du mois et
     simulateur « Et si tu suivais tous les ordres ? », chacun sur sa page.
-- Le choix **Tout / 15 min / 1 h / 4 h** n'est affiché que sur Maintenant et Marchés, là où il change ce qu'on regarde.
+- Le choix **Tout / 15 min / 1 h / 4 h** n'est affiché que sur Maintenant, où il trie les ordres. Partout ailleurs (Marchés,
+  bandeau des prix, mode veille, pastille du nombre d'ordres), les trois échelles comptent toujours ensemble.
 - **Réglages** : capital, levier, thème clair / sombre / automatique, notifications, son, et **transfert** des
   positions et du bilan vers un autre appareil (code à copier-coller).
 - **Passer l'ordre pas à pas** : depuis chaque ordre, un mode plein écran en 6 étapes (le nom à chercher sur
