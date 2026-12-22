@@ -21,7 +21,8 @@ ICI, MAIN, T = Path(__file__).resolve().parent, Path(sys.argv[1]), Path(sys.argv
 HEURES = {True: ("08:02:00", "14:47:00", "16:02:00"), False: ("12:02:00",)}
 JOURS = [dt.date.fromisoformat(sys.argv[3]) + dt.timedelta(days=k) for k in range((dt.date.fromisoformat(sys.argv[4]) - dt.date.fromisoformat(sys.argv[3])).days + 1)]
 INSTANTS = [f"{j} {h}" for j in JOURS for h in HEURES[j.weekday() < 5]]
-IGNORES = {"graphique", "calcule_le"}                                   # les graphiques ont changé de fichier : comparés à part
+IGNORES = {"calcule_le", "relief"}                                      # l'heure du calcul ; le dessin retiré de l'accueil le 22/12/2026
+AJOUTS = set()                                                          # ce que la nouvelle version publie en plus : montré à la fin, ce n'est pas un écart
 
 
 def geler():
@@ -50,6 +51,9 @@ def propre(x):
 def ecarts(a, b, ou=""):
     """Tous les endroits où deux résultats diffèrent."""
     if isinstance(a, dict) and isinstance(b, dict):
+        if not ou.startswith(("états", "journal")):                     # une ligne en plus au journal, elle, est toujours un écart
+            AJOUTS.update(k for k in b if k not in a)
+            b = {k: v for k, v in b.items() if k in a}
         return [e for k in {**a, **b} for e in (ecarts(a[k], b[k], f"{ou}.{k}") if k in a and k in b else [f"{ou}.{k} : absent d'un côté"])]
     if isinstance(a, list) and isinstance(b, list) and len(a) == len(b):
         return [e for i, (x, y) in enumerate(zip(a, b)) for e in ecarts(x, y, f"{ou}[{i}]")]
@@ -81,11 +85,8 @@ for instant in INSTANTS:
     e = ecarts(a["etats"], b["etats"], "états") + ecarts(propre(ja), propre(jb), "journal") + ecarts(propre(lire("en_ligne", "rapport.json")), propre(lire("nouvelle", "rapport.json")), "rapport")
     e += ecarts(sorted(x["ticker"] for x in a["actifs"]), sorted(x["ticker"] for x in b["actifs"]), "marchés")
     for x, y in zip(a["actifs"], b["actifs"]):
-        e += ecarts(propre(x), propre({k: v for k, v in y.items() if k in x}), x["ticker"])
-        g = lire("nouvelle", "graphes/" + "".join(c if c.isalnum() and c.isascii() or c == "-" else "_" for c in x["ticker"]) + ".json")
-        e += ecarts(x["graphique"], {k: v for k, v in g["1d"].items() if k in x["graphique"]}, x["ticker"] + " graphique 1 jour")
-        for tf in ("15m", "1h", "4h"):
-            e += ecarts((x["echelles"].get(tf) or {}).get("graphique"), g.get(tf), f"{x['ticker']} graphique {tf}")
+        nom = "graphes/" + "".join(c if c.isalnum() and c.isascii() or c == "-" else "_" for c in x["ticker"]) + ".json"
+        e += ecarts(propre(x), propre(y), x["ticker"]) + ecarts(lire("en_ligne", nom), lire("nouvelle", nom), x["ticker"] + " graphiques")
     total += len(e)
     donnes.update({(j["ticker"], j["tf"], j["date"]): j.get("resultat") for j in ja if j["vers"] != "NEUTRE"})
     valides = [f"{x['ticker']} {tf} {v['decision']}" for x in b["actifs"] for tf, v in x["echelles"].items() if v["valide"]]
@@ -93,10 +94,11 @@ for instant in INSTANTS:
     for x in e[:12]:
         print("     ÉCART", x)
 print(f"===== {len(INSTANTS)} instants, {len(donnes)} ordres donnés {dict(collections.Counter(donnes.values()))} : {total} écart(s)")
+print("===== en plus dans la nouvelle version :", sorted(AJOUTS) or "rien")
 # état final de la nouvelle version, sur de vrais prix : sert à travailler la page
 b = io.BytesIO()
 with tarfile.open(fileobj=b, mode="w:xz") as t:
-    for f in ("signaux.json", "journal.json", "rapport.json", "version.json", "graphes"):
+    for f in ("signaux.json", "journal.json", "rapport.json", "version.json", "outils.json", "graphes"):
         t.add(T / "nouvelle" / f, f)
 x = base64.b64encode(b.getvalue()).decode()
 for i in range(0, len(x), 200):

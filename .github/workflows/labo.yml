@@ -21,7 +21,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        essai: [essai, comparer, comparer large]
+        essai: [essai, alertes, iphone, comparer 2026-11-10 2026-11-30, comparer 2026-12-01 2026-12-21,
+                comparer 2026-11-10 2026-11-30 large, comparer 2026-12-01 2026-12-21 large]
     defaults:
       run:
         shell: bash      # avec « pipefail » : un script en échec se voit, même suivi d'un filtre
@@ -39,10 +40,32 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-trading.txt
       - run: pip install -q -r ../requirements-trading.txt
+      - if: contains(fromJSON('["essai", "alertes", "iphone"]'), matrix.essai)      # le moteur de l'iPhone (WebKit) et Chrome
+        run: |
+          mkdir -p /tmp/navigateur && cd /tmp/navigateur && npm init -y > /dev/null && npm i --silent playwright@1.63.0
+          npx playwright install --with-deps webkit chromium > /tmp/installation.txt 2>&1 || { tail -20 /tmp/installation.txt; exit 1; }
+          echo "NODE_PATH=/tmp/navigateur/node_modules" >> "$GITHUB_ENV"
       - if: matrix.essai == 'essai'
         run: python essai.py 2>&1 | grep -v "Failed download\|possibly delisted\|^$"
+      - if: matrix.essai == 'essai'                       # cette même version, avec ces vraies données, ouverte page par page
+        run: |
+          r=0; for x in base outils sombre; do (python iphone.py /tmp/site webkit $x > /tmp/iphone-$x.txt 2>&1; echo $? > /tmp/fin-$x) & done; wait
+          for x in base outils sombre; do cat /tmp/iphone-$x.txt; [ "$(cat /tmp/fin-$x)" = 0 ] || r=1; done; exit $r
+      - if: matrix.essai == 'alertes'
+        run: r=0; for m in webkit chromium; do python relais.py $m 2>&1 || r=1; done; exit $r
+      - if: matrix.essai == 'iphone'                      # toutes les visites des tests, dans le moteur de l'iPhone
+        working-directory: .
+        env:
+          MOTEUR: webkit
+        run: |
+          r=0; for f in page mise_en_page base outils ouverture direct; do
+            n=tests/test_${f}_navigateur.py; [ -f $n ] || n=tests/test_$f.py
+            (python -m pytest -q $n > /tmp/t-$f.txt 2>&1; echo $? > /tmp/fin-$f) &
+          done; wait
+          for f in page mise_en_page base outils ouverture direct; do echo "===== $f"; grep -E "^E  |^FAILED|^ERROR|passed|failed" /tmp/t-$f.txt | cut -c1-1500; [ "$(cat /tmp/fin-$f)" = 0 ] || r=1; done; exit $r
       - if: startsWith(matrix.essai, 'comparer')
         run: |
           sudo apt-get install -y -qq faketime > /dev/null
           git fetch -q --depth=1 origin main && git worktree add -q /tmp/main FETCH_HEAD && mkdir -p /tmp/cmp
-          python comparer.py /tmp/main /tmp/cmp 2026-11-10 2026-12-21 ${{ matrix.essai == 'comparer large' && 'large' || '' }} 2>&1 | grep -v "Failed download\|possibly delisted\|^$"
+          set -- ${{ matrix.essai }}
+          python comparer.py /tmp/main /tmp/cmp "${@:2}" 2>&1 | grep -v "Failed download\|possibly delisted\|^$"
