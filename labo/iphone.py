@@ -31,6 +31,11 @@ const {chromium, devices} = require('playwright');
     const aller = async (nom, code, attente = 1300) => { ou = nom; await p.evaluate(code); await p.waitForTimeout(attente); };
     if (partie !== 'outils') for (const o of ['maintenant', 'positions', 'marches']) { await aller(o, `ouvrirOnglet('${o}', {anim: false})`); await voir(o); }
     for (const s of {base: ['bilan', 'semaines', 'analyse', 'preuve', 'ecole'], sombre: ['semaines'], outils: []}[partie]) { await aller(s, `ouvrirOnglet('resultats', {anim: false}); ouvrirSous('${s}')`); await voir('resultats-' + s); }
+    if (partie === 'base') {   // 15 min, 1 h ou 4 h choisi sur « Maintenant » : rien ne change ailleurs, aucun ordre n'y disparaît
+      const signaux = () => p.evaluate(() => { ouvrirOnglet('marches', {anim: false}); return [...document.querySelectorAll('#thermique i, #piste i, #marches .tag, #marches .sous')].map(e => e.className + ' ' + e.textContent).join(' | '); }), tout = await signaux(); R.signaux = tout.split(' | ').length;
+      for (const tf of ['15m', '1h', '4h']) { await aller('maintenant ' + tf, `ouvrirOnglet('maintenant', {anim: false}); document.querySelector('#echelles [data-tf="${tf}"]').click()`); if (tf === '1h') await voir('maintenant-1h');
+        if (await signaux() !== tout) R.erreurs.push(`[${tf}] le choix fait sur « Maintenant » change « Marchés » ou le bandeau`); }
+      await aller('maintenant', "ouvrirOnglet('maintenant', {anim: false}); choisirTF('')"); }
     if (partie !== 'base') { await aller('outils', "ouvrirOnglet('outils', {anim: false})", 2000); await voir('outils');
       for (const o of partie === 'outils' ? await p.evaluate(() => OUTILLAGE.map(x => x[0])) : ['radar', 'demande', 'heures']) { await aller(o, `ouvrirOutil('${o}')`, 1800); await voir('outil-' + o); }
       await aller('demande', "ouvrirOutil('demande'); demander('pourquoi j\\'ai pas d\\'ordre ?')", 1800); await voir('reponse'); }
@@ -45,7 +50,7 @@ const {chromium, devices} = require('playwright');
 os.environ["MOTEUR"] = MOTEUR
 R = naviguer(VISITE % json.dumps([str(IMAGES), PARTIE]), DOSSIER)
 print(f"===== iPhone, moteur {MOTEUR}, {PARTIE} : {R['agent']}")
-print("pages :", len(R["pages"]), "; erreurs :", json.dumps(R["erreurs"], ensure_ascii=False) if R["erreurs"] else "aucune")
+print("pages :", len(R["pages"]), f"; signaux comparés, à chaque échelle choisie : {R['signaux']}" if "signaux" in R else "", "; erreurs :", json.dumps(R["erreurs"], ensure_ascii=False) if R["erreurs"] else "aucune")
 if "--sans-images" not in sys.argv:
     for n in R["pages"]:
         x = base64.b64encode((IMAGES / f"{n}.jpg").read_bytes()).decode()
