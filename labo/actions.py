@@ -93,6 +93,33 @@ if __name__ == "__main__":
     F = {**fb, **{t: "Actions" for t in act}, **{t: "Indices actions" for t in ix}}
     garde = lambda *f: {t: d for t, d in base.items() if fb[t] in f}
     F13 = tendance.FAMILLES
+    if "--final" in sys.argv:
+        rd = pd.DataFrame({t: (d["Close"] * d["Volume"]).rolling(60, min_periods=40).mean() for t, d in act.items()}).sort_index().ffill(limit=6).rank(axis=1, ascending=False)
+        m8 = preparer(garde(*F13), F, 8)
+        print("\n--- Marchés (8 plus forts sur 13) + actions (moitié la plus forte des K plus échangées) ---")
+        A = {K: preparer(act, F, K // 2, rd <= K) for K in (16, 20, 24, 30, 40, 50)}
+        for places, parfam in ((8, 3), (9, 3), (10, 3), (10, 4), (12, 4)):
+            for K in A:
+                montrer(f"actions {K//2} sur {K}, {places} places, {parfam} par famille", m8 + A[K], places, parfam, detail=(places, parfam, K) in ((9, 3, 30), (10, 3, 30), (10, 4, 30)))
+        print("\n--- Même chose sans les 13 vedettes ---")
+        ved = {"NVDA", "TSLA", "AMD", "PLTR", "MSTR", "SMCI", "META", "AAPL", "AVGO", "LLY", "NFLX", "SHOP", "COIN"}
+        a2 = {t: d for t, d in act.items() if t not in ved}
+        for K in (20, 30):
+            montrer(f"actions {K//2} sur {K}, 10 places, 3 par famille", m8 + preparer(a2, F, K // 2, rd[[t for t in rd if t not in ved]].rank(axis=1) <= K), 10, 3, detail=True)
+        print("\n--- Actions plus chères à trader ---")
+        for c in (0.0006, 0.0012, 0.002, 0.003):
+            COUT_ACTION = c
+            montrer(f"frais {c*200:.2f} % aller-retour, 15 sur 30, 10 places, 3 par famille", m8 + preparer(act, F, 15, rd <= 30), 10, 3)
+        COUT_ACTION = 0.0012
+        print("\n--- Risque total ouvert ---")
+        pris = montrer("15 sur 30, 10 places, 3 par famille", m8 + A[30], 10, 3)
+        j = pd.date_range(min(x["signal"] for x in pris), max(x["fin"] for x in pris))
+        ex = pd.Series(0.0, j); nb = pd.Series(0, j)
+        for x in pris:
+            ex[x["signal"]:x["fin"]] += x["entree"] / x["distance"] * .01 * (1 if x["famille"] in ("Crypto", "Actions") else .1)
+            nb[x["signal"]:x["fin"]] += 1
+        print(f"      positions ouvertes : médiane {nb.median():.0f}, max {nb.max()} ; capital bloqué (cryptos et actions sans levier, le reste à 10:1) : médiane {ex.median()*100:.0f} %, 90e centile {ex.quantile(.9)*100:.0f} %, max {ex.max()*100:.0f} %")
+        sys.exit(print(f"terminé en {time.time()-t0:.0f} s"))
     print("\n--- Code officiel : 13 marchés qui montent sur le long terme ---")
     b13 = garde(*F13)
     for nb in (4, 5, 6, 8, 10, 13):
