@@ -28,9 +28,13 @@ Tous ces réglages se trouvent dans `trading/config.py`.
 Toutes les 2 minutes environ, GitHub refait l’analyse sur 3 échelles d'ordres (15 min, 1 h, 4 h ; le 1 jour ne sert plus qu'à confirmer la tendance de fond), avec des ordres prêts pour Capital.com (quantité, levier, stop loss, take profit), et met à jour le site :
 **https://f6y47k9mjh-netizen.github.io/bot-bourse-telegram/**
 
-- **Maintenant** : un grand écran noir donne la consigne du moment, ou le résultat du trade en cours en très grands
-  chiffres, devant le **relief** des 20 marchés (une ligne par marché, un sommet par heure d'agitation, sur 5 jours ;
-  à garder en fond d'écran si tu veux). Juste en dessous : l'agenda des annonces économiques, chaque ordre validé avec
+Une seule tâche fait ce travail en continu (`.github/workflows/signaux-trading.yml`) ; elle se relance elle-même toutes les
+6 heures environ, et à chaque nouvelle version. GitHub n'en laisse jamais tourner deux à la fois (« concurrency ») : une
+deuxième attend son tour, sinon chaque ordre sonnerait deux fois.
+
+- **Maintenant** : la consigne du moment en clair (« Rien à faire », ou l'ordre à passer avec sa courbe), quatre chiffres
+  (marchés ouverts, presque validés, trades en cours, à surveiller) et le premier marché à surveiller. En dessous :
+  l'agenda des annonces économiques, chaque ordre validé avec
   sa règle risque / gain, quantité, marge, perte max, gain visé, le plan pas à pas pour Capital.com, et les boutons
   « Passer l'ordre », « Puis-je entrer ? », graphique et copier les niveaux. **Trades en cours** : chaque ordre donné par l'appli et pas encore terminé,
   suivi en direct (résultat en € pour ton capital et en R, jauge stop → objectif, distance restante, courbe).
@@ -42,10 +46,23 @@ Toutes les 2 minutes environ, GitHub refait l’analyse sur 3 échelles d'ordres
   1 jour) en un coup d'œil. Un appui ouvre la **fiche du marché** : graphique en chandeliers interactif (toucher ou
   survoler pour lire ouverture / haut / bas / clôture), stop et objectif tracés, lecture par échelle, méthodes
   d'analyse, actualités.
-- **Résultats**, en 5 onglets : **Bilan** (résultat en euros, courbe, trades en cours, objectif du mois, tous les
-  ordres), **Semaines** (semaine par semaine), **Analyse** (tableau de bord, comparaison, heures des ordres, simulateur),
-  **Fiabilité** (ce que promettent les tests face à ce qui s'est vraiment passé, et ce que l'appli a appris de ses
-  erreurs), **Apprendre** (école du trading et lexique).
+- **Résultats**, en 5 onglets : **Bilan** (performances réelles, courbe, trades en cours, tous les ordres),
+  **Semaines** (semaine par semaine), **Analyse** (tableau de bord, comparaison, heures des ordres), **Fiabilité** (ce que
+  promettent les tests face à ce qui s'est vraiment passé, et ce que l'appli a appris de ses erreurs), **Apprendre**
+  (école du trading et lexique).
+- **Outils** : tout ce qui est en plus, pour que les pages de base restent simples.
+  - **Radar des ordres** : chaque marché est un point ; plus il est près du centre, plus un ordre est proche. Un appui
+    montre ce qu'il lui manque, règle par règle.
+  - **Demande-moi** : une question avec tes mots (« pourquoi j'ai pas d'ordre ? », « l'or est ouvert ? », « combien je
+    risque ? ») et l'appli répond avec les chiffres du moment. Tout se passe dans le téléphone : rien n'est envoyé.
+  - **Alertes sur ton iPhone** : tire la ligne jusqu'à un prix, le téléphone sonne quand il est touché, même appli fermée.
+    Pareil quand un trade noté dans Positions touche son stop ou son objectif (voir plus bas).
+  - **Bonnes heures** (un cadran de 24 h par marché : quand il bouge le plus, sur 2 ans) et **Saisons** (les mois où il
+    monte ou baisse le plus souvent, sur 10 ans de prix). Pour information : les ordres ne s'en servent pas.
+  - Point du jour, actus, baromètre, horloge des marchés, qui bouge avec qui, fil en direct, objectif du mois et
+    simulateur « Et si tu suivais tous les ordres ? », chacun sur sa page.
+- Le choix **Tout / 15 min / 1 h / 4 h** n'est affiché que sur Maintenant, où il trie les ordres. Partout ailleurs (Marchés,
+  bandeau des prix, mode veille, pastille du nombre d'ordres), les trois échelles comptent toujours ensemble.
 - **Réglages** : capital, levier, thème clair / sombre / automatique, notifications, son, et **transfert** des
   positions et du bilan vers un autre appareil (code à copier-coller).
 - **Passer l'ordre pas à pas** : depuis chaque ordre, un mode plein écran en 6 étapes (le nom à chercher sur
@@ -57,7 +74,7 @@ Toutes les 2 minutes environ, GitHub refait l’analyse sur 3 échelles d'ordres
   consigne du moment, **jauge de fiabilité** circulaire, chiffres à rouleaux, écran d'ouverture animé.
 - **Salle des marchés** (bouton en haut, ou touche S) : sur téléphone, les 20 marchés en plein écran, un par page, avec
   grand graphique en chandeliers ; on glisse de l'un à l'autre. Sur ordinateur : un mur de graphiques.
-- **Simulateur « Et si tu suivais tous les ordres ? »** (Résultats) : 2 000 avenirs tirés au hasard sur 1 à 12 mois,
+- **Simulateur « Et si tu suivais tous les ordres ? »** (Outils) : 2 000 avenirs tirés au hasard sur 1 à 12 mois,
   en éventail, d'après les vrais ordres (par défaut) ou d'après les tests (optimiste).
 - **Mise dosée par l'examen à l'aveugle** : le réglage du stop est choisi parmi 18 sur les 2 premiers tiers des trades
   testés ; le dernier tiers, jamais utilisé pour ce choix, sert d'examen. Mise pleine (1 %) seulement si l'ordre y est
@@ -65,8 +82,8 @@ Toutes les 2 minutes environ, GitHub refait l’analyse sur 3 échelles d'ordres
 - **Mode veille** : écran noir toujours allumé (le téléphone ne se met pas en veille), grande horloge, état des marchés,
   compte à rebours ; quand un ordre tombe, l'écran s'illumine en vert ou en rouge, sonne et vibre ; un appui lance
   « Passer l'ordre ».
-- **Alertes de prix** : depuis la fiche d'un marché, « M'alerter à un prix » ; l'appli prévient (son, vibration,
-  notification) dès que le prix franchit le niveau, quand elle est ouverte ou en mode veille.
+- **Alertes de prix** : dans Outils, ou depuis la fiche d'un marché (« M'alerter à un prix »). Appli ouverte ou en mode
+  veille : son, vibration et message. Appli fermée : une vraie notification, si elles sont activées sur cet appareil.
 - **Le point du jour** : résumé rédigé (marchés ouverts, plus forte hausse et baisse, ordres, prochaine annonce,
   résultats des 7 derniers jours).
 - **Graphiques pro** : moyennes mobiles 20 et 50, bandes de Bollinger, RSI (panneau dédié), période (tout / 60 / 30
@@ -80,7 +97,7 @@ Toutes les 2 minutes environ, GitHub refait l’analyse sur 3 échelles d'ordres
   prix pas trop loin, annonce proche, jour férié, même pari déjà en cours, risque total, limite de perte du mois), avec un feu vert, orange ou rouge.
 - **Revivre un trade** : le film du prix, de l'entrée à la sortie, en plein écran.
 - **Chances** : sur chaque trade en cours, la probabilité de toucher l'objectif avant le stop si le prix bouge au hasard.
-- **Qui bouge avec qui** (Marchés) : les marchés liés entre eux sur 6 mois. Deux marchés très liés, c'est un seul pari joué deux fois.
+- **Qui bouge avec qui** (Outils) : les marchés liés entre eux sur 6 mois. Deux marchés très liés, c'est un seul pari joué deux fois.
 - **Énergie du jour** (fiche d'un marché) : la part du mouvement habituel d'une journée déjà parcourue.
 - **Cryptos en direct** (Réglages, éteint au départ) : le prix de Bitcoin, Ethereum, Solana et Dogecoin toutes les
   5 secondes, envoyé directement par Coinbase quand l'appli est à l'écran. Seul l'affichage bouge : les ordres, les
@@ -88,11 +105,10 @@ Toutes les 2 minutes environ, GitHub refait l’analyse sur 3 échelles d'ordres
 - **Ouverture immédiate** : l'appli montre tout de suite les dernières données connues, grisées et sans bouton tant que
   l'analyse du moment n'est pas arrivée (« Mise à jour… »), et marche sans réseau. Une nouvelle version de la page
   s'installe toute seule, sans jamais interrompre une fiche ouverte ou une saisie. Elle ne demande rien à un autre site
-  (polices comprises), sauf les cryptos en direct si tu les allumes.
-- **Fil en direct** (Maintenant) : la chronologie des ordres donnés, stops, objectifs et annulations.
-- **Calendrier des performances** (Résultats) : chaque jour des 12 dernières semaines, en vert ou rouge.
+  (polices comprises), sauf les cryptos en direct si tu les allumes et le relais des alertes si tu en crées.
+- **Fil en direct** (Outils) : la chronologie des ordres donnés, stops, objectifs et annulations.
 - **Recherche ⌘K** : marchés et actions (salle, mode veille, calculatrice, réglages, échelle, thème, onglets).
-- Ordinateur : recherche rapide avec ⌘K (ou Ctrl+K, ou « / »), touches 1 à 4 pour changer d'onglet, S pour la salle des marchés.
+- Ordinateur : recherche rapide avec ⌘K (ou Ctrl+K, ou « / »), touches 1 à 5 pour changer d'onglet, S pour la salle des marchés.
   Téléphone : glisser à gauche / à droite pour changer d'onglet, tirer vers le bas pour actualiser.
 - **Alertes par e-mail** : à chaque changement de signal, un commentaire est ajouté au ticket
   « Alertes de trading » (onglet Issues), et GitHub vous l'envoie par e-mail et sur l'appli GitHub.
@@ -116,6 +132,24 @@ GitHub `PUSH_IPHONE` (`PUSH_IPHONE_2`, `PUSH_IPHONE_3` pour d'autres appareils).
 permet que d'envoyer des notifications à cet appareil. Le secret est lu au démarrage de l'analyse : après l'avoir
 ajouté, relancer l'analyse (ou attendre la relance automatique, toutes les 6 h). Un « ✅ Notifications activées »
 confirme que tout marche.
+
+## Alertes de prix, même appli fermée
+
+Le téléphone n'a aucun serveur à qui parler. Quand tu crées une alerte (ou que tu notes un trade), il **chiffre** sa liste avec
+une clé tirée du code `SIG1.…` déjà enregistré, et dépose ce message illisible, à une adresse secrète, sur trois relais publics et
+gratuits à la fois (rien à installer, aucun compte) : deux serveurs ntfy en https et un serveur MQTT, tenus par trois opérateurs
+différents. Un seul qui marche suffit. Le robot les relève tous à chaque passage et garde la liste la plus récente, la compare aux
+prix, bougies de 15 min comprises, et envoie la notification à tous les appareils enregistrés, une seule fois. Si tous les relais
+sont en panne, il garde la dernière liste connue ; l'appli la redépose tant que le robot n'a pas dit qu'il l'avait, et le signale au
+bout de dix minutes. Le message s'efface tout seul des relais. Voir `trading/alertes.py` et `trading/relais.py`.
+
+Mesuré le 22/12/2026 depuis plusieurs serveurs de GitHub, où tourne le robot : ntfy.sh les refuse (« blocked »), et broker.emqx.io
+accepte les messages sans toujours les garder. Ni l'un ni l'autre n'est utilisé. `labo/relais.py` essaie la chaîne complète sur
+les vrais relais, puis chaque relais seul ; pour en changer, modifier la liste dans `trading/relais.py` et dans `modele_site.html`
+(un test vérifie qu'elles sont identiques).
+
+Délais honnêtes : le robot passe toutes les 2 minutes environ, avec des prix gratuits jusqu'à 10 minutes en retard (cryptos en
+direct). Une alerte prévient, elle ne ferme rien : ce qui protège l'argent, c'est le stop posé sur Capital.com.
 
 ## Notifications sur le téléphone (ntfy)
 
@@ -158,8 +192,10 @@ toutes les vues sur téléphone et ordinateur (rien hors de l'écran, aucun text
 ou coupé, nouvelle version publiée pendant la visite, prix en direct, rien de reconstruit quand rien ne change.
 
 Le dossier `labo/` sert de banc d'essai sur GitHub Actions (`.github/workflows/labo.yml`, lancé quand ses fichiers
-changent) : un passage complet à blanc, puis `comparer.py`, qui rejoue les mêmes instants passés avec la version en
-ligne et avec la nouvelle, et vérifie que chaque ordre est identique, chiffre par chiffre.
+changent) : les tests que le robot exige avant de démarrer ; un passage complet à blanc sur de vrais prix (`essai.py`),
+ouvert page par page dans WebKit, le moteur de Safari sur iPhone (`iphone.py`) ; toutes les visites des tests dans ce même
+moteur ; les alertes de bout en bout sur les vrais relais (`relais.py`) ; et `comparer.py`, qui rejoue les mêmes instants
+passés avec la version en ligne et avec la nouvelle, et vérifie que chaque ordre est identique, chiffre par chiffre.
 
 Données : Yahoo Finance, avec Stooq en secours, mises en cache dans `~/.cache/trading_or`. Ce sont des cours **quotidiens** :
 l'outil vise le swing trading (quelques jours à quelques semaines), pas le scalping.
@@ -196,7 +232,7 @@ Filtres supplémentaires :
 - **Un ordre retiré pendant que tu le passes** est signalé dans le pas à pas : ne le passe pas si ce n'est pas encore fait.
 - **Fermer pas à pas** : après un « Sors maintenant », le guide pour clôturer la position sur Capital.com, avec le résultat au prix du moment.
 - **Baromètre des marchés** : une jauge (de « très vendeur » à « très acheteur ») et l'ambiance par famille de marchés, sur l'échelle choisie. Ce n'est pas un ordre.
-- **Les actus qui bougent les marchés** : tous les articles lus par l'appli, avec leur lecture (positive ou négative), filtrables.
+- **Les actus** (Outils) : tous les articles lus par l'appli, avec leur lecture (positive ou négative), filtrables.
 - **Objectif et limite de perte du mois** : anneau de progression, et pause conseillée quand la limite est atteinte (réglables).
 - **Pendant ce temps** : l'appli comparée à « acheter et garder » l'or, le S&P 500, le Bitcoin et le CAC 40 sur la même période.
 - **Quand tombent les ordres** : carte jour × heure (heure de Paris) des ordres donnés.

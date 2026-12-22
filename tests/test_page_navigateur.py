@@ -2,6 +2,7 @@
 import functools
 import http.server
 import json
+import os
 import shutil
 import subprocess
 import threading
@@ -43,12 +44,14 @@ const {chromium} = require('playwright');
   await f('details', async () => { const d = document.querySelector('#enCours details'); d.open = true; bouger(1.0004); rendre(); await att(50); return [d.isConnected, d.open, document.querySelectorAll('#enCours details').length]; });
   await f('caches', () => changements(document.querySelector('[data-panneau="marches"]'), () => { bouger(1.0003); rendre(); }));
   await f('ouvert_a_jour', async () => { ouvrirOnglet('marches', {anim: false}); const a = DATA.actifs[0]; await att(1100);
-    return [document.querySelector(`#marches [data-marche="${a.ticker}"] [data-v]`).textContent, prix(a.echelles[TF].prix)]; });
+    return [document.querySelector(`#marches [data-marche="${a.ticker}"] [data-v]`).textContent, prix(prixActuel(a.ticker))]; });
   await f('chiffre', async () => { bouger(1.01); rendre(); await att(120); bouger(.985); rendre(); await att(1100); const a = DATA.actifs[1];
-    return [document.querySelector(`#marches [data-marche="${a.ticker}"] [data-v]`).textContent, prix(a.echelles[TF].prix)]; });
+    return [document.querySelector(`#marches [data-marche="${a.ticker}"] [data-v]`).textContent, prix(prixActuel(a.ticker))]; });
   await f('ordre_change', async () => { const el = document.querySelector('#marches [data-marche="BTC-USD"]'); store.set('favoris', ['BTC-USD']); rendre(); await att(50);
     const l = [...document.querySelectorAll('#marches [data-marche]')]; return [l[0] === el, l.length, new Set(l.map(x => x.dataset.marche)).size]; });
   await f('en_cours_resultats', () => { ouvrirOnglet('resultats', {anim: false}); ouvrirSous('bilan'); return [document.querySelectorAll('#enCoursRes article').length, document.querySelectorAll('#enCours article').length]; });
+  await f('bilan', () => { store.set('capital', 100); rendre(); const z = document.querySelector('[data-sous="bilan"]'), tailles = [...z.querySelectorAll('*')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim())).map(e => parseFloat(getComputedStyle(e).fontSize));
+    const total = document.querySelector('#perf [data-total]'), v = [Math.max(...tailles), total && total.textContent.trim(), eurosS(ordresFinis().reduce((t, j) => t + eurDe(j), 0))]; store.set('capital', 10000); rendre(); return v; });
   await f('defilement', async () => { ouvrirSous('semaines'); const z = document.querySelector('#semBarres'); z.scrollLeft = 40; await att(300); const avant = z.scrollLeft; bouger(1.001); rendre(); await att(50); return [z.isConnected, z.scrollLeft === avant, avant > 0 && avant < z.scrollWidth - z.clientWidth - 40]; });
   await f('courbe_gardee', async () => { ouvrirSous('bilan'); const cv = document.querySelector('#zgPerf canvas'); rendre(); await att(50); return [!!cv, !!cv && cv.isConnected, document.querySelectorAll('#zgPerf canvas').length]; });
   await f('prets_d_avance', async () => { ouvrirOnglet('maintenant', {anim: false}); bouger(1.002); rendre(); await att(2500);
@@ -56,8 +59,8 @@ const {chromium} = require('playwright');
   await f('meme_total', () => { const finis = JOURNAL.filter(j => FINIS.includes(j.resultat)), somme = l => Math.round(l.reduce((t, x) => t + x, 0)), S = perfParSemaine(); return [somme(S.map(s => s.eur)) === somme(finis.map(eurDe)), S.flatMap(s => s.ordres).length, finis.length]; });
   await f('prix_du_moment', () => { const dit = (t, source) => { const a = marche(t), avant = [DATA.source_prix, a.intraday.ouvert]; DATA.source_prix = source; a.intraday.ouvert = true;
     const x = verifications(t, '1h').find(x => x.t === 'Le marché est ouvert').d; [DATA.source_prix, a.intraday.ouvert] = avant; return /retard/.test(x); }; return [dit('GC=F', 'yahoo'), dit('GC=F', 'capital'), dit('BTC-USD', 'yahoo')]; });
-  await f('bas_marches', async () => { const attend = () => ['#liens', '#actus'].filter(s => getComputedStyle(document.querySelector(s)).contentVisibility === 'auto').length; ouvrirOnglet('positions', {anim: false}); ouvrirOnglet('marches', {anim: false});
-    const debut = attend(); await att(900); const apres = attend(); scrollTo(0, 1e6); await att(60); const y = scrollY; ouvrirOnglet('positions', {anim: false}); await att(60); ouvrirOnglet('marches', {anim: false, reprendre: true}); return [debut, apres, y > 400, Math.round(scrollY - y)]; });
+  await f('retour', async () => { ouvrirOnglet('resultats', {anim: false}); scrollTo(0, 300); await att(60); const y = scrollY; ouvrirOnglet('positions', {anim: false}); await att(60); const ailleurs = scrollY; ouvrirOnglet('resultats', {anim: false, reprendre: true}); const retrouve = Math.round(scrollY);
+    scrollTo(0, 300); ouvrirOnglet('maintenant', {anim: false, reprendre: true}); return [y, ailleurs, retrouve, Math.round(scrollY)]; });   // l'accueil, lui, s'ouvre toujours en haut : l'ordre du moment y est
   // la salle des marchés, un marché en grand, une fiche et un ordre en train d'être passé restent en place quand une analyse arrive
   const redessine = async () => { const n = __traits; Graphe.tous.forEach(g => g.dessiner()); const une = __traits - n; bouger(1.0007); rendre(); await att(1000); return [une, __traits - n - une]; };
   await p.evaluate(f => { window.redessine = eval(f); }, '(' + redessine + ')');
@@ -111,8 +114,10 @@ def naviguer(script, dossier, sorte=Muet):
     """Sert le dossier, lance la visite dans le navigateur, rend ce qu'elle a relevé."""
     serveur = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(sorte, directory=str(dossier)))
     threading.Thread(target=serveur.serve_forever, daemon=True).start()
+    if os.environ.get("MOTEUR"):                                       # labo : les mêmes visites dans le moteur de l'iPhone (MOTEUR=webkit)
+        script = script.replace("const {chromium", f"const {{{os.environ['MOTEUR']}: chromium")
     try:
-        r = subprocess.run(["node", "-e", script, f"http://127.0.0.1:{serveur.server_port}/appli/"], capture_output=True, text=True, timeout=90)
+        r = subprocess.run(["node", "-e", script, f"http://127.0.0.1:{serveur.server_port}/appli/"], capture_output=True, text=True, timeout=90 if not os.environ.get("MOTEUR") else 240)
     finally:
         serveur.shutdown()
     assert r.returncode == 0, r.stderr[-1500:]
@@ -135,6 +140,12 @@ def test_les_marches_en_un_coup_d_oeil(visite):
 
 def test_trades_en_cours_aussi_dans_les_resultats(visite):
     assert visite["en_cours_resultats"] == [1, 1]
+
+
+def test_le_bilan_reste_calme(visite):
+    """Demandé le 22/12/2026 : plus de résultat écrit en énorme dans Résultats ; et avec 100 € de capital, les centimes comptent."""
+    taille, total, attendu = visite["bilan"]
+    assert taille <= 40 and total == attendu and "," in total
 
 
 def test_rien_ne_travaille_quand_rien_ne_bouge(visite):
@@ -214,9 +225,9 @@ def test_puis_je_entrer_dit_si_le_prix_est_en_retard(visite):
     assert visite["prix_du_moment"] == [True, False, False]
 
 
-def test_l_onglet_marches_s_ouvre_sans_attendre_le_bas_de_la_page(visite):
-    """Le bas (liens, actus) se met en page juste après l'ouverture, avant qu'on y arrive. Catch : revenir en bas de l'onglet et se retrouver ailleurs."""
-    assert visite["bas_marches"] == [2, 0, True, 0]
+def test_on_retrouve_sa_place_en_revenant(visite):
+    """Catch : revenir sur un onglet et se retrouver tout en haut, ou ailleurs dans la page."""
+    assert visite["retour"] == [300, 0, 300, 0]
 
 
 def test_les_semaines_et_le_bilan_disent_la_meme_chose(visite):

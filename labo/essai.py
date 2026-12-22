@@ -47,7 +47,7 @@ j1, j2 = passage("PASSAGE NORMAL", URL), passage("DEUXIÈME PASSAGE", D)
 print("===== ordres redonnés au deuxième passage :", [x for x in j2 if (x["ticker"], x.get("tf"), x["date"]) not in {(y["ticker"], y.get("tf"), y["date"]) for y in j1}])
 b = io.BytesIO()                       # le résultat, imprimé en texte : sert à travailler la page
 with tarfile.open(fileobj=b, mode="w:xz") as t:
-    for f in ("signaux.json", "journal.json", "rapport.json", "version.json", "graphes"):
+    for f in ("signaux.json", "journal.json", "rapport.json", "version.json", "outils.json", "graphes"):
         t.add(D / f, f)
 x = base64.b64encode(b.getvalue()).decode()
 for i in range(0, len(x), 200):

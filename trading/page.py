@@ -2,13 +2,12 @@
 
 Les graphiques pèsent 80 % des données : chaque marché a son fichier (graphes/GC_F.json), que la page ouvre seulement quand elle en a besoin.
 """
-import datetime as dt
 import re
 
 import numpy as np
 import pandas as pd
 
-RELIEF_H = 120                                  # heures du paysage de l'accueil : 5 jours
+HEURES = 120                                    # heures regardées pour mesurer l'agitation d'un marché : 5 jours
 
 
 def nom_fichier(ticker: str) -> str:
@@ -28,28 +27,9 @@ def separer_graphes(actifs: list[dict]) -> dict[str, dict]:
     return out
 
 
-def relief(df: pd.DataFrame | None, maintenant: dt.datetime) -> list[int]:
-    """Agitation du marché, heure par heure (la dernière case est l'heure en cours) : 100 = une heure ordinaire de ce marché,
-    500 au plus, 0 = fermé."""
-    out = [0] * RELIEF_H
-    if df is None or df.empty:
-        return out
-    vue = df.iloc[-RELIEF_H:]
-    amplitude = ((vue["High"] - vue["Low"]).abs() / vue["Close"]).fillna(0).to_numpy(float)
-    ouvertes = np.sort(amplitude[amplitude > 0])
-    if not len(ouvertes):
-        return out
-    fin = pd.Timestamp(maintenant).tz_convert("UTC").tz_localize(None).floor("h")
-    for quand, x in zip(vue.index.floor("h"), amplitude / ouvertes[len(ouvertes) // 2]):
-        k = RELIEF_H - 1 - int((fin - quand) / pd.Timedelta(hours=1))
-        if 0 <= k < RELIEF_H:
-            out[k] = round(100 * min(5.0, float(x)))
-    return out
-
-
 def agitation(df: pd.DataFrame | None) -> float | None:
     """Variance d'une heure de cotation : la page en tire la durée probable d'un trade."""
-    c = df["Close"].iloc[-RELIEF_H:] if df is not None and len(df) else []
+    c = df["Close"].iloc[-HEURES:] if df is not None and len(df) else []
     return float(f"{np.mean(np.diff(c) ** 2 / np.asarray(c, float)[:-1] ** 2):.4g}") if len(c) > 30 else None
 
 

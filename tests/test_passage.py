@@ -1,12 +1,14 @@
 """Un passage complet du générateur, sans réseau : le vrai moteur, de l'analyse jusqu'à la notification."""
 import json
 import re
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import pytest
+import requests
 
-from trading import actualites, calendrier, config, donnees, page, push, site
+from trading import actualites, calendrier, config, donnees, moteur, page, push, relais, site
 
 MARCHES = ("GC=F", "EURUSD=X", "BTC-USD")
 
@@ -31,6 +33,10 @@ def journalier(graine, casse, n=420):
     return pd.DataFrame({"Open": c, "High": c * 1.004, "Low": c * 0.996, "Close": c, "Volume": 1e6}, index=pd.date_range(end=hier, periods=n))
 
 
+def coupe(*a, **k):
+    raise requests.ConnectionError("pas de réseau pendant les tests")
+
+
 def installer(monkeypatch, tmp_path):
     """Trois marchés ; l'or vient de casser son plus haut. Rien ne sort sur le réseau : les envois sont notés dans `recus`."""
     quotidien = {"GC=F": journalier(1, True), "EURUSD=X": journalier(2, False) / 60, "BTC-USD": journalier(3, False)}
@@ -40,7 +46,7 @@ def installer(monkeypatch, tmp_path):
         d = bougies(n, minutes, len(t) + minutes)
         return d * fins[t] / d["Close"].iloc[-1]                       # même prix que la dernière clôture
     monkeypatch.setattr(config, "ACTIFS", [a for a in config.ACTIFS if a.ticker in MARCHES])
-    monkeypatch.setattr(donnees, "CACHE", tmp_path / "cache")
+    monkeypatch.setattr(donnees, "CACHE", tmp_path / "cache")          # celui du moteur (conftest.py) sert à tous les tests : ses calculs sont longs
     monkeypatch.setattr(donnees, "charger", lambda t, *a, **k: quotidien.get(t, pd.DataFrame(columns=donnees.COLONNES)))
     monkeypatch.setattr(donnees, "charger_intraday", lambda t, intervalle="15m", *a, **k: rapide(t, 60, 4300) if intervalle == "60m" else rapide(t, 15, 1300))
     monkeypatch.setattr(donnees, "charger_crypto", lambda t, *a, **k: rapide(t, 15, 1300))
@@ -51,6 +57,8 @@ def installer(monkeypatch, tmp_path):
     monkeypatch.setattr(push, "_envoyer", lambda abo, titre, corps, *a: recus["telephone"].append((titre, corps)) or ("ok", 201, ""))
     monkeypatch.setattr(site, "alerter_github", lambda texte, url: recus["github"].append(texte) or True)
     monkeypatch.setattr(site, "notifier_ntfy", lambda *a: False)
+    monkeypatch.setattr(requests, "get", coupe)                        # les relais des alertes : injoignables, sauf si le test en décide autrement
+    monkeypatch.setattr(relais, "_connexion", coupe)
     dossier = tmp_path / "site"
 
     def passer():
@@ -62,6 +70,17 @@ def installer(monkeypatch, tmp_path):
 @pytest.fixture
 def monde(monkeypatch, tmp_path):
     return installer(monkeypatch, tmp_path)
+
+
+def test_les_tests_ne_touchent_pas_aux_vrais_calculs(monde):
+    """Catch (22/12/2026) : ces tests tournent au démarrage du robot, et rangeaient l'examen de leurs faux marchés à la place de ceux de l'or, de
+    l'euro et du Bitcoin : le robot s'en servait ensuite pendant une heure."""
+    vrais = Path.home() / ".cache" / "trading_or"
+    dates = lambda: {str(f): f.stat().st_mtime_ns for f in vrais.rglob("*.*")}
+    avant, (passer, *_) = dates(), monde
+    passer()
+    assert dates() == avant and len(list((moteur.CACHE / "lourd").glob("*.pkl"))) == 12
+    assert vrais not in (moteur.CACHE, *moteur.CACHE.parents)
 
 
 def valider_un_achat(monkeypatch, ticker="GC=F", tf="1h"):
@@ -115,7 +134,7 @@ def test_donnees_legeres_de_la_page(monde):
     for a in s["actifs"]:
         g = json.loads((dossier / "graphes" / f"{page.nom_fichier(a['ticker'])}.json").read_text())
         assert set(g) == {"1d", "15m", "1h", "4h"} and len(g["1d"]["cours"]) == 180
-        assert len(a["relief"]) == 120 and max(a["relief"]) >= 100 and a["v1h"] > 0 and a["mini"] == g["1d"]["cours"][-60:] and a["prix"]
+        assert "relief" not in a and a["v1h"] > 0 and a["mini"] == g["1d"]["cours"][-60:] and a["prix"]
     (dossier / "graphes" / "VIEILLE.json").write_text("{}")
     passer()
     assert not (dossier / "graphes" / "VIEILLE.json").exists() and (dossier / "graphes" / "GC_F.json").exists()       # marché retiré : son graphique part aussi
