@@ -1,16 +1,19 @@
-"""Stratégie de fond : acheter les marchés les plus forts quand ils cassent leur plus haut, avec un stop qui suit le prix.
+"""Stratégie de fond : acheter les marchés les plus forts quand ils cassent leur plus haut, et laisser courir.
 
 Pourquoi celle-ci : le 21/12/2026, toute la méthode a été rejouée sur de vrais prix (20 marchés, 12 ans en journalier, frais
 et financement de nuit compris, sans jamais utiliser l'avenir ; voir labo/). Résultat : les 12 méthodes classiques n'ont
 aucun avantage une fois les frais payés, toutes les ventes perdent, et le 15 minutes est mangé par les frais. Ce qui a
-gagné, sur les deux moitiés du temps et quel que soit le réglage (cassure 20 ou 55 jours, 5 à 10 marchés) : être ACHETEUR
-des marchés les plus forts, couper vite les pertes, laisser courir les gains. C'est l'effet le mieux documenté en finance
-(« trend following », élan relatif).
+gagné, sur les deux moitiés du temps et quel que soit le réglage : être ACHETEUR des marchés les plus forts, couper vite les
+pertes, laisser courir les gains. C'est l'effet le mieux documenté en finance (« trend following », élan relatif).
 
 Règles, identiques en test et en direct (c'est CE module qui sert aux deux) :
-- signal : première clôture journalière au-dessus du plus haut des 20 jours précédents, et prix au-dessus de sa moyenne 200 jours ;
-- marché : parmi les 8 plus forts des 20 (élan 6 et 12 mois rapporté à l'agitation), classement refait chaque jour ;
-- entrée au prix qui suit la clôture ; stop suiveur à 3 × ATR, distance fixée à l'entrée ; pas d'objectif : le stop encaisse ;
+- marchés : ceux qui montent sur le long terme (actions, métaux, cryptos). Une monnaie, un baril ou une céréale n'ont pas de
+  raison de monter pendant dix ans : dans les tests, y acheter les cassures ne rapporte rien une fois les frais payés ;
+- signal : première clôture journalière au-dessus du plus haut des 20 jours précédents, prix au-dessus de sa moyenne 200 jours,
+  marché parmi les plus forts du moment (élan 6 et 12 mois rapporté à l'agitation, classement refait chaque jour) ;
+- entrée à l'ouverture suivante, stop de départ à 3 × ATR (c'est le « 1 R » : la perte acceptée) ;
+- pas d'objectif : une fois par semaine, après la clôture du jeudi, le stop remonte à 4 × ATR sous la plus haute clôture
+  depuis l'entrée (jamais plus bas). C'est lui qui encaisse le gain. Remonté chaque jour, il coupe les gains trop tôt ;
 - une position par marché, 6 au maximum, 3 par famille (quatre cryptos, c'est presque un seul pari).
 """
 import datetime as dt
@@ -21,11 +24,12 @@ import pandas as pd
 from . import config
 from . import indicateurs as ind
 
-CASSURE, FILTRE, STOP_ATR = 20, 200, 3.0
+FAMILLES = ("Métaux précieux", "Métaux industriels", "Indices actions", "Crypto")
+CASSURE, FILTRE = 20, 200
+STOP_ATR, SUIVI_ATR, JOUR_SUIVI = 3.0, 4.0, 3      # stop de départ ; stop suiveur ; remonté après la clôture du jeudi
 NB_FORTS, MAX_POSITIONS, MAX_FAMILLE = 8, 6, 3
 CHAUFFE = 260                      # bougies nécessaires avant le premier signal (élan 12 mois)
 CLOTURE_UTC = 22                   # une bougie journalière hors crypto est finie à 22 h UTC (New York fermé)
-VERSION = "1"
 
 
 def bougies_finies(df: pd.DataFrame, crypto: bool, maintenant: pd.Timestamp | None = None) -> pd.DataFrame:
@@ -53,44 +57,49 @@ def force(df: pd.DataFrame) -> pd.Series:
     return m6.add(m12, fill_value=0).where(m6.notna() | m12.notna())
 
 
-def trades(df: pd.DataFrame, cout: float = 0.0, financement: float = 0.0) -> tuple[list[dict], bool]:
+def stops(clotures: np.ndarray, jours: np.ndarray, entree: float, depart: float, suivi: float) -> np.ndarray:
+    """Stop en vigueur APRÈS chaque clôture depuis l'entrée. Remonté une fois par semaine (jours : 0 = lundi), jamais baissé."""
+    haut = np.maximum(np.maximum.accumulate(clotures), entree)
+    return np.maximum(np.maximum.accumulate(np.where(jours == JOUR_SUIVI, haut - suivi, -np.inf)), depart)
+
+
+def trades(df: pd.DataFrame, cout: float = 0.0, financement: float = 0.0, permis: np.ndarray | None = None) -> tuple[list[dict], bool]:
     """Rejoue les règles sur tout l'historique. Renvoie (trades, signal tout frais sur la dernière bougie ?).
+    `permis` : jours où le marché fait partie des plus forts (les autres signaux sont ignorés).
 
     Réalisme : entrée à l'ouverture suivante ; si le marché ouvre sous le stop, la perte est celle de l'ouverture (plus grande
     que 1 R) ; frais aller-retour et financement de nuit déduits."""
     n = len(df)
     if n < CHAUFFE + 2:
         return [], False
-    C, H, L = (df[k].to_numpy(float) for k in ("Close", "High", "Low"))
+    C, L = df["Close"].to_numpy(float), df["Low"].to_numpy(float)
     O = df["Open"].to_numpy(float) if "Open" in df else C
     O = np.where(np.isfinite(O) & (O > 0), O, C)
-    A, S = np.nan_to_num(ind.atr(df).to_numpy(float)), signaux(df).to_numpy(bool)
-    jours = df.index.values.astype("datetime64[D]").astype(np.int64)
+    A = np.nan_to_num(ind.atr(df).to_numpy(float))
+    S = signaux(df).to_numpy(bool) & (A > 0)
+    if permis is not None:
+        S &= permis
+    date, semaine = df.index.values.astype("datetime64[D]").astype(np.int64), df.index.day_of_week.to_numpy()
     out, i = [], 0
     while i < n - 1:
-        if not S[i] or not A[i] > 0:
+        if not S[i]:
             i += 1
             continue
         e, d = O[i + 1], STOP_ATR * A[i]
-        stop, haut, k, r, ouvert = e - d, e, i + 1, None, False
-        while True:
-            if L[k] <= stop:
-                sortie = min(O[k], stop) if k > i + 1 else stop
-                r = (sortie - e) / d
-                break
-            haut = max(haut, H[k])
-            if k == n - 1:
-                r, ouvert, sortie = (C[k] - e) / d, True, C[k]
-                break
-            stop = max(stop, haut - d)
-            k += 1
-        r -= (2 * cout + financement * (jours[k] - jours[i])) * e / d
-        out.append({"signal": df.index[i], "fin": df.index[k], "entree": float(e), "distance": float(d), "r": float(r),
-                    "ouvert": ouvert, "haut": float(haut), "stop": float(max(stop, haut - d) if ouvert else stop), "jours": int(jours[k] - jours[i])})
-        if ouvert:
-            return out, False
+        apres = stops(C[i + 1:], semaine[i + 1:], e, e - d, SUIVI_ATR * A[i])
+        vigueur = np.r_[e - d, apres[:-1]]
+        touche = np.flatnonzero(L[i + 1:] <= vigueur)
+        ouvert = len(touche) == 0
+        j = len(vigueur) - 1 if ouvert else int(touche[0])
+        k = i + 1 + j
+        sortie = C[k] if ouvert else min(O[k], vigueur[j])
+        nuits = int(date[k] - date[i + 1])
+        out.append({"signal": df.index[i], "fin": df.index[k], "entree": float(e), "distance": float(d), "ouvert": ouvert, "jours": nuits,
+                    "r": float((sortie - e) / d - (2 * cout + financement * nuits) * e / d), "stop": float(apres[-1] if ouvert else vigueur[j])})
         i = k
-    return out, bool(S[n - 1] and A[n - 1] > 0)
+        if ouvert:
+            break
+    return out, bool(S[n - 1])
 
 
 def classement(series: dict[str, pd.DataFrame]) -> pd.DataFrame:
@@ -127,29 +136,29 @@ def portefeuille(tous: list[dict], risque: float = config.RISQUE_PAR_TRADE) -> t
 
 def systeme(series: dict[str, pd.DataFrame], maintenant: pd.Timestamp | None = None) -> dict:
     """Tout le système sur les bougies journalières réelles : résultats passés, positions virtuelles, signaux du jour."""
-    fam = {a.ticker: a.categorie for a in config.ACTIFS}
-    finies = {t: bougies_finies(df, fam.get(t) == "Crypto", maintenant) for t, df in series.items()}
+    fam = {a.ticker: a.categorie for a in config.ACTIFS if a.categorie in FAMILLES}
+    finies = {t: bougies_finies(df, fam[t] == "Crypto", maintenant) for t, df in series.items() if t in fam}
     finies = {t: df for t, df in finies.items() if df is not None and len(df) > CHAUFFE + 2}
     rangs = classement(finies)
     tous, etat = [], {}
     for t, df in finies.items():
-        l, frais = trades(df, config.cout(t), config.financement(fam.get(t, "")))
+        r = rangs[t].reindex(df.index).to_numpy(float)
+        l, frais = trades(df, config.cout(t), nuit(fam[t]), r < NB_FORTS)
         a = float(ind.atr(df).iloc[-1])
-        rang = rangs[t].iloc[-1] if t in rangs else np.nan
-        etat[t] = {"rang": None if np.isnan(rang) else int(rang), "fort": bool(rang < NB_FORTS), "signal": frais,
-                   "distance": STOP_ATR * a, "plus_haut": float(df["High"].iloc[-CASSURE:].max()), "mm200": float(df["Close"].iloc[-FILTRE:].mean()),
+        etat[t] = {"rang": None if np.isnan(r[-1]) else int(r[-1]), "fort": bool(r[-1] < NB_FORTS), "signal": frais, "atr": a,
+                   "plus_haut": float(df["High"].iloc[-CASSURE:].max()), "mm200": float(df["Close"].iloc[-FILTRE:].mean()),
                    "cloture": float(df["Close"].iloc[-1]), "jour": df.index[-1].date().isoformat(), "position": None}
-        for x in l:
-            i = rangs.index.searchsorted(x["signal"], side="right") - 1
-            rg = rangs[t].iloc[i]
-            if not (rg < NB_FORTS):
-                continue
-            tous.append({**x, "ticker": t, "famille": fam.get(t, ""), "rang": float(rg)})
+        tous += [{**x, "ticker": t, "famille": fam[t], "rang": float(r[df.index.get_loc(x["signal"])])} for x in l]
     pris, courbe = portefeuille(tous)
     for x in pris:
         if x["ouvert"]:
             etat[x["ticker"]]["position"] = {"depuis": x["signal"].date().isoformat(), "entree": x["entree"], "stop": x["stop"], "r": x["r"]}
     return {"etat": etat, "bilan": bilan(pris, courbe), "trades": pris}
+
+
+def nuit(famille: str) -> float:
+    """Financement de nuit payé par jour : aucun sur les cryptos, que l'appli fait trader sans levier (1:1)."""
+    return 0.0 if famille == "Crypto" else config.financement(famille)
 
 
 def bilan(pris: list[dict], courbe: list[tuple]) -> dict | None:
