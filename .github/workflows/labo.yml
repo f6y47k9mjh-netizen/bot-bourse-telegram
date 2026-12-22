@@ -21,8 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        essai: [essai, alertes, iphone, comparer 2026-11-10 2026-11-30, comparer 2026-12-01 2026-12-21,
-                comparer 2026-11-10 2026-11-30 large, comparer 2026-12-01 2026-12-21 large]
+        essai: [relais 1, relais 2, relais 3, relais 4]
     defaults:
       run:
         shell: bash      # avec « pipefail » : un script en échec se voit, même suivi d'un filtre
@@ -40,7 +39,7 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-trading.txt
       - run: pip install -q -r ../requirements-trading.txt
-      - if: contains(fromJSON('["essai", "alertes", "iphone"]'), matrix.essai)      # le moteur de l'iPhone (WebKit) et Chrome
+      - if: startsWith(matrix.essai, 'relais')      # le moteur de l'iPhone (WebKit) et Chrome
         run: |
           mkdir -p /tmp/navigateur && cd /tmp/navigateur && npm init -y > /dev/null && npm i --silent playwright@1.63.0
           npx playwright install --with-deps webkit chromium > /tmp/installation.txt 2>&1 || { tail -20 /tmp/installation.txt; exit 1; }
@@ -69,3 +68,5 @@ jobs:
           git fetch -q --depth=1 origin main && git worktree add -q /tmp/main FETCH_HEAD && mkdir -p /tmp/cmp
           set -- ${{ matrix.essai }}
           python comparer.py /tmp/main /tmp/cmp "${@:2}" 2>&1 | grep -v "Failed download\|possibly delisted\|^$"
+      - if: startsWith(matrix.essai, 'relais')
+        run: python relais_possibles.py
