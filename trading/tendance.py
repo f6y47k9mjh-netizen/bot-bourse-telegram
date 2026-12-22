@@ -1,13 +1,12 @@
-"""Stratégie de fond : acheter les marchés les plus forts quand ils cassent leur plus haut, et laisser courir.
+"""Ordres longs : acheter les marchés les plus forts quand ils cassent leur plus haut, et laisser courir.
 
-Pourquoi celle-ci : le 21/12/2026, toute la méthode a été rejouée sur de vrais prix (20 marchés, 12 ans en journalier, frais
-et financement de nuit compris, sans jamais utiliser l'avenir ; voir labo/). Résultat : les 12 méthodes classiques n'ont
-aucun avantage une fois les frais payés, toutes les ventes perdent, et le 15 minutes est mangé par les frais. Ce qui a
-gagné, sur les deux moitiés du temps et quel que soit le réglage : être ACHETEUR des marchés les plus forts, couper vite les
-pertes, laisser courir les gains. C'est l'effet le mieux documenté en finance (« trend following », élan relatif).
+Ils s'ajoutent aux ordres courts (15 min, 1 h, 4 h), qui gardent leur propre méthode (moteur.py), leur journal et leurs résultats.
 
-Vérifiée le 22/12/2026 sur 195 grandes actions que la règle n'avait jamais vues : elle y gagne aussi. La règle des ordres courts
-(1 h, 4 h), elle, y perd : son bon score sur nos 20 marchés était de la chance, elle a été retirée.
+Pourquoi cette règle : le 21/12/2026, plusieurs méthodes ont été rejouées sur de vrais prix (20 marchés, 12 ans en journalier, frais
+et financement de nuit compris, sans jamais utiliser l'avenir ; voir labo/). Ce qui a gagné, sur les deux moitiés du temps et quel
+que soit le réglage : être ACHETEUR des marchés les plus forts, couper vite les pertes, laisser courir les gains. C'est l'effet le
+mieux documenté en finance (« trend following », élan relatif). Vérifiée le 22/12/2026 sur 195 grandes actions que la règle n'avait
+jamais vues : elle y gagne aussi.
 
 Règles, identiques en test et en direct (c'est CE module qui sert aux deux) :
 - marchés : ceux qui montent sur le long terme (indices, métaux, cryptos). Une monnaie, un baril ou une céréale n'ont pas de

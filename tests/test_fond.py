@@ -160,6 +160,28 @@ def test_stop_touche_gain_mesure_en_risque_de_depart():
     assert [e["type"] for e in ev] == ["stop", "fin"]
 
 
+def test_courbe_d_un_ordre_fini():
+    """La page montre un ordre fini des mois plus tard : ses prix sont gardés avec lui, un par jour, du mois d'avant l'entrée jusqu'à la sortie."""
+    j = ordre()
+    avant = jours("2026-03-28", *range(40, 106))                          # clôtures connues du 28 mars au 1er juin
+    j["date"] = "2026-06-01T08:00+00:00"
+    j["vu"] = "2026-06-01T08:00:00"
+    suivre(j, quinze("2026-06-02 06:00", (99, 100, 90, 95)), avant, quand="2026-06-02 08:00")
+    assert j["resultat"] == "perdu"
+    c = j["courbe"]
+    jour = lambda m: pd.Timestamp(m * 60, unit="s")
+    assert len(c["t"]) == len(c["c"]) and jour(c["t"][0]) == pd.Timestamp("2026-05-04") and c["c"][-1] == 105
+    assert jour(c["t"][-1]) == pd.Timestamp("2026-06-01")
+
+
+def test_longue_courbe_reste_legere():
+    """Catch : un ordre de deux ans qui alourdit le journal, téléchargé toutes les deux minutes ; ou la fin du trade coupée."""
+    d = jours("2024-01-01", *range(100, 700))
+    c = fond.courbe(d, "2024-02-20T08:00+00:00")
+    assert len(c["t"]) <= 120 and c["c"][-1] == 699 and pd.Timestamp(c["t"][0] * 60, unit="s") < pd.Timestamp("2024-02-01")
+    assert fond.courbe(None, "2024-02-20T08:00+00:00") is None and fond.courbe(d.iloc[:1], "2024-02-20T08:00+00:00") is None
+
+
 def test_ouverture_sous_le_stop_au_prix_d_ouverture():
     j = ordre()
     suivre(j, quinze("2026-06-03 08:00", (90, 91, 89, 90)), jours("2026-06-02", 101), quand="2026-06-03 08:10")
@@ -309,7 +331,8 @@ def test_fiche_d_un_marche():
     d = hausse(0.001)
     e = etat(position(attente=False, haut=110.0, stop=98.0, entree=100.0), action=True, rang=2, sur=20, fort=True, signal=False, plus_haut=104.123456, mm200=88.0, au_dessus=False, famille="Tech")
     f = fond.fiche("NVDA", e, {"prix": 100.0, "ouvert": True, "var": 0.01, "heure": "x"}, d)
-    assert (f["ticker"], f["nom"], f["categorie"], f["capital_com"], f["levier"], f["prix"]) == ("NVDA", "Nvidia", "Tech", "Nvidia", 1, 100.0)
+    assert (f["ticker"], f["nom"], f["categorie"], f["capital_com"], f["levier"]) == ("NVDA", "Nvidia", "Tech", "Nvidia", 1)
+    assert f["cours"] == {"prix": 100.0, "ouvert": True, "var": 0.01, "heure": "x"}
     assert len(f["mini"]) == 60 and f["mini"][-1] == pytest.approx(d["Close"].iloc[-1], rel=1e-3)
     assert f["fond"]["rang"] == 2 and f["fond"]["positions"][0]["stop"] == 98.0
     or_ = fond.fiche("GC=F", etat(famille="Métaux précieux"), {"prix": 1.0}, d)
@@ -336,3 +359,16 @@ def test_preuve_redonne_le_capital_du_test():
     ans = (pd.Timestamp(p["bilan"]["fin"]) - pd.Timestamp(p["bilan"]["debut"])).days / 365.25
     assert cap ** (1 / ans) - 1 == pytest.approx(p["bilan"]["rendement_an"], abs=2e-3)
     assert set(p["noms"]) == {t[0] for t in p["trades"]} and p["noms"]["GC=F"] == "Or (Gold)"
+    # la Bourse américaine simplement achetée et gardée, mois par mois, sur la même période
+    t, c = p["reference"]["t"], p["reference"]["c"]
+    jour = lambda n: pd.Timestamp("1970-01-01") + pd.Timedelta(days=n)
+    assert jour(t[0]) == pd.Timestamp(p["bilan"]["debut"]) and len(t) == len(c) and t == sorted(set(t))
+    fin = q["^GSPC"]["Close"].iloc[-1]
+    assert c[0] == 1 and c[-1] == pytest.approx(fin / q["^GSPC"]["Close"].asof(jour(t[0])), rel=1e-3) and 40 <= len(t) <= 80
+
+
+def test_preuve_sans_la_bourse_americaine():
+    from tests.test_tendance import hausse
+    from trading import tendance
+    s = tendance.systeme({"GC=F": hausse(0.0005, n=1500)}, pd.Timestamp("2026-06-01"))
+    assert fond.preuve(s)["reference"] is None

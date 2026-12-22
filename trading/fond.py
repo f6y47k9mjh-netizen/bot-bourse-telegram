@@ -20,6 +20,7 @@ HEURES = range(7, 22)                   # heures de Paris où un ordre peut êtr
 EFFET_H = 30                            # un stop décidé à la clôture du jour J vaut à partir de J+1, 6 h UTC
 RELEVE_MIN_R = 0.1                      # on ne dérange pas pour moins
 MEME_SIGNAL_J = 5
+POINTS = 90                             # points de la courbe d'un ordre fini
 ECHELLE = 0.4                           # prix du moment à plus de 40 % de la dernière clôture : échelles différentes (action divisée), on attend
 
 
@@ -91,6 +92,15 @@ def _utc(date: str) -> pd.Timestamp:
     return t.tz_convert("UTC").tz_localize(None) if t.tz is not None else t
 
 
+def courbe(jours: pd.DataFrame | None, debut: str) -> dict | None:
+    """Prix d'un ordre fini, gardés avec lui pour la page : une clôture par jour, du mois d'avant l'entrée jusqu'à aujourd'hui (temps en minutes)."""
+    c = jours["Close"][jours.index >= _utc(debut).normalize() - pd.Timedelta(days=28)] if jours is not None else []
+    if len(c) < 2:
+        return None
+    c = c.iloc[::-(-(-len(c) // POINTS))][::-1]            # allégée en partant de la fin : la sortie reste toujours visible
+    return {"t": [int(t.timestamp() // 60) for t in c.index], "c": [float(f"{x:.6g}") for x in c]}
+
+
 def suivre(journal: list[dict], quinze: dict, jours: dict, maintenant: dt.datetime) -> list[dict]:
     """Met à jour les ordres de fond ouverts et renvoie ce qu'il faut annoncer : stop à remonter, position terminée."""
     now, annonces = _utc(maintenant.isoformat()), []
@@ -125,7 +135,7 @@ def suivre(journal: list[dict], quinze: dict, jours: dict, maintenant: dt.dateti
         if fin is not None:
             sortie = float(min(q["Open"].iloc[fin], seuils[fin]))
             r = round((sortie - j["prix"]) / risque, 3)
-            j.update(resultat="gagne" if r > 0 else "perdu", r=r, sortie_prix=sortie, fin=q.index[fin].isoformat(), motif="stop touché")
+            j.update(resultat="gagne" if r > 0 else "perdu", r=r, sortie_prix=sortie, fin=q.index[fin].isoformat(), motif="stop touché", courbe=courbe(d, j["date"]))
             j.pop("r_actuel", None)
             j.pop("vu", None)
             annonces.append({"type": "fin", "ordre": j})
@@ -188,7 +198,17 @@ def fiche(ticker: str, etat: dict, cours: dict, jours: pd.DataFrame) -> dict:
     libre = action or etat["famille"] == "Crypto"          # sans levier : aucun frais de nuit chez Capital.com
     nom_cc, levier = (config.ACTIONS[ticker][0], 5) if action else config.CAPITAL_COM.get(ticker, (nom(ticker), 1))
     return {"ticker": ticker, "nom": nom(ticker), "categorie": etat["famille"], "action": action, "capital_com": nom_cc, "levier": 1 if libre else levier,
-            **cours, "mini": [float(f"{x:.5g}") for x in jours["Close"].iloc[-60:]], "fond": {k: v for k, v in etat.items() if k not in ("famille", "action")}}
+            "cours": cours, "mini": [float(f"{x:.5g}") for x in jours["Close"].iloc[-60:]], "fond": {k: v for k, v in etat.items() if k not in ("famille", "action")}}
+
+
+def reference(systeme: dict) -> dict | None:
+    """La Bourse américaine (S&P 500) achetée au début du test et gardée : 1 au départ, un point par mois."""
+    d, b = systeme["jours"].get("^GSPC"), systeme["bilan"]
+    if d is None or d.empty or not b:
+        return None
+    quand = pd.DatetimeIndex([b["debut"], *pd.date_range(b["debut"], b["fin"], freq="ME"), b["fin"]]).unique()
+    c = d["Close"].asof(quand).bfill()
+    return {"nom": "S&P 500", "t": [int(t.timestamp() // 86400) for t in quand], "c": [round(float(x / c.iloc[0]), 4) for x in c]}
 
 
 def preuve(systeme: dict) -> dict:
@@ -196,7 +216,7 @@ def preuve(systeme: dict) -> dict:
     Trade : [ticker, jour du signal, jour de sortie (depuis 1970), résultat en R, mise, renfort]."""
     jour = lambda d: int(pd.Timestamp(d).timestamp() // 86400)
     l = [[x["ticker"], jour(x["signal"]), jour(x["fin"]), round(x["r"], 3), x["mise"], x["renfort"]] for x in systeme["trades"] if not x["attente"]]
-    return {"bilan": systeme["bilan"], "trades": l, "noms": {t: nom(t) for t in sorted({x[0] for x in l})}}
+    return {"bilan": systeme["bilan"], "trades": l, "reference": reference(systeme), "noms": {t: nom(t) for t in sorted({x[0] for x in l})}}
 
 
 def seance_us(maintenant: dt.datetime) -> bool:

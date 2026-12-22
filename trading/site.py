@@ -45,7 +45,7 @@ def _json(x) -> str:
     return json.dumps(_propre(x), ensure_ascii=False, separators=(",", ":"))
 
 
-PAR_MARCHE = ("ouvert", "var", "heure", "mini", "fond")
+PAR_MARCHE = ("cours", "mini", "fond")
 
 
 def longs_en_panne(precedent: dict | None, actifs: list[dict]) -> dict:
@@ -71,7 +71,7 @@ def strategie_de_fond(quotidien: dict, bougies_15m: dict, journal: list[dict], m
     for t, df in quotidien.items():       # les 13 marchés de la stratégie ont leur classement ; les 7 autres, seulement leur prix
         fin = jours.get(t, df)
         c = fond.cours(bougies_15m.get(t), fin, maintenant)
-        f = fond.fiche(t, etats[t], c, fin) if t in etats else {**c, "mini": [_n(x) for x in fin["Close"].iloc[-60:]], "fond": None}
+        f = fond.fiche(t, etats[t], c, fin) if t in etats else {"cours": c, "mini": [_n(x) for x in fin["Close"].iloc[-60:]], "fond": None}
         marches[t] = {k: f[k] for k in PAR_MARCHE}
     return {**r, "messages": fond.messages(r["annonces"]), "marches": marches, "preuve": fond.preuve(syst), "jours": {t: jours[t] for t in suivies},
             "actions": [fond.fiche(t, etats[t], r["cours"][t], jours[t]) for t in suivies],

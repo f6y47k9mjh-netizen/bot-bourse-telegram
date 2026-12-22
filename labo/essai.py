@@ -43,7 +43,7 @@ def passage(titre, sortie, precedent):
     j = [x for x in json.loads((sortie / "journal.json").read_text()) if x.get("tf") == "fond"]
     print(f"===== {time.time()-t0:.0f} s ; ordres de fond au journal : {[(x['id'], x['prix'], x['stop'], x['risque'], x['rejoint'], x['resultat']) for x in j]}")
     print("durées :", {k: round(v, 1) for k, v in DUREES.items()})
-    print("courts :", [(x["ticker"], x["tf"], x["vers"], x["date"][:16], x.get("resultat")) for x in json.loads((sortie / "journal.json").read_text()) if x.get("tf") != "fond" and x["vers"] != "NEUTRE"][-8:])
+    print("courts :", [(x["ticker"], x.get("tf"), x["vers"], x["date"][:16], x.get("resultat")) for x in json.loads((sortie / "journal.json").read_text()) if x.get("tf") != "fond" and x["vers"] != "NEUTRE"][-8:])
     print("tailles :", {f.name: f.stat().st_size for f in sortie.iterdir() if f.is_file()}, "graphes", sum(f.stat().st_size for f in (sortie / "graphes").iterdir()), len(list((sortie / "graphes").iterdir())))
 
 

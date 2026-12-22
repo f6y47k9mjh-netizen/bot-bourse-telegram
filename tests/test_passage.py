@@ -86,6 +86,7 @@ def test_donnees_legeres_de_la_page(monde):
     assert "graphique" not in json.dumps(s) and s["liens"]["t"] == [*MARCHES, "META", "NVDA"]
     for a in s["actifs"]:
         assert len(a["relief"]) == 120 and max(a["relief"]) >= 100 and a["v1h"] > 0 and len(a["mini"]) == 60 and a["prix"]
+        assert set(a["cours"]) == {"prix", "ouvert", "var", "heure"} and "ouvert" not in a       # « ouvert » : date d'un ordre court, pas l'état du marché
         g = json.loads((dossier / "graphes" / f"{page.nom_fichier(a['ticker'])}.json").read_text())
         assert set(g) == {"1d", "15m", "1h", "4h"} and len(g["1d"]["haut20"]) == len(g["1d"]["cours"]) == 180
     assert [a["ticker"] for a in s["actions"]] == ["META", "NVDA"] and p["preuve"] is not None

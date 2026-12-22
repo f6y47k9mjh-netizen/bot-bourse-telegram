@@ -1,16 +1,24 @@
 """Preuve que les ordres courts sont inchangés : l'appli en ligne (branche main) et cette version rejouent les mêmes instants, sur les mêmes
-vrais prix, chacune avec son propre journal. Tout ce qui concerne les ordres courts doit être identique, ordre par ordre, chiffre par chiffre."""
+vrais prix, chacune avec son propre journal. Tout ce qui concerne les ordres courts doit être identique, ordre par ordre, chiffre par chiffre.
+    python comparer.py <dépôt en ligne> <dossier> <premier jour> <dernier jour>      (heures : voir HEURES, en UTC)"""
+import base64
+import datetime as dt
+import io
 import json
 import os
 import pickle
 import shutil
 import subprocess
 import sys
+import tarfile
 import time
 from pathlib import Path
 
 ICI, MAIN, T = Path(__file__).resolve().parent, Path(sys.argv[1]), Path(sys.argv[2])
-INSTANTS = sys.argv[3:]
+# des clôtures de bougies 15 min, 1 h et 4 h, bourses européennes et américaines ouvertes ou non ; le week-end, seules les cryptos bougent
+HEURES = {True: ("08:02:00", "14:47:00", "16:02:00"), False: ("12:02:00",)}
+JOURS = [dt.date.fromisoformat(sys.argv[3]) + dt.timedelta(days=k) for k in range((dt.date.fromisoformat(sys.argv[4]) - dt.date.fromisoformat(sys.argv[3])).days + 1)]
+INSTANTS = [f"{j} {h}" for j in JOURS for h in HEURES[j.weekday() < 5]]
 IGNORES = {"graphique", "calcule_le"}                                   # les graphiques ont changé de fichier : comparés à part
 
 
@@ -85,4 +93,12 @@ for instant in INSTANTS:
     for x in e[:12]:
         print("     ÉCART", x)
 print(f"===== {len(INSTANTS)} instants, {n_ordres} ordres courts donnés, {n_longs} ordres longs à côté : {total} écart(s)")
+# état final de la nouvelle version, sur de vrais prix : sert à travailler la page
+b = io.BytesIO()
+with tarfile.open(fileobj=b, mode="w:xz") as t:
+    for f in ("signaux.json", "journal.json", "preuve.json", "rapport.json", "version.json", "graphes"):
+        t.add(T / "nouvelle" / f, f)
+x = base64.b64encode(b.getvalue()).decode()
+for i in range(0, len(x), 200):
+    print("@@" + x[i:i + 200])
 sys.exit(1 if total else 0)
