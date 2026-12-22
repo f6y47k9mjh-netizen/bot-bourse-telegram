@@ -27,7 +27,6 @@ def vu(serie, t, jour=False):
 donnees.charger = lambda t, *a, **k: vu("jour", t, True)
 donnees.charger_intraday = lambda t, intervalle="15m", *a, **k: vu(intervalle, t)
 donnees.charger_crypto = lambda t, *a, **k: vu("crypto", t)
-donnees.charger_lot = lambda tickers, intervalle, *a, **k: {t: x for t in tickers if len(x := vu(f"lot {intervalle}", t, intervalle == "1d"))}
 actualites.recuperer = lambda q, *a, **k: copy.deepcopy(G["actus"].get(q, []))
 calendrier.charger = lambda *a, **k: copy.deepcopy(G["calendrier"])
 moteur.CACHE_LOURD_MIN = 10 ** 7       # le calcul lourd, fait au premier instant par chaque version, sert pour les suivants

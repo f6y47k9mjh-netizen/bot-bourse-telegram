@@ -1,5 +1,5 @@
-"""Preuve que les ordres courts sont inchangés : l'appli en ligne (branche main) et cette version rejouent les mêmes instants, sur les mêmes
-vrais prix, chacune avec son propre journal. Tout ce qui concerne les ordres courts doit être identique, ordre par ordre, chiffre par chiffre.
+"""Preuve que les ordres sont inchangés : l'appli en ligne (branche main) et cette version rejouent les mêmes instants, sur les mêmes
+vrais prix, chacune avec son propre journal. Tout doit être identique, ordre par ordre, chiffre par chiffre.
     python comparer.py <dépôt en ligne> <dossier> <premier jour> <dernier jour>      (heures : voir HEURES, en UTC)"""
 import base64
 import datetime as dt
@@ -36,8 +36,6 @@ def geler():
         g["actus"][a.requete_news] = actualites.recuperer(a.requete_news)
     for t, s in config.MACRO.values():
         g["jour"][t] = donnees.charger(t, s, config.HISTORIQUE_ANNEES)
-    g["lot 1d"] = donnees.charger_lot(list(config.ACTIONS), "1d", f"{config.HISTORIQUE_ANNEES + 1}y", max_age_min=350)
-    g["lot 15m"] = donnees.charger_lot(list(config.ACTIONS), "15m", "60d", max_age_min=1, minimum=1)
     pickle.dump(g, open(T / "gel.pkl", "wb"))
 
 
@@ -64,7 +62,7 @@ if not (T / "gel.pkl").exists():
     t0 = time.time()
     geler()
     print(f"prix gelés en {time.time() - t0:.0f} s")
-total, n_ordres, n_longs = 0, 0, 0
+total, n_ordres = 0, 0
 for d in ("en_ligne", "nouvelle"):
     shutil.rmtree(T / d, ignore_errors=True)
 for instant in INSTANTS:
@@ -78,7 +76,6 @@ for instant in INSTANTS:
         sys.exit(1)
     a, b = lire("en_ligne", "signaux.json"), lire("nouvelle", "signaux.json")
     ja, jb = lire("en_ligne", "journal.json"), lire("nouvelle", "journal.json")
-    longs, jb = [j for j in jb if j["tf"] == "fond"], [j for j in jb if j["tf"] != "fond"]
     e = ecarts(a["etats"], b["etats"], "états") + ecarts(propre(ja), propre(jb), "journal") + ecarts(propre(lire("en_ligne", "rapport.json")), propre(lire("nouvelle", "rapport.json")), "rapport")
     e += ecarts(sorted(x["ticker"] for x in a["actifs"]), sorted(x["ticker"] for x in b["actifs"]), "marchés")
     for x, y in zip(a["actifs"], b["actifs"]):
@@ -87,16 +84,16 @@ for instant in INSTANTS:
         e += ecarts(x["graphique"], {k: v for k, v in g["1d"].items() if k in x["graphique"]}, x["ticker"] + " graphique 1 jour")
         for tf in ("15m", "1h", "4h"):
             e += ecarts((x["echelles"].get(tf) or {}).get("graphique"), g.get(tf), f"{x['ticker']} graphique {tf}")
-    total, n_ordres, n_longs = total + len(e), max(n_ordres, sum(j["vers"] != "NEUTRE" for j in ja)), max(n_longs, len(longs))
+    total, n_ordres = total + len(e), max(n_ordres, sum(j["vers"] != "NEUTRE" for j in ja))
     valides = [f"{x['ticker']} {tf} {v['decision']}" for x in b["actifs"] for tf, v in x["echelles"].items() if v["valide"]]
-    print(f"{instant} : {time.time() - t0:.0f} s, {len(e)} écart(s) ; courts au journal {len(ja)} = {len(jb)} ; affichés : {valides} ; longs : {[(j['ticker'], j['resultat']) for j in longs]}")
+    print(f"{instant} : {time.time() - t0:.0f} s, {len(e)} écart(s) ; lignes au journal {len(ja)} = {len(jb)} ; affichés : {valides}")
     for x in e[:12]:
         print("     ÉCART", x)
-print(f"===== {len(INSTANTS)} instants, {n_ordres} ordres courts donnés, {n_longs} ordres longs à côté : {total} écart(s)")
+print(f"===== {len(INSTANTS)} instants, {n_ordres} ordres donnés : {total} écart(s)")
 # état final de la nouvelle version, sur de vrais prix : sert à travailler la page
 b = io.BytesIO()
 with tarfile.open(fileobj=b, mode="w:xz") as t:
-    for f in ("signaux.json", "journal.json", "preuve.json", "rapport.json", "version.json", "graphes"):
+    for f in ("signaux.json", "journal.json", "rapport.json", "version.json", "graphes"):
         t.add(T / "nouvelle" / f, f)
 x = base64.b64encode(b.getvalue()).decode()
 for i in range(0, len(x), 200):

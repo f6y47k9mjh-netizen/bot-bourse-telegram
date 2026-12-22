@@ -1,7 +1,6 @@
 """Récupération des cours : Yahoo Finance en priorité, Stooq en secours, cache disque."""
 import io
 import os
-import pickle
 import time
 from pathlib import Path
 
@@ -86,37 +85,6 @@ def charger_intraday(ticker: str, intervalle: str = "15m", jours: int = 30, max_
     elif fichier.exists():
         df = _normaliser(pd.read_csv(fichier, index_col=0, parse_dates=True))
     return df
-
-
-def charger_lot(tickers: list[str], intervalle: str, periode: str, max_age_min: float, minimum: int = 250) -> dict[str, pd.DataFrame]:
-    """Beaucoup de tickers en une seule demande (les grandes actions), gardés dans un même fichier. En cas de panne, totale ou pour
-    un seul ticker, les derniers prix connus restent. Une demande ratée est retentée après un quart du délai normal."""
-    CACHE.mkdir(parents=True, exist_ok=True)
-    fichier = CACHE / f"lot_{intervalle}.pkl"
-    try:
-        garde = pickle.loads(fichier.read_bytes())
-    except Exception:
-        garde = {}
-    now, delai = time.time(), max_age_min * 60
-    manquent = [t for t in tickers if now - garde.get(t, (0, None))[0] >= delai]
-    if manquent:
-        brut = None
-        try:
-            import yfinance as yf
-            brut = yf.download(manquent, period=periode, interval=intervalle, auto_adjust=True, progress=False, group_by="ticker", threads=True)
-        except Exception as e:
-            print(f"  ⚠️ prix des actions indisponibles : {e}")
-        for t in manquent:
-            try:
-                df = brut[t].dropna(how="all")
-                if df.index.tz is not None and not intervalle.endswith("d"):
-                    df.index = df.index.tz_convert("UTC")
-                df = _normaliser(df)
-            except Exception:
-                df = pd.DataFrame()
-            garde[t] = (now, df) if len(df) >= minimum else (now - 0.75 * delai, garde.get(t, (0, None))[1])
-        fichier.write_bytes(pickle.dumps(garde))
-    return {t: garde[t][1] for t in tickers if garde.get(t, (0, None))[1] is not None}
 
 
 def en_4h(df1h: pd.DataFrame) -> pd.DataFrame:

@@ -3,21 +3,19 @@
     python -m trading.site --sortie site --precedent https://<compte>.github.io/<depot>/ --telegram
 """
 import argparse
-import copy
 import datetime as dt
 import json
 import math
 import os
 import shutil
 import time
-import traceback
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import requests
 
-from . import actualites, calendrier, push, capital_api, config, donnees, fond, intermarche, intraday, page, rapport, tendance
+from . import actualites, calendrier, push, capital_api, config, donnees, intermarche, intraday, page, rapport
 from . import indicateurs as ind
 from .__main__ import charger_macro
 from .moteur import Signal, analyser_actif
@@ -45,48 +43,6 @@ def _json(x) -> str:
     return json.dumps(_propre(x), ensure_ascii=False, separators=(",", ":"))
 
 
-PAR_MARCHE = ("cours", "mini", "fond")
-
-
-def longs_en_panne(precedent: dict | None, actifs: list[dict]) -> dict:
-    """La partie « ordres longs » a échoué : la page garde ce qu'elle savait, et les ordres courts partent normalement."""
-    precedent = precedent or {}
-    avant = {a["ticker"]: a for a in precedent.get("actifs", [])}
-    return {"marches": {d["ticker"]: {k: avant.get(d["ticker"], {}).get(k) for k in PAR_MARCHE} for d in actifs}, "nouveaux": [], "messages": [], "jours": {},
-            "actions": precedent.get("actions", []), "regles": precedent.get("regles", {}), "preuve": None, "graphes": {}}
-
-
-def strategie_de_fond(quotidien: dict, bougies_15m: dict, journal: list[dict], maintenant: dt.datetime) -> dict:
-    """La stratégie testée (tendance.py) sur les 13 marchés et les grandes actions : ordres, suivi, et tout ce que la page affiche."""
-    syst = tendance.systeme({**quotidien, **charger_actions()})
-    etats, jours = syst["etat"], syst["jours"]
-    suivies = fond.a_suivre(etats, journal)
-    en_direct = donnees.charger_lot(suivies, "15m", "5d", max_age_min=1 if fond.seance_us(maintenant) else 60, minimum=1)
-    r = fond.passage(syst, {**bougies_15m, **en_direct}, journal, maintenant)
-    for x in r["annonces"]:
-        print(f"📈 Stratégie de fond : {x['type']} {x['ordre']['nom']}")
-    for j in r["nouveaux"]:
-        print(f"🟢 Stratégie de fond : {j['nom']} à {_p(j['prix'])}, stop {_p(j['stop'])}")
-    marches = {}
-    for t, df in quotidien.items():       # les 13 marchés de la stratégie ont leur classement ; les 7 autres, seulement leur prix
-        fin = jours.get(t, df)
-        c = fond.cours(bougies_15m.get(t), fin, maintenant)
-        f = fond.fiche(t, etats[t], c, fin) if t in etats else {"cours": c, "mini": [_n(x) for x in fin["Close"].iloc[-60:]], "fond": None}
-        marches[t] = {k: f[k] for k in PAR_MARCHE}
-    return {**r, "messages": fond.messages(r["annonces"]), "marches": marches, "preuve": fond.preuve(syst), "jours": {t: jours[t] for t in suivies},
-            "actions": [fond.fiche(t, etats[t], r["cours"][t], jours[t]) for t in suivies],
-            "graphes": {t: {"1d": graphique_jour(jours[t])} for t in suivies},
-            "regles": {k.lower(): getattr(tendance, k) for k in ("CASSURE", "FILTRE", "STOP_ATR", "SUIVI_ATR", "MAX_POSITIONS", "MAX_FAMILLE", "MAX_MARCHE",
-                                                                  "NB_FORTS", "NB_ACTIONS", "NB_ACTIONS_FORTES", "REJOINDRE_JOURS", "REJOINDRE_ATR")}}
-
-
-def graphique_jour(df) -> dict:
-    """Bougies journalières de la page : moyennes 50 et 200 jours, et plus haut des 20 jours précédents (la ligne à casser)."""
-    vue = df.iloc[-180:]
-    return bougies_page(vue, mm50=ind.sma(df["Close"], 50).loc[vue.index], mm200=ind.sma(df["Close"], 200).loc[vue.index],
-                        haut20=df["High"].rolling(tendance.CASSURE).max().shift(1).loc[vue.index])
-
-
 def _perf(r):
     return {"cagr": r.rendement_annuel, "sharpe": r.sharpe, "maxdd": r.max_drawdown, "trades": r.nb_trades}
 
@@ -112,6 +68,7 @@ def bougies_page(vue, **series) -> dict:
 
 
 def signal_vers_dict(s: Signal, df) -> dict:
+    vue = df.iloc[-180:]
     return {
         "ticker": s.actif.ticker, "nom": s.actif.nom, "categorie": s.actif.categorie,
         "decision": s.decision, "score": s.score, "confiance": s.confiance, "date": f"{s.date:%Y-%m-%d}",
@@ -124,7 +81,8 @@ def signal_vers_dict(s: Signal, df) -> dict:
         "actus": [{"titre": a["titre"], "lien": a["lien"], "note": a["note"]} for a in s.news.get("top", [])],
         "validation": s.validation.to_dict() if s.validation else None,
         "nb_actus": s.news.get("nb", 0), "evenements": s.news.get("evenements", []),
-        "graphique": graphique_jour(df),
+        "graphique": bougies_page(vue, mm50=ind.sma(df["Close"], 50).loc[vue.index],
+                                  mm200=ind.sma(df["Close"], 200).loc[vue.index]),
     }
 
 
@@ -451,8 +409,8 @@ def un_ordre_par_marche(actifs: list[dict], journal: list[dict]) -> None:
     dernier = {(j["ticker"], j["tf"]): j for j in journal if j.get("tf")}
     ouverts, limite = {}, dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=14)
     for j in journal:
-        if j.get("tf") not in (None, fond.TF) and j.get("vers") in ("ACHAT", "VENTE") and j.get("stop") is not None \
-                and j.get("resultat") in (None, "en_cours") and _utc(j["date"]) > limite:      # un ordre long ne bloque pas les courts
+        if j.get("tf") and j.get("vers") in ("ACHAT", "VENTE") and j.get("stop") is not None \
+                and j.get("resultat") in (None, "en_cours") and _utc(j["date"]) > limite:
             ouverts.setdefault(j["ticker"], []).append(j)
     noms = {"15m": "15 min", "1h": "1 h", "4h": "4 h", "1d": "1 jour"}
     for a in actifs:
@@ -612,7 +570,7 @@ def pauses_reelles(journal: list[dict]) -> dict:
     limite = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=PAUSE_JOURS)
     bilan, suites = {}, {}
     for j in sorted(journal, key=lambda j: j.get("fin") or j["date"]):
-        if j.get("resultat") not in TERMINES or j.get("tf") in (None, fond.TF):
+        if j.get("resultat") not in TERMINES or not j.get("tf"):
             continue
         if dt.datetime.fromisoformat(j["date"]) < limite:
             continue
@@ -741,18 +699,7 @@ NOMS_TF = {"5m": "5 min", "15m": "15 min", "1h": "1 heure", "4h": "4 heures", "1
 def message_alerte(changements: list[dict], url_site: str | None) -> str:
     """E-mail d'alerte : l'ordre à saisir sur Capital.com, en clair."""
     lignes = []
-    for c in (c for c in changements if c["tf"] == fond.TF):
-        titre, corps, _ = push.message(c)
-        lignes.append(f"*{titre}*")
-        if c.get("type"):
-            lignes += [f"   {l}" for l in corps.splitlines()] + [""]
-            continue
-        crypto_ou_action = c["ticker"] in config.ACTIONS or c["ticker"] in donnees.PRODUITS_COINBASE
-        nom_cc = c["nom"] if c["ticker"] in config.ACTIONS else config.CAPITAL_COM.get(c["ticker"], (c["nom"], 1))[0]
-        lignes += [f"   Capital.com : « {nom_cc} » → Acheter · prix {_p(c['prix'])}",
-                   f"   Stop loss {_p(c['stop'])} · pas d'objectif : le stop remontera chaque semaine"
-                   + (" · levier 1:1 (aucun frais de nuit)" if crypto_ou_action else ""), ""]
-    for c in sorted((c for c in changements if c["tf"] != fond.TF), key=lambda c: c["vers"] == "NEUTRE"):
+    for c in sorted(changements, key=lambda c: c["vers"] == "NEUTRE"):
         nom_cc, levier = config.CAPITAL_COM.get(c["ticker"], (c["nom"], 1))
         tf = NOMS_TF.get(c["tf"], c["tf"])
         if c["vers"] == "NEUTRE" and c.get("joue") == ISSUES["sorti"]:
@@ -811,11 +758,6 @@ def appliquer_intraday(d: dict, intra: dict | None) -> dict:
     return d
 
 
-def charger_actions() -> dict:
-    """Historique journalier des grandes actions, rechargé toutes les 6 h (donc toujours après la clôture de New York)."""
-    return donnees.charger_lot(list(config.ACTIONS), "1d", f"{config.HISTORIQUE_ANNEES + 1}y", max_age_min=350)
-
-
 JOURS_CRYPTO_15M = 3 * 365   # 3 ans d'historique 15 min pour les cryptos (Coinbase), gardé en cache
 
 
@@ -840,7 +782,7 @@ def precharger(actifs, avec_news: bool = True) -> dict:
                                                  actif.mots_cles_haussiers, actif.mots_cles_baissiers)
 
     with ThreadPoolExecutor(max_workers=8) as ex:
-        attente = [ex.submit(cryptos), ex.submit(charger_actions)] + [ex.submit(prix, x) for x in actifs]
+        attente = [ex.submit(cryptos)] + [ex.submit(prix, x) for x in actifs]
         res_news = list(ex.map(nouvelles, actifs)) if avec_news else []
         for f in attente:
             try:
@@ -908,6 +850,7 @@ def main(argv=None):
             validations = {"1d": s.validation}
             h1 = bougies_fermees(d1h, 60)
             sources = {"15m": d15, "1h": d1h, "4h": donnees.en_4h(h1)}
+            d["mini"] = d["graphique"]["cours"][-60:]
             d["relief"], d["v1h"] = page.relief(h1, dt.datetime.now(dt.timezone.utc)), page.agitation(h1)
             actuel = float((d15 if len(d15) else d1h)["Close"].iloc[-1]) if len(d15) or len(d1h) else None
             for tf, dtf in sources.items():
@@ -938,7 +881,7 @@ def main(argv=None):
         print(f"📅 Annonce « {cal['blocage']['nom']} » : pas de nouvel ordre court terme")
     filtre_bitcoin(actifs)
     stabiliser(actifs, precedent)
-    journal = evaluer_journal(fond.raccourcir(journal, MAX_JOURNAL), bougies_15m)   # issue à jour des ordres déjà donnés
+    journal = evaluer_journal(journal[-MAX_JOURNAL:], bougies_15m)   # issue à jour des ordres déjà donnés
     sorties = sorties_anticipees(actifs, journal)
     for j in sorties:
         print(f"🟡 Sortie anticipée : {j['ticker']} {j['tf']} {j['vers']} à {j['sortie_prix']} ({j['r']:+.2f} R)")
@@ -948,16 +891,7 @@ def main(argv=None):
     deja = {(j["ticker"], j["tf"]) for j in sorties}
     changements = [c for c in changements if (c["ticker"], c["tf"]) not in deja or c["vers"] != "NEUTRE"]
     changements += [evenement_sortie(j, actifs) for j in sorties]   # « sors maintenant » : toujours signalé
-    intact = copy.deepcopy(journal)
-    try:
-        longs = strategie_de_fond(quotidien, bougies_15m, journal, dt.datetime.now(dt.timezone.utc))
-    except Exception:
-        print("⚠️ Ordres longs en panne, les ordres courts continuent :\n" + traceback.format_exc())
-        longs, journal = longs_en_panne(precedent, actifs), intact
-    for d in actifs:
-        d.update(longs["marches"][d["ticker"]])
-    changements += longs["nouveaux"]
-    journal = evaluer_journal(fond.raccourcir(journal + changements, MAX_JOURNAL), bougies_15m)
+    journal = evaluer_journal((journal + changements)[-MAX_JOURNAL:], bougies_15m)
     abos = push.abonnements()   # notifications directes sur le téléphone (secret PUSH_IPHONE)
     appareils = [push.empreinte(x["e"]) for x in abos]
     if abos:
@@ -974,21 +908,17 @@ def main(argv=None):
                                                   **push.JOURNAL}.items() if k in appareils}},
             "etats": etats, "calendrier": cal, "feries": feries, "source_prix": "capital" if capital else "yahoo",
             "contexte": ctx, "capital_defaut": config.CAPITAL_DEFAUT, "risque": config.RISQUE_PAR_TRADE,
-            "actifs": actifs, "actions": longs["actions"], "regles": longs["regles"],
-            "liens": page.liens({**quotidien, **longs["jours"]}), "pendant": page.pendant(journal, quotidien)}
-    graphes = {**page.separer_graphes(actifs), **longs["graphes"]}
+            "actifs": actifs, "liens": page.liens(quotidien), "pendant": page.pendant(journal, quotidien)}
+    graphes = {page.nom_fichier(t): g for t, g in page.separer_graphes(actifs).items()}
 
     sortie = Path(a.sortie)
     sortie.mkdir(parents=True, exist_ok=True)
     (sortie / "signaux.json").write_text(_json(data), encoding="utf-8")
     (sortie / "graphes").mkdir(exist_ok=True)
-    utiles = {page.nom_fichier(x["ticker"]) for x in actifs + longs["actions"]}
-    for vieux in (x for x in (sortie / "graphes").glob("*.json") if x.stem not in utiles):
-        vieux.unlink()                       # action sortie du classement
-    for t, g in graphes.items():
-        (sortie / "graphes" / f"{page.nom_fichier(t)}.json").write_text(_json(g), encoding="utf-8")
-    if longs["preuve"]:
-        (sortie / "preuve.json").write_text(_json(longs["preuve"]), encoding="utf-8")
+    for vieux in [x for x in (sortie / "graphes").glob("*.json") if x.stem not in graphes]:
+        vieux.unlink()                       # marché retiré de l'appli
+    for nom, g in graphes.items():
+        (sortie / "graphes" / f"{nom}.json").write_text(_json(g), encoding="utf-8")
     (sortie / "rapport.json").write_text(json.dumps(_propre(rapport_tests(tests)), ensure_ascii=False),
                                          encoding="utf-8")
     (sortie / "version.json").write_text(json.dumps({"genere_le": data["genere_le"]}), encoding="utf-8")
@@ -999,7 +929,7 @@ def main(argv=None):
     (sortie / ".nojekyll").touch()
     print(f"✅ Site généré dans {sortie}/ — {len(changements)} changement(s) de signal")
 
-    a_signaler = [c for c in changements if c["tf"] in (*config.ECHELLES_ALERTES, fond.TF)] + longs["messages"]
+    a_signaler = [c for c in changements if c["tf"] in config.ECHELLES_ALERTES]
     if a_signaler and abos:
         b = push.notifier(a_signaler, url_site, abos)
         print(f"📱 Notifications iPhone envoyées : {b['ok']}")

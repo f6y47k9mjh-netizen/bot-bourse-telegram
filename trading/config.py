@@ -79,37 +79,6 @@ ACTIFS = [
           ("etf inflows", "adoption", "partnership", "upgrade"), ("hack", "exploit", "outflows", "lawsuit", "delisting")),
 ]
 
-# Grandes actions suivies par la stratégie de fond : ticker -> (nom à chercher dans Capital.com, secteur).
-# La liste est volontairement large, perdantes d'hier comprises : chaque jour, seules les plus échangées EN DOLLARS à cette
-# date sont retenues (voir tendance.py). Sans ça, tester une stratégie sur « les stars d'aujourd'hui » serait de la triche.
-_SECTEURS = {
-    "Tech": """AAPL Apple|MSFT Microsoft|NVDA Nvidia|INTC Intel|AMD AMD|QCOM Qualcomm|AVGO Broadcom|MU Micron|TXN Texas Instruments|
-        AMAT Applied Materials|LRCX Lam Research|CSCO Cisco|ORCL Oracle|IBM IBM|CRM Salesforce|ADBE Adobe|NOW ServiceNow|SMCI Super Micro|
-        ARM Arm|DELL Dell|MRVL Marvell|PANW Palo Alto Networks|CRWD CrowdStrike|SNOW Snowflake|DDOG Datadog|TSM TSMC|ASML ASML|INTU Intuit|
-        ANET Arista Networks|PLTR Palantir|TWLO Twilio|DOCU DocuSign|SHOP Shopify|ZM Zoom|APP AppLovin|NET Cloudflare|WDC Western Digital|
-        STX Seagate|HPQ HP|CRWV CoreWeave|NBIS Nebius|IONQ IonQ|SNDK SanDisk""",
-    "Internet et médias": """GOOGL Alphabet (Google)|META Meta (Facebook)|NFLX Netflix|DIS Disney|CMCSA Comcast|T AT&T|VZ Verizon|
-        TMUS T-Mobile US|SNAP Snap|BABA Alibaba|BIDU Baidu|JD JD.com|PDD PDD (Temu)|UBER Uber|LYFT Lyft|ABNB Airbnb|BKNG Booking|ROKU Roku|
-        CHTR Charter|RDDT Reddit|SPOT Spotify|DASH DoorDash|EBAY eBay|RBLX Roblox|GPRO GoPro""",
-    "Finance": """BRK-B Berkshire Hathaway|JPM JPMorgan|BAC Bank of America|WFC Wells Fargo|C Citigroup|GS Goldman Sachs|MS Morgan Stanley|
-        V Visa|MA Mastercard|PYPL PayPal|AXP American Express|AIG AIG|MET MetLife|USB U.S. Bancorp|SCHW Charles Schwab|BLK BlackRock|SOFI SoFi|
-        HOOD Robinhood|COIN Coinbase|XYZ Block|MSTR Strategy (MicroStrategy)|AFRM Affirm|UPST Upstart|MARA MARA|RIOT Riot Platforms|DB Deutsche Bank""",
-    "Santé": """JNJ Johnson & Johnson|PFE Pfizer|MRK Merck|ABBV AbbVie|BMY Bristol-Myers Squibb|GILD Gilead|AMGN Amgen|BIIB Biogen|LLY Eli Lilly|
-        UNH UnitedHealth|CVS CVS Health|MRNA Moderna|ISRG Intuitive Surgical|TMO Thermo Fisher|DHR Danaher|ABT Abbott|MDT Medtronic|NVO Novo Nordisk|
-        VRTX Vertex|REGN Regeneron|ILMN Illumina|TEVA Teva|BHC Bausch Health|NVAX Novavax|CGC Canopy Growth|TLRY Tilray""",
-    "Consommation": """AMZN Amazon|TSLA Tesla|WMT Walmart|TGT Target|COST Costco|HD Home Depot|LOW Lowe's|NKE Nike|SBUX Starbucks|MCD McDonald's|
-        PG Procter & Gamble|KO Coca-Cola|PEP PepsiCo|PM Philip Morris|MO Altria|KHC Kraft Heinz|M Macy's|KSS Kohl's|PTON Peloton|GME GameStop|AMC AMC|
-        F Ford|GM General Motors|NIO NIO|RIVN Rivian|LCID Lucid|CMG Chipotle|WYNN Wynn Resorts|LVS Las Vegas Sands|CVNA Carvana|DKNG DraftKings""",
-    "Énergie et matières": """XOM ExxonMobil|CVX Chevron|COP ConocoPhillips|SLB SLB (Schlumberger)|OXY Occidental Petroleum|HAL Halliburton|
-        KMI Kinder Morgan|DVN Devon Energy|EOG EOG Resources|VLO Valero|MPC Marathon Petroleum|FCX Freeport-McMoRan|CLF Cleveland-Cliffs|VALE Vale|
-        PBR Petrobras|NEM Newmont|B Barrick|ENPH Enphase|FSLR First Solar|NEE NextEra Energy|RIG Transocean|APA APA|AA Alcoa|NUE Nucor|PLUG Plug Power|
-        VST Vistra|CEG Constellation Energy|OKLO Oklo""",
-    "Industrie": """GE General Electric|BA Boeing|CAT Caterpillar|LMT Lockheed Martin|RTX RTX|HON Honeywell|MMM 3M|UPS UPS|FDX FedEx|DE Deere|
-        DAL Delta Air Lines|UAL United Airlines|AAL American Airlines|CCL Carnival|GEV GE Vernova|SPCE Virgin Galactic|ASTS AST SpaceMobile""",
-}
-ACTIONS = {ligne.split(None, 1)[0]: (ligne.split(None, 1)[1].strip(), secteur) for secteur, liste in _SECTEURS.items() for ligne in liste.split("|")}
-COUT_ACTION = 0.0010        # écart achat/vente d'une grande action sur Capital.com, par passage (compté large)
-
 # Séries macro utilisées pour le contexte intermarché (pas tradées directement).
 MACRO = {
     "dollar": ("DX-Y.NYB", "usd_i"),   # indice dollar
@@ -144,14 +113,7 @@ COUTS = {
 
 
 def cout(ticker: str) -> float:
-    return COUTS.get(ticker, COUT_ACTION if ticker in ACTIONS else COUT_TRANSACTION) + GLISSEMENT
-
-
-# Financement de nuit d'un CFD à effet de levier, par jour, en fraction de la position (Capital.com, achats : environ
-# 0,016 % sur l'or, 0,062 % sur les cryptos ; arrondi au plus cher). Oublié dans les tests jusqu'au 21/12/2026.
-# Sans levier (1:1), Capital.com n'en facture pas, sauf sur quelques marchés : d'où le levier 1:1 des ordres longs.
-def financement(categorie: str) -> float:
-    return 0.0006 if categorie == "Crypto" else 0.0002
+    return COUTS.get(ticker, COUT_TRANSACTION) + GLISSEMENT
 
 # ---- Décision ----
 SEUIL_ACHAT = 0.30
@@ -166,7 +128,7 @@ HISTORIQUE_ANNEES = 12
 # Le 5 min a été retiré : avec des prix gratuits différés d'environ 10 min, il ne peut pas être précis.
 ECHELLES = {"15m": ("15m", 60), "1h": ("60m", 730), "4h": ("60m", 730)}
 ECHELLES_ALERTES = ("15m", "1h", "4h")   # 1 jour : sert seulement à confirmer, pas d'ordres
-ECHELLES_ORDRES = ("15m", "1h", "4h")    # ordres courts ; l'échelle 1 jour ne sert plus qu'à confirmer la tendance de fond
+ECHELLES_ORDRES = ("15m", "1h", "4h")    # l'échelle 1 jour ne sert plus qu'à confirmer la tendance de fond
 
 # Nom de l'instrument sur Capital.com et levier maximum pour un client particulier (règles ESMA).
 CAPITAL_COM = {

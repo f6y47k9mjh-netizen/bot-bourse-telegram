@@ -235,6 +235,7 @@ ol.etapes b.p{font-weight:600}
 .pourquoi li{padding:7px 0;border-bottom:1px solid var(--line);color:var(--ink2)}
 .pourquoi li:last-child{border-bottom:0}
 .zone-graphe{position:relative;height:240px;margin-top:12px}
+.zone-graphe.attend,.t-graphe.attend{background:linear-gradient(90deg,transparent,var(--s2),transparent);background-size:200% 100%;animation:sq 1.4s linear infinite}
 .zone-graphe canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:crosshair}
 .info-graphe{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);min-height:18px;margin-top:10px}
 .info-graphe b{color:var(--ink);font-weight:500}
@@ -1296,16 +1297,13 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const EMOJI = /[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\uFE0F\u200D]/gu;
 const net = s => String(s ?? "").replace(EMOJI, "").replace(/\s{2,}/g, " ").trim();   // textes du serveur, sans émojis
-const prix = x => x == null || isNaN(x) ? "–" : (+x).toLocaleString("fr-FR", {maximumFractionDigits: Math.abs(x) < 10 ? 4 : 2});
-const euros = x => x == null || isNaN(x) ? "–" : Math.round(x).toLocaleString("fr-FR") + " €";
-const eurosS = x => x == null || isNaN(x) ? "–" : (Math.round(x) === 0 ? "" : x > 0 ? "+" : "−") + Math.abs(Math.round(x)).toLocaleString("fr-FR") + " €";
 const pct = x => (x >= 0 ? "+" : "−") + Math.abs(x * 100).toFixed(1).replace(".", ",") + " %";
 const pc = x => Math.round(x * 100) + " %";
 const rr = x => (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(2).replace(".", ",") + " R";
 const utc = iso => new Date(/[Zz]|[+-]\d\d:?\d\d$/.test(iso) ? iso : iso + "Z");
-const hm = t => new Date(t).toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"});
-const hmParis = t => new Date(t).toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris"});
-const jourHeure = t => new Date(t).toLocaleString("fr-FR", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"});
+const HM = new Intl.DateTimeFormat("fr-FR", {hour: "2-digit", minute: "2-digit"}), JH = new Intl.DateTimeFormat("fr-FR", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"});
+const HM_PARIS = new Intl.DateTimeFormat("fr-FR", {hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris"});
+const hm = t => HM.format(new Date(t)), hmParis = t => HM_PARIS.format(new Date(t)), jourHeure = t => JH.format(new Date(t));
 const heureFr = iso => { const d = utc(iso); return (d.toDateString() === new Date().toDateString() ? "à " : d.toLocaleDateString("fr-FR", {weekday: "long"}) + " à ") + hm(d); };
 const ilya = iso => { const s = Math.max(0, Math.round((Date.now() - utc(iso)) / 1000));
   return s < 45 ? "à l'instant" : s < 3600 ? `il y a ${Math.round(s / 60)} min` : s < 86400 ? `il y a ${Math.round(s / 3600)} h` : `il y a ${Math.round(s / 86400)} j`; };
@@ -1320,6 +1318,51 @@ const SVG = {
 };
 let DATA = null, JOURNAL = [], RAPPORT = null;
 const FINIS = ["gagne", "perdu", "neutre", "expire", "sorti"];   // ordres terminés (stop, objectif ou sortie anticipée)
+
+/* <calculs> */   // calculs purs, sans rien lire d'autre que leurs arguments (testés par tests/test_modele_site.py)
+const nomFichier = t => t.replace(/[^A-Za-z0-9-]/g, "_");
+function decoderTemps(g){   // temps des bougies codés en écarts (données plus légères) : t[i] = t[0] + écarts
+  if (g && g.dt) { for (let i = 1; i < g.t.length; i++) g.t[i] += g.t[i - 1]; delete g.dt; }
+  return g;
+}
+// préparer un format coûte cher, s'en servir ne coûte presque rien : chacun est préparé une seule fois
+const NOMBRE = [0, 2, 4].reduce((m, n) => (m[n] = new Intl.NumberFormat("fr-FR", {maximumFractionDigits: n}), m), {});
+const prix = x => x == null || isNaN(x) ? "–" : NOMBRE[Math.abs(x) < 10 ? 4 : 2].format(+x);
+const euros = x => x == null || isNaN(x) ? "–" : NOMBRE[0].format(Math.round(x)) + " €";
+const eurosS = x => x == null || isNaN(x) ? "–" : (Math.round(x) === 0 ? "" : x > 0 ? "+" : "−") + NOMBRE[0].format(Math.abs(Math.round(x))) + " €";
+const FUSEAUX = {}, DECALAGES = new Map();
+function decalage(tz, t){   // avance de cette ville sur l'heure universelle, en ms (les changements d'heure tombent sur un quart d'heure)
+  const cle = tz + Math.floor(t / 900000);
+  if (!DECALAGES.has(cle)) {
+    const f = FUSEAUX[tz] || (FUSEAUX[tz] = new Intl.DateTimeFormat("en-US", {timeZone: tz, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric"}));
+    const x = {}; f.formatToParts(new Date(t)).forEach(p => x[p.type] = +p.value);
+    if (DECALAGES.size > 3000) DECALAGES.clear();
+    DECALAGES.set(cle, Date.UTC(x.year, x.month - 1, x.day, x.hour, x.minute, x.second) - Math.floor(t / 1000) * 1000);
+  }
+  return DECALAGES.get(cle);
+}
+const heureLocale = (tz, t) => { const d = new Date(+t + decalage(tz, +t)); return {jour: d.getUTCDay(), min: d.getUTCHours() * 60 + d.getUTCMinutes()}; };   // jour 0 = dimanche, minutes dans la journée
+const jourParis = t => new Date(+t + decalage("Europe/Paris", +t)).toISOString().slice(0, 10);   // « 2026-12-22 »
+/* </calculs> */
+
+/* =====================================================================
+   Marchés et graphiques : un fichier de bougies par marché, ouvert seulement quand on en a besoin
+   ===================================================================== */
+const marche = t => DATA && DATA.actifs.find(a => a.ticker === t) || null;
+const BOUGIES = new Map();   // marché -> {v: analyse lue, d: {échelle: bougies}, attente: lecture en cours}
+const grapheDe = (a, tf) => { const b = a && BOUGIES.get(a.ticker); return b && b.d && b.d[tf] || null; };
+function graphes(ticker){    // bougies à jour de ce marché ; réseau coupé : les dernières connues
+  const b = BOUGIES.get(ticker) || {}, v = DATA.genere_le; BOUGIES.set(ticker, b);
+  if (b.v === v) return Promise.resolve(b.d);
+  if (b.attente && b.pour === v) return b.attente;
+  b.pour = v;
+  return b.attente = fetch(`graphes/${nomFichier(ticker)}.json`, {cache: "no-cache"}).then(r => r.ok ? r.json() : Promise.reject(new Error(r.status)))
+    .then(d => { Object.values(d).forEach(decoderTemps); b.d = d; b.v = v; return d; }).catch(() => b.d || null).finally(() => { b.attente = null; });
+}
+function quandGraphe(zone, ticker, fn){   // la zone respire pendant la lecture, puis on dessine
+  if (!BOUGIES.has(ticker)) zone.classList.add("attend");
+  return graphes(ticker).then(() => { zone.classList.remove("attend"); if (zone.isConnected) fn(); });
+}
 
 /* =====================================================================
    Noms simples
@@ -1375,8 +1418,7 @@ const SEANCES = {"GDX": ["America/New_York", 570, 960, true], "^GSPC": ["America
   "^NDX": ["America/New_York", 570, 960, false], "^FCHI": ["Europe/Paris", 540, 1050, false], "^GDAXI": ["Europe/Berlin", 540, 1050, false]};
 function seance(a){
   if (a.categorie === "Crypto") return {bloque: false, msg: ""};
-  const loc = new Date(new Date().toLocaleString("en-US", {timeZone: (SEANCES[a.ticker] || ["Europe/Paris"])[0]}));
-  const jour = loc.getDay(), min = loc.getHours() * 60 + loc.getMinutes();
+  const {jour, min} = heureLocale((SEANCES[a.ticker] || ["Europe/Paris"])[0], Date.now());
   if (jour === 0 || jour === 6) return {bloque: true, msg: "Marché fermé le week-end : n'ouvre pas de position avant la réouverture."};
   const s = SEANCES[a.ticker];
   if (!s) return {bloque: false, msg: ""};
@@ -1390,7 +1432,13 @@ function annonceEnCours(){
   const evs = (DATA.calendrier && DATA.calendrier.prochaines) || [];
   return evs.find(e => { const m = (utc(e.date) - Date.now()) / 60000; return m >= -45 && m <= 30; });
 }
+const VUES = new WeakMap();   // marché -> ses vues, valables une minute (l'heure compte : séances, annonces)
 function vueActif(a, tf){
+  const min = Math.floor(Date.now() / 60000); let m = VUES.get(a);
+  if (!m || m.min !== min) VUES.set(a, m = {min});
+  return tf in m ? m[tf] : (m[tf] = calculerVue(a, tf));
+}
+function calculerVue(a, tf){
   const e = (a.echelles || {})[tf], i = a.intraday;
   if (!e) return null;
   const ann = COURTES.includes(tf) && a.categorie !== "Crypto" ? annonceEnCours() : null;
@@ -1673,7 +1721,7 @@ document.addEventListener("click", e => {
 });
 const GRAPHES_OUTILS = {};
 function spark(a){
-  const g = a.graphique, c = g && g.cours ? g.cours.slice(-60).filter(x => x != null) : [];
+  const c = (a.mini || []).filter(x => x != null);
   if (c.length < 2) return `<span class="spark"></span>`;
   const mn = Math.min(...c), mx = Math.max(...c), w = 64, h = 28, k = mx > mn ? (h - 6) / (mx - mn) : 0;
   const pts = c.map((v, i) => [(i * (w - 3) / (c.length - 1)).toFixed(1), (h - 3 - (v - mn) * k).toFixed(1)]);
@@ -2089,7 +2137,7 @@ function pourquoiSortie(){
 }
 document.addEventListener("click", e => { if (e.target.closest("[data-voir-en-cours]")) { const el = $("#enCours"); el && el.scrollIntoView({behavior: "smooth", block: "start"}); } });
 document.addEventListener("click", e => { const c = e.target.closest("[data-en-cours-courbe]"), b = e.target.closest("[data-en-cours]");
-  if (c || (b && !e.target.closest("button,a,details"))) { vibrer(); ouvrirCourbe(courbeJournal(EN_COURS[+(c ? c.dataset.enCoursCourbe : b.dataset.enCours)])); } });
+  if (c || (b && !e.target.closest("button,a,details"))) { vibrer(); avecCourbe(EN_COURS[+(c ? c.dataset.enCoursCourbe : b.dataset.enCours)], ouvrirCourbe); } });
 function autresEchelles(){
   if (!DATA) return "";
   const autres = ECHELLES.filter(([k]) => k !== TF).map(([k, l]) => [l, DATA.actifs.map(a => vueActif(a, k)).filter(a => a && a.ok).length]).filter(x => x[1]);
@@ -2175,9 +2223,7 @@ function ouvrirMarche(ticker, tf){
     ${vu.ok ? `<div class="section-f">${ficheOrdre(vu)}</div>` : `<div class="note ${vu.decision === "NEUTRE" ? "" : "alerte"}" style="margin-top:18px">${vu.decision === "NEUTRE" ? `Rien de clair sur l'échelle ${nomTF(tf)} pour l'instant.`
       : `Le marché penche à la <b>${vu.decision === "ACHAT" ? "hausse" : "baisse"}</b> sur ${nomTF(tf)}, mais ce n'est pas un ordre : ${esc(motifs[0] || "pas assez sûr")}.`}</div>`}
     <button class="btn plein large" style="margin-top:16px" data-feu="${esc(ticker)}" data-tf="${tf === "1d" ? TF : tf}">Puis-je entrer maintenant ?</button>
-    ${(() => { const n = energie(a); if (!n) return ""; const q = Math.round(n.part * 100);
-      return `<div class="section-f energie"><span class="eyebrow">Énergie du jour</span><div class="b"><i style="width:${Math.min(100, n.part / 1.5 * 100)}%"></i></div>
-      <p>${esc(nomCourt(a))} a déjà parcouru <b>${q} %</b> de sa distance habituelle d'une journée ${n.jour}. ${n.part < .6 ? "Il lui reste de la marge pour bouger." : n.part < 1.05 ? "Le gros du mouvement est sans doute fait." : "Journée très agitée : entrer maintenant, c'est arriver tard."}</p></div>`; })()}
+    <div id="energieM">${htmlEnergie(a)}</div>
     ${(() => { const l = liensDe(ticker).filter(x => Math.abs(x.v) >= .5).slice(0, 4); return l.length ? `<div class="section-f"><span class="eyebrow">Bouge avec</span><p style="margin:10px 0 0;font-size:14.5px;line-height:1.6">${l.map(x => `<b>${esc(nomDe(x.ticker))}</b> à ${Math.round(Math.abs(x.v) * 100)} %${x.v < 0 ? " (à l'opposé)" : ""}`).join(", ")}. Prendre deux de ces marchés en même temps, c'est doubler le même pari.</p></div>` : ""; })()}
     <div class="section-f"><span class="eyebrow">Lecture par échelle</span><div class="defile"><table class="t"><tr><th>Échelle</th><th>Direction</th><th>État</th><th class="n">Sûr à</th><th class="n">Tests</th></tr>
       ${["15m", "1h", "4h", "1d"].map(ligneTF).join("")}</table></div></div>
@@ -2195,10 +2241,13 @@ function ouvrirMarche(ticker, tf){
     ${a.comment ? `<p class="sous-note" style="margin-top:22px">Autres façons de l'acheter : ${esc(net(a.comment))}.</p>` : ""}`;
   ouvrirFeuille(tete, corps, () => {
     const g = new Graphe($("#zgM"), {info: $("#infoM"), zoom: true, ind: {...IND}}); grapheFeuille.push(g); GRAPHES_OUTILS.fiche = g;
-    const gr = e.graphique || a.graphique || {}, nv = [];
-    if (e.decision && e.decision !== "NEUTRE" && e.stop != null) nv.push({y: e.stop, couleur: "down", label: "stop"}, {y: e.tp2, couleur: "up", label: "objectif"});
-    const series = tf === "1d" && gr.mm50 ? [{v: gr.mm50, couleur: "", pointille: true}, {v: gr.mm200, couleur: ""}] : [];
-    g.donner({t: gr.t, o: gr.o, h: gr.h, l: gr.l, c: gr.cours, niveaux: nv, series, type: gr.o ? "bougies" : "ligne"});
+    quandGraphe($("#zgM"), ticker, () => {
+      const gr = grapheDe(a, tf) || grapheDe(a, "1d") || {}, nv = [];
+      if (e.decision && e.decision !== "NEUTRE" && e.stop != null) nv.push({y: e.stop, couleur: "down", label: "stop"}, {y: e.tp2, couleur: "up", label: "objectif"});
+      const series = tf === "1d" && gr.mm50 ? [{v: gr.mm50, couleur: "", pointille: true}, {v: gr.mm200, couleur: ""}] : [];
+      g.donner({t: gr.t, o: gr.o, h: gr.h, l: gr.l, c: gr.cours, niveaux: nv, series, type: gr.o ? "bougies" : "ligne"});
+      $("#energieM").innerHTML = htmlEnergie(a);
+    });
     $$("[data-tf-fiche]").forEach(b => b.onclick = () => { vibrer(); ouvrirMarche(ticker, b.dataset.tfFiche); });
     $("#alCreer").onclick = () => { const v = +$("#alPrix").value, cur = +(e.prix ?? a.prix); if (!v || v === cur) { toast("Indique un prix différent du prix actuel."); return; }
       const l = alertesPrix(); l.push({id: Date.now() + "", ticker, nom: nomCourt(a), prix: v, sens: v > cur ? "dessus" : "dessous", cree: new Date().toISOString()});
@@ -2290,7 +2339,7 @@ function prixActuel(t, tf){
   return e.prix ?? a.prix;
 }
 function extremesDepuis(p){
-  const a = DATA.actifs.find(x => x.ticker === p.ticker), g = a && ((a.echelles || {})[p.tf] || {}).graphique;
+  const g = grapheDe(p, p.tf);
   if (!g || !g.t) return null;
   const t0 = new Date(p.date).getTime() / 60000, idx = g.t.map((t, i) => t >= t0 ? i : -1).filter(i => i >= 0);
   if (!idx.length) return null;
@@ -2538,7 +2587,7 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-actu
 /* ---------- Objectif et limite de perte du mois ---------- */
 function rendreObjectif(){
   const el = $("#objectif"); if (!el || !DATA) return;
-  const cle = new Date().toLocaleDateString("fr-CA", {timeZone: "Europe/Paris"}).slice(0, 7);
+  const cle = jourParis(Date.now()).slice(0, 7);
   const duMois = JOURNAL.filter(j => FINIS.includes(j.resultat) && j.fin && cleJour(utc(j.fin)).slice(0, 7) === cle);
   const res = duMois.reduce((t, j) => t + eurDe(j), 0);
   const obj = +store.get("objectifMois", 0) || Math.round(capital() * 0.02), lim = +store.get("limiteMois", 0) || Math.round(capital() * 0.06);
@@ -2554,7 +2603,7 @@ function rendreObjectif(){
   requestAnimationFrame(() => requestAnimationFrame(() => $$("#objectif .val").forEach(c => c.style.strokeDashoffset = c.dataset.cible)));
 }
 function limiteAtteinte(){
-  const cle = new Date().toLocaleDateString("fr-CA", {timeZone: "Europe/Paris"}).slice(0, 7);
+  const cle = jourParis(Date.now()).slice(0, 7);
   const res = JOURNAL.filter(j => FINIS.includes(j.resultat) && j.fin && cleJour(utc(j.fin)).slice(0, 7) === cle).reduce((t, j) => t + eurDe(j), 0);
   return res <= -(+store.get("limiteMois", 0) || Math.round(capital() * 0.06));
 }
@@ -2569,12 +2618,9 @@ document.addEventListener("click", e => { if (!e.target.closest("[data-obj-regle
 /* ---------- Pendant ce temps : l'appli face à « acheter et garder » ---------- */
 function pendantCeTemps(fini){
   if (!fini.length) return "";
-  const t0 = Math.min(...fini.map(j => +utc(j.date))) / 60000, depuis = new Date(t0 * 60000);
+  const autres = DATA.pendant || {l: []}, depuis = utc(autres.depuis || fini[0].date);
   const appli = fini.reduce((t, j) => t + (j.r || 0) * (j.risque || DATA.risque || 0.01), 0);
-  const perf = tk => { const a = DATA.actifs.find(x => x.ticker === tk), g = a && a.graphique; if (!g || !g.t || !g.cours) return null;
-    let k = g.t.findIndex(t => t >= t0); if (k < 0) return null; k = Math.max(0, k - 1); const p0 = g.cours[k], p1 = a.prix ?? g.cours[g.cours.length - 1];
-    return p0 ? {nom: nomCourt(a), v: p1 / p0 - 1} : null; };
-  const l = [{nom: "L'appli", v: appli, app: true}, ...["GC=F", "^GSPC", "BTC-USD", "^FCHI"].map(perf).filter(Boolean)];
+  const l = [{nom: "L'appli", v: appli, app: true}, ...autres.l.map(([t, v]) => ({nom: nomDe(t), v}))];
   const mx = Math.max(0.005, ...l.map(x => Math.abs(x.v)));
   return `<section class="bench"><div class="titre"><h2>Pendant ce temps</h2><span class="aside">depuis le ${depuis.toLocaleDateString("fr-FR", {day: "numeric", month: "long"})}</span></div>
     ${l.map(x => `<div class="bench-l ${x.app ? "app" : ""}"><span>${esc(x.nom)}${x.app ? "" : ` <small class="muted">acheté et gardé</small>`}</span><s><i class="${x.v >= 0 ? "up" : "down"}" style="width:${Math.abs(x.v) / mx * 50}%"></i></s><em class="${x.v >= 0 ? "gain" : "perte"}">${pct(x.v)}</em></div>`).join("")}
@@ -2585,7 +2631,7 @@ function quandOrdres(){
   const o = JOURNAL.filter(j => j.tf && (j.vers === "ACHAT" || j.vers === "VENTE") && j.stop != null && j.resultat !== "annule");
   if (o.length < 5) return "";
   const m = [...Array(7)].map(() => Array(8).fill(0));
-  o.forEach(j => { const d = new Date(utc(j.date).toLocaleString("en-US", {timeZone: "Europe/Paris"})); m[(d.getDay() + 6) % 7][Math.floor(d.getHours() / 3)]++; });
+  o.forEach(j => { const d = heureLocale("Europe/Paris", +utc(j.date)); m[(d.jour + 6) % 7][Math.floor(d.min / 180)]++; });
   const mx = Math.max(1, ...m.flat()); let best = [0, 0];
   m.forEach((r, i) => r.forEach((v, k) => { if (v > m[best[0]][best[1]]) best = [i, k]; }));
   const J = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
@@ -2704,22 +2750,22 @@ function ouvrirCourbe(o){
         reperes: [{i: idx(o.date), label: "entrée"}, ...(o.fin ? [{i: idx(o.fin), label: "sortie"}] : [])]});
     });
 }
-const courbeDepuisEchelle = (a, tf) => { const g = ((a.echelles || {})[tf] || {}).graphique || {}; return {t: g.t, c: g.cours, o: g.o, h: g.h, l: g.l}; };
+const courbeDepuisEchelle = (a, tf) => { const g = grapheDe(a, tf) || {}; return {t: g.t, c: g.cours, o: g.o, h: g.h, l: g.l}; };
+const avecCourbe = (j, fn) => (j.courbe ? Promise.resolve() : graphes(j.ticker)).then(() => fn(courbeJournal(j)));
 function courbeJournal(j){
-  const a = DATA.actifs.find(x => x.ticker === j.ticker) || {};
-  const g = j.courbe ? {t: j.courbe.t, c: j.courbe.c} : courbeDepuisEchelle(a, j.tf);
+  const g = j.courbe ? {t: j.courbe.t, c: j.courbe.c} : courbeDepuisEchelle(j, j.tf);
   return {...g, nom: nomCourt(j), tf: j.tf, sens: j.vers === "ACHAT" ? 1 : -1, date: j.date, fin: j.fin, entree: j.prix, stop: j.stop, tp: j.tp2,
           resultat: j.resultat || "en_cours", r: j.r, r_actuel: j.r_actuel, risque: j.risque};
 }
 document.addEventListener("click", e => {
-  const bj = e.target.closest("[data-courbe-journal]"); if (bj) { vibrer(); return ouvrirCourbe(courbeJournal(PERF_LISTE[+bj.dataset.courbeJournal])); }
+  const bj = e.target.closest("[data-courbe-journal]"); if (bj) { vibrer(); return avecCourbe(PERF_LISTE[+bj.dataset.courbeJournal], ouvrirCourbe); }
   const bo = e.target.closest("[data-graphe-ordre]");
   if (bo) { const a = ordreDe(bo);
-    return ouvrirCourbe({...courbeDepuisEchelle(a, a.tf), nom: nomCourt(a), tf: a.tf, sens: a.decision === "ACHAT" ? 1 : -1, date: a.ouvert || new Date().toISOString(),
-      entree: a.entree ?? a.prix, stop: a.stop, tp: a.tp2}); }
+    return graphes(a.ticker).then(() => ouvrirCourbe({...courbeDepuisEchelle(a, a.tf), nom: nomCourt(a), tf: a.tf, sens: a.decision === "ACHAT" ? 1 : -1, date: a.ouvert || new Date().toISOString(),
+      entree: a.entree ?? a.prix, stop: a.stop, tp: a.tp2})); }
   const bp = e.target.closest("[data-graphe-pos]");
-  if (bp) { const p = mesPositions()[+bp.dataset.graphePos], a = DATA.actifs.find(x => x.ticker === p.ticker) || {};
-    return ouvrirCourbe({...courbeDepuisEchelle(a, p.tf), nom: p.nom, tf: p.tf, sens: p.sens, date: p.date, entree: p.entree, stop: p.stop, tp: p.tp, resultat: "en_cours"}); }
+  if (bp) { const p = mesPositions()[+bp.dataset.graphePos];
+    return graphes(p.ticker).then(() => ouvrirCourbe({...courbeDepuisEchelle(p, p.tf), nom: p.nom, tf: p.tf, sens: p.sens, date: p.date, entree: p.entree, stop: p.stop, tp: p.tp, resultat: "en_cours"})); }
 });
 
 /* =====================================================================
@@ -3044,14 +3090,14 @@ const SESSIONS = [
   {nom: "Wall Street", detail: "S&P 500, Nasdaq, mines d'or", tz: "America/New_York", ouv: 570, ferm: 960},
   {nom: "Or, pétrole, devises", detail: "Matières premières et forex", tz: "America/New_York", continu: true},
 ];
-const ecartTZ = tz => { const n = new Date(); return Math.round((new Date(n.toLocaleString("en-US", {timeZone: tz})) - new Date(n.toLocaleString("en-US", {timeZone: "Europe/Paris"}))) / 60000); };
+const ecartTZ = tz => Math.round((decalage(tz, Date.now()) - decalage("Europe/Paris", Date.now())) / 60000);
 const ouvertLocal = (s, jour, min) => {   // jour 0 = dimanche, min = minutes dans la journée, à l'heure locale de la bourse
   if (s.toujours) return true;
   if (s.continu) return !(jour === 6 || (jour === 5 && min >= 1020) || (jour === 0 && min < 1080) || (min >= 1020 && min < 1080));
   return jour >= 1 && jour <= 5 && min >= s.ouv && min < s.ferm;
 };
 function horlogeEtat(){
-  const p = new Date(new Date().toLocaleString("en-US", {timeZone: "Europe/Paris"})), jourP = p.getDay(), minP = p.getHours() * 60 + p.getMinutes();
+  const {jour: jourP, min: minP} = heureLocale("Europe/Paris", Date.now());
   return SESSIONS.map(s => {
     const off = s.tz ? ecartTZ(s.tz) : 0;
     const local = m => { let t = m + off, j = jourP; while (t < 0) { t += 1440; j = (j + 6) % 7; } while (t >= 1440) { t -= 1440; j = (j + 1) % 7; } return [j, t]; };
@@ -3067,7 +3113,7 @@ function horlogeEtat(){
   });
 }
 function rendreHorloge(){
-  const p = new Date(new Date().toLocaleString("en-US", {timeZone: "Europe/Paris"})), pos = (p.getHours() * 60 + p.getMinutes()) / 1440 * 100;
+  const pos = heureLocale("Europe/Paris", Date.now()).min / 1440 * 100;
   const etats = horlogeEtat(), nbO = etats.filter(x => x.ouvert).length;
   $("#horloge").innerHTML = `<div class="titre"><h2>Horloge des marchés</h2><span class="aside">heure de Paris · <b class="num" id="hHeure">${hmParis(Date.now())}</b></span></div>
     ${etats.map(s => `<div class="h-ligne ${s.ouvert ? "on" : ""}"><div class="h-nom"><b>${esc(s.nom)}</b><small>${esc(s.detail)}</small></div>
@@ -3189,9 +3235,10 @@ function rendreSalle(depart){
   piste.innerHTML = l.length ? l.map((a, i) => pageSalle(a, i, l.length)).join("") : `<div class="vide" style="margin:24px;flex:1">Aucun marché dans ce filtre.</div>`;
   $("#tPoints").innerHTML = mur ? "" : l.map(() => `<i></i>`).join("");
   const dessin = new Set();
-  const dessiner = i => { if (dessin.has(i) || !l[i]) return; dessin.add(i); const a = l[i], g = ((a.echelles || {})[SALLE.tf] || {}).graphique || {}, z = piste.querySelector(`[data-g="${i}"]`);
-    if (!z || !g.cours) return; const gr = new Graphe(z, {mur, ind: mur ? {...IND, rsi: false} : {...IND}}); GT.push(gr);
-    gr.donner({t: g.t, o: g.o, h: g.h, l: g.l, c: g.cours, type: g.o ? "bougies" : "ligne"}); };
+  const dessiner = i => { if (dessin.has(i) || !l[i]) return; dessin.add(i); const a = l[i], tf = SALLE.tf, z = piste.querySelector(`[data-g="${i}"]`);
+    if (z) quandGraphe(z, a.ticker, () => { const g = grapheDe(a, tf); if (!g || !tour.open) return;
+      const gr = new Graphe(z, {mur, ind: mur ? {...IND, rsi: false} : {...IND}}); GT.push(gr);
+      gr.donner({t: g.t, o: g.o, h: g.h, l: g.l, c: g.cours, type: g.o ? "bougies" : "ligne"}); }); };
   const maj = () => { const i = mur ? 0 : Math.round(piste.scrollLeft / Math.max(1, piste.clientWidth));
     $("#tCompteur").textContent = mur ? `${l.length} marchés · échelle ${nomTF(SALLE.tf)}` : `${String(i + 1).padStart(2, "0")} / ${l.length} · échelle ${nomTF(SALLE.tf)}`;
     $$("#tPoints i").forEach((p, k) => p.classList.toggle("on", k === i));
@@ -3252,10 +3299,9 @@ function ouvrirFocus(ticker, silencieux){
         ${(val.motifs || []).length && !vu2.ok ? `<p class="sous-note" style="margin-top:16px">${esc(net(val.motifs[0]))}</p>` : ""}
       </div></div></div>`;
   if (GF) GF.detruire();
-  const g = e.graphique || {}, nv = [];
+  const nv = [], ici = GF = new Graphe($("#zgF"), {info: $("#infoF"), zoom: true, ind: {...IND}}); GRAPHES_OUTILS.focus = GF;
   if (e.decision && e.decision !== "NEUTRE" && e.stop != null) nv.push({y: e.stop, couleur: "down", label: "stop"}, {y: e.tp2, couleur: "up", label: "objectif"});
-  GF = new Graphe($("#zgF"), {info: $("#infoF"), zoom: true, ind: {...IND}}); GRAPHES_OUTILS.focus = GF;
-  GF.donner({t: g.t, o: g.o, h: g.h, l: g.l, c: g.cours, type: g.o ? "bougies" : "ligne", niveaux: nv});
+  quandGraphe($("#zgF"), ticker, () => { const g = grapheDe(a, tf) || {}; ici.donner({t: g.t, o: g.o, h: g.h, l: g.l, c: g.cours, type: g.o ? "bougies" : "ligne", niveaux: nv}); });
 }
 function fermerFocus(){ SALLE.focus = null; if (GF) { GF.detruire(); GF = null; } $("#tFocus").innerHTML = ""; }
 function fermerSalle(depuisHistorique){
@@ -3316,7 +3362,7 @@ function rendreFil(){
 /* =====================================================================
    Calendrier des performances (résultat de chaque jour, en R)
    ===================================================================== */
-const cleJour = d => d.toLocaleDateString("fr-CA", {timeZone: "Europe/Paris"});
+const cleJour = jourParis;
 const eurCourt = x => { const a = Math.abs(x), t = a >= 10000 ? Math.round(a / 1000) + " k" : a >= 1000 ? (a / 1000).toFixed(1).replace(".", ",") + " k" : Math.round(a).toString();
   return (x > 0.5 ? "+" : x < -0.5 ? "−" : "") + t + " €"; };
 function joursPerf(){   // ordres terminés, regroupés par jour de sortie (heure de Paris)
@@ -3333,7 +3379,8 @@ const SEM = {cle: null, jour: null};
 let SEM_LISTE = [];
 const ajoutJour = (k, n) => { const d = new Date(k + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const lundiDe = k => ajoutJour(k, -((new Date(k + "T12:00:00Z").getUTCDay() + 6) % 7));
-const dateFr = (k, o) => new Date(k + "T12:00:00Z").toLocaleDateString("fr-FR", {timeZone: "UTC", ...o});
+const DATES = new Map();
+const dateFr = (k, o) => { const c = JSON.stringify(o); let f = DATES.get(c); if (!f) DATES.set(c, f = new Intl.DateTimeFormat("fr-FR", {timeZone: "UTC", ...o})); return f.format(new Date(k + "T12:00:00Z")); };
 const majuscule = t => t.charAt(0).toUpperCase() + t.slice(1);
 const eurDe = j => (j.r || 0) * (j.risque || (DATA && DATA.risque) || 0.01) * capital();
 function perfParSemaine(){
@@ -3360,7 +3407,7 @@ function contenuSemaines(){
   if (!SEM.cle || !S.some(s => s.lundi === SEM.cle)) { const c = S[S.length - 1]; SEM.cle = c.ordres.length || S.length < 2 ? c.lundi : S[S.length - 2].lundi; SEM.jour = null; }
   const vis = S.slice(-16), max = Math.max(1, ...vis.map(s => Math.abs(s.eur)));
   const sel = S.find(s => s.lundi === SEM.cle);
-  const auj = new Date(), cleMois = auj.toLocaleDateString("fr-CA", {timeZone: "Europe/Paris"}).slice(0, 7);
+  const auj = new Date(), cleMois = jourParis(auj).slice(0, 7);
   const duMois = S.flatMap(s => s.ordres).filter(j => cleJour(utc(j.fin)).slice(0, 7) === cleMois);
   const eurMois = duMois.reduce((t, j) => t + eurDe(j), 0);
   const barres = vis.map((s, k) => {
@@ -3406,8 +3453,7 @@ function contenuSemaines(){
     </div>`;
 }
 function decalageParis(k){   // minutes d'avance de Paris sur UTC ce jour-là (heure d'hiver ou d'été)
-  const d = new Date(k + "T12:00:00Z");
-  return (new Date(d.toLocaleString("en-US", {timeZone: "Europe/Paris"})) - new Date(d.toLocaleString("en-US", {timeZone: "UTC"}))) / 60000;
+  return decalage("Europe/Paris", Date.parse(k + "T12:00:00Z")) / 60000;
 }
 function chronologie(s){   // chaque trade de la semaine, de son entrée à sa sortie
   const t0 = Date.parse(s.lundi + "T00:00:00Z") - decalageParis(s.lundi) * 60000, t1 = t0 + 7 * 86400000, mtn = Date.now();
@@ -3437,7 +3483,7 @@ document.addEventListener("click", e => {
   const s = e.target.closest("[data-sem]"), j = e.target.closest("[data-sem-jour]"), t = e.target.closest("[data-sem-trade]");
   if (s) { SEM.cle = s.dataset.sem; SEM.jour = null; vibrer(8); majSemaines(); }
   else if (j) { SEM.jour = j.dataset.semJour === SEM.jour ? null : j.dataset.semJour || null; vibrer(8); majSemaines(); }
-  else if (t) { vibrer(); ouvrirCourbe(courbeJournal(SEM_LISTE[+t.dataset.semTrade])); }
+  else if (t) { vibrer(); avecCourbe(SEM_LISTE[+t.dataset.semTrade], ouvrirCourbe); }
 });
 
 /* ---------- Récap de la semaine, plein écran ---------- */
@@ -3645,12 +3691,7 @@ const RVB = {encre: "246,245,241", up: "65,207,143", down: "255,107,93"};
 function lignesRelief(){
   const fin = Math.floor(utc(DATA.genere_le) / 3600000);
   return DATA.actifs.map(a => {
-    const g = ((a.echelles || {})["1h"] || {}).graphique, v = new Float32Array(RELIEF_H);
-    if (g && g.t && g.h) {
-      const am = g.t.map((t, i) => g.cours[i] && g.h[i] != null ? Math.abs(g.h[i] - g.l[i]) / g.cours[i] : 0);
-      const tri = am.filter(x => x > 0).sort((x, y) => x - y), med = tri[tri.length >> 1] || 1e-9;
-      g.t.forEach((t, i) => { const k = RELIEF_H - 1 - (fin - Math.floor(t / 60)); if (k >= 0 && k < RELIEF_H) v[k] = Math.min(5, am[i] / med); });
-    }
+    const v = Float32Array.from({length: RELIEF_H}, (_, i) => ((a.relief || [])[i] || 0) / 100);
     const w = [.06, .24, .4, .24, .06], s = new Float32Array(RELIEF_H);
     for (let i = 0; i < RELIEF_H; i++) for (let j = 0; j < 5; j++) s[i] += w[j] * (v[i + j - 2] || 0);
     return {ticker: a.ticker, brut: v, lisse: s, fin};
@@ -3691,7 +3732,7 @@ function peindreRelief(x, W, H, L, o){
   if (o.axe) {   // un repère à chaque minuit (heure de Paris)
     x.font = `600 ${o.axe}px Inter, sans-serif`; x.textAlign = "left"; x.fillStyle = "rgba(150,147,140,.9)";
     for (let k = 1; k < RELIEF_H; k++) { const d = new Date((L[0].fin - (RELIEF_H - 1 - k)) * 3600000);
-      if (+d.toLocaleString("en-GB", {hour: "2-digit", hour12: false, timeZone: "Europe/Paris"}) % 24 === 0) {
+      if (heureLocale("Europe/Paris", +d).min < 60) {
         const px = k / (RELIEF_H - 1) * W; if (px > W - o.axe * 4) continue;
         x.fillRect(px, H - o.bas + o.axe * 1.1, 1, o.axe * .5); x.fillText(d.toLocaleDateString("fr-FR", {weekday: "short", timeZone: "Europe/Paris"}), px + 4, H - o.bas + o.axe * 1.9); } }
   }
@@ -3772,16 +3813,19 @@ async function fondEcran(){
 function chances(ticker, cur, stop, tp){
   const ds = Math.abs(cur - stop), dt = Math.abs(tp - cur); if (!(ds + dt) || cur == null) return null;
   const sens = tp > stop ? 1 : -1; if (sens * (cur - stop) <= 0) return {p: 0}; if (sens * (tp - cur) <= 0) return {p: 1};
-  const a = DATA.actifs.find(x => x.ticker === ticker), g = a && ((a.echelles || {})["1h"] || {}).graphique, c = g && g.cours;
-  let h = null;
-  if (c && c.length > 30) { let s = 0, n = 0; for (let i = 1; i < c.length; i++) if (c[i - 1]) { s += (c[i] / c[i - 1] - 1) ** 2; n++; } const v = s / n * cur * cur; if (v > 0) h = ds * dt / v; }
-  return {p: ds / (ds + dt), h};
+  const v = ((marche(ticker) || {}).v1h || 0) * cur * cur;   // agitation d'une heure de ce marché
+  return {p: ds / (ds + dt), h: v > 0 ? ds * dt / v : null};
 }
 const dureeH = h => h == null ? "" : h < 1.5 ? "environ 1 h" : h < 20 ? `environ ${Math.round(h)} h` : h < 36 ? "environ 1 jour" : `environ ${Math.round(h / 23)} jours`;
 
 /* énergie du jour : distance déjà parcourue aujourd'hui, comparée à une journée habituelle */
+function htmlEnergie(a){
+  const n = energie(a); if (!n) return "";
+  return `<div class="section-f energie"><span class="eyebrow">Énergie du jour</span><div class="b"><i style="width:${Math.min(100, n.part / 1.5 * 100)}%"></i></div>
+    <p>${esc(nomCourt(a))} a déjà parcouru <b>${Math.round(n.part * 100)} %</b> de sa distance habituelle d'une journée ${n.jour}. ${n.part < .6 ? "Il lui reste de la marge pour bouger." : n.part < 1.05 ? "Le gros du mouvement est sans doute fait." : "Journée très agitée : entrer maintenant, c'est arriver tard."}</p></div>`;
+}
 function energie(a){
-  const j = a.graphique, m = ((a.echelles || {})["15m"] || {}).graphique; if (!j || !j.h || !m || !m.h) return null;
+  const j = grapheDe(a, "1d"), m = grapheDe(a, "15m"); if (!j || !j.h || !m || !m.h) return null;
   const n = j.t.length, amp = []; for (let i = Math.max(0, n - 21); i < n - 1; i++) if (j.h[i] != null && j.cours[i]) amp.push((j.h[i] - j.l[i]) / j.cours[i]);
   if (amp.length < 10) return null; const moy = amp.reduce((x, y) => x + y, 0) / amp.length;
   const cle = cleJour(new Date(m.t[m.t.length - 1] * 60000)); let h = -Infinity, b = Infinity;
@@ -3792,29 +3836,17 @@ function energie(a){
 /* =====================================================================
    LIENS : quels marchés bougent ensemble ? (6 mois de variations quotidiennes)
    ===================================================================== */
-let LIENS = null;
-function calculerLiens(){
-  const cle = (DATA.genere_le || "").slice(0, 13); if (LIENS && LIENS.cle === cle) return LIENS;
-  const r = DATA.actifs.map(a => { const g = a.graphique || {}, m = new Map(); (g.t || []).forEach((t, i) => { if (i && g.cours[i] && g.cours[i - 1]) m.set(Math.floor(t / 1440), Math.log(g.cours[i] / g.cours[i - 1])); }); return m; });
-  const n = r.length, c = Array.from({length: n}, () => Array(n).fill(null));
-  for (let i = 0; i < n; i++) for (let k = i + 1; k < n; k++) {
-    const x = [], y = []; r[i].forEach((v, j) => { if (r[k].has(j)) { x.push(v); y.push(r[k].get(j)); } });
-    if (x.length < 40) continue;
-    const mx = x.reduce((a, b) => a + b, 0) / x.length, my = y.reduce((a, b) => a + b, 0) / y.length; let sxy = 0, sx = 0, sy = 0;
-    for (let q = 0; q < x.length; q++) { sxy += (x[q] - mx) * (y[q] - my); sx += (x[q] - mx) ** 2; sy += (y[q] - my) ** 2; }
-    c[i][k] = c[k][i] = sx && sy ? sxy / Math.sqrt(sx * sy) : 0;
-  }
-  return LIENS = {cle, c, t: DATA.actifs.map(a => a.ticker)};
-}
-const lienEntre = (a, b) => { const l = calculerLiens(), i = l.t.indexOf(a), k = l.t.indexOf(b); return i < 0 || k < 0 || i === k ? null : l.c[i][k]; };
-const liensDe = t => { const l = calculerLiens(), i = l.t.indexOf(t); return i < 0 ? [] : l.t.map((x, k) => ({ticker: x, v: l.c[i][k]})).filter(x => x.v != null && x.ticker !== t).sort((a, b) => Math.abs(b.v) - Math.abs(a.v)); };
-const nomDe = t => nomCourt(DATA.actifs.find(a => a.ticker === t) || {nom: t});
+const liens = () => DATA.liens || {t: [], c: []};   // calculés par le serveur, en %
+const lienEntre = (a, b) => { const l = liens(), i = l.t.indexOf(a), k = l.t.indexOf(b); return i < 0 || k < 0 || i === k || l.c[i][k] == null ? null : l.c[i][k] / 100; };
+const liensDe = (t, max = Infinity) => { const l = liens(), i = l.t.indexOf(t); return i < 0 ? [] : l.t.slice(0, max).map((x, k) => ({ticker: x, v: l.c[i][k] == null ? null : l.c[i][k] / 100}))
+  .filter(x => x.v != null && x.ticker !== t).sort((a, b) => Math.abs(b.v) - Math.abs(a.v)); };
+const nomDe = t => nomCourt(marche(t) || {nom: t});
 let NOEUD = null;
 function rendreLiens(){
   const el = $("#liens"); if (!el || !DATA) return;
-  const {c, t} = calculerLiens(), n = t.length, R = 148, X = 210, Y = 206, pt = (i, r = R) => { const a = i / n * 2 * Math.PI - Math.PI / 2; return [X + r * Math.cos(a), Y + r * Math.sin(a)]; };
+  const n = DATA.actifs.length, t = liens().t.slice(0, n), R = 148, X = 210, Y = 206, pt = (i, r = R) => { const a = i / n * 2 * Math.PI - Math.PI / 2; return [X + r * Math.cos(a), Y + r * Math.sin(a)]; };
   let arcs = "";
-  for (let i = 0; i < n; i++) for (let k = i + 1; k < n; k++) { const v = c[i][k]; if (v == null || Math.abs(v) < .3) continue;
+  for (let i = 0; i < n; i++) for (let k = i + 1; k < n; k++) { const v = lienEntre(t[i], t[k]); if (v == null || Math.abs(v) < .3) continue;
     const [x1, y1] = pt(i), [x2, y2] = pt(k), f = .22; const f2 = (.05 + .95 * Math.pow((Math.abs(v) - .3) / .7, 1.4));
     arcs += `<path class="arc-l ${v < 0 ? "inv" : ""}" data-i="${i}" data-k="${k}" data-o="${f2.toFixed(2)}" stroke-opacity="${f2.toFixed(2)}" stroke-width="${(.7 + 3 * Math.pow(Math.abs(v), 3)).toFixed(2)}" d="M${x1.toFixed(1)},${y1.toFixed(1)} Q${(X + (x1 + x2 - 2 * X) * f).toFixed(1)},${(Y + (y1 + y2 - 2 * Y) * f).toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}"/>`; }
   const noeuds = t.map((tk, i) => { const [x, y] = pt(i), [tx, ty] = pt(i, R + 14), a = i / n * 360 - 90, g = a > 90 && a < 270;
@@ -3825,10 +3857,10 @@ function rendreLiens(){
   choisirNoeud(NOEUD ?? t.indexOf("GC=F"), true);
 }
 function choisirNoeud(i, silencieux){
-  if (i < 0) i = 0; NOEUD = i; const {t} = calculerLiens(), tk = t[i]; if (!silencieux) vibrer(6);
+  if (i < 0) i = 0; NOEUD = i; const tk = liens().t[i]; if (!tk) return; if (!silencieux) vibrer(6);
   $$("#liens .nd").forEach(g => g.classList.toggle("on", +g.dataset.nd === i));
   $$("#liens .arc-l").forEach(p => { const m = +p.dataset.i === i || +p.dataset.k === i; p.style.strokeOpacity = m ? Math.max(.55, +p.dataset.o) : +p.dataset.o * .13; });
-  const l = liensDe(tk), fort = l.filter(x => Math.abs(x.v) >= .7), d = $("#liensD"); if (!d) return;
+  const l = liensDe(tk, DATA.actifs.length), fort = l.filter(x => Math.abs(x.v) >= .7), d = $("#liensD"); if (!d) return;
   d.innerHTML = `<h3>${esc(nomDe(tk))}</h3><p>${fort.length ? `Ne prends pas en même temps ${esc(nomDe(tk))} et ${esc(listeFr(fort.slice(0, 3).map(x => nomDe(x.ticker))))} : ce serait presque le même trade.` : "Aucun marché ne le suit de très près : il diversifie bien."}</p>
     ${l.slice(0, 5).map(x => `<div class="lien-l"><span>${esc(nomDe(x.ticker))}</span><em>${Math.round(Math.abs(x.v) * 100)} %${x.v < 0 ? " à l'opposé" : ""}</em><s><i style="width:${Math.abs(x.v) * 100}%"></i></s></div>`).join("")}`;
 }
@@ -3944,7 +3976,7 @@ addEventListener("resize", () => { if (cine.open) dessinerCine(); }, {passive: t
 addEventListener("keydown", e => { if (cine.open && e.key === " ") { e.preventDefault(); jouerCine(!CI.joue); } });
 let COURBE_VUE = null;
 document.addEventListener("click", e => {
-  const c = e.target.closest("[data-revivre]"); if (c) { e.preventDefault(); ouvrirCine(courbeJournal(EN_COURS[+c.dataset.revivre])); }
+  const c = e.target.closest("[data-revivre]"); if (c) { e.preventDefault(); avecCourbe(EN_COURS[+c.dataset.revivre], ouvrirCine); }
   if (e.target.closest("[data-revivre-courbe]")) ouvrirCine(COURBE_VUE);
 });
 
@@ -4059,18 +4091,12 @@ async function verifier(){
   try { const v = await fetch("version.json", {cache: "no-store"}).then(r => r.json()); if (!DATA || v.genere_le !== DATA.genere_le) await charger(); } catch (e) {}
 }
 let CHARGE = false;
-// temps des bougies codés en écarts (données plus légères) : t[i] = t[0] + écarts
-function decoder(d){
-  const dec = g => { if (g && g.dt && g.t) { for (let i = 1; i < g.t.length; i++) g.t[i] += g.t[i - 1]; delete g.dt; } };
-  (d.actifs || []).forEach(a => { dec(a.graphique); Object.values(a.echelles || {}).forEach(e => dec(e.graphique)); });
-}
 async function charger(){
   try {
     const [d, j] = await Promise.all([fetch("signaux.json", {cache: "no-store"}).then(r => r.json()),
       fetch("journal.json", {cache: "no-store"}).then(r => r.ok ? r.json() : []).catch(() => [])]);
     JOURNAL = j;
     fetch("rapport.json", {cache: "no-store"}).then(r => r.ok ? r.json() : null).then(x => { RAPPORT = x; rendreRapport(); rendrePreuve(); rendreSimulateur(); }).catch(() => {});
-    decoder(d);
     const premier = !DATA; DATA = d;
     rendre({anim: premier});
     if (premier && !store.get("bienvenue", 0) && !store.get("positions", []).length) setTimeout(bienvenue, 700);

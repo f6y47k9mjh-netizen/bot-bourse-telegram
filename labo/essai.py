@@ -1,18 +1,18 @@
 """Essai à blanc du vrai générateur sur de vrais prix : rien n'est publié, aucun message ne part (pas de secrets ici).
-1) un passage normal ; 2) un deuxième, juste après, qui ne doit redonner aucun ordre ; 3) un aperçu « comme en pleine journée » pour l'interface."""
+Un passage normal, puis un deuxième juste après, qui ne doit redonner aucun ordre."""
 import base64
 import io
 import json
-import shutil
 import sys
 import tarfile
 import time
 from pathlib import Path
 
 sys.path.insert(0, "..")
-from trading import donnees, fond, moteur, site, tendance   # noqa: E402
+from trading import moteur, site   # noqa: E402
 
-DUREES = {}
+URL = "https://f6y47k9mjh-netizen.github.io/bot-bourse-telegram/"
+D, DUREES = Path("/tmp/site"), {}
 
 
 def chronometrer(module, nom):
@@ -27,37 +27,28 @@ def chronometrer(module, nom):
     setattr(module, nom, mesure)
 
 
-for m, n in ((site, "precharger"), (site, "charger_actions"), (site, "strategie_de_fond"), (tendance, "systeme"), (fond, "preuve"), (moteur, "_calcul_lourd"),
-             (moteur, "calculer_positions"), (site, "evaluer_journal"), (donnees, "charger_lot"), (site, "charger_macro")):
+for m, n in ((site, "precharger"), (moteur, "_calcul_lourd"), (moteur, "calculer_positions"), (site, "evaluer_journal"), (site, "charger_macro")):
     chronometrer(m, n)
 
-URL = "https://f6y47k9mjh-netizen.github.io/bot-bourse-telegram/"
-D = Path("/tmp/site")
 
-
-def passage(titre, sortie, precedent):
+def passage(titre, precedent):
     t0 = time.time()
     DUREES.clear()
     print(f"===== {titre}")
-    site.main(["--sortie", str(sortie), "--precedent", str(precedent)])
-    j = [x for x in json.loads((sortie / "journal.json").read_text()) if x.get("tf") == "fond"]
-    print(f"===== {time.time()-t0:.0f} s ; ordres de fond au journal : {[(x['id'], x['prix'], x['stop'], x['risque'], x['rejoint'], x['resultat']) for x in j]}")
+    site.main(["--sortie", str(D), "--precedent", str(precedent)])
+    j = [x for x in json.loads((D / "journal.json").read_text()) if x["vers"] != "NEUTRE"]
+    print(f"===== {time.time() - t0:.0f} s ; {len(j)} ordres au journal, derniers :", [(x["ticker"], x.get("tf"), x["vers"], x["date"][:16], x.get("resultat")) for x in j[-8:]])
     print("durées :", {k: round(v, 1) for k, v in DUREES.items()})
-    print("courts :", [(x["ticker"], x.get("tf"), x["vers"], x["date"][:16], x.get("resultat")) for x in json.loads((sortie / "journal.json").read_text()) if x.get("tf") != "fond" and x["vers"] != "NEUTRE"][-8:])
-    print("tailles :", {f.name: f.stat().st_size for f in sortie.iterdir() if f.is_file()}, "graphes", sum(f.stat().st_size for f in (sortie / "graphes").iterdir()), len(list((sortie / "graphes").iterdir())))
+    print("tailles :", {f.name: f.stat().st_size for f in D.iterdir() if f.is_file()}, "graphes", sum(f.stat().st_size for f in (D / "graphes").iterdir()), len(list((D / "graphes").iterdir())))
+    return j
 
 
-passage("PASSAGE NORMAL", D, URL)
-passage("DEUXIÈME PASSAGE", D, D)
-fond.HEURES, fond.FERME_MIN = range(24), 5 * 24 * 60
-shutil.copytree(D, "/tmp/apercu")
-passage("APERÇU EN PLEINE JOURNÉE", Path("/tmp/apercu"), D)
-passage("APERÇU, PASSAGE SUIVANT", Path("/tmp/apercu"), Path("/tmp/apercu"))
-b = io.BytesIO()
+j1, j2 = passage("PASSAGE NORMAL", URL), passage("DEUXIÈME PASSAGE", D)
+print("===== ordres redonnés au deuxième passage :", [x for x in j2 if (x["ticker"], x.get("tf"), x["date"]) not in {(y["ticker"], y.get("tf"), y["date"]) for y in j1}])
+b = io.BytesIO()                       # le résultat, imprimé en texte : sert à travailler la page
 with tarfile.open(fileobj=b, mode="w:xz") as t:
-    for f in ("signaux.json", "journal.json", "preuve.json", "rapport.json", "version.json", "graphes"):
-        t.add(f"/tmp/apercu/{f}", f)
+    for f in ("signaux.json", "journal.json", "rapport.json", "version.json", "graphes"):
+        t.add(D / f, f)
 x = base64.b64encode(b.getvalue()).decode()
-print(len(x), "caractères")
 for i in range(0, len(x), 200):
     print("@@" + x[i:i + 200])

@@ -61,8 +61,8 @@ def liens(quotidien: dict[str, pd.DataFrame]) -> dict:
 
 
 def pendant(journal: list[dict], quotidien: dict[str, pd.DataFrame]) -> dict | None:
-    """Ce qu'ont fait l'or, la Bourse et le Bitcoin, simplement achetés et gardés, depuis le premier ordre court de l'appli."""
-    dates = [j["date"] for j in journal if j.get("tf") not in (None, "fond") and j.get("vers") in ("ACHAT", "VENTE") and j.get("stop") is not None]
+    """Ce qu'ont fait l'or, la Bourse et le Bitcoin, simplement achetés et gardés, depuis le premier ordre de l'appli."""
+    dates = [j["date"] for j in journal if j.get("tf") and j.get("vers") in ("ACHAT", "VENTE") and j.get("stop") is not None]
     if not dates:
         return None
     depuis, l = min(dates), []

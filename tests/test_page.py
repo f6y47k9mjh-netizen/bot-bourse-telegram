@@ -19,7 +19,7 @@ def heures(amplitudes, fin="2026-06-03 12:00", prix=100.0):
 
 def test_nom_de_fichier():
     """La page applique la même règle : si l'une change sans l'autre, plus aucun graphique ne s'ouvre."""
-    assert [page.nom_fichier(t) for t in ("^GSPC", "GC=F", "EURUSD=X", "BTC-USD", "BRK-B", "NVDA")] == ["_GSPC", "GC_F", "EURUSD_X", "BTC-USD", "BRK-B", "NVDA"]
+    assert [page.nom_fichier(t) for t in ("^GSPC", "GC=F", "EURUSD=X", "BTC-USD")] == ["_GSPC", "GC_F", "EURUSD_X", "BTC-USD"]
 
 
 def test_relief_une_heure_agitee_ressort():
@@ -64,11 +64,10 @@ def test_liens_jours_de_fermeture_differents():
     assert l["c"][0][1] >= 95
 
 
-def test_pendant_ce_temps_depuis_le_premier_ordre_court():
+def test_pendant_ce_temps_depuis_le_premier_ordre():
     """« Acheté et gardé » part de la dernière clôture avant le premier ordre."""
     q = {"GC=F": pd.DataFrame({"Close": [100.0, 110.0, 121.0, 90.0]}, index=pd.to_datetime(["2026-06-01", "2026-06-02", "2026-06-03", "2026-06-04"]))}
-    j = [{"tf": "fond", "vers": "ACHAT", "stop": 1, "date": "2026-06-01T10:00+00:00"}, {"tf": "1h", "vers": "NEUTRE", "stop": None, "date": "2026-06-02T10:00+00:00"},
-         {"tf": "4h", "vers": "VENTE", "stop": 5, "date": "2026-06-03T10:00+00:00"}]
+    j = [{"tf": "1h", "vers": "NEUTRE", "stop": None, "date": "2026-06-02T10:00+00:00"}, {"tf": "4h", "vers": "VENTE", "stop": 5, "date": "2026-06-03T10:00+00:00"}]
     p = page.pendant(j, q)
     assert p == {"depuis": "2026-06-03T10:00+00:00", "l": [["GC=F", pytest.approx(90 / 110 - 1, abs=1e-4)]]}
     assert page.pendant([], q) is None and page.pendant(j, {}) == {"depuis": "2026-06-03T10:00+00:00", "l": []}
