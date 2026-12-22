@@ -700,7 +700,7 @@ def test_examen_a_l_aveugle_dose_la_mise(monkeypatch):
     v2 = rb.valider(df, pd.Series(0.0, index=df.index), 1, [])
     assert v2.proba_recente >= rb.PROBA_RECENTE_MIN
     # la mise : demi-mise si l'examen à l'aveugle est moyen, même avec une fiabilité globale de 99 %
-    sig = lambda val: SimpleNamespace(validation=val, votes={}, decision="ACHAT", prix=1.0, stop=.9, tp1=1.1, tp2=1.2,
+    sig = lambda val: SimpleNamespace(validation=val, votes={}, decision="ACHAT", score=.4, prix=1.0, stop=.9, tp1=1.1, tp2=1.2,
                                       atr=.05, alertes=[])
     for val in (v, v2):
         val.proba_esperance_pos, val.valide = 0.99, True

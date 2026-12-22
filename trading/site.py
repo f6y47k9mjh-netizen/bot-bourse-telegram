@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 import requests
 
-from . import actualites, calendrier, push, capital_api, config, donnees, intermarche, intraday, page, rapport
+from . import actualites, alertes, calendrier, push, capital_api, config, donnees, intermarche, intraday, outils, page, rapport
 from . import indicateurs as ind
 from .__main__ import charger_macro
 from .moteur import Signal, analyser_actif
@@ -133,7 +133,8 @@ def echelle_vers_dict(s: Signal, df) -> dict:
     vue = df.iloc[-120:]
     fiables = [p for p, w in s.votes.values() if w > 0]
     return {
-        "decision": s.decision, "prix": s.prix, "stop": s.stop, "tp1": s.tp1, "tp2": s.tp2, "atr": s.atr,
+        "decision": s.decision, "score": round(float(s.score), 3),   # score : la page montre à quel point un marché est proche d'un signal
+        "prix": s.prix, "stop": s.stop, "tp1": s.tp1, "tp2": s.tp2, "atr": s.atr,
         "valide": bool(v and v.valide), "validation": v.to_dict() if v else None,
         # mise : 1 % si très sûr (≥ 97 %), 0,5 % si sûr (95-97 %)
         # mise pleine seulement si très sûr ET réussi à l'examen à l'aveugle (derniers trades jamais utilisés pour
@@ -816,7 +817,7 @@ def main(argv=None):
 
     macro = charger_macro()
     ctx = intermarche.contexte(macro)
-    actifs, tests, bougies_15m, quotidien = [], [], {}, {}
+    actifs, tests, bougies_15m, quotidien, horaire = [], [], {}, {}, {}
     pauses = pauses_reelles(journal)
     if pauses:
         print("⏸️ En pause (résultats réels) :", ", ".join(f"{t} {tf} {s}" for t, tf, s in pauses))
@@ -856,10 +857,10 @@ def main(argv=None):
             d["capital_com"], d["levier_max"] = config.CAPITAL_COM.get(actif.ticker, (actif.nom, 1))
             d["echelles"] = {"1d": echelle_vers_dict(s, df)}
             validations = {"1d": s.validation}
-            h1 = bougies_fermees(d1h, 60)
+            h1 = horaire[actif.ticker] = bougies_fermees(d1h, 60)
             sources = {"15m": d15, "1h": d1h, "4h": donnees.en_4h(h1)}
             d["mini"] = d["graphique"]["cours"][-60:]
-            d["relief"], d["v1h"] = page.relief(h1, dt.datetime.now(dt.timezone.utc)), page.agitation(h1)
+            d["v1h"] = page.agitation(h1)
             actuel = float((d15 if len(d15) else d1h)["Close"].iloc[-1]) if len(d15) or len(d1h) else None
             for tf, dtf in sources.items():
                 dtf = bougies_fermees(dtf, MINUTES_TF[tf])   # signaux sur bougies fermées uniquement
@@ -871,6 +872,7 @@ def main(argv=None):
                 if st:
                     d["echelles"][tf] = echelle_vers_dict(st, dtf)
                     au_prix_actuel(d["echelles"][tf], actuel)
+                    d["echelles"][tf]["examens"] = outils.examens(f"{actif.ticker}|{tf}", durcir_15m if tf == "15m" else None)
                     validations[tf] = st.validation
             confirmer_echelles(d["echelles"])
             appliquer_pauses(actif.ticker, d["echelles"], pauses)
@@ -913,9 +915,15 @@ def main(argv=None):
     for d in actifs:                                 # cours absent pendant un passage : le dernier connu
         d["euro"] = page.euro(d["ticker"], quotidien) or connus.get(d["ticker"])
     expires = [x for x in ((precedent or {}).get("push") or {}).get("expires", []) if x in appareils]
+    choisies = alertes.charger(a.precedent)          # alertes de prix et trades que l'appli demande de surveiller
+    try:
+        choisies = alertes.surveiller([x for x in abos if push.empreinte(x["e"]) not in expires], choisies,
+                                      {d["ticker"]: d["prix"] for d in actifs}, bougies_15m, url_site, int(time.time()))
+    except Exception as e:                           # jamais au prix d'un ordre
+        print(f"  ⚠️ alertes de l'appli : {e!r}")
     accueil, version = page_accueil()
     data = {"genere_le": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "intervalle_min": 2, "page": version,
-            "push": {"appareils": appareils, "expires": expires,
+            "push": {"appareils": appareils, "expires": expires, "alertes": alertes.pour_la_page(choisies),
                      "envois": {k: v for k, v in {**(((precedent or {}).get("push") or {}).get("envois") or {}),
                                                   **push.JOURNAL}.items() if k in appareils}},
             "etats": etats, "calendrier": cal, "feries": feries, "source_prix": "capital" if capital else "yahoo",
@@ -933,6 +941,9 @@ def main(argv=None):
         (sortie / "graphes" / f"{nom}.json").write_text(_json(g), encoding="utf-8")
     (sortie / "rapport.json").write_text(json.dumps(_propre(rapport_tests(tests)), ensure_ascii=False),
                                          encoding="utf-8")
+    marches = {t: {"1h": h, "1d": quotidien[t]} for t, h in horaire.items()}
+    (sortie / "outils.json").write_text(_json(outils.fichier(marches, dt.datetime.now(dt.timezone.utc))), encoding="utf-8")
+    (sortie / "alertes.json").write_text(_json(choisies), encoding="utf-8")   # chiffrées : seuls le téléphone et le robot peuvent les lire
     (sortie / "version.json").write_text(json.dumps({"genere_le": data["genere_le"], "page": version}), encoding="utf-8")
     (sortie / "journal.json").write_text(json.dumps(_propre(journal), ensure_ascii=False), encoding="utf-8")
     (sortie / "index.html").write_text(accueil, encoding="utf-8")

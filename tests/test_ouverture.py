@@ -22,7 +22,7 @@ const {chromium} = require('playwright');
   const dit = (p, code) => p.evaluate(code).catch(e => 'ERREUR ' + e.message.split('\n')[0]);
   const attend = (p, code, ms = 6000) => p.waitForFunction(code, null, {timeout: ms}).then(() => true, () => false);
   const etat = () => ({attente: document.body.classList.contains('en-maj'), statut: document.querySelector('#statut').textContent, charge: CHARGE, messages: document.querySelectorAll('#toasts > *').length,
-    bouton: getComputedStyle(document.querySelector('#cvSuite button')).pointerEvents, trades: document.querySelectorAll('#enCours article').length});
+    bouton: getComputedStyle(document.querySelector('#hero .actions button')).pointerEvents, trades: document.querySelectorAll('#enCours article').length});
 
   const c = await contexte(); let p = await ouvrir(c);                                 // première visite
   await attend(p, () => CHARGE); await dit(p, async () => { await navigator.serviceWorker.ready; while (!navigator.serviceWorker.controller) await new Promise(r => setTimeout(r, 30)); await charger(); });

@@ -1,14 +1,9 @@
 """Ce que la page reçoit (trading/page.py) : peu de données, déjà calculées, et les graphiques dans des fichiers à part."""
-import datetime as dt
-
 import numpy as np
 import pandas as pd
 import pytest
 
 from trading import page
-
-MIDI = dt.datetime(2026, 6, 3, 12, 20, tzinfo=dt.timezone.utc)          # mercredi, 12 h 20
-
 
 def heures(amplitudes, fin="2026-06-03 12:00", prix=100.0):
     """Bougies d'une heure, chacune haute de `amplitudes[i]` % du prix ; la dernière commence à `fin`."""
@@ -20,20 +15,6 @@ def heures(amplitudes, fin="2026-06-03 12:00", prix=100.0):
 def test_nom_de_fichier():
     """La page applique la même règle : si l'une change sans l'autre, plus aucun graphique ne s'ouvre."""
     assert [page.nom_fichier(t) for t in ("^GSPC", "GC=F", "EURUSD=X", "BTC-USD")] == ["_GSPC", "GC_F", "EURUSD_X", "BTC-USD"]
-
-
-def test_relief_une_heure_agitee_ressort():
-    r = page.relief(heures([1.0] * 199 + [2.5]), MIDI)
-    assert len(r) == 120 and r[-1] == 250 and set(r[:-1]) == {100}       # dernière case : l'heure en cours
-
-
-def test_relief_marche_ferme_et_plafond():
-    """Catch : heures fermées dessinées comme agitées, ou décalées dans le temps ; un pic qui écrase tout le dessin."""
-    d = heures([1.0] * 60 + [40.0] + [1.0] * 59, fin="2026-06-03 09:00")
-    r = page.relief(d, MIDI)
-    assert r[-3:] == [0, 0, 0] and r[-4] == 100                           # fermé depuis 10 h
-    assert max(r) == 500 and r.index(500) == 119 - 3 - 59
-    assert page.relief(pd.DataFrame(), MIDI) == [0] * 120 and page.relief(None, MIDI) == [0] * 120
 
 
 def test_agitation_d_une_heure():

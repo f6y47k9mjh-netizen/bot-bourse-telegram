@@ -36,7 +36,7 @@ const controle = () => {                                               // ce qui
       const m = (b.t + b.b) / 2, h = Math.min((b.b - b.t) / 2, parseFloat(st(el).fontSize) * .36); textes.push({el, fixe, x: n.data.trim().slice(0, 30), l: b.l, r: b.r, t: m - h, b: m + h}); } }
   const croise = (a, b) => Math.min(a.r, b.r) - Math.max(a.l, b.l) > 2 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 2;
   textes.forEach((a, i) => { for (const b of textes.slice(i + 1)) if (a.el !== b.el && a.fixe === b.fixe && croise(a, b)) r.add(`textes superposés : ${a.x} / ${b.x}`); });
-  for (const z of racine.querySelectorAll('.kpis,.cv-n,.resume')) { const rangs = new Map(); if (vu(z)) for (const c of z.children) { const v = c.querySelector('b'); if (!v || !v.textContent.trim()) continue;
+  for (const z of racine.querySelectorAll('.kpis,.chiffres,.resume')) { const rangs = new Map(); if (vu(z)) for (const c of z.children) { const v = c.querySelector('b'); if (!v || !v.textContent.trim()) continue;
       const g = document.createRange(); g.selectNodeContents(v); const q = (v.querySelector('x-odo') || g).getBoundingClientRect(), k = Math.round(c.getBoundingClientRect().top); rangs.set(k, [...(rangs.get(k) || []), q.top + q.height / 2]); }
     for (const l of rangs.values()) if (Math.max(...l) - Math.min(...l) > 1.5) r.add(`chiffres d'une même rangée décalés : ${nom(z)}`); }
   for (const z of racine.querySelectorAll('.zone-graphe,.t-graphe')) { if (!vu(z)) continue; const k = z.getBoundingClientRect(), cadre = {l: k.left, r: k.right, t: k.top, b: k.bottom};
@@ -46,7 +46,7 @@ const controle = () => {                                               // ce qui
   return [...r].slice(0, 8);
 };
 (async () => {
-  const url = process.argv[1], b = await chromium.launch(), g = Date.parse((await (await fetch(url + 'signaux.json')).json()).genere_le) + 60000, R = {vues: 0, defauts: [], erreurs: [], sous: [], marges: [], jours: [], collants: [], suivi: [], tailles: []};
+  const url = process.argv[1], b = await chromium.launch(), g = Date.parse((await (await fetch(url + 'signaux.json')).json()).genere_le) + 60000, R = {vues: 0, defauts: [], erreurs: [], sous: [], marges: [], collants: [], suivi: [], tailles: []};
   const visiter = async (largeur, hauteur) => {
     const c = await b.newContext({viewport: {width: largeur, height: hauteur}, isMobile: largeur < 900, hasTouch: largeur < 900}), p = await c.newPage(); p.on('pageerror', e => R.erreurs.push(e.message));
     await c.addInitScript(g => { const Vrai = Date; window.Date = class extends Vrai { constructor(...a){ if (a.length) super(...a); else super(g); } static now(){ return g; } };
@@ -54,15 +54,25 @@ const controle = () => {                                               // ce qui
     await c.addInitScript(noter); await p.goto(url); await p.waitForFunction(() => CHARGE); await p.addStyleTag({content: '*,*::before,*::after{animation-duration:1ms!important;animation-delay:0s!important;transition-duration:1ms!important}'});
     const voir = async (nom, code, ms = 250) => { try { if (code) await p.evaluate(code); } catch (e) { R.erreurs.push(`${nom} : ${e.message.split('\n')[0]}`); } await p.waitForTimeout(ms); R.vues++;
       for (const x of await p.evaluate(controle)) R.defauts.push(`${largeur} px, ${nom} · ${x}`); }, fermer = async code => { await p.evaluate(code); await p.waitForTimeout(350); };
-    for (const o of ['maintenant', 'positions', 'marches']) await voir(o, `ouvrirOnglet("${o}", {anim: false})`, 900);     // le bas de l'onglet Marchés se met en place juste après l'ouverture
-    const bords = l => p.evaluate(l => l.map(s => Math.round(document.querySelector(s).getBoundingClientRect().left)), l); await p.evaluate('ouvrirOnglet("marches", {anim: false})'); const bas = await bords(['.panneau.on .titre h2', '#liens h2']);
-    await p.evaluate('ouvrirOnglet("maintenant", {anim: false})'); R.marges.push([...new Set([...await bords(['.marque b', '.cv-t h1', '.cv-s > *', '.panneau.on .titre h2', ...(largeur < 900 ? ['.pv-pied'] : [])]), ...bas])]);
-    R.jours.push(await p.evaluate(() => [...document.querySelectorAll('#cvPays canvas')].map(cv => window.__ecrits.get(cv).filter(e => e.x).map(e => e.x).join(' '))));
+    for (const o of ['maintenant', 'positions', 'marches']) await voir(o, `ouvrirOnglet("${o}", {anim: false})`, 1000);     // les chiffres ont fini de rouler
+    // l'accueil dans tous ses états : rien à faire, annonce, marché fermé, sortie, et l'avertissement quand l'analyse est vieille
+    const accueil = async (nom, code) => voir('accueil, ' + nom, `(() => { ouvrirOnglet("maintenant", {anim: false}); const garde = [JSON.stringify(DATA), JSON.stringify(JOURNAL)]; window.__remettre = () => { DATA = JSON.parse(garde[0]); JOURNAL = JSON.parse(garde[1]); DATA.actifs.forEach(a => VUES.delete(a)); rendre(); }; ${code}; DATA.actifs.forEach(a => VUES.delete(a)); rendre(); })()`, 1000).then(() => p.evaluate('__remettre()'));
+    const eteindre = 'for (const a of DATA.actifs) for (const e of Object.values(a.echelles)) Object.assign(e, {valide: false, presque: false, en_attente: false, trop_tard: false, joue: null});';
+    await accueil('rien à faire', eteindre); await accueil('échelle choisie', 'TF = "15m"; majEchelles()'); await p.evaluate('choisirTF("")');
+    await accueil('presque', eteindre + 'Object.assign(DATA.actifs[0].echelles["4h"], {decision: "VENTE", presque: true, validation: {proba_esperance_pos: .96, nb_trades: 41, motifs: ["seulement 1 méthode d’analyse dans ce sens : trop fragile (il en faut 2)"]}}); Object.assign(DATA.actifs[1].echelles["15m"], {decision: "ACHAT", trop_tard: true, valide: true, ouvert: DATA.genere_le, entree: 1})');
+    await accueil('annonce', eteindre + 'DATA.calendrier = {prochaines: [{date: DATA.genere_le, nom: "Taux directeur de la Banque centrale européenne", devise: "EUR"}], annonce_proche: {date: DATA.genere_le, nom: "Taux directeur de la Banque centrale européenne", devise: "EUR"}}');
+    await accueil('marché fermé', 'DATA.actifs.forEach(a => { if (a.intraday) Object.assign(a.intraday, {ouvert: false, timing: "ferme"}); })');
+    await accueil('sortie', '{ const j = JOURNAL[JOURNAL.length - 1]; Object.assign(j, {resultat: "sorti", r: .4, fin: DATA.genere_le, sortie_prix: j.prix, motif: "le signal s’est arrêté"}); }');
+    await accueil('analyse en retard', 'DATA.genere_le = new Date(Date.now() - 3600000).toISOString()');
+    const bords = async (o, code) => { await p.evaluate(code || `ouvrirOnglet("${o}", {anim: false})`); await p.waitForTimeout(120); return p.evaluate(o => [...document.querySelectorAll(`.marque b, [data-panneau="${o}"] h1, [data-panneau="${o}"] .titre h2, [data-panneau="${o}"] .chapo, [data-panneau="${o}"] .chiffres > :first-child span, [data-panneau="${o}"] .kpis > :first-child span`)].filter(e => e.checkVisibility() && !e.closest('.collant,.carte,aside,article')).map(e => Math.round(e.getBoundingClientRect().left)), o); };
+    const marges = new Set(); for (const o of ['maintenant', 'positions', 'marches', 'resultats', 'outils']) (await bords(o)).forEach(x => marges.add(x)); R.marges.push([...marges]);
     for (const s of ['semaines', 'analyse', 'preuve', 'ecole', 'bilan']) await voir('résultats ' + s, `ouvrirOnglet("resultats", {anim: false}); ouvrirSous("${s}")`);
-    await p.evaluate('ouvrirSous("analyse")'); await p.waitForTimeout(300); R.collants.push(await p.evaluate(async () => { scrollTo(0, 700); await new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f))); const a = document.querySelector('.barre').getBoundingClientRect(), z = document.querySelector('.sous-onglets'), s = z.getBoundingClientRect();
-      z.querySelector('[data-sous-aller="preuve"]').click(); await new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f))); await Promise.all(document.querySelector('.sous.on').getAnimations().map(a => a.finished)); const debut = document.querySelector('.sous.on').getBoundingClientRect().top - z.getBoundingClientRect().bottom; scrollTo(0, 0); return [Math.round(s.top - a.bottom), Math.round(s.left - a.left), Math.round(s.right - a.right), Math.round(debut)]; }));
+    for (const o of await p.evaluate('["galerie", ...OUTILLAGE.map(o => o[0])]')) await voir('outil ' + o, `ouvrirOnglet("outils", {anim: false}); placerOutil("${o}")`, 450);
+    await p.evaluate('placerOutil("galerie"); ouvrirOnglet("resultats", {anim: false})');
+    await p.evaluate('ouvrirSous("analyse")'); await p.waitForTimeout(300); R.collants.push(await p.evaluate(async () => { scrollTo(0, 700); await new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f))); const n = document.querySelector('#onglets').getBoundingClientRect(), a = innerWidth < 980 ? {bottom: 0, left: 0, right: innerWidth} : n, z = document.querySelector('.sous-onglets'), s = z.getBoundingClientRect();
+      z.querySelector('[data-sous-aller="preuve"]').click(); await new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f))); await Promise.all(document.querySelector('[data-sous].on').getAnimations().map(a => a.finished)); const debut = document.querySelector('[data-sous].on').getBoundingClientRect().top - z.getBoundingClientRect().bottom; scrollTo(0, 0); return [Math.round(s.top - a.bottom), Math.round(s.left - a.left), Math.round(s.right - a.right), Math.round(debut)]; }));
     R.tailles.push(await p.evaluate(() => { ouvrirSous('analyse'); const g = document.querySelector('.chaleur').offsetHeight; ouvrirSous('semaines'); const b = document.querySelector('.sem-entete button').getBoundingClientRect(), h = document.querySelector('.sem-entete h3').getBoundingClientRect(); ouvrirSous('bilan'); return [g > 100 && g <= 420, Math.round(b.bottom - h.bottom)]; }));
-    if (largeur >= 980) for (const l of [['maintenant', ''], ['maintenant', '#enCours,#blocOrdres,#presque,#joues'], ['positions', '']]) R.suivi.push(await p.evaluate(async ([o, sans]) => { ouvrirOnglet(o, {anim: false}); const caches = sans ? [...document.querySelectorAll(sans)] : []; caches.forEach(e => e.style.display = 'none'); await new Promise(f => setTimeout(f, 300)); const z = document.querySelector('.panneau.on .deux'), haut = 132; let pire = 0;   // ce qu'une colonne pourrait montrer et ne montre pas
+    if (largeur >= 980) for (const l of [['maintenant', ''], ['maintenant', '#enCours,#blocOrdres,#presque,#joues'], ['positions', '']]) R.suivi.push(await p.evaluate(async ([o, sans]) => { ouvrirOnglet(o, {anim: false}); const caches = sans ? [...document.querySelectorAll(sans)] : []; caches.forEach(e => e.style.display = 'none'); await new Promise(f => setTimeout(f, 300)); const z = document.querySelector('.panneau.on .deux'), haut = HAUT + 26; let pire = 0;   // ce qu'une colonne pourrait montrer et ne montre pas
       for (let y = 0; y <= document.documentElement.scrollHeight - innerHeight; y += 120) { scrollTo(0, y); await new Promise(f => requestAnimationFrame(f)); const k = z.getBoundingClientRect(); if (k.top > haut) continue; const bas = Math.min(innerHeight, k.bottom);
         for (const c of z.children) { const q = c.getBoundingClientRect(); pire = Math.max(pire, Math.min(q.height, bas - haut) - Math.max(0, Math.min(q.bottom, bas) - Math.max(q.top, haut))); } } scrollTo(0, 0); caches.forEach(e => e.style.display = ''); return Math.round(pire); }, l));
     await p.evaluate('ouvrirOnglet("resultats", {anim: false})'); R.sous.push(await p.evaluate(() => { const z = document.querySelector('#sousOnglets'); return z.scrollWidth - z.clientWidth; }));
@@ -87,7 +97,7 @@ def vues(tmp_path_factory):
 
 
 def test_toutes_les_vues_s_ouvrent(vues):
-    assert vues["erreurs"] == [] and vues["vues"] == 64
+    assert vues["erreurs"] == [] and vues["vues"] >= 2 * 50
 
 
 def test_rien_ne_depasse_ni_ne_se_chevauche(vues):
@@ -103,12 +113,6 @@ def test_les_onglets_des_resultats_tiennent_sur_l_ecran(vues):
 def test_tout_est_aligne_sur_la_meme_marge(vues):
     """Catch : le grand titre de l'accueil 24 points plus à gauche que le reste de la page sur ordinateur."""
     assert [len(m) for m in vues["marges"]] == [1, 1], vues["marges"]
-
-
-def test_les_jours_du_relief_restent_lisibles_sous_la_lumiere(vues):
-    """La lumière qui passe est une copie plus claire du dessin. Catch : une copie sans les jours, qui effaçait leur nom au passage."""
-    for base, claire in vues["jours"]:
-        assert base and base == claire
 
 
 def test_sous_onglets_colles_sous_la_barre(vues):

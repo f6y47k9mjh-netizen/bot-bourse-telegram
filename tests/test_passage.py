@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
+import requests
 
 from trading import actualites, calendrier, config, donnees, moteur, page, push, site
 
@@ -32,6 +33,10 @@ def journalier(graine, casse, n=420):
     return pd.DataFrame({"Open": c, "High": c * 1.004, "Low": c * 0.996, "Close": c, "Volume": 1e6}, index=pd.date_range(end=hier, periods=n))
 
 
+def coupe(*a, **k):
+    raise requests.ConnectionError("pas de réseau pendant les tests")
+
+
 def installer(monkeypatch, tmp_path):
     """Trois marchés ; l'or vient de casser son plus haut. Rien ne sort sur le réseau : les envois sont notés dans `recus`."""
     quotidien = {"GC=F": journalier(1, True), "EURUSD=X": journalier(2, False) / 60, "BTC-USD": journalier(3, False)}
@@ -52,6 +57,7 @@ def installer(monkeypatch, tmp_path):
     monkeypatch.setattr(push, "_envoyer", lambda abo, titre, corps, *a: recus["telephone"].append((titre, corps)) or ("ok", 201, ""))
     monkeypatch.setattr(site, "alerter_github", lambda texte, url: recus["github"].append(texte) or True)
     monkeypatch.setattr(site, "notifier_ntfy", lambda *a: False)
+    monkeypatch.setattr(requests, "get", coupe)                        # le relais des alertes : injoignable, sauf si le test en décide autrement
     dossier = tmp_path / "site"
 
     def passer():
@@ -127,7 +133,7 @@ def test_donnees_legeres_de_la_page(monde):
     for a in s["actifs"]:
         g = json.loads((dossier / "graphes" / f"{page.nom_fichier(a['ticker'])}.json").read_text())
         assert set(g) == {"1d", "15m", "1h", "4h"} and len(g["1d"]["cours"]) == 180
-        assert len(a["relief"]) == 120 and max(a["relief"]) >= 100 and a["v1h"] > 0 and a["mini"] == g["1d"]["cours"][-60:] and a["prix"]
+        assert "relief" not in a and a["v1h"] > 0 and a["mini"] == g["1d"]["cours"][-60:] and a["prix"]
     (dossier / "graphes" / "VIEILLE.json").write_text("{}")
     passer()
     assert not (dossier / "graphes" / "VIEILLE.json").exists() and (dossier / "graphes" / "GC_F.json").exists()       # marché retiré : son graphique part aussi

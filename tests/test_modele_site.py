@@ -41,9 +41,18 @@ def test_temps_des_bougies():
 def test_nombres_rapides_identiques():
     """Les formats préparés d'avance écrivent exactement comme toLocaleString, en bien plus vite ; le « € » reste collé au nombre (espace insécable)."""
     v = [None, 0, 0.5, -0.5, 1.23456, 9.99999, 10, -10, 12.345, 1234.5, -98765.432, 1e7, "1234.5", "abc"]
-    assert js("""D.v.map(x => [prix(x), euros(x), eurosS(x)])""", v=v) == js("""D.v.map(x => x == null || isNaN(x) ? ["–", "–", "–"] : [
-        (+x).toLocaleString("fr-FR", {maximumFractionDigits: Math.abs(x) < 10 ? 4 : 2}), Math.round(x).toLocaleString("fr-FR") + "\\u00a0€",
+    assert js("""D.v.map(prix)""", v=v) == js("""D.v.map(x => x == null || isNaN(x) ? "–" : (+x).toLocaleString("fr-FR", {maximumFractionDigits: Math.abs(x) < 10 ? 4 : 2}))""", v=v)
+    v = [None, 0, 10, -12, 53.4, -98765.432, 1e7, "1234.5", "abc"]
+    assert js("""D.v.map(x => [euros(x), eurosS(x)])""", v=v) == js("""D.v.map(x => x == null || isNaN(x) ? ["–", "–"] : [Math.round(x).toLocaleString("fr-FR") + "\\u00a0€",
         (Math.round(x) === 0 ? "" : x > 0 ? "+" : "−") + Math.abs(Math.round(x)).toLocaleString("fr-FR") + "\\u00a0€"])""", v=v)
+
+
+def test_centimes_pour_les_petites_sommes():
+    """Catch : avec 100 € de capital, une perte de 0,50 € affichée « −1 € » et un gain de 0,91 € affiché « +1 € » (22/12/2026)."""
+    v = [0.913, -0.5, 4.288, 9.994, 9.996, 0.996, 5, -6, 0.004, -0.004, 0]
+    assert js("D.v.map(x => eurosS(x).replace('\\u00a0', ' '))", v=v) == ["+0,91 €", "−0,50 €", "+4,29 €", "+9,99 €", "+10 €", "+1 €", "+5 €", "−6 €", "0 €", "0 €", "0 €"]
+    assert js("D.v.map(x => euros(x).replace('\\u00a0', ' '))", v=[0.5, 1.5, 4.35, 12.35, 100, 0.001]) == ["0,50 €", "1,50 €", "4,35 €", "12 €", "100 €", "0 €"]
+    assert js("D.v.map(x => eurCourt(x).replace('\\u00a0', ' '))", v=[0.913, -0.5, 0.004, 53.4, -1234.5, 23456]) == ["+0,91 €", "−0,50 €", "0 €", "+53 €", "−1,2 k €", "+23 k €"]
 
 
 BOURSES = ["Europe/Paris", "America/New_York", "Asia/Tokyo", "Europe/Berlin"]
@@ -117,6 +126,13 @@ def test_variation_nulle_sans_signe_ni_couleur():
     """Catch : « −0,0 % » en rouge pour un marché qui n'a pas bougé."""
     assert js("[-0.0003, 0, 0.0004, 0.0006, -0.017].map(pct)") == ["0,0\u00a0%", "0,0\u00a0%", "0,0\u00a0%", "+0,1\u00a0%", "−1,7\u00a0%"]
     assert js("[-0.0003, 0, 0.0006, -0.017].map(ton)") == ["", "", "gain", "perte"]
+
+
+def test_textes_fixes_sans_unite_seule():
+    """Catch : « 1 » en fin de ligne et « h » au début de la suivante. Les textes écrits d'avance suivent la même règle que ceux des données (`typo`)."""
+    corps = HTML[HTML.index("<body"):]
+    corps = corps[:corps.index("<script")]
+    assert re.findall(r"\d (?:h|min)\b|\d [%€]| [:;?!»€%](?![\w-])|« ", " ".join(re.findall(r">([^<>]+)<", corps))) == []
 
 
 def test_etiquettes_de_prix_ecartees():
