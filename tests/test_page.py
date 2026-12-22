@@ -79,3 +79,11 @@ def test_graphiques_dans_leurs_fichiers():
     actifs = [{"ticker": "GC=F", "prix": 1, "graphique": g(1), "echelles": {"1d": {"decision": "ACHAT", "graphique": g(9)}, "1h": {"decision": "VENTE", "graphique": g(2)}, "4h": {"decision": "NEUTRE"}}}]
     assert page.separer_graphes(actifs) == {"GC=F": {"1d": g(1), "1h": g(2)}}
     assert actifs == [{"ticker": "GC=F", "prix": 1, "echelles": {"1d": {"decision": "ACHAT"}, "1h": {"decision": "VENTE"}, "4h": {"decision": "NEUTRE"}}}]
+
+
+def test_valeur_d_un_euro_dans_la_monnaie_du_marche():
+    """Catch : 1 € pris pour 1 $ (quantités 7 % trop petites) ou pour 1 yen (quantités 170 fois trop petites)."""
+    prix = lambda *c: pd.DataFrame({"Close": list(c)})
+    q = {"EURUSD=X": prix(1.30, 1.25), "JPY=X": prix(150.0, 160.0)}
+    assert [page.euro(t, q) for t in ("^FCHI", "^GDAXI", "GC=F", "BTC-USD", "EURUSD=X", "JPY=X")] == [1, 1, 1.25, 1.25, 1.25, 200]
+    assert page.euro("GC=F", {}) is None and page.euro("GC=F", {"EURUSD=X": prix()}) is None and page.euro("JPY=X", {"EURUSD=X": prix(1.25)}) is None

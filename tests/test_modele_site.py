@@ -56,3 +56,33 @@ def test_heure_des_bourses():
     ms = [int(t.timestamp() * 1000) for t in t0]
     assert js("D.z.map(z => D.t.map(t => { const h = heureLocale(z, t); return [h.jour, h.min]; }))", z=BOURSES, t=ms) == attendu
     assert js("D.t.map(jourParis)", t=ms) == [t.astimezone(ZoneInfo("Europe/Paris")).date().isoformat() for t in t0]
+
+
+# ---------------------------------------------------------------- quantités : le compte est en euros, les marchés en dollars ou en yens
+
+@pytest.mark.parametrize("prix, stop, euro, unites", [(8000.0, 7920.0, 1.0, 1.25),           # CAC 40, en euros
+                                                      (4000.0, 3960.0, 1.25, 3.125),         # or : 3,125 onces × 40 $ = 125 $ = 100 €
+                                                      (160.0, 161.6, 200.0, 12500.0)])       # dollar contre yen : 12 500 $ × 1,60 yen = 20 000 yens = 100 €
+def test_la_perte_au_stop_est_exactement_la_mise(prix, stop, euro, unites):
+    """Catch : l'appli affiche 100 € de perte et Capital.com en retire 80, ou 0,50 sur le yen (erreur trouvée le 22/12/2026)."""
+    a = {"prix": prix, "stop": stop, "tp1": 2 * prix - stop, "tp2": 3 * prix - 2 * stop, "euro": euro}
+    p = js("calculerPlan(D.a, {capital: 10000, risque: 0.01, levier: 20})", a=a)
+    assert p["unites"] == pytest.approx(unites) and p["perte"] == pytest.approx(100) and p["gainTotal"] == pytest.approx(200)
+    assert p["montant"] == pytest.approx(unites * prix / euro) and p["marge"] == pytest.approx(p["montant"] / 20)
+
+
+def test_la_marge_ne_depasse_jamais_le_capital():
+    """Stop tout près du prix : la quantité est limitée par l'argent du compte, et la perte affichée est la vraie."""
+    p = js("calculerPlan(D.a, {capital: 10000, risque: 0.01, levier: 1})", a={"prix": 4000.0, "stop": 3999.0, "tp1": None, "tp2": None, "euro": 1.25})
+    assert p["marge"] == pytest.approx(10000) and p["unites"] == pytest.approx(3.125) and p["perte"] == pytest.approx(2.5) and p["gainTotal"] is None
+
+
+def test_plan_impossible():
+    calcul = "calculerPlan(D.a, {capital: 10000, risque: 0.01, levier: 20})"
+    assert js(calcul, a={"prix": 100.0, "stop": 100.0}) is None and js(calcul, a={"prix": 100.0, "stop": None}) is None
+    assert js(calcul, a={"prix": 100.0, "stop": 99.0})["perte"] == pytest.approx(100)          # anciennes données sans le cours de l'euro : comme avant
+
+
+def test_resultat_d_une_position_en_euros():
+    vente = {"sens": -1, "entree": 160.0, "qte": 12500}
+    assert js("[gainEuros(D.p, 158.4, 200), gainEuros(D.p, 161.6, 200), gainEuros({...D.p, sens: 1}, 161, undefined)]", p=vente) == pytest.approx([100, -100, 12500])

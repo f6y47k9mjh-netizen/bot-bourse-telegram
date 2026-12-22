@@ -1343,6 +1343,14 @@ function decalage(tz, t){   // avance de cette ville sur l'heure universelle, en
 }
 const heureLocale = (tz, t) => { const d = new Date(+t + decalage(tz, +t)); return {jour: d.getUTCDay(), min: d.getUTCHours() * 60 + d.getUTCMinutes()}; };   // jour 0 = dimanche, minutes dans la journée
 const jourParis = t => new Date(+t + decalage("Europe/Paris", +t)).toISOString().slice(0, 10);   // « 2026-12-22 »
+// Quantité qui fait perdre exactement la mise au stop, sans bloquer plus que le capital. a.euro : ce que vaut 1 € dans la monnaie du marché.
+function calculerPlan(a, {capital, risque, levier}){
+  if (a.stop == null || a.prix == null || a.prix === a.stop) return null;
+  const e = a.euro || 1, unites = e * Math.min(capital * risque / Math.abs(a.prix - a.stop), capital * levier / a.prix);
+  const en = x => x == null ? null : unites * Math.abs(x - a.prix) / e, montant = unites * a.prix / e, demi = x => x == null ? null : en(x) / 2;
+  return {unites, levier, montant, marge: montant / levier, perte: en(a.stop), gain1: demi(a.tp1), gain2: demi(a.tp2), gainTotal: en(a.tp2)};
+}
+const gainEuros = (p, cours, euro) => p.sens * (cours - p.entree) * p.qte / (euro || 1);   // résultat d'une position, en euros
 /* </calculs> */
 
 /* =====================================================================
@@ -1396,15 +1404,10 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => ap
 const capital = () => Math.max(100, +store.get("capital", 0) || (DATA ? DATA.capital_defaut : 10000));
 const levierChoisi = () => store.get("levier", "max");
 const levier = a => Math.min(levierChoisi() === "max" ? 1e9 : +levierChoisi(), a.levier_max || 1);
-function plan(a, risquePct){
-  if (a.stop == null || a.prix == null || a.prix === a.stop) return null;
-  const risque = capital() * (risquePct || a.risque || (DATA && DATA.risque) || 0.01);
-  const L = levier(a);
-  const unites = Math.min(risque / Math.abs(a.prix - a.stop), capital() * L / a.prix);
-  const m = unites * a.prix, r = x => Math.abs(x / a.prix - 1);
-  return {unites, levier: L, marge: m / L, montant: m, perte: m * r(a.stop), gain1: a.tp1 != null ? m / 2 * r(a.tp1) : null,
-          gain2: a.tp2 != null ? m / 2 * r(a.tp2) : null, gainTotal: a.tp2 != null ? m * r(a.tp2) : null};
-}
+const plan = (a, risquePct) => calculerPlan(a, {capital: capital(), risque: risquePct || a.risque || (DATA && DATA.risque) || 0.01, levier: levier(a)});
+const euroDe = p => (marche(p.ticker) || {}).euro;
+const phraseEuro = a => !a.euro || a.euro === 1 ? "" : `Ce marché est en ${a.ticker === "JPY=X" ? "yens" : "dollars"} et ton compte en euros : calculé avec 1 € = ${prix(a.euro)} ${a.ticker === "JPY=X" ? "yens" : "$"}.`;
+const risqueDe = p => p.qte ? Math.max(0, -gainEuros(p, p.stop, euroDe(p))) : 0;   // ce que cette position peut encore perdre, en euros
 const ECHELLES = [["15m", "15 min"], ["1h", "1 h"], ["4h", "4 h"]];
 const NOMS_TF = {"5m": "5 min", "15m": "15 min", "1h": "1 h", "4h": "4 h", "1d": "1 jour"};
 const MIN_TF = {"15m": 15, "1h": 60, "4h": 240, "1d": 1440};
@@ -2002,7 +2005,7 @@ function reperages(){
 function niveauxReperage({a, r}){
   const atr = ((a.echelles || {})["1h"] || {}).atr || a.atr;
   if (!atr) return "";
-  const n = {prix: r.prix, stop: r.prix - r.sens * 2 * atr, tp1: r.prix + r.sens * 2 * atr, tp2: r.prix + r.sens * 4 * atr, levier_max: a.levier_max};
+  const n = {prix: r.prix, stop: r.prix - r.sens * 2 * atr, tp1: r.prix + r.sens * 2 * atr, tp2: r.prix + r.sens * 4 * atr, levier_max: a.levier_max, euro: a.euro};
   const p = plan(n);
   return p ? `<div class="niv">Si ça arrive : ${r.sens > 0 ? "acheter" : "vendre"} « ${esc(a.capital_com || a.nom)} », quantité <b class="num">${prix(p.unites)}</b>, stop <span class="perte num">${prix(n.stop)}</span>, objectif <span class="gain num">${prix(n.tp2)}</span>.</div>` : "";
 }
@@ -2329,7 +2332,7 @@ function depuisOrdre(a){
 }
 function depuisJournal(j){
   const a = DATA.actifs.find(x => x.ticker === j.ticker) || {};
-  const p = plan({prix: j.prix, stop: j.stop, levier_max: a.levier_max, risque: j.risque});
+  const p = plan({prix: j.prix, stop: j.stop, levier_max: a.levier_max, risque: j.risque, euro: a.euro});
   return {id: `${j.ticker}|${j.tf}|${j.prix}`, ticker: j.ticker, nom: nomCourt(j), cc: a.capital_com || j.nom, tf: j.tf || "1d",
     sens: j.vers === "ACHAT" ? 1 : -1, entree: j.prix, stop: j.stop, tp: j.tp2, qte: p ? p.unites : null, date: j.date, be: !!j.be};
 }
@@ -2374,9 +2377,9 @@ function rendrePositions(){
   let latent = 0, risque = 0, n = 0;
   const cartes = l.map((p, i) => {
     const {cur, msg, cls, action, fini} = etatPosition(p);
-    const pnl = cur != null && p.qte ? p.sens * (cur - p.entree) * p.qte : null;
+    const pnl = cur != null && p.qte ? gainEuros(p, cur, euroDe(p)) : null;
     if (pnl != null) { latent += pnl; n++; }
-    if (p.qte) risque += Math.max(0, p.sens * (p.entree - p.stop)) * p.qte;
+    risque += risqueDe(p);
     const R = Math.abs(p.entree - p.stop), rCur = cur != null && R ? p.sens * (cur - p.entree) / R : null;
     const bas = Math.min(p.stop, p.tp), haut = Math.max(p.stop, p.tp), pos = v => Math.min(100, Math.max(0, (v - bas) / (haut - bas) * 100));
     const pe = pos(p.entree), pc2 = cur != null ? pos(cur) : pe;
@@ -2440,14 +2443,14 @@ function ouvrirCloture(i){
      <div class="kpis resultat-calc" style="grid-template-columns:1fr 1fr"><div><span>Résultat</span><b class="num" id="cRes">–</b></div><div><span>En R</span><b class="num" id="cR">–</b></div></div>
      <div style="display:grid;gap:8px;margin-top:22px"><button class="btn plein" id="cOk">Enregistrer dans mon bilan</button><button class="btn leger" id="cSans">Retirer sans enregistrer</button></div>
      <p class="sous-note">Ça ne touche pas à Capital.com : c'est seulement pour ton suivi, enregistré sur cet appareil.</p>`, () => {
-      const maj = () => { const s = +$("#cPrix").value, q = +$("#cQte").value, g = p.sens * (s - p.entree) * q, R = Math.abs(p.entree - p.stop);
+      const maj = () => { const s = +$("#cPrix").value, q = +$("#cQte").value, g = gainEuros({...p, qte: q}, s, euroDe(p)), R = Math.abs(p.entree - p.stop);
         $("#cRes").textContent = s && q ? eurosS(g) : "–"; $("#cRes").className = "num " + (g >= 0 ? "gain" : "perte");
         $("#cR").textContent = s && R ? rr(p.sens * (s - p.entree) / R) : "–"; };
       $("#cPrix").oninput = $("#cQte").oninput = maj; maj();
       const retirer = () => { const l = mesPositions(); l.splice(i, 1); store.set("positions", l); };
       $("#cOk").onclick = () => { const s = +$("#cPrix").value, q = +$("#cQte").value; if (!s || !q) { toast("Indique le prix de sortie et la quantité."); return; }
         const h = historique(); h.push({id: p.id + "|" + Date.now(), ticker: p.ticker, nom: p.nom, tf: p.tf, sens: p.sens, entree: p.entree, sortie: s, qte: q,
-          gain: p.sens * (s - p.entree) * q, date: p.date, fin: new Date().toISOString()});
+          gain: gainEuros({...p, qte: q}, s, euroDe(p)), date: p.date, fin: new Date().toISOString()});
         store.set("historique", h); retirer(); fermerFeuille(); vibrer(14); rendre(); toast("Enregistré dans ton bilan", {type: p.sens * (s - p.entree) >= 0 ? "up" : "down"}); };
       $("#cSans").onclick = () => { retirer(); fermerFeuille(); rendre(); toast("Position retirée"); };
     });
@@ -2486,7 +2489,7 @@ function ouvrirCalculatrice(){
       <label><span>Take profit (facultatif)</span><input type="number" step="any" inputmode="decimal" id="kT"></label>
       <label><span>Risque par trade</span><select id="kR"><option value="0.005">0,5 % du capital</option><option value="0.01" selected>1 % du capital</option><option value="0.02">2 % du capital</option></select></label>
     </div>
-    <div class="kpis resultat-calc" id="kOut"></div>`, () => {
+    <div class="kpis resultat-calc" id="kOut"></div><p class="sous-note" id="kEuro"></p>`, () => {
       let s = 1;
       const seg = $("#kS"), cur = seg.querySelector(".curseur");
       const place = () => { const b = seg.querySelector(".on"); cur.style.width = b.offsetWidth + "px"; cur.style.transform = `translateX(${b.offsetLeft}px)`;
@@ -2495,12 +2498,13 @@ function ouvrirCalculatrice(){
         const atr = ((a.echelles || {})["1h"] || {}).atr || a.atr || pa * .01;
         $("#kE").value = +(+pa).toPrecision(6); $("#kL").value = +(pa - s * 2 * atr).toPrecision(6); $("#kT").value = +(pa + s * 4 * atr).toPrecision(6); calc(); };
       const calc = () => { const a = DATA.actifs.find(x => x.ticker === $("#kM").value), e = +$("#kE").value, st = +$("#kL").value, tp = +$("#kT").value || null;
-        const p = plan({prix: e, stop: st, tp1: tp, tp2: tp, levier_max: a.levier_max}, +$("#kR").value);
+        const p = plan({prix: e, stop: st, tp1: tp, tp2: tp, levier_max: a.levier_max, euro: a.euro}, +$("#kR").value);
         const mauvais = e && st && s * (e - st) <= 0;
         $("#kOut").style.gridTemplateColumns = "1fr 1fr";
         $("#kOut").innerHTML = mauvais ? `<div style="grid-column:1/-1"><div class="note alerte">Le stop loss doit être ${s > 0 ? "sous" : "au-dessus du"} prix d'entrée.</div></div>` : p ? `
           <div><span>Quantité</span><b class="num">${prix(p.unites)}</b><em>levier ${p.levier}:1</em></div><div><span>Marge bloquée</span><b class="num">${euros(p.marge)}</b></div>
-          <div><span>Perte si stop</span><b class="num perte">${euros(p.perte)}</b></div><div><span>Gain si objectif</span><b class="num gain">${tp ? euros(p.gainTotal) : "–"}</b><em>${tp && p.perte ? (p.gainTotal / p.perte).toFixed(1).replace(".", ",") + " fois le risque" : ""}</em></div>` : ""; };
+          <div><span>Perte si stop</span><b class="num perte">${euros(p.perte)}</b></div><div><span>Gain si objectif</span><b class="num gain">${tp ? euros(p.gainTotal) : "–"}</b><em>${tp && p.perte ? (p.gainTotal / p.perte).toFixed(1).replace(".", ",") + " fois le risque" : ""}</em></div>` : "";
+        $("#kEuro").textContent = mauvais || !p ? "" : phraseEuro(a); };
       seg.querySelectorAll("button").forEach(b => b.onclick = e => { e.preventDefault(); seg.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); s = +b.dataset.s; place(); remplir(); });
       $("#kM").onchange = remplir; ["#kE", "#kL", "#kT", "#kR"].forEach(k => $(k).addEventListener("input", calc));
       requestAnimationFrame(place); remplir();
@@ -3889,7 +3893,7 @@ function verifications(ticker, tf){
   const double = pos.map(p => ({p, l: p.ticker === ticker ? 1 : lienEntre(ticker, p.ticker)})).filter(x => x.l != null && Math.abs(x.l) >= .7 && (!s || Math.sign(x.l) * x.p.sens === s));
   if (double.length) add("non", "Tu as déjà ce pari", `${double[0].p.ticker === ticker ? "Une position est déjà ouverte sur ce marché" : `Ta position sur ${esc(double[0].p.nom)} bouge à ${Math.round(Math.abs(double[0].l) * 100)} % avec ce marché`} : tu doublerais le risque.`);
   else add("ok", "Pas de doublon", pos.length ? "Tes autres positions sont différentes de celle-ci." : "Aucune autre position enregistrée dans l'appli.");
-  const pl = v.ok ? plan(v) : null, deja = pos.reduce((t, p) => t + (p.qte ? Math.max(0, p.sens * (p.entree - p.stop)) * p.qte : 0), 0), tot = (deja + (pl ? pl.perte : 0)) / capital();
+  const pl = v.ok ? plan(v) : null, deja = pos.reduce((t, p) => t + risqueDe(p), 0), tot = (deja + (pl ? pl.perte : 0)) / capital();
   add(tot <= .03 ? "ok" : "non", tot <= .03 ? "Risque total sous contrôle" : "Trop de risque en même temps", `Si tous tes stops étaient touchés : ${(tot * 100).toFixed(1).replace(".", ",")} % de ton capital (maximum conseillé 3 %).`);
   if (limiteAtteinte()) add("non", "Limite de perte du mois atteinte", "C'est toi qui l'as fixée : pause jusqu'au 1er.");
   return l;

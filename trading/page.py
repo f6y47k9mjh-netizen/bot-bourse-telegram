@@ -73,3 +73,19 @@ def pendant(journal: list[dict], quotidien: dict[str, pd.DataFrame]) -> dict | N
             c = d["Close"]
             l.append([t, round(float(c.iloc[-1] / avant.iloc[-1] - 1), 4)])
     return {"depuis": depuis, "l": l}
+
+
+MONNAIES = {"^FCHI": "EUR", "^GDAXI": "EUR", "JPY=X": "JPY"}        # tous les autres marchés sont cotés en dollars
+
+
+def euro(ticker: str, quotidien: dict[str, pd.DataFrame]) -> float | None:
+    """Ce que vaut 1 € dans la monnaie du marché. Le compte est en euros, mais un marché gagne ou perd dans sa propre monnaie : la page
+    s'en sert pour que la quantité conseillée fasse perdre exactement la somme affichée."""
+    def cours(t):
+        d = quotidien.get(t)
+        return float(d["Close"].iloc[-1]) if d is not None and len(d) else None
+    monnaie, dollar = MONNAIES.get(ticker, "USD"), cours("EURUSD=X")
+    if monnaie == "EUR":
+        return 1.0
+    yen = cours("JPY=X") if monnaie == "JPY" else 1.0
+    return dollar * yen if dollar and yen else None

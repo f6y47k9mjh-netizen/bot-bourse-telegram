@@ -901,6 +901,9 @@ def main(argv=None):
             print(f"📱 Notification d'essai envoyée à {len(nouveaux)} nouvel(s) appareil(s)")
         if push.essai_demande(abos, url_site):
             print("📱 Notification d'essai demandée : envoyée")
+    connus = {x["ticker"]: x.get("euro") for x in (precedent or {}).get("actifs", [])}
+    for d in actifs:                                 # cours absent pendant un passage : le dernier connu
+        d["euro"] = page.euro(d["ticker"], quotidien) or connus.get(d["ticker"])
     expires = [x for x in ((precedent or {}).get("push") or {}).get("expires", []) if x in appareils]
     data = {"genere_le": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "intervalle_min": 2,
             "push": {"appareils": appareils, "expires": expires,

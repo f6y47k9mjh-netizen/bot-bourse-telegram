@@ -7,7 +7,7 @@ import pytest
 
 from trading import actualites, calendrier, config, donnees, page, push, site
 
-MARCHES = ("GC=F", "CL=F", "BTC-USD")
+MARCHES = ("GC=F", "EURUSD=X", "BTC-USD")
 
 
 def bougies(n, minutes, graine, prix=100.0):
@@ -33,7 +33,7 @@ def journalier(graine, casse, n=420):
 @pytest.fixture
 def monde(monkeypatch, tmp_path):
     """Trois marchés ; l'or vient de casser son plus haut. Rien ne sort sur le réseau : les envois sont notés dans `recus`."""
-    quotidien = {"GC=F": journalier(1, True), "CL=F": journalier(2, False), "BTC-USD": journalier(3, False)}
+    quotidien = {"GC=F": journalier(1, True), "EURUSD=X": journalier(2, False) / 60, "BTC-USD": journalier(3, False)}
     fins = {t: float(d["Close"].iloc[-1]) for t, d in quotidien.items()}
 
     def rapide(t, minutes, n):
@@ -112,3 +112,13 @@ def test_donnees_legeres_de_la_page(monde):
     (dossier / "graphes" / "VIEILLE.json").write_text("{}")
     passer()
     assert not (dossier / "graphes" / "VIEILLE.json").exists() and (dossier / "graphes" / "GC_F.json").exists()       # marché retiré : son graphique part aussi
+
+
+def test_cours_de_l_euro_pour_chaque_marche(monde, monkeypatch):
+    """Catch : le cours de l'euro manque pendant un passage : quantités fausses pendant deux minutes au lieu de garder le dernier connu."""
+    passer, *_ = monde
+    s = passer()["signaux"]
+    euro = {a["ticker"]: a["euro"] for a in s["actifs"]}
+    assert euro["GC=F"] == euro["BTC-USD"] == next(a["prix"] for a in s["actifs"] if a["ticker"] == "EURUSD=X")
+    monkeypatch.setattr(page, "euro", lambda *a: None)
+    assert {a["ticker"]: a["euro"] for a in passer()["signaux"]["actifs"]} == euro
