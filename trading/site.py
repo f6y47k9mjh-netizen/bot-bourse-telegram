@@ -3,6 +3,7 @@
     python -m trading.site --sortie site --precedent https://<compte>.github.io/<depot>/ --telegram
 """
 import argparse
+import copy
 import datetime as dt
 import json
 import math
@@ -10,6 +11,7 @@ import os
 import re
 import shutil
 import time
+import traceback
 from pathlib import Path
 
 import numpy as np
@@ -61,6 +63,17 @@ def separer_graphes(actifs: list[dict]) -> dict[str, dict]:
     return out
 
 
+PAR_MARCHE = ("ouvert", "var", "heure", "mini", "fond")
+
+
+def longs_en_panne(precedent: dict | None, actifs: list[dict]) -> dict:
+    """La partie « ordres longs » a échoué : la page garde ce qu'elle savait, et les ordres courts partent normalement."""
+    precedent = precedent or {}
+    avant = {a["ticker"]: a for a in precedent.get("actifs", [])}
+    return {"marches": {d["ticker"]: {k: avant.get(d["ticker"], {}).get(k) for k in PAR_MARCHE} for d in actifs}, "nouveaux": [], "messages": [],
+            "actions": precedent.get("actions", []), "regles": precedent.get("regles", {}), "preuve": None, "graphes": {}}
+
+
 def strategie_de_fond(quotidien: dict, bougies_15m: dict, journal: list[dict], maintenant: dt.datetime) -> dict:
     """La stratégie testée (tendance.py) sur les 13 marchés et les grandes actions : ordres, suivi, et tout ce que la page affiche."""
     syst = tendance.systeme({**quotidien, **charger_actions()})
@@ -77,7 +90,7 @@ def strategie_de_fond(quotidien: dict, bougies_15m: dict, journal: list[dict], m
         fin = jours.get(t, df)
         c = fond.cours(bougies_15m.get(t), fin, maintenant)
         f = fond.fiche(t, etats[t], c, fin) if t in etats else {**c, "mini": [_n(x) for x in fin["Close"].iloc[-60:]], "fond": None}
-        marches[t] = {k: f[k] for k in ("ouvert", "var", "heure", "mini", "fond")}
+        marches[t] = {k: f[k] for k in PAR_MARCHE}
     return {**r, "messages": fond.messages(r["annonces"]), "marches": marches, "preuve": fond.preuve(syst),
             "actions": [fond.fiche(t, etats[t], r["cours"][t], jours[t]) for t in suivies],
             "graphes": {t: {"1d": graphique_jour(jours[t])} for t in suivies},
@@ -456,8 +469,8 @@ def un_ordre_par_marche(actifs: list[dict], journal: list[dict]) -> None:
     dernier = {(j["ticker"], j["tf"]): j for j in journal if j.get("tf")}
     ouverts, limite = {}, dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=14)
     for j in journal:
-        if j.get("tf") and j.get("vers") in ("ACHAT", "VENTE") and j.get("stop") is not None \
-                and j.get("resultat") in (None, "en_cours") and _utc(j["date"]) > limite:
+        if j.get("tf") not in (None, fond.TF) and j.get("vers") in ("ACHAT", "VENTE") and j.get("stop") is not None \
+                and j.get("resultat") in (None, "en_cours") and _utc(j["date"]) > limite:      # un ordre long ne bloque pas les courts
             ouverts.setdefault(j["ticker"], []).append(j)
     noms = {"15m": "15 min", "1h": "1 h", "4h": "4 h", "1d": "1 jour"}
     for a in actifs:
@@ -617,7 +630,7 @@ def pauses_reelles(journal: list[dict]) -> dict:
     limite = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=PAUSE_JOURS)
     bilan, suites = {}, {}
     for j in sorted(journal, key=lambda j: j.get("fin") or j["date"]):
-        if j.get("resultat") not in TERMINES or not j.get("tf"):
+        if j.get("resultat") not in TERMINES or j.get("tf") in (None, fond.TF):
             continue
         if dt.datetime.fromisoformat(j["date"]) < limite:
             continue
@@ -832,7 +845,7 @@ def precharger(actifs, avec_news: bool = True) -> dict:
 
     def prix(actif):
         donnees.charger(actif.ticker, actif.stooq, config.HISTORIQUE_ANNEES)
-        donnees.charger_intraday(actif.ticker, "60m", 730, max_age_min=10)
+        donnees.charger_intraday(actif.ticker, "60m", 730)
         if actif.ticker not in donnees.PRODUITS_COINBASE:
             donnees.charger_intraday(actif.ticker, "15m", 60)
 
@@ -906,7 +919,7 @@ def main(argv=None):
             else:
                 d15 = avec_capital(actif.ticker, "15m", donnees.charger_intraday(actif.ticker, "15m", 60))
             bougies_15m[actif.ticker] = d15
-            d1h = avec_capital(actif.ticker, "1h", donnees.charger_intraday(actif.ticker, "60m", 730, max_age_min=10))
+            d1h = avec_capital(actif.ticker, "1h", donnees.charger_intraday(actif.ticker, "60m", 730))
             d = appliquer_intraday(signal_vers_dict(s, df), intraday.analyser(d15, d1h, df, s.decision))
             d["capital_com"], d["levier_max"] = config.CAPITAL_COM.get(actif.ticker, (actif.nom, 1))
             d["echelles"] = {"1d": echelle_vers_dict(s, df)}
@@ -928,7 +941,7 @@ def main(argv=None):
             confirmer_echelles(d["echelles"])
             appliquer_pauses(actif.ticker, d["echelles"], pauses)
             lecons(d, feries)
-            for tf, e in d["echelles"].items():   # ces échelles informent ; les ordres viennent de la stratégie de fond
+            for tf, e in d["echelles"].items():   # 1 jour : sert à confirmer, jamais d'ordre
                 if tf not in config.ECHELLES_ORDRES:
                     e["valide"] = False
             tests += [(actif.nom, tf, v, d["echelles"][tf]["valide"]) for tf, v in validations.items() if v]
@@ -952,10 +965,15 @@ def main(argv=None):
     deja = {(j["ticker"], j["tf"]) for j in sorties}
     changements = [c for c in changements if (c["ticker"], c["tf"]) not in deja or c["vers"] != "NEUTRE"]
     changements += [evenement_sortie(j, actifs) for j in sorties]   # « sors maintenant » : toujours signalé
-    f = strategie_de_fond(quotidien, bougies_15m, journal, dt.datetime.now(dt.timezone.utc))
+    intact = copy.deepcopy(journal)
+    try:
+        longs = strategie_de_fond(quotidien, bougies_15m, journal, dt.datetime.now(dt.timezone.utc))
+    except Exception:
+        print("⚠️ Ordres longs en panne, les ordres courts continuent :\n" + traceback.format_exc())
+        longs, journal = longs_en_panne(precedent, actifs), intact
     for d in actifs:
-        d.update(f["marches"][d["ticker"]])
-    changements += f["nouveaux"]
+        d.update(longs["marches"][d["ticker"]])
+    changements += longs["nouveaux"]
     journal = evaluer_journal(fond.raccourcir(journal + changements, MAX_JOURNAL), bougies_15m)
     abos = push.abonnements()   # notifications directes sur le téléphone (secret PUSH_IPHONE)
     appareils = [push.empreinte(x["e"]) for x in abos]
@@ -973,19 +991,20 @@ def main(argv=None):
                                                   **push.JOURNAL}.items() if k in appareils}},
             "etats": etats, "calendrier": cal, "feries": feries, "source_prix": "capital" if capital else "yahoo",
             "contexte": ctx, "capital_defaut": config.CAPITAL_DEFAUT, "risque": config.RISQUE_PAR_TRADE,
-            "actifs": actifs, "actions": f["actions"], "regles": f["regles"]}
-    graphes = {**separer_graphes(actifs), **f["graphes"]}
+            "actifs": actifs, "actions": longs["actions"], "regles": longs["regles"]}
+    graphes = {**separer_graphes(actifs), **longs["graphes"]}
 
     sortie = Path(a.sortie)
     sortie.mkdir(parents=True, exist_ok=True)
     (sortie / "signaux.json").write_text(_json(data), encoding="utf-8")
     (sortie / "graphes").mkdir(exist_ok=True)
-    a_jour = {f"{nom_fichier(t)}.json": g for t, g in graphes.items()}
-    for vieux in (x for x in (sortie / "graphes").iterdir() if x.name not in a_jour):
+    utiles = {nom_fichier(x["ticker"]) for x in actifs + longs["actions"]}
+    for vieux in (x for x in (sortie / "graphes").glob("*.json") if x.stem not in utiles):
         vieux.unlink()                       # action sortie du classement
-    for nom, g in a_jour.items():
-        (sortie / "graphes" / nom).write_text(_json(g), encoding="utf-8")
-    (sortie / "preuve.json").write_text(_json(f["preuve"]), encoding="utf-8")
+    for t, g in graphes.items():
+        (sortie / "graphes" / f"{nom_fichier(t)}.json").write_text(_json(g), encoding="utf-8")
+    if longs["preuve"]:
+        (sortie / "preuve.json").write_text(_json(longs["preuve"]), encoding="utf-8")
     (sortie / "rapport.json").write_text(json.dumps(_propre(rapport_tests(tests)), ensure_ascii=False),
                                          encoding="utf-8")
     (sortie / "version.json").write_text(json.dumps({"genere_le": data["genere_le"]}), encoding="utf-8")
@@ -996,7 +1015,7 @@ def main(argv=None):
     (sortie / ".nojekyll").touch()
     print(f"✅ Site généré dans {sortie}/ — {len(changements)} changement(s) de signal")
 
-    a_signaler = [c for c in changements if c["tf"] in config.ECHELLES_ALERTES] + f["messages"]
+    a_signaler = [c for c in changements if c["tf"] in (*config.ECHELLES_ALERTES, fond.TF)] + longs["messages"]
     if a_signaler and abos:
         b = push.notifier(a_signaler, url_site, abos)
         print(f"📱 Notifications iPhone envoyées : {b['ok']}")

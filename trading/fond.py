@@ -136,8 +136,13 @@ def suivre(journal: list[dict], quinze: dict, jours: dict, maintenant: dt.dateti
 
 
 def raccourcir(journal: list[dict], maxi: int) -> list[dict]:
-    """Garde les `maxi` dernières lignes, plus tous les ordres encore ouverts : une position peut durer six mois."""
-    return [j for j in journal[:-maxi] if j.get("tf") == TF and j.get("resultat") == "en_cours"] + journal[-maxi:]
+    """Garde les `maxi` dernières lignes des courts et, à part, celles des longs, plus tous les longs encore ouverts : une position
+    peut durer six mois, et les longs ne prennent jamais la place des courts dans l'historique."""
+    longs = [i for i, j in enumerate(journal) if j.get("tf") == TF]
+    courts = [i for i, j in enumerate(journal) if j.get("tf") != TF]
+    ouverts = {i for i in longs if journal[i].get("resultat") == "en_cours"}
+    finis = [i for i in longs if i not in ouverts]
+    return [journal[i] for i in sorted({*courts[-maxi:], *finis[-maxi:], *ouverts})]
 
 
 FERME_MIN = 75                          # dernière bougie plus vieille que ça : marché fermé

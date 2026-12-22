@@ -1,6 +1,6 @@
-name: Laboratoire (tests de stratégie sur vrais prix)
+name: Laboratoire (tests sur vrais prix)
 
-# Ne publie rien et ne touche pas au site : rejoue la méthode sur des prix publics et affiche les résultats dans le journal.
+# Ne publie rien, n'envoie rien et ne touche pas au site : essaie la nouvelle version sur de vrais prix et affiche les résultats dans le journal.
 on:
   push:
     branches: ['claude/trading-gold-commodities-software-9yhu6l']
@@ -14,9 +14,18 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  simulation:
+  labo:
+    name: ${{ matrix.essai }}
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        essai: [essai, comparer, flux]
+    defaults:
+      run:
+        shell: bash      # avec « pipefail » : un script en échec se voit, même suivi d'un filtre
+        working-directory: labo
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache/restore@v4
@@ -29,5 +38,14 @@ jobs:
           python-version: '3.12'
           cache: pip
           cache-dependency-path: requirements-trading.txt
-      - run: pip install -q -r requirements-trading.txt numba
-      - run: cd labo && python essai.py 2>&1 | grep -v "Failed download\|possibly delisted\|^$"
+      - run: pip install -q -r ../requirements-trading.txt numba
+      - if: matrix.essai == 'essai'
+        run: python essai.py 2>&1 | grep -v "Failed download\|possibly delisted\|^$"
+      - if: matrix.essai == 'flux'
+        run: python flux.py
+      - if: matrix.essai == 'comparer'
+        run: |
+          sudo apt-get install -y -qq faketime > /dev/null
+          git fetch -q --depth=1 origin main && git worktree add -q /tmp/main FETCH_HEAD && mkdir -p /tmp/cmp
+          python comparer.py /tmp/main /tmp/cmp '2026-11-12 09:02:00' '2026-11-17 14:32:00' '2026-11-20 10:17:00' '2026-11-25 15:02:00' '2026-12-01 09:47:00' \
+            '2026-12-04 16:02:00' '2026-12-09 11:32:00' '2026-12-14 08:02:00' '2026-12-17 15:17:00' '2026-12-21 14:47:00' 2>&1 | grep -v "Failed download\|possibly delisted\|^$"

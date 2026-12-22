@@ -205,7 +205,7 @@ def test_les_autres_ordres_du_journal_ne_sont_pas_touches():
 def test_journal_raccourci_sans_perdre_un_ordre_ouvert():
     """Catch : une position de six mois effacée du journal par 300 lignes plus récentes : plus jamais de message pour elle."""
     vieux = ordre()
-    j = [vieux, ordre(resultat="perdu")] + [{"ticker": "X", "tf": "1h", "vers": "NEUTRE"}] * 300
+    j = [vieux, ordre(resultat="perdu")] + [ordre(resultat="gagne")] * 300
     assert fond.raccourcir(j, 300) == [vieux] + j[2:]
 
 

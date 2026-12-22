@@ -10,7 +10,26 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, "..")
-from trading import fond, site   # noqa: E402
+from trading import donnees, fond, moteur, site, tendance   # noqa: E402
+
+DUREES = {}
+
+
+def chronometrer(module, nom):
+    f = getattr(module, nom)
+
+    def mesure(*a, **k):
+        t0 = time.time()
+        try:
+            return f(*a, **k)
+        finally:
+            DUREES[nom] = DUREES.get(nom, 0) + time.time() - t0
+    setattr(module, nom, mesure)
+
+
+for m, n in ((site, "precharger"), (site, "charger_actions"), (site, "strategie_de_fond"), (tendance, "systeme"), (fond, "preuve"), (moteur, "_calcul_lourd"),
+             (moteur, "calculer_positions"), (site, "evaluer_journal"), (donnees, "charger_lot"), (site, "charger_macro")):
+    chronometrer(m, n)
 
 URL = "https://f6y47k9mjh-netizen.github.io/bot-bourse-telegram/"
 D = Path("/tmp/site")
@@ -18,10 +37,13 @@ D = Path("/tmp/site")
 
 def passage(titre, sortie, precedent):
     t0 = time.time()
+    DUREES.clear()
     print(f"===== {titre}")
     site.main(["--sortie", str(sortie), "--precedent", str(precedent)])
     j = [x for x in json.loads((sortie / "journal.json").read_text()) if x.get("tf") == "fond"]
     print(f"===== {time.time()-t0:.0f} s ; ordres de fond au journal : {[(x['id'], x['prix'], x['stop'], x['risque'], x['rejoint'], x['resultat']) for x in j]}")
+    print("durées :", {k: round(v, 1) for k, v in DUREES.items()})
+    print("courts :", [(x["ticker"], x["tf"], x["vers"], x["date"][:16], x.get("resultat")) for x in json.loads((sortie / "journal.json").read_text()) if x.get("tf") != "fond" and x["vers"] != "NEUTRE"][-8:])
     print("tailles :", {f.name: f.stat().st_size for f in sortie.iterdir() if f.is_file()}, "graphes", sum(f.stat().st_size for f in (sortie / "graphes").iterdir()), len(list((sortie / "graphes").iterdir())))
 
 
