@@ -916,3 +916,20 @@ def test_notification_iphone_chiffree_et_lisible(monkeypatch):
     assert envoi["headers"]["Authorization"].replace(" ", "").endswith("k=" + b64(pub_vapid))
     clair = http_ece.decrypt(envoi["data"], private_key=appareil, auth_secret=auth, version="aes128gcm")
     assert json.loads(clair) == {"title": "🟢 ACHETER Or · 1 h", "body": "Prix 3 650", "url": "https://moi.github.io/app/", "tag": "t"}
+
+
+def test_notification_iphone_journal_et_essai(monkeypatch, tmp_path):
+    from trading import push
+    abo = {"e": "https://web.push.apple.com/x", "p": "p", "a": "a", "d": "d"}
+    monkeypatch.setattr(push, "_envoyer", lambda *a: ("erreur", 403, "BadJwtToken"))
+    assert push.envoyer(abo, "t", "c") == "erreur"
+    j = push.JOURNAL[push.empreinte(abo["e"])]
+    assert j["code"] == 403 and j["raison"] == "BadJwtToken" and j["resultat"] == "erreur"
+    monkeypatch.setattr(push, "MARQUE_TEST", str(tmp_path / "fait"))
+    monkeypatch.setenv("PUSH_TEST", "true")
+    envois = []
+    monkeypatch.setattr(push, "envoyer", lambda a, t, c, **k: envois.append(t) or "ok")
+    assert push.essai_demande([abo], None) and not push.essai_demande([abo], None) and len(envois) == 1
+    monkeypatch.setenv("PUSH_TEST", "")
+    (tmp_path / "fait").unlink()
+    assert not push.essai_demande([abo], None)

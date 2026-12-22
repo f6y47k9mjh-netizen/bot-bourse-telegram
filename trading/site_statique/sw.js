@@ -1,23 +1,31 @@
-// Service worker : l'appli s'ouvre même sans réseau (dernière version connue des signaux).
-const CACHE = "signaux-v3";
-const COQUILLE = ["./", "index.html", "manifest.webmanifest", "icone-192.png", "icone-512.png", "apple-touch-icon.png"];
+// Service worker : l'appli s'ouvre tout de suite, même sans réseau, puis se met à jour toute seule.
+const CACHE = "signaux-v4";   // la page y range aussi sa prochaine version (fonction nouvellePage)
+const COQUILLE = ["./", "inter.woff2", "inter-tight.woff2", "manifest.webmanifest", "icone-192.png", "icone-512.png", "apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(COQUILLE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(COQUILLE.map(f => new Request(f, {cache: "reload"})))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
-// Réseau d'abord (signaux toujours frais), cache en secours.
+
+async function garder(cle, r){   // une copie pour la prochaine fois, sauf une page d'erreur ou la page de connexion d'un wifi public
+  if (r.ok && (!cle.endsWith(".json") || /json/.test(r.headers.get("content-type") || ""))) await (await caches.open(CACHE)).put(cle, r);
+}
+const reseau = (e, demande, cle) => fetch(demande).then(r => { e.waitUntil(garder(cle, r.clone())); return r; });
+
 self.addEventListener("fetch", e => {
-  const url = new URL(e.request.url);
+  const url = new URL(e.request.url), racine = new URL("./", location).pathname;
   if (e.request.method !== "GET" || url.origin !== location.origin) return;
-  e.respondWith(fetch(e.request).then(r => {
-    const copie = r.clone();
-    caches.open(CACHE).then(c => c.put(e.request, copie));
-    return r;
-  }).catch(() => caches.match(e.request).then(r => r || caches.match("index.html"))));
+  if (e.request.mode === "navigate") {   // la page : celle déjà là tout de suite, la version en ligne prête pour la fois d'après
+    if (url.pathname !== racine && url.pathname !== racine + "index.html") return;
+    const enLigne = reseau(e, new Request("./", {cache: "no-cache"}), "./");
+    e.waitUntil(enLigne.catch(() => {}));
+    e.respondWith(caches.match("./").then(r => r || enLigne));
+  } else if (url.search) return;
+  else if (url.pathname.endsWith(".woff2")) e.respondWith(caches.match(e.request).then(r => r || reseau(e, e.request, url.href)));   // les polices ne changent jamais
+  else e.respondWith(reseau(e, e.request, url.href).catch(() => caches.match(e.request).then(r => r || Response.error())));           // les prix : le réseau d'abord
 });
 
 // Notifications directes (Web Push) : envoyées par l'analyse sur GitHub, reçues même appli fermée.

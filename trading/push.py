@@ -9,8 +9,10 @@ import base64
 import hashlib
 import json
 import os
+import time
 
 PREFIXE = "SIG1."
+JOURNAL: dict = {}   # empreinte -> dernier envoi {date, resultat, code, raison}, publié pour l'appli (diagnostic)
 
 
 def _b64(s: str) -> bytes:
@@ -48,27 +50,39 @@ def _sujet(url: str | None) -> str:
 
 def envoyer(abo: dict, titre: str, corps: str, url: str | None = None, tag: str | None = None,
             sujet: str | None = None) -> str:
-    """Envoie une notification à un appareil. Renvoie "ok", "expire" (abonnement à refaire) ou "erreur"."""
+    """Envoie une notification à un appareil. Renvoie "ok", "expire" (abonnement à refaire) ou "erreur".
+    Le détail (code de réponse du service d'Apple ou de Google) est gardé dans JOURNAL."""
+    res, code, raison = _envoyer(abo, titre, corps, url, tag, sujet)
+    JOURNAL[empreinte(abo["e"])] = {"date": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "resultat": res,
+                                     "code": code, "raison": raison, "titre": titre}
+    return res
+
+
+def _envoyer(abo, titre, corps, url, tag, sujet):
     try:
         from py_vapid import Vapid02
         from pywebpush import WebPushException, webpush
     except ImportError:
         print("  ⚠️ notifications iPhone : module pywebpush absent")
-        return "erreur"
+        return "erreur", None, "module absent"
     try:
-        webpush(subscription_info={"endpoint": abo["e"], "keys": {"p256dh": abo["p"], "auth": abo["a"]}},
+        r = webpush(subscription_info={"endpoint": abo["e"], "keys": {"p256dh": abo["p"], "auth": abo["a"]}},
                 data=json.dumps({"title": titre, "body": corps, "url": url or "./", "tag": tag}, ensure_ascii=False),
                 vapid_private_key=Vapid02.from_raw(abo["d"].encode()),   # clé brute en base64url
-                vapid_claims={"sub": _sujet(sujet)}, ttl=6 * 3600,
+                # jeton valable 12 h (Apple refuse les jetons trop longs : 24 h est la limite absolue)
+                vapid_claims={"sub": _sujet(sujet), "exp": int(time.time()) + 12 * 3600}, ttl=6 * 3600,
                 headers={"Urgency": "high"}, timeout=15)
-        return "ok"
+        code = getattr(r, "status_code", None)
+        print(f"  📱 notification acceptée par le service ({code}) : {titre}")
+        return "ok", code, ""
     except WebPushException as e:
         code = getattr(getattr(e, "response", None), "status_code", None)
-        print(f"  ⚠️ notification iPhone refusée ({code}) : {str(e)[:120]}")
-        return "expire" if code in (404, 410) else "erreur"
+        texte = getattr(getattr(e, "response", None), "text", "") or str(e)
+        print(f"  ⚠️ notification iPhone refusée ({code}) : {texte[:200]}")
+        return ("expire" if code in (404, 410) else "erreur"), code, texte[:200]
     except Exception as e:
         print(f"  ⚠️ notification iPhone impossible : {e}")
-        return "erreur"
+        return "erreur", None, str(e)[:200]
 
 
 def _p(x) -> str:
@@ -122,3 +136,17 @@ def bienvenue(abos: list[dict], deja: list[str], url_site: str | None) -> list[s
                 "Tu seras prévenu ici à chaque nouvel ordre et à chaque « Sors maintenant », même appli fermée.",
                 url=url_site, tag="bienvenue", sujet=url_site)
     return [empreinte(a["e"]) for a in nouveaux]
+
+
+MARQUE_TEST = "/tmp/signaux_push_test_fait"
+
+
+def essai_demande(abos: list[dict], url_site: str | None) -> bool:
+    """Notification d'essai à la demande (relance manuelle avec « test_iphone »), une seule fois par relance."""
+    if os.environ.get("PUSH_TEST", "").lower() not in ("true", "1") or os.path.exists(MARQUE_TEST) or not abos:
+        return False
+    for a in abos:
+        envoyer(a, "🔔 Notification d'essai", "Si tu lis ceci, les alertes de trading arrivent bien sur ce téléphone.",
+                url=url_site, tag="essai", sujet=url_site)
+    open(MARQUE_TEST, "w").close()
+    return True

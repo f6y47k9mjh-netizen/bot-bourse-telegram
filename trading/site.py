@@ -4,6 +4,7 @@
 """
 import argparse
 import datetime as dt
+import hashlib
 import json
 import math
 import os
@@ -15,7 +16,7 @@ import numpy as np
 import pandas as pd
 import requests
 
-from . import actualites, calendrier, push, capital_api, config, donnees, intermarche, intraday, rapport
+from . import actualites, calendrier, push, capital_api, config, donnees, intermarche, intraday, page, rapport
 from . import indicateurs as ind
 from .__main__ import charger_macro
 from .moteur import Signal, analyser_actif
@@ -37,6 +38,10 @@ def _propre(x):
     if isinstance(x, (list, tuple)):
         return [_propre(v) for v in x]
     return x
+
+
+def _json(x) -> str:
+    return json.dumps(_propre(x), ensure_ascii=False, separators=(",", ":"))
 
 
 def _perf(r):
@@ -789,6 +794,13 @@ def precharger(actifs, avec_news: bool = True) -> dict:
     return dict(res_news)
 
 
+def page_accueil() -> tuple[str, str]:
+    """La page et sa version, écrite dedans et dans version.json : un appareil resté sur l'ancienne se met à jour tout seul."""
+    html = MODELE.read_text(encoding="utf-8")
+    version = hashlib.sha256(html.encode()).hexdigest()[:10]
+    return html.replace('<html lang="fr">', f'<html lang="fr" data-page="{version}">', 1), version
+
+
 def main(argv=None):
     p = argparse.ArgumentParser()
     p.add_argument("--sortie", default="site")
@@ -804,7 +816,7 @@ def main(argv=None):
 
     macro = charger_macro()
     ctx = intermarche.contexte(macro)
-    actifs, tests, bougies_15m = [], [], {}
+    actifs, tests, bougies_15m, quotidien = [], [], {}, {}
     pauses = pauses_reelles(journal)
     if pauses:
         print("⏸️ En pause (résultats réels) :", ", ".join(f"{t} {tf} {s}" for t, tf, s in pauses))
@@ -828,6 +840,7 @@ def main(argv=None):
     for actif in config.ACTIFS:
         print(f"⏳ {actif.nom}")
         df = avec_capital(actif.ticker, "1d", donnees.charger(actif.ticker, actif.stooq, config.HISTORIQUE_ANNEES))
+        quotidien[actif.ticker] = df
         s = analyser_actif(actif, df, ctx, avec_news=False, news=news_pre.get(actif.ticker),
                            cle_cache=f"{actif.ticker}|1d")
         if s:
@@ -843,8 +856,10 @@ def main(argv=None):
             d["capital_com"], d["levier_max"] = config.CAPITAL_COM.get(actif.ticker, (actif.nom, 1))
             d["echelles"] = {"1d": echelle_vers_dict(s, df)}
             validations = {"1d": s.validation}
-            sources = {"15m": d15, "1h": d1h,
-                       "4h": donnees.en_4h(bougies_fermees(d1h, 60))}
+            h1 = bougies_fermees(d1h, 60)
+            sources = {"15m": d15, "1h": d1h, "4h": donnees.en_4h(h1)}
+            d["mini"] = d["graphique"]["cours"][-60:]
+            d["relief"], d["v1h"] = page.relief(h1, dt.datetime.now(dt.timezone.utc)), page.agitation(h1)
             actuel = float((d15 if len(d15) else d1h)["Close"].iloc[-1]) if len(d15) or len(d1h) else None
             for tf, dtf in sources.items():
                 dtf = bougies_fermees(dtf, MINUTES_TF[tf])   # signaux sur bougies fermées uniquement
@@ -892,21 +907,35 @@ def main(argv=None):
         nouveaux = push.bienvenue(abos, deja, url_site)
         if nouveaux:
             print(f"📱 Notification d'essai envoyée à {len(nouveaux)} nouvel(s) appareil(s)")
+        if push.essai_demande(abos, url_site):
+            print("📱 Notification d'essai demandée : envoyée")
+    connus = {x["ticker"]: x.get("euro") for x in (precedent or {}).get("actifs", [])}
+    for d in actifs:                                 # cours absent pendant un passage : le dernier connu
+        d["euro"] = page.euro(d["ticker"], quotidien) or connus.get(d["ticker"])
     expires = [x for x in ((precedent or {}).get("push") or {}).get("expires", []) if x in appareils]
-    data = {"genere_le": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "intervalle_min": 2,
-            "push": {"appareils": appareils, "expires": expires},
+    accueil, version = page_accueil()
+    data = {"genere_le": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "intervalle_min": 2, "page": version,
+            "push": {"appareils": appareils, "expires": expires,
+                     "envois": {k: v for k, v in {**(((precedent or {}).get("push") or {}).get("envois") or {}),
+                                                  **push.JOURNAL}.items() if k in appareils}},
             "etats": etats, "calendrier": cal, "feries": feries, "source_prix": "capital" if capital else "yahoo",
             "contexte": ctx, "capital_defaut": config.CAPITAL_DEFAUT, "risque": config.RISQUE_PAR_TRADE,
-            "actifs": actifs}
+            "actifs": actifs, "liens": page.liens(quotidien), "pendant": page.pendant(journal, quotidien)}
+    graphes = {page.nom_fichier(t): g for t, g in page.separer_graphes(actifs).items()}
 
     sortie = Path(a.sortie)
     sortie.mkdir(parents=True, exist_ok=True)
-    (sortie / "signaux.json").write_text(json.dumps(_propre(data), ensure_ascii=False), encoding="utf-8")
+    (sortie / "signaux.json").write_text(_json(data), encoding="utf-8")
+    (sortie / "graphes").mkdir(exist_ok=True)
+    for vieux in [x for x in (sortie / "graphes").glob("*.json") if x.stem not in graphes]:
+        vieux.unlink()                       # marché retiré de l'appli
+    for nom, g in graphes.items():
+        (sortie / "graphes" / f"{nom}.json").write_text(_json(g), encoding="utf-8")
     (sortie / "rapport.json").write_text(json.dumps(_propre(rapport_tests(tests)), ensure_ascii=False),
                                          encoding="utf-8")
-    (sortie / "version.json").write_text(json.dumps({"genere_le": data["genere_le"]}), encoding="utf-8")
+    (sortie / "version.json").write_text(json.dumps({"genere_le": data["genere_le"], "page": version}), encoding="utf-8")
     (sortie / "journal.json").write_text(json.dumps(_propre(journal), ensure_ascii=False), encoding="utf-8")
-    shutil.copy(MODELE, sortie / "index.html")
+    (sortie / "index.html").write_text(accueil, encoding="utf-8")
     for f in STATIQUE.iterdir():
         shutil.copy(f, sortie / f.name)
     (sortie / ".nojekyll").touch()
@@ -918,7 +947,9 @@ def main(argv=None):
         print(f"📱 Notifications iPhone envoyées : {b['ok']}")
         if b["expire"]:   # abonnement à refaire : l'appli le dira sur l'appareil concerné
             data["push"]["expires"] = sorted(set(data["push"]["expires"]) | b["expire"])
-            (sortie / "signaux.json").write_text(json.dumps(_propre(data), ensure_ascii=False), encoding="utf-8")
+        if b["ok"] or b["expire"] or push.JOURNAL:
+            data["push"]["envois"].update({k: v for k, v in push.JOURNAL.items() if k in appareils})
+            (sortie / "signaux.json").write_text(_json(data), encoding="utf-8")
     if a_signaler:
         message = message_alerte(a_signaler, url_site)
         print("Notification téléphone envoyée" if notifier_ntfy(message, url_site) else "Pas de notification téléphone")

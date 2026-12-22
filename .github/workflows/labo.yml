@@ -1,0 +1,48 @@
+name: Laboratoire (tests sur vrais prix)
+
+# Ne publie rien, n'envoie rien et ne touche pas au site : essaie la nouvelle version sur de vrais prix et affiche les résultats dans le journal.
+on:
+  push:
+    branches: ['claude/trading-gold-commodities-software-9yhu6l']
+    paths: ['labo/**', '.github/workflows/labo.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: labo
+  cancel-in-progress: true
+
+jobs:
+  labo:
+    name: ${{ matrix.essai }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    strategy:
+      fail-fast: false
+      matrix:
+        essai: [essai, comparer, comparer large]
+    defaults:
+      run:
+        shell: bash      # avec « pipefail » : un script en échec se voit, même suivi d'un filtre
+        working-directory: labo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/trading_or
+          key: labo-lecture-seule
+          restore-keys: donnees-
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements-trading.txt
+      - run: pip install -q -r ../requirements-trading.txt
+      - if: matrix.essai == 'essai'
+        run: python essai.py 2>&1 | grep -v "Failed download\|possibly delisted\|^$"
+      - if: startsWith(matrix.essai, 'comparer')
+        run: |
+          sudo apt-get install -y -qq faketime > /dev/null
+          git fetch -q --depth=1 origin main && git worktree add -q /tmp/main FETCH_HEAD && mkdir -p /tmp/cmp
+          python comparer.py /tmp/main /tmp/cmp 2026-11-10 2026-12-21 ${{ matrix.essai == 'comparer large' && 'large' || '' }} 2>&1 | grep -v "Failed download\|possibly delisted\|^$"

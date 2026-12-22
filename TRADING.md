@@ -28,10 +28,11 @@ Tous ces réglages se trouvent dans `trading/config.py`.
 Toutes les 2 minutes environ, GitHub refait l’analyse sur 3 échelles d'ordres (15 min, 1 h, 4 h ; le 1 jour ne sert plus qu'à confirmer la tendance de fond), avec des ordres prêts pour Capital.com (quantité, levier, stop loss, take profit), et met à jour le site :
 **https://f6y47k9mjh-netizen.github.io/bot-bourse-telegram/**
 
-- **Maintenant** : la consigne du moment en grand (« Achète l'or », « Rien à faire »), le compte à rebours jusqu'à la
-  prochaine clôture de bougie, l'agenda des annonces économiques, chaque ordre validé avec sa règle risque / gain,
-  quantité, marge, perte max, gain visé, le plan pas à pas pour Capital.com, et les boutons « J'ai pris ce trade »,
-  graphique et copier les niveaux. **Trades en cours** : chaque ordre donné par l'appli et pas encore terminé,
+- **Maintenant** : un grand écran noir donne la consigne du moment, ou le résultat du trade en cours en très grands
+  chiffres, devant le **relief** des 20 marchés (une ligne par marché, un sommet par heure d'agitation, sur 5 jours ;
+  à garder en fond d'écran si tu veux). Juste en dessous : l'agenda des annonces économiques, chaque ordre validé avec
+  sa règle risque / gain, quantité, marge, perte max, gain visé, le plan pas à pas pour Capital.com, et les boutons
+  « Passer l'ordre », « Puis-je entrer ? », graphique et copier les niveaux. **Trades en cours** : chaque ordre donné par l'appli et pas encore terminé,
   suivi en direct (résultat en € pour ton capital et en R, jauge stop → objectif, distance restante, courbe).
   Puis les presque validés, les ordres déjà donnés et les prix à surveiller.
 - **Positions** : tes trades suivis en direct (résultat en €, jauge stop → objectif, conseil du moment : remonter le
@@ -41,8 +42,10 @@ Toutes les 2 minutes environ, GitHub refait l’analyse sur 3 échelles d'ordres
   1 jour) en un coup d'œil. Un appui ouvre la **fiche du marché** : graphique en chandeliers interactif (toucher ou
   survoler pour lire ouverture / haut / bas / clôture), stop et objectif tracés, lecture par échelle, méthodes
   d'analyse, actualités.
-- **Résultats** : performances réelles de l'appli (courbe des gains en R, détail par marché, courbe de chaque ordre),
-  rapport des tests et lexique.
+- **Résultats**, en 5 onglets : **Bilan** (résultat en euros, courbe, trades en cours, objectif du mois, tous les
+  ordres), **Semaines** (semaine par semaine), **Analyse** (tableau de bord, comparaison, heures des ordres, simulateur),
+  **Fiabilité** (ce que promettent les tests face à ce qui s'est vraiment passé, et ce que l'appli a appris de ses
+  erreurs), **Apprendre** (école du trading et lexique).
 - **Réglages** : capital, levier, thème clair / sombre / automatique, notifications, son, et **transfert** des
   positions et du bilan vers un autre appareil (code à copier-coller).
 - **Passer l'ordre pas à pas** : depuis chaque ordre, un mode plein écran en 6 étapes (le nom à chercher sur
@@ -71,6 +74,21 @@ Toutes les 2 minutes environ, GitHub refait l’analyse sur 3 échelles d'ordres
 - **Salle des marchés 2.0** : échelle, filtres (signaux, favoris, familles), tri (signal, mouvement, nom), indicateurs ;
   sur ordinateur, un clic sur une tuile ouvre le marché en grand dans la salle (flèches pour passer au suivant) ;
   mise à jour en direct à chaque analyse.
+  Rien n'est reconstruit : ta place, ton zoom et ton filtre restent. Toucher « 15 min », « 1 h », « 4 h » ou « 1 jour »
+  sous le prix change l'échelle du graphique.
+- **Puis-je entrer ?** : les vérifications d'un pro avant d'entrer, en une seconde (ordre valide, marché ouvert,
+  prix pas trop loin, annonce proche, jour férié, même pari déjà en cours, risque total, limite de perte du mois), avec un feu vert, orange ou rouge.
+- **Revivre un trade** : le film du prix, de l'entrée à la sortie, en plein écran.
+- **Chances** : sur chaque trade en cours, la probabilité de toucher l'objectif avant le stop si le prix bouge au hasard.
+- **Qui bouge avec qui** (Marchés) : les marchés liés entre eux sur 6 mois. Deux marchés très liés, c'est un seul pari joué deux fois.
+- **Énergie du jour** (fiche d'un marché) : la part du mouvement habituel d'une journée déjà parcourue.
+- **Cryptos en direct** (Réglages, éteint au départ) : le prix de Bitcoin, Ethereum, Solana et Dogecoin toutes les
+  5 secondes, envoyé directement par Coinbase quand l'appli est à l'écran. Seul l'affichage bouge : les ordres, les
+  résultats et les notifications viennent toujours de l'analyse. Les autres marchés gardent leur rythme de 2 minutes.
+- **Ouverture immédiate** : l'appli montre tout de suite les dernières données connues, grisées et sans bouton tant que
+  l'analyse du moment n'est pas arrivée (« Mise à jour… »), et marche sans réseau. Une nouvelle version de la page
+  s'installe toute seule, sans jamais interrompre une fiche ouverte ou une saisie. Elle ne demande rien à un autre site
+  (polices comprises), sauf les cryptos en direct si tu les allumes.
 - **Fil en direct** (Maintenant) : la chronologie des ordres donnés, stops, objectifs et annulations.
 - **Calendrier des performances** (Résultats) : chaque jour des 12 dernières semaines, en vert ou rouge.
 - **Recherche ⌘K** : marchés et actions (salle, mode veille, calculatrice, réglages, échelle, thème, onglets).
@@ -135,6 +153,14 @@ python -m trading --telegram          # option : envoi sur Telegram (TELEGRAM_TO
 python -m pytest tests                # tests
 ```
 
+Les tests ouvrent aussi la vraie page dans un navigateur si Node et Playwright sont installés (sinon ils sont sautés) :
+toutes les vues sur téléphone et ordinateur (rien hors de l'écran, aucun texte superposé), ouverture avec un réseau lent
+ou coupé, nouvelle version publiée pendant la visite, prix en direct, rien de reconstruit quand rien ne change.
+
+Le dossier `labo/` sert de banc d'essai sur GitHub Actions (`.github/workflows/labo.yml`, lancé quand ses fichiers
+changent) : un passage complet à blanc, puis `comparer.py`, qui rejoue les mêmes instants passés avec la version en
+ligne et avec la nouvelle, et vérifie que chaque ordre est identique, chiffre par chiffre.
+
 Données : Yahoo Finance, avec Stooq en secours, mises en cache dans `~/.cache/trading_or`. Ce sont des cours **quotidiens** :
 l'outil vise le swing trading (quelques jours à quelques semaines), pas le scalping.
 
@@ -163,7 +189,19 @@ Filtres supplémentaires :
 - **Bilan réel** : chaque ordre conseillé est suivi jusqu'à son stop loss, son take profit ou sa sortie anticipée.
 - **Sortie avant l'objectif (« Sors maintenant »)** : comme un trader qui coupe quand la raison du trade disparaît. Chaque règle de stop/objectif est aussi testée avec une sortie à la clôture de la bougie où les méthodes d'analyse ne vont plus dans le sens du trade (« retombe ») ou se retournent (« se retourne »). La sortie n'est retenue, marché par marché et sens par sens, que si elle a fait mieux d'au moins 0,02 R par trade sur les 2 premiers tiers des trades (le dernier tiers reste l'examen à l'aveugle). En direct : décision sur bougie fermée, confirmée 2 analyses de suite ; l'ordre est alors terminé au prix du moment (résultat « sorti », en R réel), l'appli affiche « Sors maintenant », prévient (notification du navigateur, mode veille, tâche Claude horaire, ntfy) et les résultats comptent cette vraie sortie. Le rapport des tests indique pour combien de méthodes la sortie a été retenue et ce qu'elle apporte.
 - **Jours fériés des marchés** : pas de nouvel ordre les jours fermés ou écourtés (Jour de l'an, Vendredi saint, Thanksgiving, 24, 25, 26 et 31 décembre, jours fériés américains et européens), sauf cryptos ; mise réduite de moitié du 20 décembre au 2 janvier et les jours fériés. L'appli affiche un bandeau, l'horloge des marchés indique « Férié », et un trade en cours avertit avant une fermeture.
-- **Calendrier des résultats** : mois par mois, chaque jour avec le résultat en euros (pour ton capital) des ordres terminés ce jour-là, le total de chaque semaine, le bilan du mois (meilleur et pire jour), et le détail des trades en touchant un jour.
+- **Résultats semaine par semaine** : une barre par semaine (vers le haut : gain, vers le bas : perte, en euros pour ton capital), le détail de la semaine choisie (jour par jour, chronologie de chaque trade de l'entrée à la sortie, liste des trades), et le total du mois.
+- **Récap de la semaine en plein écran** (façon « stories ») : résultat, ordres gagnés et perdus, meilleur trade et trade le plus dur avec leur courbe, résultat par marché, sorties anticipées, et la suite (jours fermés, trades en cours). Partageable.
+- **Tableau de bord** : gain moyen, perte moyenne, gains ÷ pertes, résultat moyen par ordre, pire série de pertes, plus grosse baisse, durée moyenne d'un trade, résultat par échelle et par sens.
+- **Quantités exactes** : ton compte est en euros, mais l'or, le pétrole ou le Bitcoin sont cotés en dollars et l'USD/JPY en yens. La quantité, la marge, la perte max et le gain visé sont convertis en euros au cours du jour : 100 € de risque affichés font bien 100 € au stop.
+- **Un ordre retiré pendant que tu le passes** est signalé dans le pas à pas : ne le passe pas si ce n'est pas encore fait.
+- **Fermer pas à pas** : après un « Sors maintenant », le guide pour clôturer la position sur Capital.com, avec le résultat au prix du moment.
+- **Baromètre des marchés** : une jauge (de « très vendeur » à « très acheteur ») et l'ambiance par famille de marchés, sur l'échelle choisie. Ce n'est pas un ordre.
+- **Les actus qui bougent les marchés** : tous les articles lus par l'appli, avec leur lecture (positive ou négative), filtrables.
+- **Objectif et limite de perte du mois** : anneau de progression, et pause conseillée quand la limite est atteinte (réglables).
+- **Pendant ce temps** : l'appli comparée à « acheter et garder » l'or, le S&P 500, le Bitcoin et le CAC 40 sur la même période.
+- **Quand tombent les ordres** : carte jour × heure (heure de Paris) des ordres donnés.
+- **L'école du trading** : 7 leçons courtes avec une question chacune (CFD, stop loss, R, gains et pertes, levier, séries de pertes, sortie anticipée).
+- **Typographie** : chiffres et titres en gras (Inter Tight 600 à 700) au lieu des graisses fines.
 - **Analyse rapide** : les calculs lourds (tests sur l'historique, choix du stop) sont gardés en cache environ une heure et recalculés de façon étalée ; le signal du moment est recalculé à chaque passage (≈ 15 s une fois le cache rempli). Prix et actualités téléchargés en parallèle. Cryptos en 15 min : 3 ans d'historique Coinbase.
 - **Cryptos alignées sur le Bitcoin** : pas d'achat d'une autre crypto quand le Bitcoin est vendeur sur la même échelle (et inversement).
 - **Actualités et contexte macro sur toutes les échelles** (et plus seulement en 1 jour).
