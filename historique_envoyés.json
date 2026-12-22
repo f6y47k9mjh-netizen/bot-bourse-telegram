@@ -1,53 +1,5 @@
 [
     {
-        "lien": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNTlBfeXNaX2drYlNXekhwX3g3Vkh4NkdZdjlmaThaU1JFNVRBaF84WjZua1UxelZZc1BSOVI4cG8xTVRueGduWFlGem0tMDR0cE83eWpzb044MmIwVlZDQTd2bTZQZXliMW9CdXpNYXZrRjl0OExxcDlXeWxLeFdkbHdkX0pPeHlERXFQdFlRaEY2RVJoWGhFN3lqeGljczZmUHF6V1d1UEh3Zm43MEQzSncwcmp3dnpFdHNwZHRR?oc=5",
-        "titre": "George Soros and 4 Other Big Funds Bought Fervo Energy Last Quarter, While 6 Sold. Who’s Right? - TIKR.com"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQVThBYlpqSF90UVRZQmVCTGU1MGo4b2p5U0ZLQldKQkRiejBDRFZTbUJvOFdGWXVBT1NCbkpKbHhTN084UGN4MXZfXzFral9GVEpBREQ4NjZwNVVSYkppSzVFUzRJNWY3aUpGcXBjMGt0SUFVNVAwb1U1LURQY01rRWFDR0xNSGJqN0l4eWhldlFZRTR3VnNoeg?oc=5",
-        "titre": "Nvidia et son PDG, Jensen Huang, attirent l'attention, tandis que Wall Street attend la décision de la Fed. - Vietnam.vn"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMia0FVX3lxTFBuMVAzY2ZzbFNLTmhMMXBtVndYcmM1NzV3d0NwaWFvX1NvalE1ZUJyOUFVX2lfa09tY29oTVNSRXRNd3pObEFOMVNlNjhHWkFJcUVsd2dEdXZSMThmdl9YUkxUNzdQVzczREtV?oc=5",
-        "titre": "Action Sumitomo Metal Mining (5713) : cours et achat - EduBourse"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNY0VmZDdDMmlseGJhSGloMGZLY2VlRUQzVmdoQlNYcjU3S0FRSWV3c0JOdHFSQndBMGxkM0VuZ1VoaGRSanFidjgwbmd2bHFGTnFQcDZDYkUwRlNVS0cwNU5zUmM0YXM3OFZjTlE3QnhkR2tEcm9CQURDUFdUckF4UmNkd0VYTlRyeGxyNEFtVU1FejlQbTlYQzlPOUFyQ3g1UVdwcU5OdUV4dW1tbGJBbmFscDg2U0ZfN0l2WU93?oc=5",
-        "titre": "Jeff Bezos Sold Amazon Stock on the Day of Its 2026 High. His Stake Has Lost $26 Billion Since - TIKR.com"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMifkFVX3lxTFBoQjFrRldlR1EtdGdSbHNwQ1RqRG1oSERrczF2RlhkYnhVMDNtU0tHZmU4ajFZT0JRNDlCTzIxNk5JbURTR0VWOGJ1MURhY0ZqTElEbzUwTWtjMklnLUxXOGsyWnFnb3VXZkJQOXRtd3hnWXl1aU5ReXF5dWtTUQ?oc=5",
-        "titre": "Où les capitaux d'investissement afflueront-ils en 2027 ? - Vietnam.vn"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMimgFBVV95cUxQYkRnLU1sQTFyOFhYOEoydERFTnRBcXp4NGRXVVo3enVjMnNpc3NKR2dZQWpVcUJsS2FUa05fdVVFN29HSks2SGZoOVhDSm96ODVXVHFJUWw5SVprNVZsS29iNDB1aVFlek53a0t3cnVpQXppWXpNbnUyYTRmQlNKUDc0X2ZqMm1nT05HM2JBWjJsaU9jZldaaTRn?oc=5",
-        "titre": "A $3.2 Billion Fund Bought These 3 Dividend Stocks Last Quarter - TIKR.com"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMikwFBVV95cUxQSWlGYzZtWW9fMGZJeGVoc19rOHFhckdVZ2FIQlhRYV9YWm1Qemk4VWxVOHMzbW9lWnE3dEJBV3RtVHJKbWRSTGRaM1hGMWRyT292NzFXVHdxRGZTWXVTeFh6UC13R1dhRGI4ZDh6TXN6cmFxbGZCZlA5RUZkWlNITlRLN2ZKZklvOXdDNU1IWlh3MjA?oc=5",
-        "titre": "Le marché vietnamien des fusions-acquisitions entre dans une phase de développement approfondi. - Vietnam.vn"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQZXRuY3VCNjlVLXRJUUx5eEtCSVJ1bjBaS3FrWkRGYWFOWUUtQlhwd2gzX2lrWEdCRzRiSVhJa0N0bEpPTVNBTDFmeG01SFZWdHFwTWxYZU55c2dXRUtURXVFSl9IdExnUEgwQWRRTDhPMlkzU2RLYzZvN1RsUG5seG1UVVlvTnlxSlczR0FHZWJnVTloMzN0OGx2YTNVaEVFYllybzNn?oc=5",
-        "titre": "8 Big Funds Bought Williams Companies Last Quarter, While 7 Sold. Who’s Right? - TIKR.com"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMikgFBVV95cUxOMk41dGxVbU5faUJkbk1aZWVGR2UtTFJXNEF4aERHM2RoSUFROUFsNDgtQXRSdXFBTWhJVW1hMEZwUWF0eVVQSThDam5mRWxjYkFGWFdvTW9talBRbDZvQ01pUVQ5OVFhMGxVODFUMzN3UmN6QWVWTzNRY2VlbjdYaUxwbUdCak45Yk5qb2c2XzN6QQ?oc=5",
-        "titre": "De la pépinière Trường Sa aux « serres » du camp militaire. - Vietnam.vn"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxQb2xQN1hWSjVlRXZJWENJNndidXNRQlJDQ2g0NFE1ZC1FWGNPcDdPc0FYRElQNGtHWDhiLTNxOUtLNExfNzBYci1CMjlPd3RnVFk3SVVpTkUzcGpwamNOMzl3bmpiV1NZeHZocThjVjJOVlE2RVBKSGIxbDdRT2xFLVQ2clBjTUVaRS0wNDhBRU42SS12dU1QYlk5YVRpVTk1eHNNVmJXYkp5bDFqbmVPQjljUTJLc0lZc2k1MmJnZG5Qd1J2ekJhOEVYb3BCYm1NZjdvMXlleS1LOHdHQUI0ZDNRRQ?oc=5",
-        "titre": "Les contrats à terme du TSX progressent, le pétrole compensant l’impact du recul de l’or - Zonebourse Suisse"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMitwFBVV95cUxNcHdGeE54cHA0QWV2OGs0eEI3bEd3aDVWOXc4ZUtDTF82dG9yNzZtS19IalZNQ2VFTU1QN29ZaW1ZLVBuMmFQaXktaGpEeENMWFNZNk1Sb2RHTWVjZjc0TDA1RXd3LVM4bm9jZjF6bnRaQ0N2WjVCQVBoSkExWmFtVmNVWHl4VkVTbDV0bnJlV0VsbzhQN0prVFlNRkE1OTlJSnhHQ2g0T1phSjBqOXdvQnNXNnppTk0?oc=5",
-        "titre": "Fevara affiche une forte croissance en 2026 et vise le Brésil - Investing.com France"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMixgFBVV95cUxONXpLbGpUMWwyWnA5Z0dVUklwWEhOc25CRnJTUGIyaVR3YWlUemlDTjRWWk1yWmJyN3NUVWE2UWtIcUdob1RYMUVNNmxPck9HNnVheXVhRHhkVnFiTzJmX2U5eUZINWk2NmJjeDBnWmZ6UE5rWDgzaGwzYXk5aHVkTUlNUnZTNFhGUXJZQmxEUWFiZkI4bFU1ZmNYVW43c3hhbER5YVlwUzVDZnNkWWVvQjM4d2pUM01wenYxRUFlZnJ2TjFDUXc?oc=5",
-        "titre": "TD Cowen relève son objectif de cours sur Mastercard à 781$ pour 2027 - Investing.com France"
-    },
-    {
         "lien": "https://news.google.com/rss/articles/CBMihAJBVV95cUxNOVBOeVJiZUFyN1RndW9VN2t5RXlTOFU3TnhreGh1emhITXFpMXlRcTExR1U4bVRKUVFTMmx6b0JrLTVPLXg3cmlaZTZTWUVtSHBIOFVSTHEyNncyLXZTWVBWcUhKM3RuOUUzU3Q0OXJrSjlwNnlkUjI0dFFycnhlOUotZlJtRG5IV25USU9zSDMwVlJhWjh4b19RTXI2NHpkN2VVWFA1UUtoUXd3X3Q2Z1Z5U21IU3Z4V2prc0VFSjA4UUoxMktXM0dVR0Q5MmRkdXZKTHBXOWJiakdZYV9WMVRwalNOMjMtc1NqdGFNWnRJdTE3QUZlVnlDMUVvZDNRYUZBMQ?oc=5",
         "titre": "Prévisions boursières pour Nvidia : Jensen Huang doit faire face à - The Market Periodical"
     },
@@ -1198,5 +1150,53 @@
     {
         "lien": "https://news.google.com/rss/articles/CBMilwFBVV95cUxNVXpOSjhmN2RCUjM0NEM5NHhBRmV6QXI3MnZETDdDcUhzdzEyWTVSNEEzQ1BmallMWVVHUF9EUnpxVmdCdjBwMlRuZHQ4c1RydEt1UVhxTThUVWdmeXJsRlRVQWQ1NlpJcXpBN3ZqX3BnUzZfMkQ2NUdVMG9tLTJ4ZU1VUlFRX1JLSEc2bHNsME5JNi1aZmE0?oc=5",
         "titre": "Rachats d’actions ou dividendes: qui sont les vrais gagnants? - www.pme.ch"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPN1RaS2x0bnRZOGtVWnpvenVPYkl1Um1PcDhiMWZuTXpDWEkzQXhWU3lHdnQ2NzRGOWtLdGpPSGNlNFYxX19fcWZMSUtMejZ5dmlDTncwcHoxdmtFVHVzQjh5NlZJTWpEeXlHejNybHN1Q3c5ZS0xbjd2UmFmakpqN01fRjBzRWpWbVpqcHpSbVI3SG5fM1RNd1NlS1BMTHFSbjlDb0pBc1BXa2xEQTlGc3VTRHZkdm9nMFhhc1VXNkQxZw?oc=5",
+        "titre": "L'action Icade rebondit de 2,5 %, encore à 30 % de ses niveaux d'il y a un an - Idéal Investisseur"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMie0FVX3lxTE11MUlJRkF0UXNCSUU0YmxrY2ZvS1dzRmJCXzdoQ2tMMHRyVEZneUVINXkxNnFfbGlIc2RxTzlGaVZJZUhxQkpUUXYyd3RpY211SzZrb0FDeGF5dDNBaUIxLTFSbDFqWUI4ZDFuZEpBVTZONExBOHE0NkVOVQ?oc=5",
+        "titre": "Action Amrize : Elliott entre au capital, le titre bondit de 4 % - XTB.com"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxQQ1NkYldkLUo5a3BGUjl5T2xsVlVFWkRzVGtjR0lhLVR0UF9tR0Q3NjZXWXY4d3h1anpLVUtZeVVhd0R6QVpxUWVjZ0lBdUtMOUxNUVd2TktVbDJQdmVnT2N4Vm4tOUgyNFRZV2gzQjAtRkhqNDRzMER2c2RTTWZGMFVUaUFUTklwaW16cExaVXZaYkFQWDVkY2t0blRrcDk5d3Q1cDVFVWZFSjNmcVJ2QVhZaW95Mm1pT2FmM0g1eHQ3ZTc4eDgtTmRhNS1NdDgxRl9DSA?oc=5",
+        "titre": "Une possible opération majeure mais risquée pour MTU Aero Engines - Investir Les Echos"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQOUJodl9hNHhPYXAwS2MwZEttUkxtNXUxX3FLd291LWNmYmFqY1dIbDlQUGVaOVdvQmN1eGZnR0RVLWxtbnVLTVAyNnZKQjRTOEtLZDRnVzBZczVUcmViX2dpb0VZNUg4YW5PajkxbGt6UzhISG9ScVZyWTIyMnBSMmhla0gzdWM5WHBoZ1N6R0M?oc=5",
+        "titre": "La Bourse de Paris finit en hausse - France 24"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxQMmh3dFlOUk1lVllyN1BtbmxsLVBiLTA0eDZTTHg0VV9zcnpJTEI1Q0QxMkRwVmlUNE9PYUE0dzNTc1VpSXE4a2RpZWxHdFR0cEk1dEFiOGt4aGxQWjJLY3ZMdWZ1MVVQOFF1UU85Z1lHOEZnUWxmM3huSjB6MjhjWk9naW9OMHdDUnVVUWJQcC1UbmUzbkU5aWI0TWdVX2xCcEthM1Q1a3l6bGlXSkI2OW9FLTAwanJZOUxIU25wQ0hnLTNjTzY2OC1Ka0NENFZfVkdEXw?oc=5",
+        "titre": "Coherent chute de 14 % après les restrictions américaines sur les exportations de puces - Invezz"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5PTzRpeGdKWmN1VW1FbllQTkF4NmhTUkFYX3g1WllLaHFKT2NqeEN6eXROaVliVXRCVnNBbnRuT1IwUklCQ0VxWjY1TFdXX05oc0M3bHk5aGFpUQ?oc=5",
+        "titre": "Citigroup — Entreprise énergie - energynews.pro"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE5qM2tTY0RDZ25oUnFDaXgtQ2l0NWxaVDR2aWVvbzcwajEtdlNtM2Q5NTBGTjh1elMxd3lOX24xZlpVUzhtdE9SeS1OR2x6STg3Tmow?oc=5",
+        "titre": "Galp — Entreprise énergie - energynews.pro"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE1FdjgyUFF6bTlFWU5zNWkwdEZQR3JnLXJaVGh0TGJMX3RReXN6TUN1M3FLMUhvWU9oR2toWTFoY0xQV2J2WTF4SkRoZUx1cU1ydGc?oc=5",
+        "titre": "BHP — Entreprise énergie - energynews.pro"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE9kSlo5WlNtU1ZESWx3LU93SGM3T0VuX0ZVZTBZY0x2eWgtdXZNZE9ib0xzVDllT01fTWVCZmY5eWo5WERVM0UzWG5mZW1YazFsbl9DYkxGcGJtZw?oc=5",
+        "titre": "BlackRock — Entreprise énergie - energynews.pro"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE4xWk4xREFxVTdhRVNHY09sZWRXMUdXNVFSdUhkeXFQZUVMTjZtRi1uUllsUHpLZXlGenFXbEVOOTRQNDJXU0NfTzQ4T2RZS0Y2dUxEUTZLOWI4d1E?oc=5",
+        "titre": "Coal India — Entreprise énergie - energynews.pro"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiXkFVX3lxTFA4Y2xaZ21XZVZzNG9qNUViMnZSNFI5d1g0TGJWUUMxYXdrZktHQjZUcTdnejdzbkVVSWs4OV93czJWdDE2N1cwOXN5cWw1ZjBzOEJsX1RLdVdpeHBjMkE?oc=5",
+        "titre": "Imperial Oil — Entreprise énergie - energynews.pro"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE05TWlOcExfR0lmN2E0cGxCRFVlemxDc1JsazV6VC1rcTJDYjh5NkZaZUI1T3NGZTlPSVp2eWliNDh1a3hQN2hTRG9fVlozVnFaYUhpYkFIbG81a05OdVRN?oc=5",
+        "titre": "Goldman Sachs — Entreprise énergie - energynews.pro"
     }
 ]
