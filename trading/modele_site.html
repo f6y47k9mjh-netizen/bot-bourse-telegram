@@ -270,7 +270,6 @@ button.ligne,a.ligne{width:100%;text-align:left;text-decoration:none}
 .spark{width:64px;height:28px;display:block}
 .spark path{fill:none;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
 .var{font-size:11.5px}
-.maj-up{animation:majup 1.4s var(--ease)}.maj-down{animation:majdown 1.4s var(--ease)}
 @keyframes majup{0%{background:var(--up-soft);color:var(--up)}}
 @keyframes majdown{0%{background:var(--down-soft);color:var(--down)}}
 
@@ -699,7 +698,8 @@ dialog.tour::backdrop{background:var(--bg)}
 .baro-c{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:center;margin-top:10px}
 .baro svg{width:100%;height:auto;overflow:visible}
 .baro .arc{fill:none;stroke-width:14}
-.baro .aiguille{transform-origin:100px 100px;transition:transform 1.4s var(--ease-out)}
+.baro .aiguille{transform-origin:100px 100px;transition:transform 1.4s var(--ease-out);animation:aiguille 1.6s var(--ease-out)}
+@keyframes aiguille{from{transform:rotate(-90deg)}}
 .baro-v{font-family:var(--display);font-weight:700;font-size:clamp(22px,6vw,30px);letter-spacing:-.03em;line-height:1.05}
 .baro-v small{display:block;line-height:1.5;font-family:Inter,sans-serif;font-size:12px;font-weight:500;letter-spacing:0;color:var(--muted);margin-top:6px}
 .baro-cats{display:grid;gap:7px;margin-top:16px}
@@ -723,7 +723,8 @@ dialog.tour::backdrop{background:var(--bg)}
 .obj svg{width:108px;height:108px;transform:rotate(-90deg)}
 .obj svg circle{fill:none;stroke-width:9}
 .obj svg .fond{stroke:var(--line2)}
-.obj svg .val{stroke-linecap:butt;transition:stroke-dashoffset 1.4s var(--ease-out)}
+.obj svg .val{stroke-linecap:butt;transition:stroke-dashoffset 1.4s var(--ease-out);animation:anneau-obj 1.6s var(--ease-out)}
+@keyframes anneau-obj{from{stroke-dashoffset:var(--c)}}
 .obj-anneau{position:relative;width:108px;height:108px}
 .obj-anneau b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:21px;letter-spacing:-.03em}
 .obj-t b{display:block;font-family:var(--display);font-weight:700;font-size:26px;letter-spacing:-.03em;line-height:1.05;margin-top:4px}
@@ -929,6 +930,26 @@ dialog.veille::backdrop{background:#000}
 .couv .btn.leger{border-color:var(--line2)}
 .cv-p{position:relative;height:clamp(262px,70vw,380px);margin-top:-30px;touch-action:pan-y;cursor:crosshair}
 .cv-p canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+.pv-leve,.pv-m{position:absolute;inset:0;transform-origin:50% 100%}
+.pv-m{animation:souffle 5.6s ease-in-out infinite alternate}
+.pv-onde{position:absolute;top:0;bottom:0;left:0;width:30%;overflow:hidden;pointer-events:none;transition:opacity .35s;-webkit-mask-image:linear-gradient(90deg,transparent,#000 72%,transparent);mask-image:linear-gradient(90deg,transparent,#000 72%,transparent);
+  animation:lumiere 9.6s linear infinite;will-change:transform}
+.cv-p .pv-onde canvas{width:333.3333%;animation:lumiere-c 9.6s linear infinite;will-change:transform}
+.pv-points{position:absolute;inset:0;pointer-events:none}
+.pv-points i{position:absolute;right:0;width:6px;height:6px;margin-top:-3px;border-radius:50%;color:var(--up);background:currentColor}
+.pv-points i.down{color:var(--down)}
+.pv-points i::after{content:"";position:absolute;inset:-5px;border-radius:50%;background:currentColor;opacity:.3;animation:point 1.1s ease-in-out infinite alternate}
+.cv-p.choix .pv-onde{opacity:0}
+.cv-p.dort *,.cv-p.dort *::after{animation-play-state:paused!important}
+.cv-p.entre .pv-leve{overflow:hidden;animation:rideau 1.8s var(--ease-out) both}
+.cv-p.entre .pv-pied{animation:fondu .7s 1s ease both}
+.cv-p.entre .pv-m{animation:pousse-m 1.8s var(--ease-out) both}
+@keyframes souffle{to{transform:scaleY(1.026)}}
+@keyframes lumiere{from{transform:translateX(-100%)}to{transform:translateX(433.3333%)}}
+@keyframes lumiere-c{from{transform:translateX(30%)}to{transform:translateX(-130%)}}
+@keyframes point{from{transform:scale(.7)}to{transform:scale(1.25)}}
+@keyframes rideau{from{transform:translateY(100%)}}
+@keyframes pousse-m{from{transform:translateY(-100%) scaleY(.35)}}
 .pv-info{position:absolute;left:20px;right:20px;bottom:34px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px 11px 14px;background:rgba(12,12,12,.86);
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line2);opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .3s,transform .4s var(--ease-out);z-index:3}
 .pv-info.on{opacity:1;transform:none;pointer-events:auto}
@@ -1151,6 +1172,8 @@ dialog.cine::backdrop{background:#000}
         <aside class="collant">
           <div class="titre"><h2>À surveiller</h2><span class="aside">pas des ordres</span></div>
           <div id="bientot"></div>
+          <div class="titre"><h2>Les marchés en un coup d'œil</h2><button class="lien" data-aller="marches">Tout voir</button></div>
+          <div id="apercu" class="liste"></div>
           <div class="titre"><h2>Fil en direct</h2></div>
           <div id="fil"></div>
           <div id="horloge" class="horloge"></div>
@@ -1191,7 +1214,7 @@ dialog.cine::backdrop{background:#000}
     <!-- ================= RÉSULTATS ================= -->
     <section class="panneau" data-panneau="resultats">
       <div class="sous-onglets" id="sousOnglets" role="tablist"></div>
-      <div class="sous" data-sous="bilan"><div id="perf"></div><div id="objectif"></div><div id="perfListe"></div></div>
+      <div class="sous" data-sous="bilan"><div id="perf"></div><div id="enCoursRes"></div><div id="objectif"></div><div id="perfListe"></div></div>
       <div class="sous" data-sous="semaines"><div id="perfSem"></div></div>
       <div class="sous" data-sous="analyse"><div id="perfAnalyse"></div>
         <div class="titre"><h2>Et si tu suivais tous les ordres ?</h2></div>
@@ -1294,6 +1317,38 @@ dialog.cine::backdrop{background:#000}
    Outils
    ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+/* Un bloc n'est touché que s'il change, et seulement là où il change : ce que tu as ouvert reste ouvert, rien ne clignote, rien ne saute. */
+const ECRITS = new WeakMap(), BOUGES = [], ODO = new Map();   // dernier contenu de chaque bloc ; chiffres qui viennent de changer ; compteurs à rouleaux
+const ecrire = (el, texte) => { if (typeof el === "string") el = $(el); if (el && el.textContent !== texte) el.textContent = texte; };
+function poser(el, html){
+  if (typeof el === "string") el = $(el);
+  if (!el || ECRITS.get(el) === html) return false;
+  if (ECRITS.has(el)) { const t = document.createElement("template"); t.innerHTML = html; accorder(el, t.content); } else el.innerHTML = html;
+  ECRITS.set(el, html); return true;
+}
+const cleDe = x => x && x.nodeType === 1 ? x.dataset.cle || x.id : "";
+function accorder(v, n){   // rend le contenu de v identique à celui de n, en gardant tout ce qui peut l'être
+  let a = v.firstChild;
+  for (let b = n.firstChild, suite; b; b = suite) {
+    suite = b.nextSibling; const k = cleDe(b);
+    if (k !== cleDe(a)) {                                     // pas le même objet : il est peut-être plus loin, sinon il est nouveau
+      let m = k ? a : null; while (m && cleDe(m) !== k) m = m.nextSibling;
+      if (!m) { v.insertBefore(b, a); continue; }
+      v.insertBefore(m, a); a = m;
+    }
+    if (!a || a.nodeName !== b.nodeName) { v.insertBefore(b, a); continue; }
+    if (a.nodeType !== 1) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; }
+    else if (!a.isEqualNode(b)) {
+      for (const {name, value} of [...b.attributes]) { if (a.getAttribute(name) === value || name === "open") continue;
+        if (name === "data-v" && a.dataset.v && value) BOUGES.push([a, +a.dataset.v, +value]);
+        a.setAttribute(name, value); }
+      for (const {name} of [...a.attributes]) if (name !== "open" && !b.hasAttribute(name)) a.removeAttribute(name);
+      if (!a.matches(".zone-graphe,.info-graphe,[data-compte],[data-chg]") && !(a.dataset.odo && ODO.get(a.dataset.odo) === b.textContent.trim())) accorder(a, b);
+    }
+    a = a.nextSibling;
+  }
+  while (a) { const s = a.nextSibling; a.remove(); a = s; }
+}
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const EMOJI = /[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\uFE0F\u200D]/gu;
 const net = s => String(s ?? "").replace(EMOJI, "").replace(/\s{2,}/g, " ").trim();   // textes du serveur, sans émojis
@@ -1351,6 +1406,25 @@ function calculerPlan(a, {capital, risque, levier}){
   return {unites, levier, montant, marge: montant / levier, perte: en(a.stop), gain1: demi(a.tp1), gain2: demi(a.tp2), gainTotal: en(a.tp2)};
 }
 const gainEuros = (p, cours, euro) => p.sens * (cours - p.entree) * p.qte / (euro || 1);   // résultat d'une position, en euros
+function simuler(st, nbTrades, cap){   // 2 000 avenirs tirés au hasard, résumés en 60 étapes au plus
+  const N = 2000, p = Math.min(.95, Math.max(.05, st.p)), W = Math.max(.1, (st.e + (1 - p)) / p);   // gain moyen d'un gagnant, en R (perte = −1 R)
+  let graine = 7; const alea = () => (graine = (graine * 16807) % 2147483647) / 2147483647;
+  const saut = Math.ceil(nbTrades / 60), etapes = []; for (let t = 0; t < nbTrades; t += saut) etapes.push(t); etapes.push(nbTrades);
+  const E = etapes.length, chemins = etapes.map(() => new Float64Array(N)), creux = new Float64Array(N);
+  for (let k = 0; k < N; k++) {
+    let c = cap, haut = cap, pire = 0; chemins[0][k] = c;
+    for (let t = 1, e = 1; t <= nbTrades; t++) {
+      const r = alea() < p ? W * (0.4 + 1.2 * alea()) : -1;     // gains variables autour de la moyenne
+      c *= 1 + 0.01 * r; haut = Math.max(haut, c); pire = Math.min(pire, c / haut - 1);
+      if (t === etapes[e]) chemins[e++][k] = c;
+    }
+    creux[k] = pire;
+  }
+  const q = (tri, x) => tri[Math.min(N - 1, Math.floor(x * N))], quantiles = {q05: .05, q25: .25, q50: .5, q75: .75, q95: .95}, bandes = {};
+  chemins.forEach(c => c.sort()); for (const [nom, x] of Object.entries(quantiles)) bandes[nom] = chemins.map(c => q(c, x));
+  const fin = chemins[E - 1];
+  return {etapes, bandes, med: q(fin, .5), p05: q(fin, .05), p95: q(fin, .95), gagnant: fin.filter(x => x > cap).length / N, creux: q(creux.sort(), .5), W, p};
+}
 /* </calculs> */
 
 /* =====================================================================
@@ -1520,7 +1594,7 @@ class Graphe {
     this.hote = hote; this.opts = opts; this.info = opts.info || null;
     this.cv = document.createElement("canvas"); hote.appendChild(this.cv); this.ctx = this.cv.getContext("2d");
     this.curseur = null; this.debut = performance.now(); this.fen = null; this.glisse = null;
-    this.ro = new ResizeObserver(() => this.dessiner()); this.ro.observe(hote);
+    this.ro = new ResizeObserver(() => { if (!this.vu && hote.clientWidth && this.d) this.entrer(); else this.dessiner(); }); this.ro.observe(hote);
     const x = e => e.clientX - this.cv.getBoundingClientRect().left;
     this.cv.addEventListener("pointermove", e => { if (this.glisse) { this.deplacer(e.clientX); return; } this.curseur = x(e); this.dessiner(); });
     this.cv.addEventListener("pointerdown", e => {
@@ -1538,7 +1612,8 @@ class Graphe {
   }
   detruire(){ this.ro.disconnect(); Graphe.tous.delete(this); this.cv.remove(); }
   donner(d){ this.d = d; this.calc = null; this.fen = this.opts.periode && d.c && this.opts.periode < d.c.length ? [d.c.length - this.opts.periode, d.c.length] : null;
-    this.debut = performance.now(); const f = () => { this.dessiner(); if (performance.now() - this.debut < 900) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+    this.entrer(); }
+  entrer(){ if (!this.hote.clientWidth) return; this.vu = true; const debut = this.debut = performance.now(), f = () => { if (this.debut !== debut) return; this.dessiner(); if (performance.now() - debut < 850) requestAnimationFrame(f); }; requestAnimationFrame(f); }
   fenetre(){ const N = this.d ? this.d.c.length : 0; return this.fen ? [...this.fen] : [0, N]; }
   periode(nb){ if (!this.d) return; const N = this.d.c.length; this.opts.periode = nb; this.fen = nb && nb < N ? [N - nb, N] : null; this.dessiner(); }
   indicateurs(ind){ if (ind) { this.opts.ind = ind; this.calc = null; } this.dessiner(); }
@@ -1808,18 +1883,21 @@ function placerIndic(){
   if (innerWidth >= 980) { ind.style.width = b.offsetWidth + "px"; ind.style.transform = `translateX(${b.offsetLeft}px)`; }
   else { const w = $("#onglets").clientWidth / ONGLETS.length; ind.style.width = w * .34 + "px"; ind.style.transform = `translateX(${w * ONGLETS.indexOf(ONGLET) + w * .33}px)`; }
 }
-function ouvrirOnglet(nom, {anim = true} = {}){
+const DEFIL = {};   // où tu en étais dans chaque onglet
+function ouvrirOnglet(nom, {anim = true, reprendre = false} = {}){
   if (!ONGLETS.includes(nom)) nom = "maintenant";
+  if (reprendre && nom === ONGLET) { scrollTo({top: 0, behavior: "smooth"}); return; }
   const changer = () => {
+    if (nom !== ONGLET) DEFIL[ONGLET] = scrollY;
     ONGLET = nom;
     $$(".panneau").forEach(p => p.classList.toggle("on", p.dataset.panneau === nom));
     $$("#onglets button").forEach(b => b.classList.toggle("on", b.dataset.onglet === nom));
-    document.body.dataset.vue = nom; placerIndic(); store.set("onglet", nom);
-    window.scrollTo({top: 0});
+    document.body.dataset.vue = nom; placerIndic(); store.set("onglet", nom); montrer();
+    scrollTo({top: reprendre && nom !== "maintenant" ? DEFIL[nom] || 0 : 0});
   };
   if (anim && document.startViewTransition && nom !== ONGLET) document.startViewTransition(changer); else changer();
 }
-$$("#onglets button").forEach(b => b.onclick = () => { vibrer(); ouvrirOnglet(b.dataset.onglet); });
+$$("#onglets button").forEach(b => b.onclick = () => { vibrer(); ouvrirOnglet(b.dataset.onglet, {reprendre: true}); });
 document.addEventListener("click", e => { const a = e.target.closest("[data-aller]"); if (a) ouvrirOnglet(a.dataset.aller); });
 addEventListener("resize", () => { placerIndic(); placerCurseurSeg(); }, {passive: true});
 // glisser d'un onglet à l'autre (téléphone)
@@ -1937,12 +2015,13 @@ function hero(){
       ${chiffres([["Marchés ouverts", `${ouverts} / ${DATA.actifs.length}`], ["À surveiller", reperages().length], ["Presque", vue().filter(a => a.presque || a.en_attente).length]])}
       <div class="cv-a"><button class="btn plein" data-veille>Mode veille</button>${PUSH.etat !== "actif" ? `<button class="btn" data-push>Me prévenir</button>` : `<button class="btn" data-recap>Ma semaine</button>`}</div>`;
   }
-  h.className = "couv " + cl; const [tete, suite = ""] = html.split("<!--suite-->"); $("#cvTexte").innerHTML = tete; $("#cvSuite").innerHTML = suite;
-  $("#notesHero").innerHTML = (age >= 10 ? `<div class="note alerte retard">La dernière analyse date de ${Math.round(age)} min : n'agis pas sur ces conseils tant que l'indicateur n'est pas revenu « en direct ».</div>` : "")
+  if (h.className !== "couv " + cl) h.className = "couv " + cl;
+  const [tete, suite = ""] = html.split("<!--suite-->"); poser("#cvTexte", tete); poser("#cvSuite", suite);
+  poser("#notesHero", (age >= 10 ? `<div class="note alerte retard">La dernière analyse date de ${Math.round(age)} min : n'agis pas sur ces conseils tant que l'indicateur n'est pas revenu « en direct ».</div>` : "")
     + (limiteAtteinte() ? `<div class="note perte"><b>Limite de perte du mois atteinte.</b> Pause conseillée jusqu'au 1er : tu peux la régler dans Résultats.</div>` : "")
-    + noteMini(f.aujourdhui ? `${majuscule(esc(f.aujourdhui.nom))} : pas de nouvel ordre, sauf cryptos` : f.fetes ? "Fêtes : mise réduite de moitié jusqu'au 2 janvier" : "Jour férié à venir", bandeauFetes()) + autresEchelles();
+    + noteMini(f.aujourdhui ? `${majuscule(esc(f.aujourdhui.nom))} : pas de nouvel ordre, sauf cryptos` : f.fetes ? "Fêtes : mise réduite de moitié jusqu'au 2 janvier" : "Jour férié à venir", bandeauFetes()) + autresEchelles());
   if (!RELIEF) RELIEF = new Relief($("#cvPays"), $("#pvInfo"));
-  RELIEF.donner(lignesRelief(), vedettes);
+  RELIEF.donner(vedettes);
 }
 function regle(a){
   const s = a.decision === "ACHAT" ? 1 : -1, pts = [{v: a.stop, k: "Stop", cl: ""}, {v: a.prix, k: "Entrée", cl: "e"}, {v: a.tp2, k: "Objectif", cl: ""}];
@@ -1969,7 +2048,7 @@ function ficheOrdre(a, i = 0){
   return `<article class="carte ordre" data-cle="${esc(cle)}" style="--i:${i}">
     <div class="haut"><div style="min-width:0">
         <div class="eyebrow"><span class="tag plein ${achat ? "up" : "down"}">${achat ? "Achat" : "Vente"}</span><span>${esc(nomCourt(a))} · ${nomTF(a.tf)}</span></div>
-        <h3>${esc(verbe(a))}<span class="q">${a.ouvert ? `Ordre donné ${heureFr(a.ouvert)} à ${prix(a.entree)} · ` : ""}prix actuel <span class="num" data-k="o-${esc(cle)}" data-v="${a.prix}">${prix(a.prix)}</span>${a.intraday ? ` · ${ilya(a.intraday.heure)}` : ""}</span></h3></div>
+        <h3>${esc(verbe(a))}<span class="q">${a.ouvert ? `Ordre donné ${heureFr(a.ouvert)} à ${prix(a.entree)} · ` : ""}prix actuel <span class="num" data-v="${a.prix}">${prix(a.prix)}</span>${a.intraday ? ` · ${ilya(a.intraday.heure)}` : ""}</span></h3></div>
       ${f.n ? `<div class="fiab">${anneau(a.validation.proba_esperance_pos)}<small>Fiabilité ${f.mot.toLowerCase()}</small></div>` : ""}</div>
     ${regle(a)}
     <div class="grille">
@@ -2022,38 +2101,42 @@ const pourquoiNiveau = n => n.startsWith("Fibonacci") ? `${n} : un prix où le m
   : `${n}, calculé à partir de la journée d'hier`;
 const ISSUE = {gagne: "objectif atteint", perdu: "stop touché", neutre: "sorti à zéro", expire: "expiré", sorti: "sorti avant l'objectif"};
 function rendreMaintenant(anim){
-  lireEnCours();
   hero();
-  rendreEnCours();
+  poser("#enCours", htmlEnCours());
   const evs = ((DATA.calendrier && DATA.calendrier.prochaines) || []).filter(e => utc(e.date) > Date.now() - 45 * 60000).slice(0, 8);
-  $("#agenda").innerHTML = evs.map(e => {
+  poser("#agenda", evs.map(e => {
     const m = Math.round((utc(e.date) - Date.now()) / 60000);
     const quand = m < -1 ? "En cours" : m < 60 ? `Dans ${Math.max(m, 0)} min` : utc(e.date).toLocaleString("fr-FR", {weekday: "short", hour: "2-digit", minute: "2-digit"});
-    return `<div class="evt ${m <= 60 ? "proche" : ""}"><span class="eyebrow">${quand} · ${e.devise === "EUR" ? "Zone euro" : "États-Unis"}</span><b>${esc(e.nom)}</b></div>`;
-  }).join("");
+    return `<div class="evt ${m <= 60 ? "proche" : ""}" data-cle="${esc(e.date + e.nom)}"><span class="eyebrow">${quand} · ${e.devise === "EUR" ? "Zone euro" : "États-Unis"}</span><b>${esc(e.nom)}</b></div>`;
+  }).join(""));
   const vs = valides();
-  $("#asideOrdres").textContent = vs.length ? `${vs.length} sur l'échelle ${nomTF(TF)}` : "";
-  const o = $("#ordres");
-  o.innerHTML = vs.map(ficheOrdre).join(""); $("#blocOrdres").hidden = !vs.length;
-  o.classList.toggle("anim", !!anim);
+  ecrire("#asideOrdres", vs.length ? `${vs.length} sur l'échelle ${nomTF(TF)}` : "");
+  poser("#ordres", vs.map(ficheOrdre).join("")); $("#blocOrdres").hidden = !vs.length; if (anim) entrer("#ordres");
   const pr = vue().filter(a => a.presque || a.en_attente);
-  $("#presque").innerHTML = pr.length ? `<div class="titre"><h2>Presque validés</h2><span class="aside">ne les prends pas</span></div>
+  poser("#presque", pr.length ? `<div class="titre"><h2>Presque validés</h2><span class="aside">ne les prends pas</span></div>
     <div class="liste">${pr.map(a => { const v = a.validation || {};
       const raison = a.en_attente ? "validé une fois : confirmation à la prochaine analyse" : net((v.motifs && v.motifs[0]) || "contredit par une échelle plus longue");
       return `<button class="ligne clic" data-marche="${esc(a.ticker)}"><span class="tag wait">${a.decision === "ACHAT" ? "Achat ?" : "Vente ?"}</span>
         <div style="min-width:0"><div class="nom"><span>${esc(nomCourt(a))}</span></div><div class="sous">${esc(raison)}</div></div>
-        <div class="droite num">${prix(a.prix)}<small class="muted">${v.proba_esperance_pos ? Math.round(v.proba_esperance_pos * 100) + " % sûr" : ""}</small></div></button>`; }).join("")}</div>` : "";
+        <div class="droite num">${prix(a.prix)}<small class="muted">${v.proba_esperance_pos ? Math.round(v.proba_esperance_pos * 100) + " % sûr" : ""}</small></div></button>`; }).join("")}</div>` : "");
   const jo = vue().filter(a => a.decision !== "NEUTRE" && ((a.joue && a.joue.sens === a.decision) || (a.trop_tard && a.valide)));
-  $("#joues").innerHTML = jo.length ? `<div class="titre"><h2>Déjà donnés</h2><span class="aside">ne les reprends pas</span></div>
+  poser("#joues", jo.length ? `<div class="titre"><h2>Déjà donnés</h2><span class="aside">ne les reprends pas</span></div>
     <div class="liste">${jo.map(a => { const fini = a.joue && a.joue.sens === a.decision;
       const txt = fini ? `Ordre ${heureFr(a.joue.date)} à ${prix(a.joue.prix)} : ${ISSUE[a.joue.resultat] || "terminé"} ${heureFr(a.joue.fin)}. J'attends un nouveau signal.`
         : `Ordre ${heureFr(a.ouvert)} à ${prix(a.entree)} : le prix est déjà trop loin, trop tard pour entrer. Si tu l'as pris, garde le stop ${prix(a.stop)} et le take profit ${prix(a.tp2)}.`;
       return `<button class="ligne clic" data-marche="${esc(a.ticker)}"><span class="tag neutre">${a.decision === "ACHAT" ? "Achat" : "Vente"}</span>
-        <div style="min-width:0"><div class="nom"><span>${esc(nomCourt(a))}</span></div><div class="sous">${esc(txt)}</div></div><div class="droite num">${prix(a.prix)}</div></button>`; }).join("")}</div>` : "";
+        <div style="min-width:0"><div class="nom"><span>${esc(nomCourt(a))}</span></div><div class="sous">${esc(txt)}</div></div><div class="droite num">${prix(a.prix)}</div></button>`; }).join("")}</div>` : "");
   const reps = reperages(), carte = x => `<div class="rep"><div class="t"><b>${esc(nomCourt(x.a))} <span class="muted petit num" style="font-weight:500">à ${prix(x.a.prix)}</span></b><span class="eta">${esc(x.r.eta.replace(/^d'ici /, "").replace(/ environ$/, ""))}</span></div>
       <p>${phraseReperage(x)}</p><details class="plus-l"><summary style="padding:6px 0 0;border:0;font-size:12.5px;font-weight:500;color:var(--muted)">Quantité, stop et objectif</summary>${niveauxReperage(x)}<div class="niv">Pourquoi ce prix : ${esc(pourquoiNiveau(x.r.niveau))}.</div></details></div>`;
-  $("#bientot").innerHTML = reps.length ? reps.slice(0, 3).map(carte).join("") + (reps.length > 3 ? `<details class="plus-l"><summary>Voir les ${Math.min(9, reps.length - 3)} suivants</summary>${reps.slice(3, 12).map(carte).join("")}</details>` : "")
-    : `<div class="vide-l">Rien de proche pour l'instant, ou les marchés sont fermés.</div>`;
+  poser("#bientot", reps.length ? reps.slice(0, 3).map(carte).join("") + (reps.length > 3 ? `<details class="plus-l"><summary>Voir les ${Math.min(9, reps.length - 3)} suivants</summary>${reps.slice(3, 12).map(carte).join("")}</details>` : "")
+    : `<div class="vide-l">Rien de proche pour l'instant, ou les marchés sont fermés.</div>`);
+  const duJour = a => Math.abs((a.intraday || {}).variation_jour || 0);
+  poser("#apercu", DATA.actifs.slice().sort((a, b) => duJour(b) - duJour(a)).slice(0, 6).map(a => ligneMarche(a, true)).join(""));
+}
+/* entrée en cascade : seulement quand tu changes quelque chose, jamais à une simple mise à jour */
+function entrer(s){
+  const el = $(s); el.classList.remove("anim"); void el.offsetWidth; el.classList.add("anim");
+  clearTimeout(el._fin); el._fin = setTimeout(() => el.classList.remove("anim"), 1500);
 }
 /* état en direct d'un ordre de l'appli : résultat, distance, marché ouvert ou fermé */
 function etatTrade(j){
@@ -2087,14 +2170,14 @@ let EN_COURS = [];
 function lireEnCours(){
   EN_COURS = JOURNAL.filter(j => j.resultat === "en_cours" && (j.vers === "ACHAT" || j.vers === "VENTE") && j.stop != null && j.tp2 != null).sort((a, b) => utc(b.date) - utc(a.date));
 }
-function rendreEnCours(){
-  $("#enCours").innerHTML = EN_COURS.length ? `<div class="titre"><h2>${EN_COURS.length > 1 ? "Trades en cours" : "Trade en cours"}</h2><span class="aside">donné${EN_COURS.length > 1 ? "s" : ""} par l'appli</span></div>
+function htmlEnCours(){
+  return EN_COURS.length ? `<div class="titre"><h2>${EN_COURS.length > 1 ? "Trades en cours" : "Trade en cours"}</h2><span class="aside">donné${EN_COURS.length > 1 ? "s" : ""} par l'appli</span></div>
     ${EN_COURS.map((j, i) => {
       const {s, cur, r, eur, ferme, msg} = etatTrade(j), bas = Math.min(j.stop, j.tp2), haut = Math.max(j.stop, j.tp2), pos = v => Math.min(100, Math.max(0, (v - bas) / (haut - bas) * 100));
       const pe = pos(j.prix), pc2 = pos(cur), c = chances(j.ticker, cur, j.stop, j.tp2), gros = eurosS(Math.abs(j.tp2 - j.prix) / (Math.abs(j.prix - j.stop) || 1) * (j.risque || .01) * capital()), petit = eurosS(-(j.risque || .01) * capital());
-      return `<article class="cockpit" data-en-cours="${i}">
+      return `<article class="cockpit" data-en-cours="${i}" data-cle="${esc(cleOrdre(j))}">
         <div class="ck-h"><div style="min-width:0"><span class="tag plein ${s > 0 ? "up" : "down"}">${s > 0 ? "Achat" : "Vente"}</span><div class="nom">${esc(nomCourt(j))}</div><div class="meta">${nomTF(j.tf)} · donné ${heureFr(j.date)} à ${prix(j.prix)}</div></div>
-          <div class="ck-pnl num ${r >= 0 ? "gain" : "perte"}" data-k="ec-${esc(j.ticker)}-${esc(j.date)}" data-v="${eur}" data-fmt="euros">${eurosS(eur)}<small>${rr(r)} · prix ${prix(cur)}</small></div></div>
+          <div class="ck-pnl num ${r >= 0 ? "gain" : "perte"}" data-v="${eur}" data-fmt="euros">${eurosS(eur)}<small>${rr(r)} · prix ${prix(cur)}</small></div></div>
         <div class="jauge"><span class="rail" style="background:linear-gradient(90deg,var(${s > 0 ? "--down" : "--up"}) ${pe}%,var(${s > 0 ? "--up" : "--down"}) ${pe}%)"></span>
           <span class="rempli" style="left:${Math.min(pe, pc2)}%;width:${Math.abs(pc2 - pe)}%"></span><span class="e" style="left:${pe}%"></span><span class="c" style="left:${pc2}%"></span>
           <div class="bornes"><span>${s > 0 ? `Stop ${prix(j.stop)}` : `Objectif ${prix(j.tp2)}`}</span><span>${s > 0 ? `Objectif ${prix(j.tp2)}` : `Stop ${prix(j.stop)}`}</span></div></div>
@@ -2104,7 +2187,7 @@ function rendreEnCours(){
         ${j.sortie_vue ? noteSortie(j) : ""}${noteFerie(j)}
         <details><summary>Comprendre ce trade</summary><p class="sous-note" style="margin-top:12px;font-size:13px">${msg}</p>${j.sortie_vue ? "" : noteSortie(j)}
           <p class="sous-note" style="margin-top:10px">Montants pour ton capital de ${euros(capital())}, avec la mise conseillée (${pc2 != null ? ((j.risque || .01) * 100).toFixed(1).replace(".", ",") : 1} % risqué).</p></details>
-        <div class="boutons"><button class="btn plein" data-revivre="${i}">Revivre depuis l'entrée</button><button class="btn leger" data-en-cours-courbe="${i}">Courbe</button></div>
+        <div class="boutons"><button class="btn plein" data-revivre="${i}">Revivre</button><button class="btn leger" data-en-cours-courbe="${i}">Courbe</button></div>
       </article>`; }).join("")}` : "";
 }
 document.addEventListener("click", e => {
@@ -2164,38 +2247,36 @@ function matrice(a){
   return `<span class="matrice" title="15 min · 1 h · 4 h · 1 jour">${["15m", "1h", "4h", "1d"].map(tf => { const e = (a.echelles || {})[tf];
     if (!e) return `<i></i>`; return `<i class="${e.decision === "ACHAT" ? "up" : e.decision === "VENTE" ? "down" : ""} ${e.valide && tf !== "1d" ? "ok" : ""}"></i>`; }).join("")}</span>`;
 }
-function ligneMarche(a, compact){
+function ligneMarche(a, compact, i = 0){
   const v = a.intraday && a.intraday.variation_jour, et = etatMarche(a), fav = favoris().has(a.ticker), ferme = a.intraday && !a.intraday.ouvert;
   const pv = ((a.echelles || {})[TF] || {}).prix ?? a.prix;
-  return `<button class="ligne clic ${compact ? "" : "marche"}" data-marche="${esc(a.ticker)}">
+  return `<button class="ligne clic ${compact ? "" : "marche"}" data-marche="${esc(a.ticker)}" data-cle="${esc(a.ticker)}" style="--i:${Math.min(i, 12)}">
     ${compact ? et.tag : ""}
     <div style="min-width:0"><div class="nom">${fav ? SVG.etoile : ""}<span>${esc(nomCourt(a))}</span></div><div class="sous">${compact ? esc(et.txt) : `${esc(cat(a))} · ${esc(et.txt)}`}${ferme ? " · fermé" : ""}</div></div>
     ${compact ? "" : `<div class="matrice-c">${matrice(a)}<small>15m 1h 4h 1j</small></div>`}
     ${compact ? "" : spark(a)}
-    <div class="droite"><span class="num" data-k="m-${esc(a.ticker)}" data-v="${pv}">${prix(pv)}</span>${v == null ? "" : `<small class="var ${v >= 0 ? "gain" : "perte"}">${pct(v)} auj.</small>`}</div>
+    <div class="droite"><span class="num" data-v="${pv}">${prix(pv)}</span>${v == null ? "" : `<small class="var ${v >= 0 ? "gain" : "perte"}">${pct(v)} auj.</small>`}</div>
     ${compact ? "" : `<div style="grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:-4px">${et.tag}<span class="mini muted mob">${matrice(a)}</span></div>`}
   </button>`;
 }
 function rendreMarches(anim){
   const cats = ["Tous", "Favoris", ...new Set(DATA.actifs.map(cat))];
   if (!cats.includes(FILTRE)) FILTRE = "Tous";
-  $("#filtres").innerHTML = cats.map(c => `<button data-filtre="${esc(c)}" class="${c === FILTRE ? "on" : ""}">${esc(c)}</button>`).join("");
+  poser("#filtres", cats.map(c => `<button data-filtre="${esc(c)}" class="${c === FILTRE ? "on" : ""}">${esc(c)}</button>`).join(""));
   const q = $("#filtreTexte").value.trim().toLowerCase(), fav = favoris();
   const rang = a => { const v = vueActif(a, TF); return v && v.ok ? 0 : v && v.decision !== "NEUTRE" ? 1 : 2; };
   const l = DATA.actifs.filter(a => (FILTRE === "Tous" || (FILTRE === "Favoris" ? fav.has(a.ticker) : cat(a) === FILTRE))
       && (!q || (a.nom + " " + a.ticker + " " + (a.capital_com || "")).toLowerCase().includes(q)))
     .sort((a, b) => (fav.has(b.ticker) - fav.has(a.ticker)) || rang(a) - rang(b) || a.nom.localeCompare(b.nom, "fr"));
-  $("#asideMarches").textContent = `${l.length} marché${l.length > 1 ? "s" : ""} · échelle ${nomTF(TF)}`;
-  $("#thermique").innerHTML = l.map(a => {
+  ecrire("#asideMarches", `${l.length} marché${l.length > 1 ? "s" : ""} · échelle ${nomTF(TF)}`);
+  poser("#thermique", l.map(a => {
     const v = (a.intraday && a.intraday.variation_jour) || 0, e = (a.echelles || {})[TF] || {}, vu2 = vueActif(a, TF);
     const k = Math.min(1, Math.abs(v) / 0.03), fond = v ? `color-mix(in srgb, var(${v >= 0 ? "--up" : "--down"}) ${Math.round(6 + k * 34)}%, var(--surface))` : "var(--surface)";
-    return `<button class="tuile" data-marche="${esc(a.ticker)}" style="background:${fond}"><b>${esc(nomCourt(a))}</b>
+    return `<button class="tuile" data-marche="${esc(a.ticker)}" data-cle="${esc(a.ticker)}" style="background:${fond}"><b>${esc(nomCourt(a))}</b>
       <i class="${e.decision === "ACHAT" ? "up" : e.decision === "VENTE" ? "down" : ""} ${vu2 && vu2.ok ? "ok" : ""}"></i>
-      <span><span class="tv ${v >= 0 ? "gain" : "perte"}">${pct(v)}</span><br><span class="tp">${prix(e.prix ?? a.prix)}</span></span></button>`; }).join("");
-  const m = $("#marches");
-  m.innerHTML = l.length ? l.map(a => ligneMarche(a, false)).join("") : `<div class="vide">${FILTRE === "Favoris" ? "Aucun favori. Ouvre un marché et touche l'étoile." : "Aucun marché ne correspond."}</div>`;
-  m.querySelectorAll(".marche").forEach((x, i) => x.style.setProperty("--i", Math.min(i, 12)));
-  m.classList.toggle("anim", !!anim);
+      <span><span class="tv ${v >= 0 ? "gain" : "perte"}">${pct(v)}</span><br><span class="tp">${prix(e.prix ?? a.prix)}</span></span></button>`; }).join(""));
+  poser("#marches", l.length ? l.map((a, i) => ligneMarche(a, false, i)).join("") : `<div class="vide">${FILTRE === "Favoris" ? "Aucun favori. Ouvre un marché et touche l'étoile." : "Aucun marché ne correspond."}</div>`);
+  if (anim) entrer("#marches");
 }
 document.addEventListener("click", e => {
   const f = e.target.closest("[data-filtre]"); if (f) { FILTRE = f.dataset.filtre; store.set("filtre", FILTRE); vibrer(); rendreMarches(true); }
@@ -2383,10 +2464,10 @@ function rendrePositions(){
     const R = Math.abs(p.entree - p.stop), rCur = cur != null && R ? p.sens * (cur - p.entree) / R : null;
     const bas = Math.min(p.stop, p.tp), haut = Math.max(p.stop, p.tp), pos = v => Math.min(100, Math.max(0, (v - bas) / (haut - bas) * 100));
     const pe = pos(p.entree), pc2 = cur != null ? pos(cur) : pe;
-    return `<article class="carte pos" style="--i:${i}">
+    return `<article class="carte pos" data-cle="${esc(p.id)}" style="--i:${i}">
       <div class="t"><div style="min-width:0"><span class="tag plein ${p.sens > 0 ? "up" : "down"}">${p.sens > 0 ? "Achat" : "Vente"}</span>
           <h3>${esc(p.nom)}</h3><div class="meta">« ${esc(p.cc)} » · ${nomTF(p.tf)} · entrée ${prix(p.entree)} · ${jourHeure(p.date)}${p.qte ? ` · quantité ${prix(p.qte)}` : ""}</div></div>
-        <div class="pnl num ${pnl == null ? "" : pnl >= 0 ? "gain" : "perte"}" data-k="p-${esc(p.id)}" data-v="${pnl ?? ""}" data-fmt="euros">${pnl == null ? "–" : eurosS(pnl)}<small>${rCur == null ? "" : rr(rCur) + " · "}prix ${prix(cur)}</small></div></div>
+        <div class="pnl num ${pnl == null ? "" : pnl >= 0 ? "gain" : "perte"}" data-v="${pnl ?? ""}" data-fmt="euros">${pnl == null ? "–" : eurosS(pnl)}<small>${rCur == null ? "" : rr(rCur) + " · "}prix ${prix(cur)}</small></div></div>
       <div class="jauge">
         <span class="rail" style="background:linear-gradient(90deg,var(${p.sens > 0 ? "--down" : "--up"}) ${pe}%,var(${p.sens > 0 ? "--up" : "--down"}) ${pe}%)"></span>
         <span class="rempli" style="left:${Math.min(pe, pc2)}%;width:${Math.abs(pc2 - pe)}%"></span>
@@ -2401,38 +2482,43 @@ function rendrePositions(){
         <button class="btn ${fini ? "plein" : "leger"}" data-cloturer="${i}">Position clôturée</button>
       </div></article>`;
   });
-  $("#positions").innerHTML = l.length ? cartes.join("") : `<div class="vide"><b>Aucune position suivie</b>Appuie sur « J'ai pris ce trade » sous un ordre validé, ou retrouve un conseil passé ci-dessous.</div>`;
-  $("#resumePos").innerHTML = `<div class="resume">
+  poser("#positions", l.length ? cartes.join("") : `<div class="vide"><b>Aucune position suivie</b>Appuie sur « J'ai pris ce trade » sous un ordre validé, ou retrouve un conseil passé ci-dessous.</div>`);
+  poser("#resumePos", `<div class="resume">
     <div><span>Positions ouvertes</span><b class="num" data-odo="r-pos">${l.length}</b></div>
-    <div><span>Résultat en cours</span><b class="num ${latent >= 0 ? "gain" : "perte"}" data-k="lat" data-v="${n ? latent : ""}" data-fmt="euros">${n ? eurosS(latent) : "–"}</b></div>
+    <div><span>Résultat en cours</span><b class="num ${latent >= 0 ? "gain" : "perte"}" data-v="${n ? latent : ""}" data-fmt="euros">${n ? eurosS(latent) : "–"}</b></div>
     <div><span>Risque engagé</span><b class="num">${l.length ? euros(risque) : "–"}</b></div>
-    <div><span>Part du capital</span><b class="num">${l.length ? (risque / capital() * 100).toFixed(1).replace(".", ",") + " %" : "–"}</b></div></div>`;
+    <div><span>Part du capital</span><b class="num">${l.length ? (risque / capital() * 100).toFixed(1).replace(".", ",") + " %" : "–"}</b></div></div>`);
   const ilYa3j = Date.now() - 3 * 86400000;
   PASSES = JOURNAL.filter(j => (j.vers === "ACHAT" || j.vers === "VENTE") && j.stop != null && new Date(j.date) > ilYa3j).reverse();
-  $("#listePasses").innerHTML = PASSES.length ? PASSES.map((j, i) => `<div class="passe"><span class="tag ${j.vers === "ACHAT" ? "up" : "down"}">${j.vers === "ACHAT" ? "Achat" : "Vente"}</span>
+  poser("#listePasses", PASSES.length ? PASSES.map((j, i) => `<div class="passe"><span class="tag ${j.vers === "ACHAT" ? "up" : "down"}">${j.vers === "ACHAT" ? "Achat" : "Vente"}</span>
       <div><b style="font-weight:500">${esc(nomCourt(j))}</b> <span class="mini muted">${nomTF(j.tf || "1d")} · ${jourHeure(j.date)} à ${prix(j.prix)}</span><div class="mini muted">stop ${prix(j.stop)} · objectif ${prix(j.tp2)}</div></div>
       <button class="btn leger" style="min-height:34px;padding:0 10px;font-size:9.5px" data-passe="${i}">Je l'ai pris</button></div>`).join("")
-    : `<p class="petit muted">Aucun conseil des 3 derniers jours.</p>`;
+    : `<p class="petit muted">Aucun conseil des 3 derniers jours.</p>`);
   rendreBilanPerso();
 }
 let PASSES = [];
-const GP = {};   // graphiques de la page (recréés à chaque mise à jour)
+const GP = {};
+function graphePage(nom, hote, opts, cle, donnees){   // un graphique de la page : gardé tant que son cadre est là, redessiné seulement si ses données (`cle`) changent
+  let g = GP[nom]; if (!hote) return;
+  if (!g || g.hote !== hote) { if (g) g.detruire(); g = GP[nom] = new Graphe(hote, opts); }
+  if (g.cle !== cle) { g.cle = cle; g.donner(donnees()); }
+}
+const couleurDe = nom => getComputedStyle(document.documentElement).getPropertyValue(nom).trim();
 function rendreBilanPerso(){
   const h = historique().slice().sort((a, b) => new Date(a.fin) - new Date(b.fin));
-  if (!h.length) { $("#bilanPerso").innerHTML = `<div class="vide" style="padding:20px">Quand tu clôtures une position, enregistre son prix de sortie : ton vrai bilan s'affichera ici.</div>`; return; }
+  if (!h.length) { poser("#bilanPerso", `<div class="vide" style="padding:20px">Quand tu clôtures une position, enregistre son prix de sortie : ton vrai bilan s'affichera ici.</div>`); return; }
   const total = h.reduce((t, x) => t + x.gain, 0), g = h.filter(x => x.gain > 0).length;
-  $("#bilanPerso").innerHTML = `<div class="kpis" style="grid-template-columns:repeat(2,1fr)">
+  poser("#bilanPerso", `<div class="kpis" style="grid-template-columns:repeat(2,1fr)">
       <div><span>Résultat total</span><b class="num ${total >= 0 ? "gain" : "perte"}">${eurosS(total)}</b></div>
       <div><span>Réussite</span><b class="num">${pc(g / h.length)}</b><em>${g} gagnés sur ${h.length}</em></div></div>
     ${h.length > 1 ? `<div class="zone-graphe" id="zgPerso" style="height:150px"></div>` : ""}
     <div class="liste" style="margin-top:12px">${h.slice().reverse().slice(0, 12).map(x => `<div class="ligne"><span class="tag ${x.sens > 0 ? "up" : "down"}">${x.sens > 0 ? "Achat" : "Vente"}</span>
       <div style="min-width:0"><div class="nom"><span>${esc(x.nom)}</span></div><div class="sous">${jourHeure(x.fin)} · ${prix(x.entree)} → ${prix(x.sortie)}</div></div>
-      <div class="droite num ${x.gain >= 0 ? "gain" : "perte"}">${eurosS(x.gain)}<small class="muted" data-suppr-hist="${esc(x.id)}" style="cursor:pointer">retirer</small></div></div>`).join("")}</div>`;
-  if (h.length > 1) { let cum = 0; if (GP.perso) GP.perso.detruire(); const g2 = GP.perso = new Graphe($("#zgPerso"), {fmt: v => eurosS(v)});
-    const pts = [0, ...h.map(x => (cum += x.gain))];
-    g2.donner({type: "ligne", c: pts, t: [Math.floor(new Date(h[0].date || h[0].fin) / 60000), ...h.map(x => Math.floor(new Date(x.fin) / 60000))],
-      couleur: cum >= 0 ? getComputedStyle(document.documentElement).getPropertyValue("--up").trim() : getComputedStyle(document.documentElement).getPropertyValue("--down").trim(),
-      niveaux: [{y: 0, couleur: "muted", plein: true}], sansDernier: false}); }
+      <div class="droite num ${x.gain >= 0 ? "gain" : "perte"}">${eurosS(x.gain)}<small class="muted" data-suppr-hist="${esc(x.id)}" style="cursor:pointer">retirer</small></div></div>`).join("")}</div>`);
+  if (h.length > 1) graphePage("perso", $("#zgPerso"), {fmt: v => eurosS(v)}, JSON.stringify([h.map(x => [x.id, x.gain, x.fin]), couleurDe("--up")]), () => {
+    let cum = 0; const c = [0, ...h.map(x => (cum += x.gain))];
+    return {type: "ligne", c, t: [Math.floor(new Date(h[0].date || h[0].fin) / 60000), ...h.map(x => Math.floor(new Date(x.fin) / 60000))],
+      couleur: couleurDe(cum >= 0 ? "--up" : "--down"), niveaux: [{y: 0, couleur: "muted", plein: true}], sansDernier: false}; });
 }
 function ouvrirCloture(i){
   const p = mesPositions()[i]; if (!p) return;
@@ -2516,37 +2602,36 @@ $("#btnCalc").onclick = () => DATA && ouvrirCalculatrice();
    RÉSULTATS
    ===================================================================== */
 let PERF_LISTE = [];
-function rendrePerf(){
-  const o = JOURNAL.filter(j => j.tf && (j.vers === "ACHAT" || j.vers === "VENTE") && j.stop != null);
-  if (!o.length) { $("#perf").innerHTML = `<div class="vide-l">Aucun ordre conseillé pour l'instant.</div>`; return; }
-  const fini = o.filter(j => FINIS.includes(j.resultat)).sort((a, b) => utc(a.fin || a.date) - utc(b.fin || b.date));
+const ordresDonnes = () => JOURNAL.filter(j => j.tf && (j.vers === "ACHAT" || j.vers === "VENTE") && j.stop != null);
+const ordresFinis = () => ordresDonnes().filter(j => FINIS.includes(j.resultat)).sort((a, b) => utc(a.fin || a.date) - utc(b.fin || b.date));
+function rendreBilan(){
+  poser("#enCoursRes", htmlEnCours());
+  const o = ordresDonnes(), fini = ordresFinis();
+  if (!o.length) { poser("#perf", `<div class="vide-l">Aucun ordre conseillé pour l'instant.</div>`); return; }
   const g = fini.filter(j => (j.r || 0) > 0).length, p = fini.filter(j => (j.r || 0) < 0).length, nSortis = fini.filter(j => j.resultat === "sorti").length;
-  const totalR = fini.reduce((t, j) => t + (j.r || 0), 0), totalPct = fini.reduce((t, j) => t + (j.r || 0) * (j.risque || DATA.risque || 0.01), 0);
-  const enCours = o.filter(j => !j.resultat || j.resultat === "en_cours").length, annules = o.filter(j => j.resultat === "annule").length;
+  const totalPct = fini.reduce((t, j) => t + (j.r || 0) * (j.risque || DATA.risque || 0.01), 0);
   const LIB = {gagne: "Gagné", perdu: "Perdu", neutre: "À zéro", en_cours: "En cours", expire: "Expiré", sorti: "Sorti avant", annule: "Annulé"};
-  const parMarche = {};
-  fini.forEach(j => { const k = nomCourt(j) + " · " + nomTF(j.tf); const x = parMarche[k] || (parMarche[k] = {n: 0, g: 0, r: 0}); x.n++; x.g += (j.r || 0) > 0; x.r += j.r || 0; });
   PERF_LISTE = o.slice().reverse().slice(0, 40);
   const eurT = totalPct * capital(), liste = l => l.map((j, i) => [j, PERF_LISTE.indexOf(j)]).map(([j, i]) => { const r = j.resultat === "annule" ? null : j.r ?? (j.resultat === "en_cours" || !j.resultat ? etatTrade(j).r : j.r_actuel);
-      return `<button class="ligne clic" data-courbe-journal="${i}"><span class="tag ${j.vers === "ACHAT" ? "up" : "down"}">${j.vers === "ACHAT" ? "Achat" : "Vente"}</span>
+      return `<button class="ligne clic" data-courbe-journal="${i}" data-cle="${esc(cleOrdre(j))}"><span class="tag ${j.vers === "ACHAT" ? "up" : "down"}">${j.vers === "ACHAT" ? "Achat" : "Vente"}</span>
         <div style="min-width:0"><div class="nom"><span>${esc(nomCourt(j))}</span></div><div class="sous">${nomTF(j.tf)} · ${jourHeure(j.date)}</div></div>
         <div class="droite">${r == null ? `<span class="res annule">Annulé</span>` : `<span class="num ${r >= 0 ? "gain" : "perte"}">${eurosS(r * (j.risque || .01) * capital())}</span><small class="muted">${LIB[j.resultat] || LIB.en_cours}</small>`}</div></button>`; }).join("");
-  $("#perf").innerHTML = `<div class="bilan-n"><span class="eyebrow">Si tu avais suivi tous les ordres</span><b class="num ${fini.length ? eurT >= 0 ? "gain" : "perte" : "muted"}" style="margin-top:14px">${fini.length ? eurosS(eurT) : "0 €"}</b>
-      <p>avec <b>${euros(capital())}</b>, depuis le ${utc(o[0].date).toLocaleDateString("fr-FR", {day: "numeric", month: "long"})}. ${fini.length} ordres terminés : <b class="gain">${g} gagnés</b>, <b class="perte">${p} perdus</b>${nSortis ? `, dont ${nSortis} sorti${nSortis > 1 ? "s" : ""} avant l'objectif` : ""}.</p></div>
-    ${fini.length > 1 ? `<div class="zone-graphe" id="zgPerf" style="height:240px;margin-top:10px"></div><div class="info-graphe" id="infoPerf"></div>` : ""}`;
-  $("#perfListe").innerHTML = `<div class="titre"><h2>Les ordres</h2><span class="aside">touche pour revoir le trade</span></div><div class="liste">${liste(PERF_LISTE.slice(0, 7))}</div>
-    ${PERF_LISTE.length > 7 ? `<details class="plus-l"><summary>Voir les ${PERF_LISTE.length - 7} autres</summary><div class="liste" style="border:0">${liste(PERF_LISTE.slice(7))}</div></details>` : ""}`;
-  $("#perfSem").innerHTML = calendrierPerf() || `<div class="vide-l">Aucun ordre terminé.</div>`;
-  $("#perfAnalyse").innerHTML = `${tableauPro(fini)}${pendantCeTemps(fini)}${quandOrdres()}
+  poser("#perf", `<div class="bilan-n"><span class="eyebrow">Si tu avais suivi tous les ordres</span><b class="num ${fini.length ? eurT >= 0 ? "gain" : "perte" : "muted"}" style="margin-top:14px">${fini.length ? eurosS(eurT) : "0 €"}</b>
+      <p>avec <b>${euros(capital())}</b>, depuis le ${utc(o[0].date).toLocaleDateString("fr-FR", {day: "numeric", month: "long"})}. ${fini.length} ordres terminés : <b class="gain">${g} gagnés</b>, <b class="perte">${p} perdus</b>${nSortis ? `, dont ${nSortis} sorti${nSortis > 1 ? "s" : ""} avant l'objectif` : ""}.</p>
+      <p class="sous-note">Ce ne sont pas tes trades : c'est le résultat si chaque conseil avait été suivi à la lettre (stop loss ou take profit touché, ou sortie avant l'objectif quand l'appli dit de sortir).</p></div>
+    ${fini.length > 1 ? `<div class="zone-graphe" id="zgPerf" style="height:240px;margin-top:10px"></div><div class="info-graphe" id="infoPerf"></div>` : ""}`);
+  poser("#perfListe", `<div class="titre"><h2>Les ordres</h2><span class="aside">touche pour revoir le trade</span></div><div class="liste">${liste(PERF_LISTE.slice(0, 7))}</div>
+    ${PERF_LISTE.length > 7 ? `<details class="plus-l"><summary>Voir les ${PERF_LISTE.length - 7} autres</summary><div class="liste" style="border:0">${liste(PERF_LISTE.slice(7))}</div></details>` : ""}`);
+  if (fini.length > 1) graphePage("perf", $("#zgPerf"), {info: $("#infoPerf"), fmt: v => eurosS(v)}, JSON.stringify([fini.map(j => [j.fin, eurDe(j)]), couleurDe("--up")]), () => {
+    let cum = 0; const c = [0, ...fini.map(j => (cum += eurDe(j)))];
+    return {type: "ligne", t: [Math.floor(utc(fini[0].date) / 60000), ...fini.map(j => Math.floor(utc(j.fin || j.date) / 60000))], c, couleur: couleurDe(cum >= 0 ? "--up" : "--down"), niveaux: [{y: 0, couleur: "muted", plein: true}]}; });
+}
+function rendreAnalyse(){
+  const fini = ordresFinis(), parMarche = {};
+  fini.forEach(j => { const k = nomCourt(j) + " · " + nomTF(j.tf); const x = parMarche[k] || (parMarche[k] = {n: 0, g: 0, r: 0}); x.n++; x.g += (j.r || 0) > 0; x.r += j.r || 0; });
+  poser("#perfAnalyse", `${tableauPro(fini)}${pendantCeTemps(fini)}${quandOrdres()}
     <div class="titre"><h2>Par marché</h2></div><div class="defile"><table class="t"><tr><th>Marché</th><th class="n">Ordres</th><th class="n">Gagnés</th><th class="n">Résultat</th></tr>
-        ${Object.entries(parMarche).sort((a, b) => b[1].r - a[1].r).map(([k, x]) => `<tr><td>${esc(k)}</td><td class="n num">${x.n}</td><td class="n num">${x.g}</td><td class="n num ${x.r >= 0 ? "gain" : "perte"}">${rr(x.r)}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">Aucun ordre terminé.</td></tr>`}</table></div>`;
-  rendrePreuve();
-  if (fini.length > 1) {
-    let cum = 0; if (GP.perf) GP.perf.detruire(); const gr = GP.perf = new Graphe($("#zgPerf"), {info: $("#infoPerf"), fmt: v => eurosS(v)});
-    const cs = getComputedStyle(document.documentElement);
-    gr.donner({type: "ligne", t: [Math.floor(utc(fini[0].date) / 60000), ...fini.map(j => Math.floor(utc(j.fin || j.date) / 60000))], c: [0, ...fini.map(j => (cum += eurDe(j)))],
-      couleur: cs.getPropertyValue(cum >= 0 ? "--up" : "--down").trim(), niveaux: [{y: 0, couleur: "muted", plein: true}]});
-  }
+        ${Object.entries(parMarche).sort((a, b) => b[1].r - a[1].r).map(([k, x]) => `<tr><td>${esc(k)}</td><td class="n num">${x.n}</td><td class="n num">${x.g}</td><td class="n num ${x.r >= 0 ? "gain" : "perte"}">${rr(x.r)}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">Aucun ordre terminé.</td></tr>`}</table></div>`);
 }
 /* ---------- Baromètre des marchés ---------- */
 function rendreBarometre(){
@@ -2560,15 +2645,14 @@ function rendreBarometre(){
   vs.forEach(x => { const c = cat(x.a); (cats[c] = cats[c] || {n: 0, s: 0}); cats[c].n++; cats[c].s += sens(x); });
   const arc = (a0, a1, col) => { const pt = a => [100 + 80 * Math.cos(Math.PI * (1 - a)), 100 - 80 * Math.sin(Math.PI * (1 - a))];
     const [x0, y0] = pt(a0), [x1, y1] = pt(a1); return `<path class="arc" d="M${x0.toFixed(1)},${y0.toFixed(1)} A80,80 0 0 1 ${x1.toFixed(1)},${y1.toFixed(1)}" stroke="${col}"/>`; };
-  el.innerHTML = `<section class="baro"><div class="baro-h"><span class="eyebrow">Baromètre des marchés · ${nomTF(TF)}</span><span class="aside petit muted">${h} à la hausse · ${b} à la baisse · ${n - h - b} neutres</span></div>
+  poser(el, `<section class="baro"><div class="baro-h"><span class="eyebrow">Baromètre des marchés · ${nomTF(TF)}</span><span class="aside petit muted">${h} à la hausse · ${b} à la baisse · ${n - h - b} neutres</span></div>
     <div class="baro-c"><svg viewBox="0 0 200 112" role="img" aria-label="Ambiance : ${mots}">
         ${arc(0, .19, "var(--down)")}${arc(.205, .395, "color-mix(in srgb,var(--down) 45%,var(--line2))")}${arc(.41, .59, "var(--line2)")}${arc(.605, .795, "color-mix(in srgb,var(--up) 45%,var(--line2))")}${arc(.81, 1, "var(--up)")}
-        <g class="aiguille" id="baroAig" style="transform:rotate(-90deg)"><line x1="100" y1="100" x2="100" y2="30" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><circle cx="100" cy="100" r="6" fill="var(--ink)"/></g>
+        <g class="aiguille" style="transform:rotate(${angle.toFixed(1)}deg)"><line x1="100" y1="100" x2="100" y2="30" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><circle cx="100" cy="100" r="6" fill="var(--ink)"/></g>
         <text x="14" y="112" font-size="9" fill="var(--muted)" font-weight="600">VENTE</text><text x="186" y="112" font-size="9" fill="var(--muted)" font-weight="600" text-anchor="end">ACHAT</text></svg>
       <div class="baro-v">${mots}<small>Ce que disent les méthodes d'analyse sur les ${n} marchés, échelle ${nomTF(TF)}. Ce n'est pas un ordre.</small></div></div>
     <div class="baro-cats">${Object.entries(cats).map(([c, x]) => { const v = x.s / x.n;
-      return `<button class="baro-cat" data-baro-cat="${esc(c)}"><span>${esc(c)}</span><s><i class="${v >= 0 ? "up" : "down"}" style="width:${Math.abs(v) * 50}%"></i></s><em class="${v > 0 ? "gain" : v < 0 ? "perte" : "muted"}">${v > .2 ? "hausse" : v < -.2 ? "baisse" : "neutre"}</em></button>`; }).join("")}</div></section>`;
-  requestAnimationFrame(() => requestAnimationFrame(() => { const g = $("#baroAig"); if (g) g.style.transform = `rotate(${angle}deg)`; }));
+      return `<button class="baro-cat" data-baro-cat="${esc(c)}"><span>${esc(c)}</span><s><i class="${v >= 0 ? "up" : "down"}" style="width:${Math.abs(v) * 50}%"></i></s><em class="${v > 0 ? "gain" : v < 0 ? "perte" : "muted"}">${v > .2 ? "hausse" : v < -.2 ? "baisse" : "neutre"}</em></button>`; }).join("")}</div></section>`);
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-baro-cat]"); if (b) { FILTRE = b.dataset.baroCat; store.set("filtre", FILTRE); ouvrirOnglet("marches"); rendreMarches(true); } });
 
@@ -2581,10 +2665,10 @@ function rendreActus(){
   const f = l.filter(n => FILTRE_ACTUS === "toutes" || (FILTRE_ACTUS === "pos" ? n.note > 0 : FILTRE_ACTUS === "neg" ? n.note < 0 : cat(n.a) === FILTRE_ACTUS))
     .sort((x, y) => Math.abs(y.note || 0) - Math.abs(x.note || 0)).slice(0, 24);
   const source = t => { const m = net(t).match(/ - ([^-]+)$/); return m ? m[1] : ""; };
-  el.innerHTML = `<section class="actus"><div class="titre" style="margin-top:0"><h2>Les actus qui bougent les marchés</h2><span class="aside">${l.length} articles lus par l'appli</span></div>
+  poser(el, `<section class="actus"><div class="titre" style="margin-top:0"><h2>Les actus qui bougent les marchés</h2><span class="aside">${l.length} articles lus par l'appli</span></div>
     <div class="filtres">${[["toutes", "Toutes"], ["pos", "Positives"], ["neg", "Négatives"], ...[...new Set(DATA.actifs.map(cat))].map(c => [c, c])].map(([k, t]) => `<button data-actus="${esc(k)}" class="${k === FILTRE_ACTUS ? "on" : ""}">${esc(t)}</button>`).join("")}</div>
     ${f.map(n => `<a class="actu" href="${esc(n.lien)}" target="_blank" rel="noopener"><i class="${n.note > 0 ? "up" : n.note < 0 ? "down" : ""}"></i><div><small>${esc(nomCourt(n.a))} <span>· ${n.note > 0 ? "plutôt positif" : n.note < 0 ? "plutôt négatif" : "neutre"}${source(n.titre) ? " · " + esc(source(n.titre)) : ""}</span></small><b>${esc(net(n.titre).replace(/ - [^-]+$/, ""))}</b></div></a>`).join("") || `<p class="sous-note">Aucune actu dans ce filtre.</p>`}
-    <p class="sous-note" style="margin-top:10px">Pastille verte : l'appli lit l'article comme favorable à une hausse ; rouge : à une baisse. Les actus comptent pour 15 % de chaque décision.</p></section>`;
+    <p class="sous-note" style="margin-top:10px">Pastille verte : l'appli lit l'article comme favorable à une hausse ; rouge : à une baisse. Les actus comptent pour 15 % de chaque décision.</p></section>`);
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-actus]"); if (b) { FILTRE_ACTUS = b.dataset.actus; vibrer(6); rendreActus(); } });
 
@@ -2597,14 +2681,13 @@ function rendreObjectif(){
   const obj = +store.get("objectifMois", 0) || Math.round(capital() * 0.02), lim = +store.get("limiteMois", 0) || Math.round(capital() * 0.06);
   const part = Math.max(0, Math.min(1, res / obj)), C = 2 * Math.PI * 48;
   const mois = new Date().toLocaleDateString("fr-FR", {month: "long"}), atteinte = res <= -lim;
-  el.innerHTML = `<section class="obj ${atteinte ? "atteinte" : ""}">
-    <div class="obj-anneau"><svg viewBox="0 0 108 108"><circle class="fond" cx="54" cy="54" r="48"/><circle class="val" cx="54" cy="54" r="48" stroke="${res >= 0 ? "var(--up)" : "var(--down)"}" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-cible="${C * (1 - (res >= 0 ? part : Math.min(1, -res / lim)))}"/></svg><b>${res >= 0 ? Math.round(part * 100) + " %" : "−"}</b></div>
+  poser(el, `<section class="obj ${atteinte ? "atteinte" : ""}">
+    <div class="obj-anneau"><svg viewBox="0 0 108 108"><circle class="fond" cx="54" cy="54" r="48"/><circle class="val" cx="54" cy="54" r="48" stroke="${res >= 0 ? "var(--up)" : "var(--down)"}" stroke-dasharray="${C}" style="--c:${C};stroke-dashoffset:${(C * (1 - (res >= 0 ? part : Math.min(1, -res / lim)))).toFixed(1)}"/></svg><b>${res >= 0 ? Math.round(part * 100) + " %" : "−"}</b></div>
     <div class="obj-t"><span class="eyebrow">Objectif de ${esc(mois)}</span><b class="${res >= 0 ? "gain" : "perte"}">${eurosS(res)} <span class="muted" style="font-size:.55em;font-weight:600">/ ${euros(obj)}</span></b>
       <p>${res >= obj ? "Objectif atteint. Bravo : ne force pas la suite, l'appli continue à trier." : res >= 0 ? `Encore ${euros(obj - res)} pour l'atteindre, sans forcer : seuls les ordres validés comptent.` : "Le mois est dans le rouge pour l'instant : c'est normal par moments, garde la même mise."}</p></div>
     <div class="obj-lim"><span><b class="${atteinte ? "perte" : ""}">Limite de perte du mois</b><b>${res < 0 ? euros(-res) : "0 €"} / ${euros(lim)}</b></span><s><i style="width:${Math.min(100, Math.max(0, -res / lim * 100))}%"></i></s>
       ${atteinte ? `<span class="perte">Limite atteinte : fais une pause jusqu'au 1er du mois. Les meilleurs traders s'arrêtent quand ça ne va pas.</span>` : ""}</div>
-    <button class="btn leger" data-obj-regler>Régler mon objectif et ma limite</button></section>`;
-  requestAnimationFrame(() => requestAnimationFrame(() => $$("#objectif .val").forEach(c => c.style.strokeDashoffset = c.dataset.cible)));
+    <button class="btn leger" data-obj-regler>Régler mon objectif et ma limite</button></section>`);
 }
 function limiteAtteinte(){
   const cle = jourParis(Date.now()).slice(0, 7);
@@ -2713,13 +2796,13 @@ function tableauPro(fini){
 }
 function rendreRapport(){
   const r = RAPPORT;
-  if (!r || !r.global || !r.global.n) { $("#rapport").innerHTML = `<div class="vide">Rapport disponible après la prochaine analyse.</div>`; return; }
+  if (!r || !r.global || !r.global.n) { poser("#rapport", `<div class="vide">Rapport disponible après la prochaine analyse.</div>`); return; }
   const v = r.valides || {n: 0}, sims = r.simulations && r.simulations.length ? r.simulations : null;
   const phraseSim = m => `Sur <b>${m.nb_sim.toLocaleString("fr-FR")} simulations de ${m.nb_trades} ordres</b> (1 % risqué par ordre) :
     <b class="${m.proba_gain >= .5 ? "gain" : "perte"}">${pc(m.proba_gain)} finissent gagnantes</b>, résultat médian <b>${pct(m.mediane)}</b>,
     dans les 5 % pires cas <b class="${m.p5 >= 0 ? "gain" : "perte"}">${pct(m.p5)}</b>, dans les 5 % meilleurs <b class="${m.p95 >= 0 ? "gain" : "perte"}">${pct(m.p95)}</b>.
     Baisse passagère typique ${pct(m.baisse_mediane)} ; prévois jusqu'à <b>${m.serie_pertes_p90} pertes d'affilée</b>.`;
-  $("#rapport").innerHTML = `<div class="kpis">
+  poser("#rapport", `<div class="kpis">
       <div><span>Trades rejoués</span><b class="num">${r.global.n.toLocaleString("fr-FR")}</b></div>
       <div><span>Des ordres validés</span><b class="num">${v.n ? v.n.toLocaleString("fr-FR") : 0}</b></div>
       <div><span>Gagnants</span><b class="num">${v.n ? pc(v.reussite) : "–"}</b><em>ordres validés</em></div>
@@ -2731,7 +2814,7 @@ function rendreRapport(){
       <tr><th>Marché</th><th>Échelle</th><th>Sens</th><th class="n">Trades</th><th class="n">Gagnants</th><th class="n">Moyenne</th><th>Validé</th></tr>
       ${r.lignes.slice(0, 40).map(l => `<tr><td>${esc(net(l.nom).replace(/ \(.*\)/, ""))}</td><td>${nomTF(l.tf)}</td><td>${l.sens > 0 ? "Achat" : "Vente"}</td>
         <td class="n num">${l.n}</td><td class="n num">${pc(l.reussite)}</td><td class="n num ${l.esperance_r >= 0 ? "gain" : "perte"}">${rr(l.esperance_r)}</td><td>${l.valide ? "Oui" : "–"}</td></tr>`).join("")}
-    </table></div><p class="sous-note">Résultats passés : ils ne garantissent pas l'avenir.</p></div></details>`;
+    </table></div><p class="sous-note">Résultats passés : ils ne garantissent pas l'avenir.</p></div></details>`);
 }
 
 /* courbe détaillée d'un trade */
@@ -3018,7 +3101,7 @@ function rendrePoint(){
   const p5 = evs[0] ? ` Prochaine annonce importante : <b>${esc(evs[0].nom)}</b>, ${utc(evs[0].date).toLocaleString("fr-FR", {weekday: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris"})}.` : "";
   const p6 = semaine.length ? ` Sur 7 jours, les ordres terminés font <b class="${rSem >= 0 ? "gain" : "perte"}">${rr(rSem)}</b> (${(n => `${n} gagné${n > 1 ? "s" : ""}`)(semaine.filter(j => (j.r || 0) > 0).length)} sur ${semaine.length}).` : "";
   const aRecap = JOURNAL.some(j => FINIS.includes(j.resultat));
-  el.innerHTML = `<span class="eyebrow">Le point · ${esc(jour)}</span><p>${p1}${p2}${p3}${p4}</p>${p5 || p6 ? `<p>${p5}${p6}</p>` : ""}${aRecap ? `<button class="rc-lien" data-recap><svg viewBox="0 0 10 10"><path d="M1 0l9 5-9 5z"/></svg>Récap de la semaine</button>` : ""}`;
+  poser(el, `<span class="eyebrow">Le point · ${esc(jour)}</span><p>${p1}${p2}${p3}${p4}</p>${p5 || p6 ? `<p>${p5}${p6}</p>` : ""}${aRecap ? `<button class="rc-lien" data-recap><svg viewBox="0 0 10 10"><path d="M1 0l9 5-9 5z"/></svg>Récap de la semaine</button>` : ""}`);
 }
 
 /* =====================================================================
@@ -3067,21 +3150,10 @@ function majVeille(){
    Bandeau défilant des prix
    ===================================================================== */
 function rendreDefilant(){
-  const piste = $("#piste"), cles = DATA.actifs.map(a => a.ticker).join("|");
-  const prixDe = a => ((a.echelles || {})["15m"] || {}).prix ?? a.prix, varDe = a => (a.intraday && a.intraday.variation_jour) || 0;
   const signal = a => { const v = vueActif(a, TF); return v && v.decision !== "NEUTRE" ? (v.decision === "ACHAT" ? "up" : "down") : ""; };
-  if (piste.dataset.cles !== cles) {
-    const items = DATA.actifs.map(a => `<button data-marche="${esc(a.ticker)}"><i data-tks="${esc(a.ticker)}" class="${signal(a)}"></i><b>${esc(nomCourt(a))}</b>
-      <span class="px" data-tkp="${esc(a.ticker)}">${prix(prixDe(a))}</span><span class="v ${varDe(a) >= 0 ? "gain" : "perte"}" data-tkv="${esc(a.ticker)}">${pct(varDe(a))}</span></button>`).join("");
-    piste.innerHTML = items + items; piste.dataset.cles = cles;
-    piste.style.setProperty("--duree", Math.max(40, DATA.actifs.length * 4.2) + "s");
-    return;
-  }
-  DATA.actifs.forEach(a => {
-    $$(`[data-tkp="${CSS.escape(a.ticker)}"]`).forEach(el => el.textContent = prix(prixDe(a)));
-    $$(`[data-tkv="${CSS.escape(a.ticker)}"]`).forEach(el => { el.textContent = pct(varDe(a)); el.className = "v " + (varDe(a) >= 0 ? "gain" : "perte"); });
-    $$(`[data-tks="${CSS.escape(a.ticker)}"]`).forEach(el => el.className = signal(a));
-  });
+  const items = DATA.actifs.map(a => { const v = (a.intraday && a.intraday.variation_jour) || 0;
+    return `<button data-marche="${esc(a.ticker)}"><i class="${signal(a)}"></i><b>${esc(nomCourt(a))}</b><span class="px">${prix(((a.echelles || {})["15m"] || {}).prix ?? a.prix)}</span><span class="v ${v >= 0 ? "gain" : "perte"}">${pct(v)}</span></button>`; }).join("");
+  poser("#piste", items + items); $("#piste").style.setProperty("--duree", Math.max(40, DATA.actifs.length * 4.2) + "s");
 }
 
 /* =====================================================================
@@ -3119,12 +3191,12 @@ function horlogeEtat(){
 function rendreHorloge(){
   const pos = heureLocale("Europe/Paris", Date.now()).min / 1440 * 100;
   const etats = horlogeEtat(), nbO = etats.filter(x => x.ouvert).length;
-  $("#horloge").innerHTML = `<div class="titre"><h2>Horloge des marchés</h2><span class="aside">heure de Paris · <b class="num" id="hHeure">${hmParis(Date.now())}</b></span></div>
+  poser("#horloge", `<div class="titre"><h2>Horloge des marchés</h2><span class="aside">heure de Paris · <b class="num" id="hHeure">${hmParis(Date.now())}</b></span></div>
     ${etats.map(s => `<div class="h-ligne ${s.ouvert ? "on" : ""}"><div class="h-nom"><b>${esc(s.nom)}</b><small>${esc(s.detail)}</small></div>
       <div class="h-piste">${s.segs.map(([a, b]) => `<span class="h-seg" style="left:${a / 14.4}%;width:${(b - a) / 14.4}%"></span>`).join("")}<i class="h-maint" style="left:${pos}%"></i></div>
       <div class="h-etat">${s.ouvert ? "Ouvert" : "Fermé"}<small ${s.change ? `data-chg="${s.change}" data-sens="${s.ouvert ? "ferme" : "ouvre"}"` : ""}>${s.ferie ? "Férié · " + esc(s.ferie) : s.toujours ? "24 h / 24" : ""}</small></div></div>`).join("")}
     <div class="h-heures"><span></span><div><span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span><span>24 h</span></div><span></span></div>
-    ${nbO <= 1 ? `<p class="sous-note" style="margin-top:12px">En ce moment, seules les cryptos s'échangent : pas d'ordre sur l'or, le pétrole, les indices ou les devises.</p>` : ""}`;
+    ${nbO <= 1 ? `<p class="sous-note" style="margin-top:12px">En ce moment, seules les cryptos s'échangent : pas d'ordre sur l'or, le pétrole, les indices ou les devises.</p>` : ""}`);
 }
 
 /* =====================================================================
@@ -3360,7 +3432,7 @@ function rendreFil(){
   const el = $("#fil"); if (!el) return;
   const tous = evenements().slice(0, 20), ev = tous.slice(0, 4), reste = tous.slice(4);
   const evt = l => `<div class="fil">${l.map(x => `<div class="evt-f ${x.cls}"><time>${new Date(x.t).toLocaleString("fr-FR", {weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris"})}</time><p>${x.txt}</p></div>`).join("")}</div>`;
-  el.innerHTML = ev.length ? evt(ev) + (reste.length ? `<details class="plus-l"><summary>Voir la suite</summary>${evt(reste)}</details>` : "") : `<div class="vide-l">Rien pour l'instant.</div>`;
+  poser(el, ev.length ? evt(ev) + (reste.length ? `<details class="plus-l"><summary>Voir la suite</summary>${evt(reste)}</details>` : "") : `<div class="vide-l">Rien pour l'instant.</div>`);
 }
 
 /* =====================================================================
@@ -3403,9 +3475,10 @@ function periodeSemaine(s){
   const m1 = dateFr(s.lundi, {month: "long"}), m2 = dateFr(s.dimanche, {month: "long"});
   return `du ${dateFr(s.lundi, {day: "numeric"})}${m1 !== m2 ? " " + m1 : ""} au ${dateFr(s.dimanche, {day: "numeric", month: "long"})}`;
 }
-function calendrierPerf(){
-  return perfParSemaine().length ? `<section class="sem" id="semPerf">${contenuSemaines()}</section>` : "";
+function majSemaines(){
+  poser("#perfSem", perfParSemaine().length ? `<section class="sem" id="semPerf">${contenuSemaines()}</section>` : `<div class="vide-l">Aucun ordre terminé.</div>`);
 }
+const recadrerSemaines = () => { const z = $("#semBarres"), on = z && z.querySelector(".on"); if (on) z.scrollLeft = on.offsetLeft - z.clientWidth + on.offsetWidth + 8; };   // la semaine choisie bien en vue
 function contenuSemaines(){
   const S = perfParSemaine(); if (!S.length) return "";
   if (!SEM.cle || !S.some(s => s.lundi === SEM.cle)) { const c = S[S.length - 1]; SEM.cle = c.ordres.length || S.length < 2 ? c.lundi : S[S.length - 2].lundi; SEM.jour = null; }
@@ -3477,15 +3550,9 @@ function chronologie(s){   // chaque trade de la semaine, de son entrée à sa s
     }).join("")}
     <p class="sous-note" style="margin-top:8px">Chaque barre va de l'entrée à la sortie du trade. Hachurée : trade encore en cours.</p></div>`;
 }
-function majSemaines(){
-  const el = $("#semPerf"); if (!el) return;
-  el.innerHTML = contenuSemaines();
-  const b = $("#semBarres"), on = b && b.querySelector(".on");
-  if (b && on) b.scrollLeft = on.offsetLeft - b.clientWidth + on.offsetWidth + 8;
-}
 document.addEventListener("click", e => {
   const s = e.target.closest("[data-sem]"), j = e.target.closest("[data-sem-jour]"), t = e.target.closest("[data-sem-trade]");
-  if (s) { SEM.cle = s.dataset.sem; SEM.jour = null; vibrer(8); majSemaines(); }
+  if (s) { SEM.cle = s.dataset.sem; SEM.jour = null; vibrer(8); majSemaines(); recadrerSemaines(); }
   else if (j) { SEM.jour = j.dataset.semJour === SEM.jour ? null : j.dataset.semJour || null; vibrer(8); majSemaines(); }
   else if (t) { vibrer(); avecCourbe(SEM_LISTE[+t.dataset.semTrade], ouvrirCourbe); }
 });
@@ -3607,7 +3674,7 @@ function fermerRecap(depuisHistorique){
 /* =====================================================================
    Simulateur : 2 000 avenirs possibles en suivant tous les ordres
    ===================================================================== */
-let SIM = {mois: store.get("simMois", 6), source: store.get("simSource2", "reels")}, GSIM = null;
+let SIM = {mois: store.get("simMois", 6), source: store.get("simSource2", "reels")}, SIMU = null;
 function statsSim(){
   const fini = JOURNAL.filter(j => FINIS.includes(j.resultat));
   const depuis = Date.now() - 30 * 86400000;
@@ -3618,28 +3685,6 @@ function statsSim(){
   const reels = rs.length ? {p: g / rs.length, e: rs.reduce((a, b) => a + b, 0) / rs.length, n: rs.length} : null;
   return {tests, reels, parMois};
 }
-function simuler(st, nbTrades, cap){
-  const N = 2000, p = Math.min(.95, Math.max(.05, st.p)), W = Math.max(.1, (st.e + (1 - p)) / p);   // gain moyen d'un gagnant, en R (perte = −1 R)
-  let graine = 7; const alea = () => (graine = (graine * 16807) % 2147483647) / 2147483647;
-  const L = nbTrades + 1, chemins = new Float64Array(N * L), finaux = new Float64Array(N), creux = new Float64Array(N);
-  for (let k = 0; k < N; k++) {
-    let c = cap, haut = cap, pire = 0; chemins[k * L] = c;
-    for (let t = 1; t <= nbTrades; t++) {
-      const r = alea() < p ? W * (0.4 + 1.2 * alea()) : -1;     // gains variables autour de la moyenne
-      c *= 1 + 0.01 * r; haut = Math.max(haut, c); pire = Math.min(pire, c / haut - 1);
-      chemins[k * L + t] = c;
-    }
-    finaux[k] = c; creux[k] = pire;
-  }
-  const q = (arr, x) => arr[Math.min(arr.length - 1, Math.floor(x * arr.length))];
-  const b = {q05: [], q25: [], q50: [], q75: [], q95: []}, col = new Float64Array(N);
-  for (let t = 0; t <= nbTrades; t++) {
-    for (let k = 0; k < N; k++) col[k] = chemins[k * L + t];
-    col.sort(); b.q05.push(q(col, .05)); b.q25.push(q(col, .25)); b.q50.push(q(col, .5)); b.q75.push(q(col, .75)); b.q95.push(q(col, .95));
-  }
-  const fs = Float64Array.from(finaux).sort(), cs = Float64Array.from(creux).sort();
-  return {bandes: b, med: q(fs, .5), p05: q(fs, .05), p95: q(fs, .95), gagnant: finaux.filter(x => x > cap).length / N, creux: q(cs, .5), W, p};
-}
 function rendreSimulateur(){
   const el = $("#simulateur"); if (!el || !DATA) return;
   const st = statsSim(), src = SIM.source === "reels" ? st.reels : st.tests;
@@ -3647,34 +3692,32 @@ function rendreSimulateur(){
   const ctrl = `<div class="sim-ctrl">
       <div class="tfs">${[1, 3, 6, 12].map(m => `<button data-sim-mois="${m}" class="${SIM.mois === m ? "on" : ""}">${m} mois</button>`).join("")}</div>
       <div class="tfs">${[["reels", "Vrais ordres"], ["tests", "Tests (optimiste)"]].map(([k, l]) => `<button data-sim-src="${k}" class="${SIM.source === k ? "on" : ""}">${l}</button>`).join("")}</div></div>`;
-  if (!src || !nb) { el.innerHTML = ctrl + `<div class="vide">Pas encore assez de données pour simuler ce scénario.</div>`; return; }
-  const r = simuler(src, nb, cap), ink = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim();
-  el.innerHTML = ctrl + `<div class="kpis">
+  if (!src || !nb) { poser(el, ctrl + `<div class="vide">Pas encore assez de données pour simuler ce scénario.</div>`); return; }
+  const cle = JSON.stringify([src, nb, cap, SIM.mois]), ink = couleurDe("--ink");
+  if (!SIMU || SIMU.cle !== cle) SIMU = {cle, r: simuler(src, nb, cap), t0: Math.floor(Date.now() / 60000)};
+  const r = SIMU.r;
+  poser(el, ctrl + `<div class="kpis">
       <div><span>Cas du milieu</span><b class="num ${r.med >= cap ? "gain" : "perte"}" data-odo="sim-med">${eurosS(r.med - cap)}</b><em>${pct(r.med / cap - 1)} en ${SIM.mois} mois</em></div>
       <div><span>Finir gagnant</span><b class="num" data-odo="sim-gagnant">${pc(r.gagnant)}</b><em>des 2 000 avenirs</em></div>
       <div><span>5 % des pires cas</span><b class="num ${r.p05 >= cap ? "gain" : "perte"}">${eurosS(r.p05 - cap)}</b><em>5 % des meilleurs : ${eurosS(r.p95 - cap)}</em></div>
       <div><span>Baisse passagère</span><b class="num">${pct(r.creux)}</b><em>typique en cours de route</em></div></div>
     <div class="zone-graphe" id="zgSim" style="height:240px;margin-top:20px"></div>
-    <p class="sous-note" style="margin-top:12px">Hypothèses : ${st.parMois} ordres par mois (rythme des 30 derniers jours), ${pc(r.p)} d'ordres gagnants, gain moyen d'un gagnant ${r.W.toFixed(1).replace(".", ",")} fois la mise risquée${SIM.source === "reels" ? `, d'après les ${src.n} vrais ordres terminés, y compris ceux d'avant les corrections du 16 au 20 décembre (encore peu : à prendre avec prudence)` : `, d'après les ${src.n} trades des ordres validés en test (souvent plus flatteurs que la réalité)`}. Frais de nuit Capital.com non comptés.</p>`;
-  if (GSIM) GSIM.detruire();
-  GSIM = new Graphe($("#zgSim"), {fmt: v => euros(v)});
-  const pasMin = Math.round(SIM.mois * 30 * 1440 / nb), t0 = Math.floor(Date.now() / 60000);
-  GSIM.donner({type: "ligne", t: r.bandes.q50.map((_, i) => t0 + i * pasMin), c: r.bandes.q50, couleur: ink,
+    <p class="sous-note" style="margin-top:12px">Hypothèses : ${st.parMois} ordres par mois (rythme des 30 derniers jours), ${pc(r.p)} d'ordres gagnants, gain moyen d'un gagnant ${r.W.toFixed(1).replace(".", ",")} fois la mise risquée${SIM.source === "reels" ? `, d'après les ${src.n} vrais ordres terminés, y compris ceux d'avant les corrections du 16 au 20 décembre (encore peu : à prendre avec prudence)` : `, d'après les ${src.n} trades des ordres validés en test (souvent plus flatteurs que la réalité)`}. Frais de nuit Capital.com non comptés.</p>`);
+  const pasMin = Math.round(SIM.mois * 30 * 1440 / nb);
+  graphePage("sim", $("#zgSim"), {fmt: v => euros(v)}, cle + ink, () => ({type: "ligne", t: r.etapes.map(k => SIMU.t0 + k * pasMin), c: r.bandes.q50, couleur: ink,
     bandes: [{lo: r.bandes.q05, hi: r.bandes.q95, couleur: ink + "14"}, {lo: r.bandes.q25, hi: r.bandes.q75, couleur: ink + "26"}],
-    niveaux: [{y: cap, couleur: "muted", plein: true, label: "capital de départ"}]});
-  odometres();
+    niveaux: [{y: cap, couleur: "muted", plein: true, label: "capital de départ"}]}));
 }
 document.addEventListener("click", e => {
-  const m = e.target.closest("[data-sim-mois]"); if (m) { SIM.mois = +m.dataset.simMois; store.set("simMois", SIM.mois); vibrer(); rendreSimulateur(); }
-  const s2 = e.target.closest("[data-sim-src]"); if (s2) { SIM.source = s2.dataset.simSrc; store.set("simSource2", SIM.source); vibrer(); rendreSimulateur(); }
+  const m = e.target.closest("[data-sim-mois]"); if (m) { SIM.mois = +m.dataset.simMois; store.set("simMois", SIM.mois); vibrer(); rendreSimulateur(); odometres($("#simulateur")); }
+  const s2 = e.target.closest("[data-sim-src]"); if (s2) { SIM.source = s2.dataset.simSrc; store.set("simSource2", SIM.source); vibrer(); rendreSimulateur(); odometres($("#simulateur")); }
 });
 
 /* =====================================================================
    Chiffres à rouleaux (comme un tableau d'aéroport)
    ===================================================================== */
-const ODO = new Map();
-function odometres(){
-  $$("[data-odo]").forEach(el => {
+function odometres(racine){
+  racine.querySelectorAll("[data-odo]").forEach(el => {
     if (el.querySelector("x-odo")) return;            // déjà animé (sinon les rouleaux seraient pris pour un nombre)
     const k = el.dataset.odo, txt = el.textContent.trim(), avant = ODO.get(k);
     ODO.set(k, txt);
@@ -3704,13 +3747,9 @@ function lignesRelief(){
 function peindreRelief(x, W, H, L, o){
   const n = L.length; if (!n) return;
   const top = o.top, gap = (H - top - o.bas) / Math.max(1, n - 1), N = Math.min(420, Math.max(140, Math.round(W / 2.2)));
-  const prog = o.prog ?? 1, t = o.t || 0, choix = (o.leve || []).reduce((m, v) => Math.max(m, v), 0);
-  // une vague de lumière traverse le temps, de gauche (il y a 5 jours) à droite (maintenant)
-  const g = x.createLinearGradient(0, 0, W, 0), c = RVB.encre;
-  g.addColorStop(0, `rgba(${c},0)`); g.addColorStop(.05, `rgba(${c},.5)`);
-  if (o.vie) { const p = ((t / 7000) % 1.35) - .15, b = d => Math.max(.051, Math.min(.949, p + d));
-    g.addColorStop(b(-.12), `rgba(${c},.6)`); g.addColorStop(b(0), `rgba(${c},1)`); g.addColorStop(b(.05), `rgba(${c},.62)`); }
-  g.addColorStop(.95, `rgba(${c},.82)`); g.addColorStop(1, `rgba(${c},${o.vie ? .82 : .3})`);
+  const choix = (o.leve || []).reduce((m, v) => Math.max(m, v), 0), seuls = o.vedettes && Object.keys(o.vedettes).length;
+  const g = x.createLinearGradient(0, 0, W, 0), c = RVB.encre;                 // de gauche (il y a 5 jours) à droite (maintenant)
+  g.addColorStop(0, `rgba(${c},0)`); g.addColorStop(.05, `rgba(${c},${o.lumiere ? 1 : .5})`); g.addColorStop(.95, `rgba(${c},${o.lumiere ? 1 : .82})`); g.addColorStop(1, `rgba(${c},${o.bord ?? .3})`);
   for (let i = 0; i < n; i++) {
     const l = L[i], y0 = top + i * gap, e = (o.leve && o.leve[i]) || 0;
     if (!l.pts || l.pts.length !== N + 1) {
@@ -3718,20 +3757,13 @@ function peindreRelief(x, W, H, L, o){
       for (let k = 0; k <= N; k++) { const u = k / N * (RELIEF_H - 1), a = Math.floor(u), f = u - a, m = (1 - Math.cos(Math.PI * f)) / 2;
         l.pts[k] = Math.pow(l.lisse[a] * (1 - m) + (l.lisse[Math.min(RELIEF_H - 1, a + 1)] || 0) * m, 1.25); }
     }
-    const p = Math.max(0, Math.min(1, prog * 1.7 - i / n * .7)), monte = 1 - Math.pow(1 - p, 3);
-    const amp = gap * 1.14 * monte * (1 + (o.vie ? .045 * Math.sin(t / 1250 + i * .62) : 0)) * (1 + .5 * e);
-    const ved = o.vedettes && o.vedettes[l.ticker];
-    x.beginPath(); x.moveTo(0, y0);
-    for (let k = 0; k <= N; k++) x.lineTo(k / N * W, y0 - l.pts[k] * amp);
-    x.lineTo(W, y0 + gap * 1.3); x.lineTo(0, y0 + gap * 1.3); x.closePath();
-    x.fillStyle = o.fond; x.fill();                                    // cache les reliefs de derrière
-    if (ved) { const d = x.createLinearGradient(0, y0 - gap * 4, 0, y0); d.addColorStop(0, `rgba(${RVB[ved]},.30)`); d.addColorStop(1, `rgba(${RVB[ved]},0)`); x.fillStyle = d; x.fill(); }
-    x.beginPath();
-    for (let k = 0; k <= N; k++) { const px = k / N * W, py = y0 - l.pts[k] * amp; k ? x.lineTo(px, py) : x.moveTo(px, py); }
-    x.globalAlpha = (1 - .68 * choix * (1 - e)) * (ved || !o.vedettes || !Object.keys(o.vedettes).length ? 1 : .78);
-    x.strokeStyle = ved ? `rgb(${RVB[ved]})` : e > .5 ? `rgb(${c})` : g;
-    x.lineWidth = (o.ep || 1.25) * (ved ? 1.7 : 1) * (1 + .8 * e); x.lineJoin = "round"; x.stroke(); x.globalAlpha = 1;
-    if (ved && o.vie) { const px = W - 3, py = y0 - l.pts[N] * amp, r = 3 + 1.4 * Math.sin(t / 320); x.fillStyle = `rgba(${RVB[ved]},.25)`; x.beginPath(); x.arc(px, py, r * 2.4, 0, 7); x.fill(); x.fillStyle = `rgb(${RVB[ved]})`; x.beginPath(); x.arc(px, py, 3, 0, 7); x.fill(); }
+    const amp = gap * 1.14 * (1 + .5 * e), ved = o.vedettes && o.vedettes[l.ticker];
+    const crete = new Path2D(); for (let k = 0; k <= N; k++) crete.lineTo(k / N * W, y0 - l.pts[k] * amp);
+    const masse = new Path2D(crete); masse.lineTo(W, y0 + gap * 1.3); masse.lineTo(0, y0 + gap * 1.3);
+    x.fillStyle = o.fond; x.fill(masse);                                                  // cache les reliefs de derrière
+    if (ved) { const d = x.createLinearGradient(0, y0 - gap * 4, 0, y0); d.addColorStop(0, `rgba(${RVB[ved]},.30)`); d.addColorStop(1, `rgba(${RVB[ved]},0)`); x.fillStyle = d; x.fill(masse); }
+    x.globalAlpha = (1 - .68 * choix * (1 - e)) * (ved || !seuls ? 1 : .78); x.strokeStyle = ved ? `rgb(${RVB[ved]})` : e > .5 ? `rgb(${c})` : g;
+    x.lineWidth = (o.ep || 1.25) * (ved ? 1.7 : 1) * (1 + .8 * e); x.lineJoin = "round"; x.stroke(crete); x.globalAlpha = 1;
   }
   if (o.axe) {   // un repère à chaque minuit (heure de Paris)
     x.font = `600 ${o.axe}px Inter, sans-serif`; x.textAlign = "left"; x.fillStyle = "rgba(150,147,140,.9)";
@@ -3741,54 +3773,60 @@ function peindreRelief(x, W, H, L, o){
         x.fillRect(px, H - o.bas + o.axe * 1.1, 1, o.axe * .5); x.fillText(d.toLocaleDateString("fr-FR", {weekday: "short", timeZone: "Europe/Paris"}), px + 4, H - o.bas + o.axe * 1.9); } }
   }
 }
+/* Le relief est dessiné une seule fois par analyse. La vague de lumière est une fenêtre qui glisse sur une copie plus claire du même dessin,
+   le souffle une légère mise à l'échelle : la carte graphique s'en charge seule, le reste de l'appli garde toute la vitesse du téléphone. */
 class Relief {
   constructor(hote, info){
-    this.hote = hote; this.info = info; this.cv = document.createElement("canvas"); hote.prepend(this.cv); this.x = this.cv.getContext("2d");
-    this.L = []; this.leve = []; this.sel = -1; this.heure = -1; this.vedettes = {}; this.vu = true; this.raf = 0; this.t0 = 0; this.der = 0;
-    this.calme = matchMedia("(prefers-reduced-motion:reduce)").matches;
-    this.ro = new ResizeObserver(() => { this.taille(); this.boucle(true); }); this.ro.observe(hote);
-    if ("IntersectionObserver" in window) new IntersectionObserver(es => { this.vu = es[0].isIntersecting; this.boucle(); }).observe(hote);
-    document.addEventListener("visibilitychange", () => this.boucle());
+    this.hote = hote; this.info = info; this.L = []; this.leve = []; this.sel = -1; this.heure = -1; this.vedettes = {}; this.raf = 0;
+    hote.insertAdjacentHTML("afterbegin", `<div class="pv-leve"><div class="pv-m"><canvas></canvas><div class="pv-onde"><canvas></canvas></div><div class="pv-points"></div></div></div>`);
+    [this.cv, this.cv2] = hote.querySelectorAll("canvas"); this.x = this.cv.getContext("2d"); this.x2 = this.cv2.getContext("2d");
+    new ResizeObserver(() => { if (this.taille()) { this.peindre(); this.eclairer(); } }).observe(hote);
+    if ("IntersectionObserver" in window) new IntersectionObserver(es => hote.classList.toggle("dort", !es[0].isIntersecting)).observe(hote);
     const viser = e => { const r = this.cv.getBoundingClientRect(), i = Math.round((e.clientY - r.top - this.top) / this.gap);
       this.choisir(Math.max(0, Math.min(this.L.length - 1, i)), Math.round((e.clientX - r.left) / r.width * (RELIEF_H - 1)), e.pointerType === "touch"); };
-    this.cv.addEventListener("pointermove", e => { if (e.pointerType === "mouse" || e.buttons) viser(e); });
-    this.cv.addEventListener("pointerdown", viser);
+    hote.addEventListener("pointermove", e => { if (e.target === this.cv && (e.pointerType === "mouse" || e.buttons)) viser(e); });
+    hote.addEventListener("pointerdown", e => { if (e.target === this.cv) viser(e); });
     this.cv.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") this.fuite = setTimeout(() => this.choisir(-1), 900); });
     this.info.addEventListener("pointerenter", () => clearTimeout(this.fuite));
   }
-  taille(){
-    const r = this.hote.getBoundingClientRect(), d = Math.min(2.5, devicePixelRatio || 1); if (!r.width) return;
-    this.W = r.width; this.H = r.height; this.cv.width = Math.round(r.width * d); this.cv.height = Math.round(r.height * d); this.x.setTransform(d, 0, 0, d, 0, 0);
-    this.bas = 48; this.top = Math.max(66, this.H * .25); this.gap = (this.H - this.top - this.bas) / Math.max(1, this.L.length - 1);
+  taille(){   // vrai si la taille a changé
+    const W = this.hote.clientWidth, H = this.hote.clientHeight, d = Math.min(2.5, devicePixelRatio || 1);
+    this.bas = 48; this.top = Math.max(66, H * .25); this.gap = (H - this.top - this.bas) / Math.max(1, this.L.length - 1);
+    if (!W || (W === this.W && H === this.H)) return false;
+    this.W = W; this.H = H; for (const [cv, x] of [[this.cv, this.x], [this.cv2, this.x2]]) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); x.setTransform(d, 0, 0, d, 0, 0); }
+    return true;
   }
-  donner(L, vedettes){
-    const premier = !this.L.length; this.L = L; this.vedettes = vedettes || {}; while (this.leve.length < L.length) this.leve.push(0);
-    if (premier) this.t0 = performance.now(); this.taille(); if (this.sel >= 0) this.legende(); this.boucle(true);
+  donner(vedettes){
+    const cle = JSON.stringify([DATA.genere_le.slice(0, 13), vedettes, DATA.actifs.map(a => a.relief)]); if (cle === this.cle) return;
+    if (!this.cle) { this.hote.classList.add("entre"); setTimeout(() => this.hote.classList.remove("entre"), 1900); }
+    this.cle = cle; this.L = lignesRelief(); this.vedettes = vedettes; this.leve = this.L.map((_, i) => this.leve[i] || 0);
+    this.taille(); if (this.sel >= 0) this.legende(); this.peindre(); this.eclairer();
+  }
+  dessin(x, plus){ if (!this.W || !this.L.length) return; x.clearRect(0, 0, this.W, this.H); peindreRelief(x, this.W, this.H, this.L, {top: this.top, bas: this.bas, vedettes: this.vedettes, fond: "#050505", bord: .82, ...plus}); }
+  peindre(){ this.dessin(this.x, {leve: this.leve, axe: 9.5}); }
+  eclairer(){   // la copie claire, et un point vivant au bout des marchés en cours
+    this.dessin(this.x2, {lumiere: true, bord: 1});
+    poser(this.hote.querySelector(".pv-points"), this.L.map((l, i) => this.vedettes[l.ticker] && l.pts ? `<i class="${this.vedettes[l.ticker]}" style="top:${(this.top + i * this.gap - l.pts[l.pts.length - 1] * this.gap * 1.14).toFixed(1)}px"></i>` : "").join(""));
   }
   choisir(i, h, tactile){
     clearTimeout(this.fuite); if (i !== this.sel && i >= 0 && tactile) vibrer(5);
-    this.sel = i; this.heure = h ?? -1; this.legende(); this.boucle(true);
+    this.sel = i; this.heure = h ?? -1; this.legende(); this.hote.classList.toggle("choix", i >= 0); this.lever();
     clearTimeout(this.oubli); if (i >= 0 && tactile) this.oubli = setTimeout(() => this.choisir(-1), 7000);
   }
   legende(){
     const l = this.L[this.sel]; if (!l) { this.info.classList.remove("on"); return; }
     const a = DATA.actifs.find(x => x.ticker === l.ticker), v = a.intraday && a.intraday.variation_jour, b = l.brut[this.heure];
     const quand = this.heure >= 0 ? new Date((l.fin - (RELIEF_H - 1 - this.heure)) * 3600000).toLocaleString("fr-FR", {weekday: "short", hour: "numeric", timeZone: "Europe/Paris"}) : "";
-    this.info.innerHTML = `<div style="min-width:0"><b>${esc(nomCourt(a))} <span class="num">${prix(prixActuel(a.ticker, "1h"))}</span>${v == null ? "" : ` <span class="num ${v >= 0 ? "gain" : "perte"}">${pct(v)}</span>`}</b>
+    poser(this.info, `<div style="min-width:0"><b>${esc(nomCourt(a))} <span class="num">${prix(prixActuel(a.ticker, "1h"))}</span>${v == null ? "" : ` <span class="num ${v >= 0 ? "gain" : "perte"}">${pct(v)}</span>`}</b>
       <small>${this.heure < 0 ? "Relief des 5 derniers jours" : !b ? `${esc(quand)} : marché fermé` : `${esc(quand)} : ${b < .75 ? "plus calme que d'habitude" : b < 1.35 ? "agitation normale" : `${b >= 5 ? "plus de 5" : b.toFixed(1).replace(".", ",")} fois plus agité que d'habitude`}`}</small></div>
-      <button class="btn" data-marche="${esc(a.ticker)}">Ouvrir</button>`;
+      <button class="btn" data-marche="${esc(a.ticker)}">Ouvrir</button>`);
     this.info.classList.add("on");
   }
-  boucle(force){
-    if (this.raf) return; if (!force && (!this.vu || document.hidden)) return;
-    const f = t => {
-      this.raf = 0; if (!this.W || !this.L.length) return;
-      const intro = this.calme ? 1 : Math.min(1, (t - this.t0) / 1900); let bouge = intro < 1;
-      this.leve = this.leve.map((v, i) => { const c = i === this.sel ? 1 : 0, w = v + (c - v) * .2; if (Math.abs(w - c) > .004) bouge = true; return Math.abs(w - c) > .004 ? w : c; });
-      if (bouge || t - this.der > 40) { this.der = t; this.x.clearRect(0, 0, this.W, this.H);
-        peindreRelief(this.x, this.W, this.H, this.L, {top: this.top, bas: this.bas, prog: intro, t, vie: !this.calme, leve: this.leve, vedettes: this.vedettes, fond: "#050505", axe: 9.5}); }
-      if ((this.vu && !document.hidden && !this.calme) || bouge) this.raf = requestAnimationFrame(f);
-    };
+  lever(){   // la ligne touchée se soulève : on ne dessine que pendant ce mouvement
+    if (this.raf) return;
+    const f = () => { let bouge = false;
+      this.leve = this.leve.map((v, i) => { const c = i === this.sel ? 1 : 0, w = v + (c - v) * .24; if (Math.abs(w - c) > .004) { bouge = true; return w; } return c; });
+      this.peindre(); this.raf = bouge ? requestAnimationFrame(f) : 0; };
     this.raf = requestAnimationFrame(f);
   }
 }
@@ -3845,9 +3883,10 @@ const lienEntre = (a, b) => { const l = liens(), i = l.t.indexOf(a), k = l.t.ind
 const liensDe = (t, max = Infinity) => { const l = liens(), i = l.t.indexOf(t); return i < 0 ? [] : l.t.slice(0, max).map((x, k) => ({ticker: x, v: l.c[i][k] == null ? null : l.c[i][k] / 100}))
   .filter(x => x.v != null && x.ticker !== t).sort((a, b) => Math.abs(b.v) - Math.abs(a.v)); };
 const nomDe = t => nomCourt(marche(t) || {nom: t});
-let NOEUD = null;
+let NOEUD = null, LIENS_VUS = "";
 function rendreLiens(){
   const el = $("#liens"); if (!el || !DATA) return;
+  const cle = JSON.stringify(liens()); if (cle === LIENS_VUS) return; LIENS_VUS = cle;   // ils changent une fois par jour
   const n = DATA.actifs.length, t = liens().t.slice(0, n), R = 148, X = 210, Y = 206, pt = (i, r = R) => { const a = i / n * 2 * Math.PI - Math.PI / 2; return [X + r * Math.cos(a), Y + r * Math.sin(a)]; };
   let arcs = "";
   for (let i = 0; i < n; i++) for (let k = i + 1; k < n; k++) { const v = lienEntre(t[i], t[k]); if (v == null || Math.abs(v) < .3) continue;
@@ -3855,9 +3894,9 @@ function rendreLiens(){
     arcs += `<path class="arc-l ${v < 0 ? "inv" : ""}" data-i="${i}" data-k="${k}" data-o="${f2.toFixed(2)}" stroke-opacity="${f2.toFixed(2)}" stroke-width="${(.7 + 3 * Math.pow(Math.abs(v), 3)).toFixed(2)}" d="M${x1.toFixed(1)},${y1.toFixed(1)} Q${(X + (x1 + x2 - 2 * X) * f).toFixed(1)},${(Y + (y1 + y2 - 2 * Y) * f).toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}"/>`; }
   const noeuds = t.map((tk, i) => { const [x, y] = pt(i), [tx, ty] = pt(i, R + 14), a = i / n * 360 - 90, g = a > 90 && a < 270;
     return `<g class="nd" data-nd="${i}" tabindex="0" role="button" aria-label="${esc(nomDe(tk))}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="20" style="fill:transparent;stroke:none"/><circle class="p" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5"/><text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${g ? "end" : "start"}" dominant-baseline="middle" transform="rotate(${(g ? a + 180 : a).toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)})">${esc(nomDe(tk).replace("Mines d'or", "Mines or").replace("Pétrole ", ""))}</text></g>`; }).join("");
-  el.innerHTML = `<div><h2>Qui bouge avec qui</h2>
+  poser(el, `<div><h2>Qui bouge avec qui</h2>
     <p class="chapo2">Deux marchés très liés, c'est <b>un seul pari joué deux fois</b> : s'ils se trompent, tu perds sur les deux. Plus le trait est épais, plus ils bougent ensemble. En pointillé : ils bougent à l'opposé. Touche un marché.</p>
-    <div class="liens-g"><svg viewBox="-34 -28 488 468" role="img" aria-label="Carte des liens entre les marchés">${arcs}${noeuds}</svg><div class="liens-d" id="liensD"></div></div></div>`;
+    <div class="liens-g"><svg viewBox="-34 -28 488 468" role="img" aria-label="Carte des liens entre les marchés">${arcs}${noeuds}</svg><div class="liens-d" id="liensD"></div></div></div>`);
   choisirNoeud(NOEUD ?? t.indexOf("GC=F"), true);
 }
 function choisirNoeud(i, silencieux){
@@ -3987,29 +4026,35 @@ document.addEventListener("click", e => {
 /* =====================================================================
    LA PREUVE : ce que promettent les tests, ce qui s'est vraiment passé
    ===================================================================== */
+const TIRAGES = new Map();
+function chanceDeGagner(rs){   // part des tirages au hasard de ces ordres (4 000) qui finissent gagnants
+  const cle = rs.join(); if (TIRAGES.has(cle)) return TIRAGES.get(cle);
+  const n = rs.length; let g = 11, ok = 0; const al = () => (g = g * 16807 % 2147483647) / 2147483647;
+  for (let k = 0; k < 4000; k++) { let s = 0; for (let i = 0; i < n; i++) s += rs[Math.floor(al() * n)]; ok += s > 0; }
+  TIRAGES.clear(); TIRAGES.set(cle, ok / 4000); return ok / 4000;
+}
 function rendrePreuve(){
   const el = $("#preuve"); if (!el || !DATA) return;
   const v = (RAPPORT && RAPPORT.valides) || {}, fini = JOURNAL.filter(j => FINIS.includes(j.resultat)), rs = fini.map(j => j.r || 0), n = rs.length;
-  if (!n) { el.innerHTML = `<div class="vide-l">Aucun ordre terminé pour l'instant.</div>`; return; }
-  const m = rs.reduce((a, b) => a + b, 0) / n; let g = 11, ok = 0; const al = () => (g = g * 16807 % 2147483647) / 2147483647;
-  for (let k = 0; k < 4000; k++) { let s = 0; for (let i = 0; i < n; i++) s += rs[Math.floor(al() * n)]; ok += s > 0; }
-  const p = ok / 4000, mot = n < 30 ? "Trop tôt pour le savoir" : p >= .95 ? "Oui, c'est solide" : p >= .8 ? "Plutôt oui, à confirmer" : p >= .35 ? "Impossible à dire pour l'instant" : "Non, pas en l'état";
-  el.innerHTML = `<div class="titre"><h2>Est-ce que ça marche vraiment ?</h2></div>
+  if (!n) { poser(el, `<div class="vide-l">Aucun ordre terminé pour l'instant.</div>`); return; }
+  const m = rs.reduce((a, b) => a + b, 0) / n, p = chanceDeGagner(rs), mot = n < 30 ? "Trop tôt pour le savoir" : p >= .95 ? "Oui, c'est solide" : p >= .8 ? "Plutôt oui, à confirmer" : p >= .35 ? "Impossible à dire pour l'instant" : "Non, pas en l'état";
+  poser(el, `<div class="titre"><h2>Est-ce que ça marche vraiment ?</h2></div>
     <div class="bilan-n" style="padding-top:14px"><b style="font-size:clamp(40px,11.5vw,84px);line-height:.95;white-space:normal;letter-spacing:-.036em">${mot}</b>
       <p>${n} vrais ordres sont terminés. Il en faut une centaine pour séparer une bonne méthode d'un coup de chance. Voici l'écart entre la promesse des tests et la réalité, sans rien cacher.</p></div>
     <div class="preuve"><div><span>Dans les tests</span><b class="num">${v.n ? rr(v.esperance_r) : "–"}</b><small>par ordre, ${v.n ? pc(v.reussite) : "–"} de gagnants. Toujours trop beau : on ne garde que ce qui a bien marché dans le passé.</small></div>
       <div><span>En vrai</span><b class="num ${m >= 0 ? "gain" : "perte"}">${rr(m)}</b><small>par ordre, ${pc(rs.filter(x => x > 0).length / n)} de gagnants. C'est le seul chiffre à croire.</small></div></div>
-    <div class="jauge-p"><div class="b"><i style="width:${Math.min(100, n)}%"></i></div><div class="t"><span>${n} ordres terminés</span><span>100 pour conclure</span></div></div>`;
+    <div class="jauge-p"><div class="b"><i style="width:${Math.min(100, n)}%"></i></div><div class="t"><span>${n} ordres terminés</span><span>100 pour conclure</span></div></div>`);
 }
 
 /* ---------- Résultats : sous-onglets ---------- */
 const SOUS = [["bilan", "Bilan"], ["semaines", "Semaines"], ["analyse", "Analyse"], ["preuve", "Fiabilité"], ["ecole", "Apprendre"]];
+let SOUS_ON = "bilan";
 function ouvrirSous(nom, defiler){
-  if (!SOUS.some(s => s[0] === nom)) nom = "bilan"; store.set("sousRes", nom);
+  if (!SOUS.some(s => s[0] === nom)) nom = "bilan"; SOUS_ON = nom; store.set("sousRes", nom);
   $$("#sousOnglets button").forEach(b => b.classList.toggle("on", b.dataset.sousAller === nom)); $$(".sous").forEach(s => s.classList.toggle("on", s.dataset.sous === nom));
   const b = $(`#sousOnglets button[data-sous-aller="${nom}"]`), o = $("#sousOnglets"); if (b && o) o.scrollTo({left: b.offsetLeft - o.clientWidth / 2 + b.offsetWidth / 2, behavior: defiler ? "smooth" : "auto"});
   if (defiler) { const y = o.getBoundingClientRect().top + scrollY - ($("#barre").offsetHeight || 0); if (scrollY > y) scrollTo({top: y}); }
-  if (nom === "semaines") { const z = $("#semBarres"), on = z && z.querySelector(".on"); if (on) z.scrollLeft = on.offsetLeft - z.clientWidth + on.offsetWidth + 8; }
+  montrer();
 }
 $("#sousOnglets").innerHTML = SOUS.map(([k, t]) => `<button data-sous-aller="${k}">${t}</button>`).join("");
 document.addEventListener("click", e => { const b = e.target.closest("[data-sous-aller]"); if (b) { vibrer(6); ouvrirSous(b.dataset.sousAller, true); } });
@@ -4024,46 +4069,58 @@ if ("IntersectionObserver" in window) {
 /* =====================================================================
    Rendu général, chiffres animés, horloge
    ===================================================================== */
-const DERNIERS = new Map();
-function animerChiffres(){
-  $$("[data-k]").forEach(el => {
-    const k = el.dataset.k, v = parseFloat(el.dataset.v); if (isNaN(v)) return;
-    const avant = DERNIERS.get(k); DERNIERS.set(k, v);
-    if (avant == null || avant === v) return;
-    const fmt = el.dataset.fmt === "euros" ? eurosS : prix, petit = el.querySelector("small"), suite = petit ? petit.outerHTML : "";
-    el.classList.remove("maj-up", "maj-down"); void el.offsetWidth; el.classList.add(v > avant ? "maj-up" : "maj-down");
-    const t0 = performance.now(), d = 700;
-    const pas = t => { const p = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - p, 3); el.innerHTML = fmt(avant + (v - avant) * e) + suite; if (p < 1) requestAnimationFrame(pas); };
+function animerChiffres(){   // seulement les chiffres qui viennent de changer : ils glissent de l'ancienne valeur à la nouvelle
+  for (const [el, de, a] of BOUGES.splice(0)) {
+    const texte = el.firstChild; if (de === a || isNaN(de) || isNaN(a) || !texte || texte.nodeType !== 3) continue;
+    const fmt = el.dataset.fmt === "euros" ? eurosS : prix, hausse = a > de, tour = el._tour = {}, t0 = performance.now();
+    if (el.animate) el.animate([{background: `var(--${hausse ? "up" : "down"}-soft)`, color: `var(--${hausse ? "up" : "down"})`}, {}], {duration: 1400, easing: "cubic-bezier(.4,0,.2,1)"});
+    const pas = t => { if (el._tour !== tour) return; const p = Math.min(1, Math.max(0, t - t0) / 700), e = 1 - Math.pow(1 - p, 3); texte.nodeValue = fmt(de + (a - de) * e); if (p < 1) requestAnimationFrame(pas); };
     requestAnimationFrame(pas);
-  });
+  }
 }
-function compteur(id, n){ const c = $(id); c.textContent = n; c.classList.toggle("on", n > 0); }
+function compteur(id, n){ const c = $(id); ecrire(c, String(n)); c.classList.toggle("on", n > 0); }
+/* Chaque onglet (et sous-onglet) est un bloc. Une nouvelle analyse redessine seulement celui que tu regardes ;
+   les autres se préparent un par un dès que tu ne touches plus à rien, pour s'ouvrir sans attendre. */
+const BLOCS = {
+  maintenant: anim => { rendreMaintenant(anim); rendrePoint(); rendreBarometre(); rendreFil(); rendreHorloge(); },
+  positions: () => rendrePositions(),
+  marches: anim => { rendreMarches(anim); rendreLiens(); rendreActus(); },
+  bandeau: () => rendreDefilant(),                                    // caché sur Maintenant
+  "res-bilan": () => { rendreBilan(); rendreObjectif(); },
+  "res-semaines": () => majSemaines(),
+  "res-analyse": () => { rendreAnalyse(); rendreSimulateur(); },
+  "res-preuve": () => { rendrePreuve(); rendreRapport(); },
+  "res-ecole": () => majEcole(),
+};
+const A_DESSINER = new Set();
+const affiche = () => ONGLET === "resultats" ? "res-" + SOUS_ON : ONGLET;
+const cadre = nom => nom.startsWith("res-") ? $(`[data-sous="${nom.slice(4)}"]`) : $(`[data-panneau="${nom}"]`);
+function dessiner(nom, anim){
+  if (!DATA || !A_DESSINER.delete(nom)) return;
+  BLOCS[nom](anim);
+  if (nom === affiche()) animerChiffres(); else BOUGES.length = 0;
+}
+function montrer(){   // l'onglet qui s'ouvre
+  if (!DATA) return;
+  dessiner(affiche()); if (ONGLET !== "maintenant") dessiner("bandeau");
+  odometres(cadre(affiche())); if (affiche() === "res-semaines") recadrerSemaines(); tic();
+}
+let GESTE = 0, AVANCE = 0;
+["scroll", "touchmove", "pointerdown", "keydown"].forEach(t => addEventListener(t, () => { GESTE = performance.now(); }, {passive: true, capture: true}));
+function enAvance(){
+  clearTimeout(AVANCE); if (!A_DESSINER.size || document.hidden) return;
+  AVANCE = setTimeout(() => { if (performance.now() - GESTE > 400) dessiner([...A_DESSINER][0]); enAvance(); }, 120);
+}
+document.addEventListener("visibilitychange", enAvance);
 function rendre({anim = false} = {}){
   if (!DATA) return;
-  majEchelles();
-  $("#capAff").textContent = euros(capital());
-  compteur("#nOrdres", valides().length);
-  compteur("#nPos", mesPositions().length);
-  rendreMaintenant(anim);
-  rendrePositions();
-  rendreMarches(anim);
-  rendrePerf();
-  rendreRapport();
-  rendreSimulateur();
-  rendreDefilant();
-  rendrePoint();
-  rendreLiens();
-  rendreBarometre();
-  rendreActus();
-  rendreObjectif();
-  majEcole();
-  rendreFil();
+  lireEnCours(); majEchelles(); ecrire("#capAff", euros(capital()));
+  compteur("#nOrdres", valides().length); compteur("#nPos", mesPositions().length); placerIndic();
+  Object.keys(BLOCS).forEach(n => A_DESSINER.add(n));
+  dessiner(affiche(), anim); if (ONGLET !== "maintenant") dessiner("bandeau");
+  odometres(cadre(affiche()));
   if (tour.open) rendreSalle(marcheCourantSalle());
-  rendreHorloge();
-  animerChiffres();
-  odometres();
-  tic();
-  placerIndic();
+  tic(); enAvance();
 }
 function tic(){
   if (!DATA) return;
@@ -4071,19 +4128,19 @@ function tic(){
   const age = (Date.now() - utc(DATA.genere_le)) / 1000, cycle = (DATA.intervalle_min || 2) * 60;
   const live = $("#live"), hors = !navigator.onLine, retard = age >= 600;
   live.classList.toggle("retard", retard && !hors); live.classList.toggle("hors", hors);
-  $("#statut").textContent = hors ? "Hors connexion · dernière analyse " + ilya(DATA.genere_le)
-    : (retard ? "En retard · analyse " : "En direct · analyse ") + ilya(DATA.genere_le) + (DATA.source_prix === "capital" ? " · prix Capital.com" : "");
+  ecrire("#statut", hors ? "Hors connexion · dernière analyse " + ilya(DATA.genere_le)
+    : (retard ? "En retard · analyse " : "En direct · analyse ") + ilya(DATA.genere_le) + (DATA.source_prix === "capital" ? " · prix Capital.com" : ""));
   const p = $("#progres"); p.style.width = Math.min(100, age / cycle * 100) + "%"; p.classList.toggle("attend", age > cycle * 1.15);
   const fin = prochaineCloture(TF), r = Math.max(0, Math.round((fin - Date.now()) / 1000));
   const mm = Math.floor(r / 60), ss = String(r % 60).padStart(2, "0"), hh = Math.floor(mm / 60);
   const txt = hh ? `${hh} h ${String(mm % 60).padStart(2, "0")}` : `${mm}:${ss}`;
-  $("#bougie").innerHTML = `<span>Clôture ${nomTF(TF)}</span> <b class="num">${txt}</b>`;
-  const hh2 = $("#hHeure"); if (hh2) hh2.textContent = hmParis(Date.now());
+  poser("#bougie", `<span>Clôture ${nomTF(TF)}</span> <b class="num">${txt}</b>`);
+  ecrire("#hHeure", hmParis(Date.now()));
   $$("[data-chg]").forEach(el => { const s2 = Math.max(0, Math.round((+el.dataset.chg - Date.now()) / 60000));
-    el.textContent = `${el.dataset.sens} dans ${s2 >= 1440 ? Math.floor(s2 / 1440) + " j " + Math.floor(s2 % 1440 / 60) + " h" : s2 >= 60 ? Math.floor(s2 / 60) + " h " + String(s2 % 60).padStart(2, "0") : s2 + " min"}`;
+    ecrire(el, `${el.dataset.sens} dans ${s2 >= 1440 ? Math.floor(s2 / 1440) + " j " + Math.floor(s2 % 1440 / 60) + " h" : s2 >= 60 ? Math.floor(s2 / 60) + " h " + String(s2 % 60).padStart(2, "0") : s2 + " min"}`);
     if (s2 <= 0 && DATA) setTimeout(rendreHorloge, 1500); });
   $$("[data-compte]").forEach(el => { const f = +el.dataset.compte; const s = Math.max(0, Math.round((f - Date.now()) / 1000));
-    el.textContent = s > 3600 ? `dans ${Math.floor(s / 3600)} h ${String(Math.floor(s / 60) % 60).padStart(2, "0")}` : s > 0 ? `dans ${Math.floor(s / 60)} min ${String(s % 60).padStart(2, "0")} s` : "maintenant"; });
+    ecrire(el, s > 3600 ? `dans ${Math.floor(s / 3600)} h ${String(Math.floor(s / 60) % 60).padStart(2, "0")}` : s > 0 ? `dans ${Math.floor(s / 60)} min ${String(s % 60).padStart(2, "0")} s` : "maintenant"); });
 }
 setInterval(tic, 1000);
 addEventListener("online", tic); addEventListener("offline", tic);
@@ -4100,7 +4157,7 @@ async function charger(){
     const [d, j] = await Promise.all([fetch("signaux.json", {cache: "no-store"}).then(r => r.json()),
       fetch("journal.json", {cache: "no-store"}).then(r => r.ok ? r.json() : []).catch(() => [])]);
     JOURNAL = j;
-    fetch("rapport.json", {cache: "no-store"}).then(r => r.ok ? r.json() : null).then(x => { RAPPORT = x; rendreRapport(); rendrePreuve(); rendreSimulateur(); }).catch(() => {});
+    fetch("rapport.json", {cache: "no-store"}).then(r => r.ok ? r.json() : null).then(x => { RAPPORT = x; ["res-preuve", "res-analyse"].forEach(n => A_DESSINER.add(n)); dessiner(affiche()); enAvance(); }).catch(() => {});
     const premier = !DATA; DATA = d;
     rendre({anim: premier});
     if (premier && !store.get("bienvenue", 0) && !store.get("positions", []).length) setTimeout(bienvenue, 700);

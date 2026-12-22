@@ -86,3 +86,12 @@ def test_plan_impossible():
 def test_resultat_d_une_position_en_euros():
     vente = {"sens": -1, "entree": 160.0, "qte": 12500}
     assert js("[gainEuros(D.p, 158.4, 200), gainEuros(D.p, 161.6, 200), gainEuros({...D.p, sens: 1}, 161, undefined)]", p=vente) == pytest.approx([100, -100, 12500])
+
+
+def test_simulateur_leger():
+    """2 000 avenirs résumés en 60 étapes au plus (l'écran n'en montre pas davantage), et une courbe qui finit au résultat annoncé."""
+    r = js("simuler(D.st, 340, 10000)", st={"p": 0.36, "e": -0.03})
+    b = r["bandes"]
+    assert r["etapes"][0] == 0 and r["etapes"][-1] == 340 and len(r["etapes"]) <= 61 and all(len(v) == len(r["etapes"]) for v in b.values())
+    assert [b[k][0] for k in b] == [10000] * 5 and [b["q05"][-1], b["q50"][-1], b["q95"][-1]] == [r["p05"], r["med"], r["p95"]]
+    assert js("simuler(D.st, 4, 10000).etapes", st={"p": 0.36, "e": -0.03}) == [0, 1, 2, 3, 4]

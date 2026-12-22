@@ -30,8 +30,7 @@ def journalier(graine, casse, n=420):
     return pd.DataFrame({"Open": c, "High": c * 1.004, "Low": c * 0.996, "Close": c, "Volume": 1e6}, index=pd.date_range(end=hier, periods=n))
 
 
-@pytest.fixture
-def monde(monkeypatch, tmp_path):
+def installer(monkeypatch, tmp_path):
     """Trois marchés ; l'or vient de casser son plus haut. Rien ne sort sur le réseau : les envois sont notés dans `recus`."""
     quotidien = {"GC=F": journalier(1, True), "EURUSD=X": journalier(2, False) / 60, "BTC-USD": journalier(3, False)}
     fins = {t: float(d["Close"].iloc[-1]) for t, d in quotidien.items()}
@@ -59,6 +58,11 @@ def monde(monkeypatch, tmp_path):
     return passer, recus, dossier
 
 
+@pytest.fixture
+def monde(monkeypatch, tmp_path):
+    return installer(monkeypatch, tmp_path)
+
+
 def valider_un_achat(monkeypatch, ticker="GC=F", tf="1h"):
     """L'examen valide un achat ; tout le reste du passage est réel."""
     sain = site.stabiliser
@@ -67,7 +71,9 @@ def valider_un_achat(monkeypatch, ticker="GC=F", tf="1h"):
         sain(actifs, precedent)
         e = next(a for a in actifs if a["ticker"] == ticker)["echelles"][tf]
         p = e["prix"]
-        e.update(decision="ACHAT", valide=True, stop=p * 0.98, tp1=p * 1.02, tp2=p * 1.04, be=False, sortie=None, parti=False)
+        e.update(decision="ACHAT", valide=True, stop=p * 0.98, tp1=p * 1.02, tp2=p * 1.04, be=False, sortie=None, parti=False,
+                 validation={"sens": 1, "nb_trades": 60, "taux_reussite": 0.55, "esperance": 0.4, "profit_factor": 1.9, "proba_esperance_pos": 0.98,
+                             "annees_testees": 6.0, "valide": True, "motifs": [], "regle": ["atr", 1.0, 2.0, False], "regle_texte": "stop à 1,0 ATR"})
     monkeypatch.setattr(site, "stabiliser", stabiliser)
 
 
