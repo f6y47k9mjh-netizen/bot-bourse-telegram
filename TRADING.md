@@ -28,6 +28,10 @@ Tous ces réglages se trouvent dans `trading/config.py`.
 Toutes les 2 minutes environ, GitHub refait l’analyse sur 3 échelles d'ordres (15 min, 1 h, 4 h ; le 1 jour ne sert plus qu'à confirmer la tendance de fond), avec des ordres prêts pour Capital.com (quantité, levier, stop loss, take profit), et met à jour le site :
 **https://f6y47k9mjh-netizen.github.io/bot-bourse-telegram/**
 
+Une seule tâche fait ce travail en continu (`.github/workflows/signaux-trading.yml`) ; elle se relance elle-même toutes les
+6 heures environ, et à chaque nouvelle version. GitHub n'en laisse jamais tourner deux à la fois (« concurrency ») : une
+deuxième attend son tour, sinon chaque ordre sonnerait deux fois.
+
 - **Maintenant** : la consigne du moment en clair (« Rien à faire », ou l'ordre à passer avec sa courbe), quatre chiffres
   (marchés ouverts, presque validés, trades en cours, à surveiller) et le premier marché à surveiller. En dessous :
   l'agenda des annonces économiques, chaque ordre validé avec
