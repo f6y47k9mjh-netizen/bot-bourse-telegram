@@ -52,7 +52,7 @@ const controle = () => {                                               // ce qui
   return [...r].slice(0, 8);
 };
 (async () => {
-  const url = process.argv[1], b = await chromium.launch(), g = Date.parse((await (await fetch(url + 'signaux.json')).json()).genere_le) + 60000, R = {vues: 0, defauts: [], erreurs: [], sous: [], marges: [], collants: [], suivi: [], tailles: []};
+  const url = process.argv[1], b = await chromium.launch(), g = Date.parse((await (await fetch(url + 'signaux.json')).json()).genere_le) + 60000, R = {vues: 0, defauts: [], erreurs: [], sous: [], marges: [], collants: [], suivi: [], tailles: [], barre: []};
   const visiter = async (largeur, hauteur) => {
     const c = await b.newContext({viewport: {width: largeur, height: hauteur}, isMobile: largeur < 900, hasTouch: largeur < 900}), p = await c.newPage(); p.on('pageerror', e => R.erreurs.push(e.message));
     await c.addInitScript(g => { const Vrai = Date; window.Date = class extends Vrai { constructor(...a){ if (a.length) super(...a); else super(g); } static now(){ return g; } };
@@ -91,6 +91,10 @@ const controle = () => {                                               // ce qui
     await voir('récap', 'ouvrirRecap()'); await fermer('fermerRecap()'); await voir('veille', 'ouvrirVeille()'); await fermer('fermerVeille()');
     await p.evaluate('ouvrirGuide(vueActif(marche("GC=F"), "1h"))'); for (let i = 1; i < 7; i++) { await voir('pas à pas ' + i, '', 150); await p.evaluate('$("#gSuiv") && $("#gSuiv").click()'); }
     await fermer('guide.open && fermerGuide()'); await voir('position suivie', 'ajouterPosition(depuisJournal(JOURNAL.filter(j => j.stop != null).pop())); ouvrirOnglet("positions", {anim: false})'); await voir('clôture', 'ouvrirCloture(0)');
+    if (largeur < 900) for (const l of [320, 375, 393, 430, 820]) { await fermer('fermerFeuille()'); await p.setViewportSize({width: l, height: hauteur}); await p.waitForTimeout(200); R.barre.push([l, ...await p.evaluate(async () => {   // la barre du bas : la place des mots, et le trait sous l'onglet ouvert
+      const milieu = q => q.left + q.width / 2, mots = [], ecarts = []; let trait = 0;
+      for (const b of document.querySelectorAll('#onglets button')) { ouvrirOnglet(b.dataset.onglet, {anim: false}); await new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f))); await Promise.all(document.querySelector('#indic').getAnimations().map(x => x.finished)); const g = document.createRange(); g.selectNodeContents(b.querySelector('span')); const q = g.getBoundingClientRect(); mots.push([q.left, q.right, b.offsetWidth]); trait = Math.max(trait, Math.abs(milieu(document.querySelector('#indic').getBoundingClientRect()) - milieu(q))); }
+      mots.slice(1).forEach((m, i) => ecarts.push(m[0] - mots[i][1])); return [mots[0][0], innerWidth - mots[4][1], Math.max(...ecarts) - Math.min(...ecarts), trait, Math.min(...mots.map(m => m[2]))].map(x => +x.toFixed(1)); })]); }
   };
   await Promise.all([visiter(360, 740), visiter(1280, 800)]); console.log(JSON.stringify(R)); await b.close();
 })().catch(e => { console.error(e); process.exit(1); });
@@ -135,6 +139,13 @@ def test_changer_de_sous_onglet_ramene_au_debut(vues):
 def test_la_colonne_courte_suit_la_lecture(vues):
     """Catch : sur ordinateur, deux écrans de vide à gauche de « Les marchés en un coup d'œil » parce que la colonne de gauche était finie."""
     assert len(vues["suivi"]) == 3 and max(vues["suivi"]) <= 40, vues["suivi"]
+
+
+def test_la_barre_du_bas_est_reguliere(vues):
+    """Catch : avec le cinquième onglet, « MAINTENANT » à 3 points du bord de l'écran et « OUTILS » à 20 de l'autre."""
+    assert [b[0] for b in vues["barre"]] == [320, 375, 393, 430, 820]
+    for _, gauche, droite, irregularite, trait, doigt in vues["barre"]:
+        assert gauche >= 8 and abs(gauche - droite) <= 1.5 and irregularite <= 2 and trait <= 1.5 and doigt >= 44, vues["barre"]
 
 
 def test_proportions(vues):

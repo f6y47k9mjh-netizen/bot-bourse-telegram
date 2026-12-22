@@ -124,7 +124,7 @@ body[data-vue="maintenant"] .barre,body[data-vue="marches"] .barre{display:flex}
 /* ---------- onglets ---------- */
 nav.onglets{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:var(--bg);border-top:1px solid var(--line);
   padding-bottom:env(safe-area-inset-bottom);view-transition-name:onglets}
-nav.onglets button{flex:1;height:var(--tab-h);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+nav.onglets button{flex:1 1 auto;height:var(--tab-h);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
   font-size:9.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);position:relative;transition:color .3s}
 @media (max-width:374px){nav.onglets button{font-size:10.5px;letter-spacing:0;text-transform:none}}
 nav.onglets button.on{color:var(--ink)}
@@ -2386,11 +2386,10 @@ function carillon(){
    ===================================================================== */
 const ONGLETS = ["maintenant", "positions", "marches", "resultats", "outils"], NOMS_ONGLETS = {maintenant: "Maintenant", positions: "Mes positions", marches: "Marchés", resultats: "Résultats", outils: "Outils"};
 let ONGLET = "maintenant";
+let BARRE = null;   // la place de chaque onglet : mesurée une fois par largeur d'écran, jamais en changeant d'onglet
 function placerIndic(){
-  const b = $(`#onglets button[data-onglet="${ONGLET}"]`), ind = $("#indic"), n = ONGLETS.length;
-  if (!b) return;
-  if (innerWidth >= 980) { ind.style.width = b.offsetWidth + "px"; ind.style.transform = `translateX(${b.offsetLeft}px)`; }
-  else { ind.style.width = 34 / n + "%"; ind.style.transform = `translateX(${(ONGLETS.indexOf(ONGLET) + .33) / .34 * 100}%)`; }   // téléphone : sans rien mesurer
+  const l = innerWidth, ind = $("#indic"); if (!BARRE || BARRE.l !== l) BARRE = {l, x: $$("#onglets button").map(b => [b.offsetLeft, b.offsetWidth])};
+  const [x, w] = BARRE.x[ONGLETS.indexOf(ONGLET)], t = l < 980 ? l * .068 : w; ind.style.width = t + "px"; ind.style.transform = `translateX(${x + (w - t) / 2}px)`;
 }
 const DEFIL = {};   // où tu en étais dans chaque onglet
 function ouvrirOnglet(nom, {anim = true, reprendre = false} = {}){
@@ -5434,7 +5433,7 @@ ouvrirOnglet(store.get("onglet", "maintenant"), {anim: false});
 dejaVu(); charger().then(() => DATA && nouvellePage(DATA.page));
 setInterval(verifier, 30 * 1000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) verifier(true); });
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { placerIndic(); placerCurseurSeg(); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { BARRE = null; placerIndic(); placerCurseurSeg(); });
 </script>
 </body>
 </html>
