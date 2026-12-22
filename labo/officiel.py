@@ -70,6 +70,10 @@ if __name__ == "__main__":
     vf = config.financement
     config.financement = lambda c: vf(c) * 2
     montrer("financement de nuit x 2", S)
+    config.financement = lambda c: 0.0
+    montrer("SANS financement (levier 1:1)", S)
+    config.financement = lambda c: vf(c) * .5
+    montrer("financement / 2", S)
     config.financement = vf
     print("\n--- Périodes ---")
     for a, z in ((2015, 2018), (2018, 2021), (2021, 2024), (2024, 2027)):

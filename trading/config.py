@@ -116,10 +116,11 @@ def cout(ticker: str) -> float:
     return COUTS.get(ticker, COUT_TRANSACTION) + GLISSEMENT
 
 
-# Financement de nuit d'un CFD, par jour, en fraction de la position (ordre de grandeur Capital.com, arrondi au plus cher).
-# Oublié dans les tests jusqu'au 21/12/2026 : sur un trade de 3 semaines, il pèse plus que le spread.
+# Financement de nuit d'un CFD à effet de levier, par jour, en fraction de la position (Capital.com, achats : environ
+# 0,016 % sur l'or, 0,062 % sur les cryptos ; arrondi au plus cher). Oublié dans les tests jusqu'au 21/12/2026.
+# Sans levier (1:1), Capital.com n'en facture pas, sauf sur quelques marchés : d'où le levier 1:1 des ordres longs.
 def financement(categorie: str) -> float:
-    return 0.0005 if categorie == "Crypto" else 0.0002
+    return 0.0006 if categorie == "Crypto" else 0.0002
 
 # ---- Décision ----
 SEUIL_ACHAT = 0.30

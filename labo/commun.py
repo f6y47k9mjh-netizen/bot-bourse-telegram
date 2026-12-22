@@ -18,7 +18,7 @@ MIN_TF = {"15m": 15, "1h": 60, "4h": 240, "1d": 1440}
 NOMS_STRAT = list(STRATEGIES)
 MODES = {None: 0, "neutre": 1, "inverse": 2}
 # Financement de nuit d'un CFD, par jour et en fraction de la position (ordre de grandeur Capital.com, prudent)
-FINANCEMENT = {"Crypto": 0.0005}
+FINANCEMENT = {"Crypto": 0.0006}
 FIN_DEFAUT = 0.0002
 
 
