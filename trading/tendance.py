@@ -199,7 +199,7 @@ def systeme(series: dict[str, pd.DataFrame], maintenant: pd.Timestamp | None = N
         if x["ouvert"]:
             etat[x["ticker"]]["positions"].append({"signal": x["signal"].date().isoformat(), **{k: x[k] for k in (
                 "attente", "entree", "distance", "suivi", "haut", "stop", "r", "jours", "renfort", "mise")}})
-    return {"etat": etat, "bilan": bilan(pris, courbe), "trades": pris}
+    return {"etat": etat, "bilan": bilan(pris, courbe), "trades": pris, "jours": finies}
 
 
 def nuit(ticker: str) -> float:

@@ -95,9 +95,28 @@ def _p(x) -> str:
 NOMS_TF = {"15m": "15 min", "1h": "1 h", "4h": "4 h", "1d": "1 jour"}
 
 
+def _r(x: float) -> str:
+    return f"{x:+.1f} R".replace(".", ",").replace("-", "−")
+
+
+def message_fond(c: dict) -> tuple[str, str, str]:
+    """Stratégie de fond : nouvel ordre, stops à remonter (un seul message pour tous), position terminée."""
+    if c.get("type") == "stops":
+        l = c["liste"]
+        return (f"⬆️ Remonte {len(l)} stops" if len(l) > 1 else "⬆️ Remonte ton stop",
+                "\n".join(f"{x['nom']} : {_p(x['de'])} → {_p(x['a'])}" for x in l) + "\nSur Capital.com : ta position, puis Stop loss.", "stops")
+    if c.get("type") == "fin":
+        return (f"🏁 {c['nom']} : {_r(c['r'])}", f"Ton stop à {_p(c['sortie_prix'])} a été touché. Vérifie que la position est bien fermée sur Capital.com.", f"fin-{c['id']}")
+    return (f"🟢 {'RENFORCER' if c.get('renfort') else 'ACHETER'} {c['nom']}",
+            f"Prix {_p(c['prix'])} · stop {_p(c['stop'])}. Rien d'autre à régler : je te préviens quand il faut remonter le stop. Ouvre l'appli pour la quantité.",
+            f"ordre-{c['id']}")
+
+
 def message(c: dict) -> tuple[str, str, str] | None:
     """(titre, texte, étiquette) d'une notification pour un changement : nouvel ordre ou « sors maintenant ».
     Les autres changements (ordre qui n'est plus proposé…) ne réveillent pas le téléphone."""
+    if c["tf"] == "fond":
+        return message_fond(c)
     tf = NOMS_TF.get(c["tf"], c["tf"])
     if c.get("vers") in ("ACHAT", "VENTE"):
         verbe = "🟢 ACHETER" if c["vers"] == "ACHAT" else "🔴 VENDRE"

@@ -165,8 +165,8 @@ HISTORIQUE_ANNEES = 12
 # Échelle -> (intervalle Yahoo, jours d'historique). "4h" est reconstruit à partir des bougies 1 h.
 # Le 5 min a été retiré : avec des prix gratuits différés d'environ 10 min, il ne peut pas être précis.
 ECHELLES = {"15m": ("15m", 60), "1h": ("60m", 730), "4h": ("60m", 730)}
-ECHELLES_ALERTES = ("15m", "1h", "4h")   # 1 jour : sert seulement à confirmer, pas d'ordres
-ECHELLES_ORDRES = ("15m", "1h", "4h")    # l'échelle 1 jour ne sert plus qu'à confirmer la tendance de fond
+ECHELLES_ALERTES = ("15m", "1h", "4h")   # derniers ordres courts encore ouverts : leurs messages partent toujours
+ECHELLES_ORDRES = ()                     # plus AUCUN ordre court (22/12/2026) : rejouée sur 150 actions jamais vues, cette règle perd (labo 11)
 
 # Nom de l'instrument sur Capital.com et levier maximum pour un client particulier (règles ESMA).
 CAPITAL_COM = {
