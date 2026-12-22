@@ -53,6 +53,22 @@ const {chromium} = require('playwright');
   await f('courbe_gardee', async () => { ouvrirSous('bilan'); const cv = document.querySelector('#zgPerf canvas'); rendre(); await att(50); return [!!cv, !!cv && cv.isConnected, document.querySelectorAll('#zgPerf canvas').length]; });
   await f('prets_d_avance', async () => { ouvrirOnglet('maintenant', {anim: false}); bouger(1.002); rendre(); await att(2500);
     return changements(document.querySelector('[data-panneau="marches"] #marches'), () => ouvrirOnglet('marches', {anim: false})); });
+  // la salle des marchés, un marché en grand, une fiche et un ordre en train d'être passé restent en place quand une analyse arrive
+  const redessine = async () => { const n = __traits; Graphe.tous.forEach(g => g.dessiner()); const une = __traits - n; bouger(1.0007); rendre(); await att(1000); return [une, __traits - n - une]; };
+  await p.evaluate(f => { window.redessine = eval(f); }, '(' + redessine + ')');
+  await f('salle', async () => { ouvrirSalle('EURUSD=X'); await att(1700); const t = marcheCourantSalle(), page = document.querySelector(`#tPiste [data-t="${t}"]`), cv = page.querySelector('canvas'), [une, apres] = await redessine();
+    return {t, garde: page.isConnected && cv.isConnected && [...document.querySelectorAll('#tPiste .t-graphe')].every(z => z.querySelectorAll('canvas').length <= 1), ou: marcheCourantSalle(), prix: page.querySelector('.t-prix b').textContent === prix(marche(t).echelles[SALLE.tf].prix), dessins: apres / une}; });
+  await f('salle_filtre', async () => { SALLE.filtre = 'Crypto'; rendreSalle(); await att(1100); const seul = [...document.querySelectorAll('#tPiste .t-page')].map(x => x.dataset.t); SALLE.filtre = 'Tous'; rendreSalle(); await att(1100); return [seul, document.querySelectorAll('#tPiste .t-page').length, !!document.querySelector('#tPiste .t-page canvas'), document.querySelector('#tPiste').scrollLeft]; });
+  await f('grand', async () => { ouvrirFocus('BTC-USD'); await att(1200); GF.fen = [20, 80]; const cv = document.querySelector('#zgF canvas'); await redessine();
+    const vu = [cv.isConnected, GF.fen, document.querySelector('#tFocus .t-prix b').textContent === prix(marche('BTC-USD').echelles[SALLE.tf].prix)]; fermerFocus(); return vu; });
+  await f('grand_echelle', async () => { const avant = SALLE.tf; ouvrirFocus('BTC-USD'); await att(500); document.querySelector('#tFocus [data-s-tf="4h"]').click(); await att(700);
+    const vu = [SALLE.tf, SALLE.focus, [...document.querySelectorAll('#tFocus [data-s-tf]')].map(b => b.getAttribute('aria-pressed')).join(), GF.pour, document.querySelector('#tFocus .t-prix b').textContent === prix(marche('BTC-USD').echelles['4h'].prix)]; SALLE.tf = avant; fermerFocus(); return vu; });
+  await f('mur', async () => { fermerSalle(true); await att(200); return tour.open; });
+  await f('fiche', async () => { ouvrirMarche('GC=F', '1h'); await att(1300); const cv = document.querySelector('#zgM canvas'), i = document.querySelector('#alPrix'), corps = document.querySelector('#feuilleCorps'); i.focus(); i.value = '123'; corps.scrollTop = 90;
+    const avant = document.querySelectorAll('#feuilleCorps .ordre').length; await redessine(); const vu = [cv.isConnected, i.isConnected && i.value, corps.scrollTop, document.querySelector('#feuilleTete .num').textContent === prix(marche('GC=F').echelles['1h'].prix)];
+    ouvrirGuide(vueActif(marche('GC=F'), '1h')); await att(100); const alerte = () => !!document.querySelector('#guide .g-perime'), sain = alerte();
+    marche('GC=F').echelles['1h'].valide = false; VUES.delete(marche('GC=F')); rendre(); await att(50);
+    return {vu, ordre: [avant, document.querySelectorAll('#feuilleCorps .ordre').length], guide: [sain, alerte()]}; });
   console.log(JSON.stringify(R)); await b.close();
 })().catch(e => { console.error(e); process.exit(1); });
 """
@@ -77,6 +93,10 @@ def fabriquer(tmp):
 
 
 class Muet(http.server.SimpleHTTPRequestHandler):
+    """Le site dans un sous-dossier, comme sur GitHub Pages : rien ne répond en dehors."""
+    def translate_path(self, path):
+        return super().translate_path(path.removeprefix("/appli") if path.startswith("/appli/") else "/hors-du-site")
+
     def log_message(self, *a):
         pass
 
@@ -86,7 +106,7 @@ def naviguer(script, dossier, sorte=Muet):
     serveur = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(sorte, directory=str(dossier)))
     threading.Thread(target=serveur.serve_forever, daemon=True).start()
     try:
-        r = subprocess.run(["node", "-e", script, f"http://127.0.0.1:{serveur.server_port}/"], capture_output=True, text=True, timeout=90)
+        r = subprocess.run(["node", "-e", script, f"http://127.0.0.1:{serveur.server_port}/appli/"], capture_output=True, text=True, timeout=90)
     finally:
         serveur.shutdown()
     assert r.returncode == 0, r.stderr[-1500:]
@@ -153,3 +173,31 @@ def test_la_courbe_des_resultats_est_gardee(visite):
 def test_les_autres_onglets_sont_prets_d_avance(visite):
     """Catch : un onglet dessiné seulement quand on le touche."""
     assert visite["prets_d_avance"] == 0
+
+
+def test_la_salle_des_marches_reste_en_place(visite):
+    """Catch : la salle reconstruite à chaque analyse : tous les graphiques rejoués, et l'écran qui change de marché tout seul."""
+    s = visite["salle"]
+    assert s["t"] == s["ou"] == "EURUSD=X" and s["garde"] is True and s["prix"] is True and s["dessins"] < 1.6
+
+
+def test_la_salle_se_filtre(visite):
+    assert visite["salle_filtre"] == [["BTC-USD"], 3, True, 0]              # retour au premier marché, déjà dessiné
+
+
+def test_un_marche_en_grand_garde_son_zoom(visite):
+    assert visite["grand"] == [True, [20, 80], True]
+
+
+def test_changer_d_echelle_sans_quitter_le_marche_en_grand(visite):
+    assert visite["grand_echelle"] == ["4h", "BTC-USD", "false,false,true,false", "BTC-USD4h", True]
+
+
+def test_la_fiche_ouverte_suit_l_analyse(visite):
+    """Catch : une fiche figée sur l'analyse d'il y a dix minutes, ou qui efface ce que tu es en train d'écrire."""
+    assert visite["fiche"]["vu"] == [True, "123", 90, True]
+
+
+def test_un_ordre_retire_disparait_partout(visite):
+    """Catch : l'ordre n'est plus valable, mais la fiche ou le pas à pas ouverts continuent de le proposer."""
+    assert visite["fiche"]["ordre"] == [1, 0] and visite["fiche"]["guide"] == [False, True]

@@ -5,11 +5,13 @@ import shutil
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
+from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
+import numpy as np
 import pytest
 
-from trading import config, page
+from trading import config, page, robustesse, site
 
 HTML = (Path(__file__).parents[1] / "trading" / "modele_site.html").read_text(encoding="utf-8")
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="Node absent")
@@ -95,3 +97,44 @@ def test_simulateur_leger():
     assert r["etapes"][0] == 0 and r["etapes"][-1] == 340 and len(r["etapes"]) <= 61 and all(len(v) == len(r["etapes"]) for v in b.values())
     assert [b[k][0] for k in b] == [10000] * 5 and [b["q05"][-1], b["q50"][-1], b["q95"][-1]] == [r["p05"], r["med"], r["p95"]]
     assert js("simuler(D.st, 4, 10000).etapes", st={"p": 0.36, "e": -0.03}) == [0, 1, 2, 3, 4]
+
+
+def test_bougie_en_cours():
+    """Le graphique finit au prix affiché : la bougie qui se forme est ajoutée aux bougies fermées. Catch : un graphique 4 h en retard de plusieurs heures."""
+    g = {"t": [0, 240], "o": [10, 11], "h": [12, 13], "l": [9, 10], "cours": [11, 12]}
+    q = {"t": [465, 480, 495], "o": [12, 12.1, 12.6], "h": [12.3, 12.9, 12.8], "l": [11.8, 12.0, 12.4], "cours": [12.1, 12.6, 12.5]}
+    assert js("avecBougieEnCours(D.g, D.q, 240, 12.2, 512)", g=g, q=q) == {"t": [0, 240, 480], "o": [10, 11, 12.1], "h": [12, 13, 12.9], "l": [9, 10, 12], "cours": [11, 12, 12.2]}
+    assert js("avecBougieEnCours(D.g, null, 240, 12.7, 512)", g=g) == {"t": [0, 240, 480], "o": [10, 11, 12], "h": [12, 13, 12.7], "l": [9, 10, 12], "cours": [11, 12, 12.7]}    # sans détail plus fin
+
+
+def test_bougie_en_cours_deja_dans_le_graphique():
+    """Le jour en cours est déjà là : il suit le prix, sans être compté deux fois ; les moyennes gardent leur longueur."""
+    j = {"t": [0, 1440], "o": [10, 11], "h": [12, 13], "l": [9, 10.5], "cours": [11, 12], "mm50": [None, 10.5]}
+    assert js("avecBougieEnCours(D.j, null, 1440, 13.4, 2000)", j=j) == {**j, "h": [12, 13.4], "cours": [11, 13.4]}
+    assert js("avecBougieEnCours(D.j, null, 1440, 12.5, 3000).mm50", j=j) == [None, 10.5, None]
+    assert js("[avecBougieEnCours(D.j, null, 1440, null, 3000), avecBougieEnCours({t: [0], cours: [1]}, null, 60, 2, 90)]", j=j) == [j, {"t": [0], "cours": [1]}]       # pas de prix, ou simple ligne : inchangé
+
+
+def test_raisons_en_francais_simple():
+    """Pourquoi il n'y a pas d'ordre, dit sans jargon. Catch : « probabilité d'espérance positive 74% (< 95%) » affiché tel quel."""
+    m = ["probabilité d'espérance positive 74% (< 95%)", "gains / pertes = 1.08 (< 1.4)", "seulement 15 trades testés dans ce sens (minimum 20)",
+         "perd de l'argent sur ses 16 trades les plus récents (le marché a changé)", "volatilité extrême en ce moment",
+         "échelle 15 min : historique court, il faut ≥ 30 trades et ≥ 98% (ici 12 trades, 91%)", "contredit par une échelle plus longue"]
+    assert js("D.m.map(motif)", m=m) == [
+        "pas assez fiable dans les tests (74 %, il faut 95 %)", "les tests gagnent trop peu (1,08 € gagné pour 1 € perdu, il faut 1,40 €)", "trop peu de tests pour juger (15, il en faut 20)",
+        "perdant sur ses 16 derniers tests, le marché a changé", "le marché bouge trop fort en ce moment",
+        "sur 15 min, il faut 30 tests et 98 % de fiabilité (ici 12 et 91 %)", "contredit par une échelle plus longue"]
+
+
+def test_aucune_raison_du_serveur_oubliee(monkeypatch):
+    """Les raisons que le serveur écrit vraiment ont toutes leur phrase simple. Catch : une raison reformulée d'un côté et plus reconnue de l'autre."""
+    monkeypatch.setattr(robustesse, "choisir_regle", lambda *a: robustesse.REGLE_DEFAUT)
+    raisons = []
+    for rendements in (np.full(5, -1.0), np.full(40, -1.0)):           # trop peu de tests, puis assez mais perdants
+        monkeypatch.setattr(robustesse, "trades_sl_tp", lambda *a, r=rendements: r)
+        raisons += robustesse.valider(range(300), None, 1, ["Volatilité extrême"]).motifs
+    court = SimpleNamespace(valide=True, nb_trades=12, proba_esperance_pos=.91, motifs=[])
+    site.durcir_15m(court)
+    raisons += court.motifs
+    assert len(set(raisons)) == 6
+    assert [r for r, dite in zip(raisons, js("D.m.map(motif)", m=raisons)) if r == dite or re.search(r"[<≥=]|espérance", dite)] == []

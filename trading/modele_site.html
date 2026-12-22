@@ -377,6 +377,7 @@ dialog.feuille.ferme::backdrop{animation:fondu .3s ease reverse both}
 .reglage small{color:var(--muted);font-size:12.5px}
 .interrupteur{width:44px;height:24px;border:1px solid var(--ink);position:relative;flex:0 0 44px;transition:background .3s}
 .interrupteur::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;background:var(--ink);transition:transform .35s var(--ease-out),background .3s}
+.en-direct{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--up);margin-right:7px;vertical-align:middle;align-self:center;animation:respire 1.8s ease-in-out infinite}
 .interrupteur.on{background:var(--ink)}.interrupteur.on::after{transform:translateX(20px);background:var(--bg)}
 
 /* recherche */
@@ -544,6 +545,7 @@ dialog.guide::backdrop{background:var(--bg)}
 @keyframes gd{from{opacity:0;transform:translateX(28px)}}@keyframes gg{from{opacity:0;transform:translateX(-28px)}}
 .g-valeur{font-family:var(--display);font-weight:600;font-size:clamp(46px,14vw,104px);letter-spacing:-.03em;line-height:1;margin:18px 0 0;word-break:break-word}
 .g-texte{font-size:16px;color:var(--ink2);margin:22px 0 0;max-width:46ch}
+.g-perime{margin:0 0 26px;font-size:14px}
 .g-copier{margin-top:28px;align-self:flex-start}
 .g-bas{display:grid;grid-template-columns:1fr 2fr;gap:8px;padding:16px 20px calc(env(safe-area-inset-bottom) + 18px);max-width:760px;width:100%;margin:0 auto}
 .g-recap{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--ink);margin-top:22px}
@@ -593,11 +595,17 @@ dialog.tour::backdrop{background:var(--bg)}
 .t-nom{font-family:var(--display);font-weight:600;font-size:clamp(40px,12vw,64px);letter-spacing:-.025em;line-height:1;margin:10px 0 0}
 .t-prix{display:flex;align-items:baseline;gap:14px;margin-top:14px;flex-wrap:wrap}
 .t-prix b{font-family:var(--display);font-weight:600;font-size:30px;letter-spacing:-.02em}
+.t-prix .en-direct{margin:0 -6px 0 0}
 .t-graphe{position:relative;flex:1;min-height:200px;margin-top:18px}
 .t-graphe canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
 .t-tfs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);margin-top:14px}
-.t-tfs div{padding:10px 0;border-right:1px solid var(--line);text-align:center}
-.t-tfs div:last-child{border-right:0}
+.t-tfs button{position:relative;display:flex;flex-direction:column;align-items:center;padding:10px 0;border-right:1px solid var(--line);text-align:center;transition:background .25s var(--ease)}
+.t-tfs button:last-child{border-right:0}
+.t-tfs button::before{content:"";position:absolute;top:-1px;left:0;right:0;height:2px;background:var(--ink);transform:scaleX(0);transition:transform .35s var(--ease-out)}
+.t-tfs button.on::before{transform:none}.t-tfs button.on span{color:var(--ink)}
+.t-tfs button:active{background:var(--s2)}
+.t-tfs b{font-weight:500;font-size:12.5px}
+.t-tfs small{display:block;margin-top:3px;font-size:11px;color:var(--muted)}
 .t-tfs span{display:block;font-size:9.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
 .t-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 .t-points{display:flex;gap:5px;justify-content:center;padding:0 0 calc(env(safe-area-inset-bottom) + 12px)}
@@ -632,8 +640,8 @@ dialog.tour::backdrop{background:var(--bg)}
 .f-gauche .zone-graphe{flex:1;height:auto;min-height:260px;margin-top:10px}
 .f-droite{padding:18px 24px;overflow-y:auto}
 .f-droite .t-tfs{grid-template-columns:1fr 1fr;margin-top:10px}
-.f-droite .t-tfs div:nth-child(2){border-right:0}
-.f-droite .t-tfs div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+.f-droite .t-tfs button:nth-child(2){border-right:0}
+.f-droite .t-tfs button:nth-child(-n+2){border-bottom:1px solid var(--line)}
 .f-ligne{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
 .f-ligne span{color:var(--muted)}
 /* ---------- fil en direct ---------- */
@@ -826,7 +834,7 @@ dialog.recap::backdrop{background:#000}
 .rc-haut .eyebrow{color:var(--rc-muted)}
 .rc-haut .fermer{color:#f3f2ee;border-color:rgba(255,255,255,.25);background:transparent;position:relative;z-index:2}
 .rc-haut .fermer svg{stroke:#f3f2ee}
-.rc-haut .eyebrow{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;margin-right:12px}
+.rc-haut .eyebrow{min-width:0;margin-right:12px}
 .rc-scene{flex:1;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:1;min-height:0;pointer-events:none}
 .rc-scene .rc-actions,.rc-scene button,.rc-scene a{pointer-events:auto}
 .rc-scene>*{animation:rcEntre .75s var(--ease-out) both;animation-delay:calc(var(--d,0) * 120ms)}
@@ -872,7 +880,17 @@ dialog.recap::backdrop{background:#000}
 /* palette : actions */
 .palette .act b{font-weight:500}
 .palette .eyebrow.sep-p{display:block;padding:12px 18px 4px}
-@media (max-width:979px){ .t-focus .f-corps{grid-template-columns:1fr;overflow-y:auto} .t-focus .f-gauche{border-right:0} .t-focus .f-gauche .zone-graphe{min-height:46vh} }
+@media (max-width:979px){
+  .f-tete{padding-left:20px;padding-right:20px}.f-tete .lien{white-space:nowrap}.f-tete .eyebrow{display:none}
+  .f-corps{display:flex;flex-direction:column;padding:18px 20px calc(env(safe-area-inset-bottom) + 28px);overflow-y:auto;overscroll-behavior:contain}
+  .f-gauche,.f-droite{display:contents}
+  .f-corps>*>*{flex:0 0 auto;order:4}
+  .f-corps .f-gauche>.eyebrow,.f-corps .t-nom,.f-corps .t-prix{order:0}
+  .f-lect{order:1;margin-top:20px}.f-lect .eyebrow{display:none}
+  .f-corps .f-lect .t-tfs{grid-template-columns:repeat(4,1fr);margin-top:0;border-bottom:1px solid var(--line)}
+  .f-corps .f-lect .t-tfs button{border-bottom:0}.f-corps .f-lect .t-tfs button:nth-child(2){border-right:1px solid var(--line)}
+  .f-corps .g-outils{order:2}.f-corps .zone-graphe{order:3;flex:0 0 auto;height:max(260px,44vh)}.f-corps .info-graphe{order:3}
+}
 /* ---------- simulateur ---------- */
 .sim-ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
 .sim-ctrl .tfs{margin-top:0}
@@ -1075,6 +1093,7 @@ dialog.cine::backdrop{background:#000}
 .sous-onglets button.on{color:var(--ink)}
 .sous-onglets button::after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:2.5px;background:var(--ink);transform:scaleX(0);transition:transform .4s var(--ease-out)}
 .sous-onglets button.on::after{transform:none}
+@media (max-width:440px){.sous-onglets button{padding-left:5.5px;padding-right:5.5px}.sous-onglets button::after{left:5.5px;right:5.5px}}
 .sous{display:none}.sous.on{display:block;animation:apparait .5s var(--ease-out)}
 .sous>.titre:first-child,.sous>div:first-child>.titre:first-child{margin-top:32px}
 /* bilan : grand total */
@@ -1270,7 +1289,7 @@ dialog.cine::backdrop{background:#000}
   <label class="champ"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="paletteTexte" placeholder="Rechercher un marché…" autocomplete="off"></label>
   <div class="resultats" id="paletteRes"></div>
 </dialog>
-<dialog class="veille" id="veille" aria-label="Mode veille">
+<dialog class="veille" id="veille" tabindex="-1" aria-label="Mode veille">
   <div class="v-cadre" id="vCadre">
     <div class="v-haut"><span class="eyebrow">Signaux · mode veille</span><button class="fermer" id="vFermer" aria-label="Quitter le mode veille"><svg viewBox="0 0 14 14"><path d="M1 1l12 12M13 1 1 13"/></svg></button></div>
     <div><div class="v-heure" id="vHeure">--:--</div><div class="v-etat" id="vEtat"></div><div class="v-sous" id="vSous"></div></div>
@@ -1284,7 +1303,7 @@ dialog.cine::backdrop{background:#000}
   <div class="ci-z" id="ciZone"><canvas id="ciToile"></canvas><div class="ci-v" id="ciVerdict"></div></div>
   <div class="ci-c"><button class="jouer" id="ciJouer" aria-label="Lecture"></button><input type="range" id="ciCurseur" min="0" max="1000" value="0" aria-label="Avancer dans le trade"><button id="ciVitesse" aria-label="Vitesse">1×</button></div>
 </dialog>
-<dialog class="recap" id="recap" aria-label="Récap de la semaine">
+<dialog class="recap" id="recap" tabindex="-1" aria-label="Récap de la semaine">
   <div class="rc-fond" id="rcFond"></div>
   <div class="rc-cadre">
     <div class="rc-barres" id="rcBarres"></div>
@@ -1294,14 +1313,14 @@ dialog.cine::backdrop{background:#000}
     <div class="rc-bas">Touche à droite pour avancer · reste appuyé pour mettre en pause</div>
   </div>
 </dialog>
-<dialog class="tour" id="tour" aria-label="Salle des marchés">
+<dialog class="tour" id="tour" tabindex="-1" aria-label="Salle des marchés">
   <div class="t-tete"><div><span class="eyebrow" id="tCompteur"></span><br><b>Salle des marchés</b></div><button class="fermer" id="tFermer" aria-label="Fermer"><svg viewBox="0 0 14 14"><path d="M1 1l12 12M13 1 1 13"/></svg></button></div>
   <div class="t-ctrl" id="tCtrl"></div>
   <div class="t-piste" id="tPiste"></div>
   <div class="t-points" id="tPoints"></div>
   <div id="tFocus"></div>
 </dialog>
-<dialog class="guide" id="guide" aria-label="Passer l'ordre">
+<dialog class="guide" id="guide" tabindex="-1" aria-label="Passer l'ordre">
   <div class="g-haut"><div class="g-barres" id="gBarres"></div>
     <div class="g-tete"><span class="eyebrow" id="gEtape"></span><button class="fermer" id="gFermer" aria-label="Fermer"><svg viewBox="0 0 14 14"><path d="M1 1l12 12M13 1 1 13"/></svg></button></div></div>
   <div class="g-corps" id="gCorps"></div>
@@ -1332,6 +1351,7 @@ function poser(el, html){
   if (ECRITS.has(el)) { const t = document.createElement("template"); t.innerHTML = html; accorder(el, t.content); } else el.innerHTML = html;
   ECRITS.set(el, html); return true;
 }
+const remplacer = (el, html) => { el = $(el); el.innerHTML = html; ECRITS.set(el, html); };   // tout refaire (autre contenu)
 const cleDe = x => x && x.nodeType === 1 ? x.dataset.cle || x.id : "";
 function accorder(v, n){   // rend le contenu de v identique à celui de n, en gardant tout ce qui peut l'être
   let a = v.firstChild;
@@ -1349,7 +1369,7 @@ function accorder(v, n){   // rend le contenu de v identique à celui de n, en g
         if (name === "data-v" && a.dataset.v && value) BOUGES.push([a, +a.dataset.v, +value]);
         a.setAttribute(name, value); }
       for (const {name} of [...a.attributes]) if (name !== "open" && !b.hasAttribute(name)) a.removeAttribute(name);
-      if (!a.matches(".zone-graphe,.info-graphe,[data-compte],[data-chg]") && !(a.dataset.odo && ODO.get(a.dataset.odo) === b.textContent.trim())) accorder(a, b);
+      if (!a.matches(".zone-graphe,.info-graphe,.t-graphe,[data-outils],[data-compte],[data-chg]") && !(a.dataset.odo && ODO.get(a.dataset.odo) === b.textContent.trim())) accorder(a, b);
     }
     a = a.nextSibling;
   }
@@ -1431,6 +1451,27 @@ function simuler(st, nbTrades, cap){   // 2 000 avenirs tirés au hasard, résum
   const fin = chemins[E - 1];
   return {etapes, bandes, med: q(fin, .5), p05: q(fin, .05), p95: q(fin, .95), gagnant: fin.filter(x => x > cap).length / N, creux: q(creux.sort(), .5), W, p};
 }
+// La bougie qui se forme, ajoutée aux bougies fermées : le graphique finit au prix affiché. q : les bougies 15 min (le détail de cette bougie) ; min : durée d'une bougie ; m : l'heure, en minutes
+function avecBougieEnCours(g, q, min, prix, m){
+  const n = g.t.length, t = Math.floor(m / min) * min, dernier = g.t[n - 1];
+  if (!g.o || prix == null || t < dernier) return g;
+  if (t === dernier) { const met = (l, v) => [...l.slice(0, -1), v]; return {...g, h: met(g.h, Math.max(g.h[n - 1], prix)), l: met(g.l, Math.min(g.l[n - 1], prix)), cours: met(g.cours, prix)}; }
+  const k = q && q.o ? q.t.findIndex(x => x >= t) : -1, h = k < 0 ? [] : q.h.slice(k), l = k < 0 ? [] : q.l.slice(k), o = k < 0 ? g.cours[n - 1] : q.o[k];
+  const x = {...g, t: [...g.t, t], o: [...g.o, o], h: [...g.h, Math.max(o, prix, ...h)], l: [...g.l, Math.min(o, prix, ...l)], cours: [...g.cours, prix]};
+  for (const moy of ["mm50", "mm200"]) if (g[moy]) x[moy] = [...g[moy], null];
+  return x;
+}
+// Pourquoi il n'y a pas d'ordre : la raison du serveur, dite simplement
+const MOTIFS = [
+  [/^probabilité d'espérance positive (\d+)% \(< (\d+)%\)/, (x, min) => `pas assez fiable dans les tests (${x} %, il faut ${min} %)`],
+  [/^gains \/ pertes = ([\d.]+) \(< ([\d.]+)\)/, (x, min) => `les tests gagnent trop peu (${euro2(x)} gagné pour 1 € perdu, il faut ${euro2(min)})`],
+  [/^seulement (\d+) trades testés .*minimum (\d+)/, (x, min) => `trop peu de tests pour juger (${x}, il en faut ${min})`],
+  [/^perd de l'argent sur ses (\d+) trades/, x => `perdant sur ses ${x} derniers tests, le marché a changé`],
+  [/^volatilité extrême/, () => "le marché bouge trop fort en ce moment"],
+  [/^échelle 15 min .*≥ (\d+) trades et ≥ (\d+)% \(ici (\d+) trades, (\d+)%\)/, (n, f, x, y) => `sur 15 min, il faut ${n} tests et ${f} % de fiabilité (ici ${x} et ${y} %)`],
+];
+const euro2 = x => (+x).toFixed(2).replace(".", ",") + " €";
+function motif(m){ for (const [quoi, dire] of MOTIFS) { const x = quoi.exec(m); if (x) return dire(...x.slice(1)); } return m; }
 /* </calculs> */
 
 /* =====================================================================
@@ -1447,6 +1488,14 @@ function graphes(ticker){    // bougies à jour de ce marché ; réseau coupé :
   return b.attente = fetch(`graphes/${nomFichier(ticker)}.json`, {cache: "no-cache"}).then(r => r.ok ? r.json() : Promise.reject(new Error(r.status)))
     .then(d => { Object.values(d).forEach(decoderTemps); b.d = d; b.v = v; return d; }).catch(() => b.d || null).finally(() => { b.attente = null; });
 }
+const MINUTES = {"15m": 15, "1h": 60, "4h": 240, "1d": 1440};
+function bougiesDe(a, tf){   // ce que montre un graphique : les bougies fermées, puis celle qui se forme si le marché est ouvert
+  const g = grapheDe(a, tf); if (!g) return null;
+  const ouvert = a.categorie === "Crypto" || (a.intraday && a.intraday.ouvert), m = (DIRECT.prix.has(a.ticker) ? Date.now() : utc(DATA.genere_le)) / 60000;
+  const x = ouvert ? avecBougieEnCours(g, grapheDe(a, "15m"), MINUTES[tf], prixActuel(a.ticker, tf), m) : g;
+  return {t: x.t, o: x.o, h: x.h, l: x.l, c: x.cours, mm50: x.mm50, mm200: x.mm200, type: x.o ? "bougies" : "ligne"};
+}
+const etatGraphe = (a, tf) => [DATA.genere_le, tf, prixActuel(a.ticker, tf), JSON.stringify(IND)].join();   // redessiné seulement si l'un d'eux change
 function quandGraphe(zone, ticker, fn){   // la zone respire pendant la lecture, puis on dessine
   if (!BOUGIES.has(ticker)) zone.classList.add("attend");
   return graphes(ticker).then(() => { zone.classList.remove("attend"); if (zone.isConnected) fn(); });
@@ -1516,6 +1565,8 @@ function annonceEnCours(){
   return evs.find(e => { const m = (utc(e.date) - Date.now()) / 60000; return m >= -45 && m <= 30; });
 }
 const VUES = new WeakMap();   // marché -> ses vues, valables une minute (l'heure compte : séances, annonces)
+const DIRECT = {ws: null, prix: new Map(), essais: 0, reprise: 0, dessin: 0, vu: 0};   // prix en direct : marché -> {p, quand}
+const pointDirect = a => DIRECT.prix.has(a.ticker) ? `<i class="en-direct" title="Prix en direct"></i>` : "";
 function vueActif(a, tf){
   const min = Math.floor(Date.now() / 60000); let m = VUES.get(a);
   if (!m || m.min !== min) VUES.set(a, m = {min});
@@ -1619,6 +1670,7 @@ class Graphe {
   detruire(){ this.ro.disconnect(); Graphe.tous.delete(this); this.cv.remove(); }
   donner(d){ this.d = d; this.calc = null; this.fen = this.opts.periode && d.c && this.opts.periode < d.c.length ? [d.c.length - this.opts.periode, d.c.length] : null;
     this.entrer(); }
+  suivre(d){ this.d = d; this.calc = null; if (this.vu) this.dessiner(); else this.entrer(); }   // nouvelle analyse du même graphique : le zoom reste, rien n'est rejoué
   entrer(){ if (!this.hote.clientWidth) return; this.vu = true; const debut = this.debut = performance.now(), f = () => { if (this.debut !== debut) return; this.dessiner(); if (performance.now() - debut < 850) requestAnimationFrame(f); }; requestAnimationFrame(f); }
   fenetre(){ const N = this.d ? this.d.c.length : 0; return this.fen ? [...this.fen] : [0, N]; }
   periode(nb){ if (!this.d) return; const N = this.d.c.length; this.opts.periode = nb; this.fen = nb && nb < N ? [N - nb, N] : null; this.dessiner(); }
@@ -1817,11 +1869,11 @@ function spark(a){
    Feuilles (panneaux du bas), confirmation, notifications discrètes
    ===================================================================== */
 const feuille = $("#feuille");
-let grapheFeuille = [];
+let grapheFeuille = [], FICHE = null;   // FICHE : le marché de la feuille ouverte, qui suit chaque analyse
+const teteFeuille = tete => `<div style="min-width:0">${tete}</div><button class="fermer" data-fermer-feuille aria-label="Fermer">${SVG.fermer}</button>`;
 function ouvrirFeuille(tete, corps, apres){
-  grapheFeuille.forEach(g => g.detruire()); grapheFeuille = [];
-  $("#feuilleTete").innerHTML = `<div style="min-width:0">${tete}</div><button class="fermer" data-fermer-feuille aria-label="Fermer">${SVG.fermer}</button>`;
-  $("#feuilleCorps").innerHTML = corps; $("#feuilleCorps").scrollTop = 0;
+  grapheFeuille.forEach(g => g.detruire()); grapheFeuille = []; FICHE = null;
+  remplacer("#feuilleTete", teteFeuille(tete)); remplacer("#feuilleCorps", corps); $("#feuilleCorps").scrollTop = 0;
   if (!feuille.open) { feuille.classList.remove("ferme"); feuille.showModal(); history.pushState({feuille: 1}, ""); }
   apres && apres();
   feuille.focus({preventScroll: true});
@@ -1830,7 +1882,7 @@ function ouvrirFeuille(tete, corps, apres){
 function fermerFeuille(depuisHistorique){
   if (!feuille.open) return;
   if (!depuisHistorique && history.state && history.state.feuille) { history.back(); return; }
-  feuille.classList.add("ferme");
+  feuille.classList.add("ferme"); FICHE = null;
   setTimeout(() => { feuille.close(); feuille.classList.remove("ferme"); grapheFeuille.forEach(g => g.detruire()); grapheFeuille = []; feuille.style.transform = ""; }, 280);
 }
 addEventListener("popstate", () => { if (feuille.open) fermerFeuille(true); });
@@ -2121,10 +2173,10 @@ function rendreMaintenant(anim){
   const pr = vue().filter(a => a.presque || a.en_attente);
   poser("#presque", pr.length ? `<div class="titre"><h2>Presque validés</h2><span class="aside">ne les prends pas</span></div>
     <div class="liste">${pr.map(a => { const v = a.validation || {};
-      const raison = a.en_attente ? "validé une fois : confirmation à la prochaine analyse" : net((v.motifs && v.motifs[0]) || "contredit par une échelle plus longue");
+      const raison = a.en_attente ? "validé une fois : confirmation à la prochaine analyse" : motif(net((v.motifs && v.motifs[0]) || "contredit par une échelle plus longue"));
       return `<button class="ligne clic" data-marche="${esc(a.ticker)}"><span class="tag wait">${a.decision === "ACHAT" ? "Achat ?" : "Vente ?"}</span>
         <div style="min-width:0"><div class="nom"><span>${esc(nomCourt(a))}</span></div><div class="sous">${esc(raison)}</div></div>
-        <div class="droite num">${prix(a.prix)}<small class="muted">${v.proba_esperance_pos ? Math.round(v.proba_esperance_pos * 100) + " % sûr" : ""}</small></div></button>`; }).join("")}</div>` : "");
+        <div class="droite num">${prix(a.prix)}<small class="muted">${v.proba_esperance_pos ? "tests " + pc(v.proba_esperance_pos) : ""}</small></div></button>`; }).join("")}</div>` : "");
   const jo = vue().filter(a => a.decision !== "NEUTRE" && ((a.joue && a.joue.sens === a.decision) || (a.trop_tard && a.valide)));
   poser("#joues", jo.length ? `<div class="titre"><h2>Déjà donnés</h2><span class="aside">ne les reprends pas</span></div>
     <div class="liste">${jo.map(a => { const fini = a.joue && a.joue.sens === a.decision;
@@ -2261,7 +2313,7 @@ function ligneMarche(a, compact, i = 0){
     <div style="min-width:0"><div class="nom">${fav ? SVG.etoile : ""}<span>${esc(nomCourt(a))}</span></div><div class="sous">${compact ? esc(et.txt) : `${esc(cat(a))} · ${esc(et.txt)}`}${ferme ? " · fermé" : ""}</div></div>
     ${compact ? "" : `<div class="matrice-c">${matrice(a)}<small>15m 1h 4h 1j</small></div>`}
     ${compact ? "" : spark(a)}
-    <div class="droite"><span class="num" data-v="${pv}">${prix(pv)}</span>${v == null ? "" : `<small class="var ${v >= 0 ? "gain" : "perte"}">${pct(v)} auj.</small>`}</div>
+    <div class="droite">${pointDirect(a)}<span class="num" data-v="${pv}">${prix(pv)}</span>${v == null ? "" : `<small class="var ${v >= 0 ? "gain" : "perte"}">${pct(v)} auj.</small>`}</div>
     ${compact ? "" : `<div style="grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:-4px">${et.tag}<span class="mini muted mob">${matrice(a)}</span></div>`}
   </button>`;
 }
@@ -2301,7 +2353,7 @@ function ouvrirMarche(ticker, tf){
     const val = x.validation || {}, etat = x.ok ? "Ordre validé" : x.decision === "NEUTRE" ? "Rien de clair" : x.joue && x.joue.sens === x.decision ? "Déjà joué" : x.presque ? "Presque" : t === "1d" ? "Sert à confirmer" : "Pas assez sûr";
     return `<tr><td>${nomTF(t)}</td><td><span class="tag ${x.decision === "ACHAT" ? "up" : x.decision === "VENTE" ? "down" : "neutre"} ${x.ok ? "plein" : ""}">${x.decision === "ACHAT" ? "Hausse" : x.decision === "VENTE" ? "Baisse" : "Neutre"}</span></td>
       <td>${etat}</td><td class="n num">${val.proba_esperance_pos ? pc(val.proba_esperance_pos) : "–"}</td><td class="n num">${val.nb_trades || "–"}</td></tr>`; };
-  const motifs = (e.validation && e.validation.motifs || []).map(net);
+  const motifs = (e.validation && e.validation.motifs || []).map(m => motif(net(m)));
   const votes = (a.votes || []).filter(x => x.poids > 0).sort((x, y) => y.poids - x.poids), maxP = Math.max(...votes.map(x => x.poids), .0001);
   const corps = `
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
@@ -2329,13 +2381,15 @@ function ouvrirMarche(ticker, tf){
       <p class="sous-note">L'appli te prévient (son, vibration, notification) dès que le prix franchit ce niveau, à chaque mise à jour, quand l'appli est ouverte ou en mode veille.</p>
       <div id="alListe">${listeAlertes(ticker)}</div></div>
     ${a.comment ? `<p class="sous-note" style="margin-top:22px">Autres façons de l'acheter : ${esc(net(a.comment))}.</p>` : ""}`;
-  ouvrirFeuille(tete, corps, () => {
-    const g = new Graphe($("#zgM"), {info: $("#infoM"), zoom: true, ind: {...IND}}); grapheFeuille.push(g); GRAPHES_OUTILS.fiche = g;
-    quandGraphe($("#zgM"), ticker, () => {
-      const gr = grapheDe(a, tf) || grapheDe(a, "1d") || {}, nv = [];
+  const brancher = () => {
+    const z = $("#zgM"), cle = ticker + tf; let g = GRAPHES_OUTILS.fiche;
+    if (!g || g.hote !== z || !grapheFeuille.includes(g)) { g = GRAPHES_OUTILS.fiche = new Graphe(z, {info: $("#infoM"), zoom: true, ind: {...IND}}); grapheFeuille.push(g); }
+    const nouveau = g.pour !== cle, vu = etatGraphe(a, tf); if (g.vuA === vu) return; Object.assign(g, {pour: cle, vuA: vu});
+    quandGraphe(z, ticker, () => { if (g.vuA !== vu) return;
+      const gr = bougiesDe(a, tf) || bougiesDe(a, "1d") || {}, nv = [];
       if (e.decision && e.decision !== "NEUTRE" && e.stop != null) nv.push({y: e.stop, couleur: "down", label: "stop"}, {y: e.tp2, couleur: "up", label: "objectif"});
       const series = tf === "1d" && gr.mm50 ? [{v: gr.mm50, couleur: "", pointille: true}, {v: gr.mm200, couleur: ""}] : [];
-      g.donner({t: gr.t, o: gr.o, h: gr.h, l: gr.l, c: gr.cours, niveaux: nv, series, type: gr.o ? "bougies" : "ligne"});
+      g[nouveau ? "donner" : "suivre"]({...gr, niveaux: nv, series});
       $("#energieM").innerHTML = htmlEnergie(a);
     });
     $$("[data-tf-fiche]").forEach(b => b.onclick = () => { vibrer(); ouvrirMarche(ticker, b.dataset.tfFiche); });
@@ -2345,7 +2399,10 @@ function ouvrirMarche(ticker, tf){
       toast(`Alerte créée : ${esc(nomCourt(a))} ${v > cur ? "au-dessus de" : "en dessous de"} ${prix(v)}`); };
     $("#btnFav").onclick = () => { const f = favoris(); f.has(ticker) ? f.delete(ticker) : f.add(ticker); store.set("favoris", [...f]); vibrer(12);
       toast(f.has(ticker) ? `${esc(nomCourt(a))} ajouté aux favoris` : `${esc(nomCourt(a))} retiré des favoris`); ouvrirMarche(ticker, tf); rendreMarches(false); };
-  });
+  };
+  if (feuille.open && FICHE && FICHE.ticker === ticker) { poser("#feuilleTete", teteFeuille(tete)); poser("#feuilleCorps", corps); brancher(); }   // même marché : mis à jour sur place
+  else ouvrirFeuille(tete, corps, brancher);
+  FICHE = {ticker, tf};
 }
 document.addEventListener("click", e => {
   const m = e.target.closest("[data-marche]"); if (m && !e.target.closest("a")) { vibrer(); ouvrirMarche(m.dataset.marche); }
@@ -2878,6 +2935,8 @@ function ouvrirReglages(){
        <div class="reglage"><div><b>Notifications sur l'iPhone</b><small id="rPushEtat">${PUSH.etat === "actif" ? "Activées sur cet appareil, même appli fermée." : "Prévenu à chaque ordre et à chaque « Sors maintenant », même appli fermée. Rien à installer."}</small></div><button class="btn ${PUSH.etat === "actif" ? "leger" : "plein"}" style="min-height:36px" data-push>${PUSH.etat === "actif" ? "Voir" : "Activer"}</button></div>
        <div class="reglage"><div><b>Notifications du navigateur</b><small>${notif === "granted" ? "Activées quand l'appli est ouverte." : notif === "absent" ? "Non disponibles sur cet appareil." : "Prévenu quand l'appli est ouverte."}</small></div>${notif === "default" ? `<button class="btn leger" style="min-height:36px" id="rNotif">Activer</button>` : ""}</div>
        <div class="reglage"><div><b>Son à chaque nouvel ordre</b><small>Un carillon discret quand l'appli est ouverte.</small></div><button class="interrupteur ${son ? "on" : ""}" id="rSon" aria-label="Son"></button></div></div>
+     ${directs().length ? `<div class="section-f"><span class="eyebrow">Prix</span>
+       <div class="reglage"><div><b>Cryptos en direct</b><small>${esc(listeFr(directs().map(nomCourt)))} : un prix toutes les 5 secondes, envoyé par Coinbase quand l'appli est à l'écran. Les ordres viennent toujours de l'analyse.</small></div><button class="interrupteur ${store.get("direct", false) ? "on" : ""}" id="rDirect" aria-label="Cryptos en direct"></button></div></div>` : ""}
      <div class="section-f"><span class="eyebrow">Mes alertes de prix</span><div id="alListeTout">${listeAlertes()}</div>
        <p class="sous-note">Pour en créer une : ouvre un marché, puis « M'alerter à un prix ».</p></div>
      <div class="section-f"><span class="eyebrow">Mode veille</span><button class="btn leger large" style="margin-top:14px" data-veille>Lancer le mode veille</button>
@@ -2890,6 +2949,7 @@ function ouvrirReglages(){
      <button class="btn plein large" style="margin-top:28px" id="rOk">Enregistrer</button>`, () => {
       $$("[data-theme-choix]").forEach(b => b.onclick = () => { store.set("theme", b.dataset.themeChoix); appliquerTheme(); $$("[data-theme-choix]").forEach(x => x.classList.toggle("on", x === b)); vibrer(); });
       $("#rSon").onclick = () => { const v = !store.get("son", true); store.set("son", v); $("#rSon").classList.toggle("on", v); vibrer(); if (v) carillon(); };
+      $("#rDirect") && ($("#rDirect").onclick = () => { const v = !store.get("direct", false); store.set("direct", v); $("#rDirect").classList.toggle("on", v); vibrer(); if (!v) DIRECT.prix.clear(); reglerDirect(); });
       $("#rNotif") && ($("#rNotif").onclick = async () => { await Notification.requestPermission(); ouvrirReglages(); });
       $("#rExport").onclick = async () => { const code = btoa(unescape(encodeURIComponent(JSON.stringify({positions: mesPositions(), historique: historique(), favoris: [...favoris()], capital: capital()}))));
         try { await navigator.clipboard.writeText(code); toast("Code copié : colle-le sur l'autre appareil."); } catch(e) { $("#rZone").style.display = "block"; $("#rCode").value = code; $("#rCode").select(); } };
@@ -3117,7 +3177,7 @@ const veille = $("#veille");
 let verrouEcran = null;
 async function ouvrirVeille(){
   if (!DATA) return;
-  if (!veille.open) { veille.showModal(); history.pushState({veille: 1}, ""); }
+  if (!veille.open) { veille.showModal(); veille.focus({preventScroll: true}); history.pushState({veille: 1}, ""); }
   try { verrouEcran = navigator.wakeLock ? await navigator.wakeLock.request("screen") : null; } catch(e) { verrouEcran = null; }
   majVeille(); toast(verrouEcran ? "Mode veille : l'écran reste allumé." : "Mode veille : garde l'écran allumé dans les réglages du téléphone.", {duree: 3500});
 }
@@ -3166,11 +3226,11 @@ function rendreDefilant(){
    Horloge des marchés (heure de Paris)
    ===================================================================== */
 const SESSIONS = [
-  {nom: "Crypto", detail: "Bitcoin, Ethereum, Solana…", toujours: true},
+  {nom: "Crypto", detail: "Bitcoin, Ethereum", toujours: true},
   {nom: "Asie", detail: "Bourse de Tokyo", tz: "Asia/Tokyo", ouv: 540, ferm: 930},
   {nom: "Europe", detail: "CAC 40, DAX", tz: "Europe/Paris", ouv: 540, ferm: 1050},
-  {nom: "Wall Street", detail: "S&P 500, Nasdaq, mines d'or", tz: "America/New_York", ouv: 570, ferm: 960},
-  {nom: "Or, pétrole, devises", detail: "Matières premières et forex", tz: "America/New_York", continu: true},
+  {nom: "Wall Street", detail: "S&P 500, Nasdaq", tz: "America/New_York", ouv: 570, ferm: 960},
+  {nom: "Or, pétrole, devises", detail: "La nuit aussi", tz: "America/New_York", continu: true},
 ];
 const ecartTZ = tz => Math.round((decalage(tz, Date.now()) - decalage("Europe/Paris", Date.now())) / 60000);
 const ouvertLocal = (s, jour, min) => {   // jour 0 = dimanche, min = minutes dans la journée, à l'heure locale de la bourse
@@ -3228,18 +3288,23 @@ function ouvrirGuide(a){
       <p class="g-texte">Vérifie ces chiffres sur ton ticket, puis appuie sur <b>${sens}</b> dans Capital.com. ${beDe(a) ? `Pendant le trade, quand le prix atteint ${prix(a.tp1)}, remonte ton stop à ton prix d'entrée : l'appli te le rappellera.` : "Ensuite, ne touche plus à rien : l'appli suit le trade pour toi."}</p>`, fin: true},
   ]};
   $("#gBarres").innerHTML = G.etapes.map(() => `<span></span>`).join("");
-  if (!guide.open) { guide.showModal(); history.pushState({guide: 1}, ""); }
+  if (!guide.open) { guide.showModal(); guide.focus({preventScroll: true}); history.pushState({guide: 1}, ""); }
   etapeGuide(0, 1);
 }
 function etapeGuide(i, sens){
   G.i = i; const et = G.etapes[i], c = $("#gCorps");
   c.className = "g-corps " + (sens > 0 ? "entre-d" : "entre-g");
-  c.innerHTML = `<span class="eyebrow">${esc(nomCourt(G.a))} · ${nomTF(G.a.tf)}</span>${et.h}${et.copie ? `<button class="btn leger g-copier" data-copie="${esc(et.copie)}">${SVG.copier}Copier</button>` : ""}`;
+  c.innerHTML = `${G.perime ? `<div class="note perte g-perime"><b>Cet ordre n'est plus valable.</b> L'analyse vient de le retirer : si tu ne l'as pas encore passé, ne le passe pas. Si c'est déjà fait, garde ton stop loss et ton take profit.</div>` : ""}<span class="eyebrow">${esc(nomCourt(G.a))} · ${nomTF(G.a.tf)}</span>${et.h}${et.copie ? `<button class="btn leger g-copier" data-copie="${esc(et.copie)}">${SVG.copier}Copier</button>` : ""}`;
   $("#gEtape").textContent = `Étape ${String(i + 1).padStart(2, "0")} / ${String(G.etapes.length).padStart(2, "0")} · ${et.e}`;
   $$("#gBarres span").forEach((b, k) => b.classList.toggle("on", k <= i));
   $("#gPrec").style.visibility = i ? "visible" : "hidden";
   $("#gSuiv").textContent = et.fin ? "C'est fait : suivre ce trade" : "Suivant";
   vibrer(6);
+}
+function verifierGuide(){
+  if (!guide.open || !G || G.termine || G.perime) return;
+  const v = vueActif(marche(G.a.ticker), G.a.tf); if (v && v.ok && v.decision === G.a.decision) return;
+  G.perime = true; etapeGuide(G.i, 1); vibrer([40, 80, 40]);
 }
 function fermerGuide(depuisHistorique){
   if (!guide.open) return;
@@ -3277,7 +3342,7 @@ document.addEventListener("click", async e => {
    Salle des marchés : tous les marchés en plein écran (téléphone : on glisse ; ordinateur : un mur de graphiques)
    ===================================================================== */
 const tour = $("#tour");
-let GT = [], LISTE_SALLE = [], GF = null;
+let LISTE_SALLE = [], GF = null; const GT = new Map();   // GT : marché -> son graphique dans la salle ; GF : celui du marché en grand
 const SALLE = {tf: null, filtre: "Tous", tri: store.get("salleTri", "signal"), focus: null};
 function listeSalle(){
   const tf = SALLE.tf, f = SALLE.filtre;
@@ -3288,54 +3353,57 @@ function listeSalle(){
 }
 function ctrlSalle(){
   const cats = ["Tous", "Signaux", "Favoris", ...new Set(DATA.actifs.map(cat))];
-  $("#tCtrl").innerHTML = `${["15m", "1h", "4h", "1d"].map(t => `<button class="puce ${SALLE.tf === t ? "on" : ""}" data-s-tf="${t}">${nomTF(t)}</button>`).join("")}<span class="sep"></span>
+  poser("#tCtrl", `${["15m", "1h", "4h", "1d"].map(t => `<button class="puce ${SALLE.tf === t ? "on" : ""}" data-s-tf="${t}">${nomTF(t)}</button>`).join("")}<span class="sep"></span>
     ${cats.map(c => `<button class="puce ${SALLE.filtre === c ? "on" : ""}" data-s-filtre="${esc(c)}">${esc(c)}</button>`).join("")}<span class="sep"></span>
     ${[["signal", "Par signal"], ["variation", "Par mouvement"], ["nom", "Par nom"]].map(([k, l]) => `<button class="puce ${SALLE.tri === k ? "on" : ""}" data-s-tri="${k}">${l}</button>`).join("")}<span class="sep"></span>
-    ${NOMS_IND.map(([k, l]) => `<button class="puce ${IND[k] ? "on" : ""}" data-ind="${k}" data-outils-libre>${l}</button>`).join("")}`;
+    ${NOMS_IND.map(([k, l]) => `<button class="puce ${IND[k] ? "on" : ""}" data-ind="${k}" data-outils-libre>${l}</button>`).join("")}`);
 }
+const lectures = (a, tests) => `<div class="t-tfs">${Object.keys(MINUTES).map(t => { const x = (a.echelles || {})[t] || {}, f = (x.validation || {}).proba_esperance_pos, on = SALLE.tf === t;
+  return `<button data-s-tf="${t}" class="${on ? "on" : ""}" aria-pressed="${on}"><span>${nomTF(t)}</span><b class="${x.decision === "ACHAT" ? "gain" : x.decision === "VENTE" ? "perte" : "muted"}">${x.decision === "ACHAT" ? "Hausse" : x.decision === "VENTE" ? "Baisse" : "—"}</b>${tests && f ? `<small>tests ${pc(f)}</small>` : ""}</button>`; }).join("")}</div>`;
 function pageSalle(a, i, n){
   const tf = SALLE.tf, v = (a.intraday && a.intraday.variation_jour) || 0, e = (a.echelles || {})[tf] || {}, vu2 = vueActif(a, tf) || {};
   const etat = vu2.ok ? `<span class="tag plein ${vu2.decision === "ACHAT" ? "up" : "down"}">${vu2.decision === "ACHAT" ? "Acheter" : "Vendre"}</span>` : (() => {
     if (!e.decision || e.decision === "NEUTRE") return `<span class="tag neutre">Rien</span>`;
     return `<span class="tag wait">${e.decision === "ACHAT" ? "Monte ?" : "Baisse ?"}</span>`; })();
-  return `<section class="t-page" data-i="${i}" data-t="${esc(a.ticker)}">
+  return `<section class="t-page" data-i="${i}" data-t="${esc(a.ticker)}" data-cle="${esc(a.ticker)}">
     <span class="eyebrow">${esc(cat(a))} · ${String(i + 1).padStart(2, "0")} / ${n}</span>
     <div class="t-nom">${esc(nomCourt(a))}</div>
-    <div class="t-prix"><b class="num" data-tsp="${esc(a.ticker)}">${prix(e.prix ?? a.prix)}</b><span class="${v >= 0 ? "gain" : "perte"} num">${pct(v)}</span>${etat}${a.intraday && !a.intraday.ouvert && a.categorie !== "Crypto" ? `<span class="mini muted">marché fermé</span>` : ""}</div>
-    <div class="t-graphe" data-g="${i}"></div>
-    <div class="t-tfs">${["15m", "1h", "4h", "1d"].map(t => { const x = (a.echelles || {})[t] || {};
-      return `<div><span>${nomTF(t)}</span><b class="${x.decision === "ACHAT" ? "gain" : x.decision === "VENTE" ? "perte" : "muted"}" style="font-weight:500;font-size:12px">${x.decision === "ACHAT" ? "Hausse" : x.decision === "VENTE" ? "Baisse" : "—"}</b></div>`; }).join("")}</div>
+    <div class="t-prix">${pointDirect(a)}<b class="num" data-tsp="${esc(a.ticker)}">${prix(e.prix ?? a.prix)}</b><span class="${v >= 0 ? "gain" : "perte"} num">${pct(v)}</span>${etat}${a.intraday && !a.intraday.ouvert && a.categorie !== "Crypto" ? `<span class="mini muted">marché fermé</span>` : ""}</div>
+    <div class="t-graphe"></div>
+    ${lectures(a)}
     <div class="t-actions"><button class="btn leger" data-t-fiche="${esc(a.ticker)}">Voir la fiche</button>${vu2.ok && tf !== "1d" ? `<button class="btn plein" data-guide="${esc(a.ticker)}" data-tf="${tf}">Passer l'ordre</button>` : `<button class="btn leger" data-t-zoom="${esc(a.ticker)}">Graphique en grand</button>`}</div>
   </section>`;
 }
 function rendreSalle(depart){
   if (!DATA) return;
   SALLE.tf = SALLE.tf || TF;
-  GT.forEach(g => g.detruire()); GT = [];
-  const l = LISTE_SALLE = listeSalle(), mur = innerWidth >= 980, piste = $("#tPiste");
+  const avant = LISTE_SALLE.map(a => a.ticker).join(), l = LISTE_SALLE = listeSalle(), mur = innerWidth >= 980, piste = $("#tPiste");
   ctrlSalle();
-  piste.innerHTML = l.length ? l.map((a, i) => pageSalle(a, i, l.length)).join("") : `<div class="vide" style="margin:24px;flex:1">Aucun marché dans ce filtre.</div>`;
-  $("#tPoints").innerHTML = mur ? "" : l.map(() => `<i></i>`).join("");
-  const dessin = new Set();
-  const dessiner = i => { if (dessin.has(i) || !l[i]) return; dessin.add(i); const a = l[i], tf = SALLE.tf, z = piste.querySelector(`[data-g="${i}"]`);
-    if (z) quandGraphe(z, a.ticker, () => { const g = grapheDe(a, tf); if (!g || !tour.open) return;
-      const gr = new Graphe(z, {mur, ind: mur ? {...IND, rsi: false} : {...IND}}); GT.push(gr);
-      gr.donner({t: g.t, o: g.o, h: g.h, l: g.l, c: g.cours, type: g.o ? "bougies" : "ligne"}); }); };
+  poser(piste, l.length ? l.map((a, i) => pageSalle(a, i, l.length)).join("") : `<div class="vide" style="margin:24px;flex:1">Aucun marché dans ce filtre.</div>`);
+  poser("#tPoints", mur ? "" : l.map(() => `<i></i>`).join(""));
+  GT.forEach((g, t) => { if (!g.hote.isConnected) { g.detruire(); GT.delete(t); } });
+  const tf = SALLE.tf;
+  const dessiner = i => { const a = l[i], z = a && piste.children[i].querySelector(".t-graphe"); if (!z) return;   // une fois par analyse, et seulement s'il est à l'écran ou juste à côté
+    let g = GT.get(a.ticker); if (!g) GT.set(a.ticker, g = new Graphe(z, {}));
+    const cle = etatGraphe(a, tf) + mur, nouveau = g.tf !== tf; if (g.cle === cle) return;
+    Object.assign(g, {cle, tf}); g.opts.mur = mur; g.opts.ind = mur ? {...IND, rsi: false} : {...IND};
+    quandGraphe(z, a.ticker, () => { const x = bougiesDe(a, tf); if (x && tour.open && g.cle === cle) g[nouveau ? "donner" : "suivre"](x); }); };
   const maj = () => { const i = mur ? 0 : Math.round(piste.scrollLeft / Math.max(1, piste.clientWidth));
-    $("#tCompteur").textContent = mur ? `${l.length} marchés · échelle ${nomTF(SALLE.tf)}` : `${String(i + 1).padStart(2, "0")} / ${l.length} · échelle ${nomTF(SALLE.tf)}`;
+    ecrire("#tCompteur", mur ? `${l.length} marchés · échelle ${nomTF(SALLE.tf)}` : `${String(i + 1).padStart(2, "0")} / ${l.length} · échelle ${nomTF(SALLE.tf)}`);
     $$("#tPoints i").forEach((p, k) => p.classList.toggle("on", k === i));
     if (!mur) [i - 1, i, i + 1].filter(k => k >= 0 && k < l.length).forEach(dessiner); };
   if (mur) l.forEach((_, i) => dessiner(i));
   piste.onscroll = () => { clearTimeout(piste._t); piste._t = setTimeout(maj, 60); };
-  const k = Math.max(0, l.findIndex(a => a.ticker === depart));
-  if (!mur) { piste.style.scrollBehavior = "auto"; piste.scrollLeft = k * piste.clientWidth; piste.style.scrollBehavior = ""; } else piste.scrollTop = 0;
+  const k = Math.max(0, l.findIndex(a => a.ticker === depart));   // `depart` : le marché à montrer (rien : le premier) ; null : ne pas bouger
+  if (depart === null || (depart && avant === l.map(a => a.ticker).join() && marcheCourantSalle() === depart)) ;
+  else if (!mur) { piste.style.scrollBehavior = "auto"; piste.scrollLeft = k * piste.clientWidth; piste.style.scrollBehavior = ""; } else piste.scrollTop = 0;
   requestAnimationFrame(maj);
   if (SALLE.focus) ouvrirFocus(SALLE.focus, true);
 }
 function ouvrirSalle(depart){
   if (!DATA) return;
   SALLE.tf = TF; SALLE.focus = null;
-  if (!tour.open) { tour.showModal(); history.pushState({tour: 1}, ""); }
+  if (!tour.open) { tour.showModal(); tour.focus({preventScroll: true}); history.pushState({tour: 1}, ""); }
   rendreSalle(depart);
 }
 function marcheCourantSalle(){
@@ -3349,7 +3417,7 @@ function ouvrirFocus(ticker, silencieux){
   SALLE.focus = ticker;
   const tf = SALLE.tf, e = (a.echelles || {})[tf] || {}, v = (a.intraday && a.intraday.variation_jour) || 0, vu2 = vueActif(a, tf) || {}, val = e.validation || {};
   const idx = LISTE_SALLE.findIndex(x => x.ticker === ticker);
-  $("#tFocus").innerHTML = `<div class="t-focus" style="${silencieux ? "animation:none" : ""}">
+  poser("#tFocus", `<div class="t-focus" style="${silencieux ? "animation:none" : ""}">
     <div class="f-tete"><button class="lien" data-focus-retour>Salle des marchés</button>
       <span class="eyebrow">${idx >= 0 ? `${String(idx + 1).padStart(2, "0")} / ${LISTE_SALLE.length} · ` : ""}échelle ${nomTF(tf)}</span>
       <div class="f-nav"><button data-focus-nav="-1" aria-label="Marché précédent">‹</button><button data-focus-nav="1" aria-label="Marché suivant">›</button><button class="fermer" data-focus-retour aria-label="Fermer">${SVG.fermer}</button></div></div>
@@ -3357,14 +3425,12 @@ function ouvrirFocus(ticker, silencieux){
       <div class="f-gauche">
         <span class="eyebrow">${esc(cat(a))} · « ${esc(a.capital_com || a.nom)} » · levier max ${a.levier_max || 1}:1</span>
         <div class="t-nom" style="font-size:clamp(38px,5vw,60px)">${esc(nomCourt(a))}</div>
-        <div class="t-prix"><b class="num">${prix(e.prix ?? a.prix)}</b><span class="${v >= 0 ? "gain" : "perte"} num">${pct(v)}</span>${vu2.ok ? `<span class="tag plein ${vu2.decision === "ACHAT" ? "up" : "down"}">${vu2.decision === "ACHAT" ? "Acheter" : "Vendre"}</span>` : etatMarche(a).tag}</div>
+        <div class="t-prix">${pointDirect(a)}<b class="num">${prix(e.prix ?? a.prix)}</b><span class="${v >= 0 ? "gain" : "perte"} num">${pct(v)}</span>${vu2.ok ? `<span class="tag plein ${vu2.decision === "ACHAT" ? "up" : "down"}">${vu2.decision === "ACHAT" ? "Acheter" : "Vendre"}</span>` : etatMarche(a).tag}</div>
         ${outilsGraphe("focus")}
         <div class="zone-graphe" id="zgF"></div><div class="info-graphe" id="infoF"></div>
       </div>
       <div class="f-droite">
-        <span class="eyebrow">Lecture par échelle</span>
-        <div class="t-tfs">${["15m", "1h", "4h", "1d"].map(t => { const x = (a.echelles || {})[t] || {}, vx = x.validation || {};
-          return `<div><span>${nomTF(t)}</span><b class="${x.decision === "ACHAT" ? "gain" : x.decision === "VENTE" ? "perte" : "muted"}" style="font-weight:500;font-size:13px">${x.decision === "ACHAT" ? "Hausse" : x.decision === "VENTE" ? "Baisse" : "—"}</b><small class="mini muted" style="display:block;margin-top:3px">${vx.proba_esperance_pos ? pc(vx.proba_esperance_pos) + " sûr" : ""}</small></div>`; }).join("")}</div>
+        <div class="f-lect"><span class="eyebrow">Lecture par échelle</span>${lectures(a, true)}</div>
         <div style="margin-top:18px">
           <div class="f-ligne"><span>Tests</span><b>${val.nb_trades || "–"}</b></div>
           <div class="f-ligne"><span>Gagnants</span><b>${val.taux_reussite != null ? pc(val.taux_reussite) : "–"}</b></div>
@@ -3378,18 +3444,19 @@ function ouvrirFocus(ticker, silencieux){
           <button class="btn leger" data-t-fiche="${esc(a.ticker)}">Fiche complète</button>
           <button class="btn leger" data-alerte-rapide="${esc(a.ticker)}">M'alerter à un prix</button>
         </div>
-        ${(val.motifs || []).length && !vu2.ok ? `<p class="sous-note" style="margin-top:16px">${esc(net(val.motifs[0]))}</p>` : ""}
-      </div></div></div>`;
-  if (GF) GF.detruire();
-  const nv = [], ici = GF = new Graphe($("#zgF"), {info: $("#infoF"), zoom: true, ind: {...IND}}); GRAPHES_OUTILS.focus = GF;
+        ${(val.motifs || []).length && !vu2.ok ? `<p class="sous-note" style="margin-top:16px">Pas d'ordre ici : ${esc(motif(net(val.motifs[0])))}.</p>` : ""}
+      </div></div></div>`);
+  if (!GF) GF = GRAPHES_OUTILS.focus = new Graphe($("#zgF"), {info: $("#infoF"), zoom: true});
+  const nv = [], ici = GF, cle = ticker + tf, nouveau = GF.pour !== cle, vu = ticker + etatGraphe(a, tf); if (GF.vuA === vu) return;
+  Object.assign(GF, {pour: cle, vuA: vu}); GF.opts.ind = {...IND};
   if (e.decision && e.decision !== "NEUTRE" && e.stop != null) nv.push({y: e.stop, couleur: "down", label: "stop"}, {y: e.tp2, couleur: "up", label: "objectif"});
-  quandGraphe($("#zgF"), ticker, () => { const g = grapheDe(a, tf) || {}; ici.donner({t: g.t, o: g.o, h: g.h, l: g.l, c: g.cours, type: g.o ? "bougies" : "ligne", niveaux: nv}); });
+  quandGraphe($("#zgF"), ticker, () => { if (GF === ici && ici.vuA === vu) ici[nouveau ? "donner" : "suivre"]({...(bougiesDe(a, tf) || {}), niveaux: nv}); });
 }
-function fermerFocus(){ SALLE.focus = null; if (GF) { GF.detruire(); GF = null; } $("#tFocus").innerHTML = ""; }
+function fermerFocus(){ SALLE.focus = null; if (GF) { GF.detruire(); GF = null; } remplacer("#tFocus", ""); }
 function fermerSalle(depuisHistorique){
   if (!tour.open) return;
   if (!depuisHistorique && history.state && history.state.tour) { history.back(); return; }
-  fermerFocus(); tour.close(); GT.forEach(g => g.detruire()); GT = [];
+  fermerFocus(); tour.close(); GT.forEach(g => g.detruire()); GT.clear();
 }
 $("#tFermer").onclick = () => fermerSalle();
 tour.addEventListener("cancel", e => { e.preventDefault(); if (SALLE.focus) fermerFocus(); else fermerSalle(); });
@@ -3629,9 +3696,10 @@ function ouvrirRecap(lundi){
   const S = perfParSemaine(); if (!S.length) { toast("Pas encore de résultat à récapituler."); return; }
   const s = S.find(x => x.lundi === lundi) || S.slice().reverse().find(x => x.ordres.length) || S[S.length - 1];
   RC.scenes = scenesRecap(s); RC.i = 0;
-  $("#rcSur").textContent = `Récap · semaine ${periodeSemaine(s)}`;
+  const jj = d => dateFr(d, {day: "numeric", month: "short"}), [d1, d2] = [jj(s.lundi), jj(s.dimanche)];
+  $("#rcSur").textContent = `Récap · ${d1.split(" ")[1] === d2.split(" ")[1] ? d1.split(" ")[0] : d1} au ${d2}`;
   $("#rcBarres").innerHTML = RC.scenes.map(() => "<span><i></i></span>").join("");
-  if (!recap.open) { if (feuille.open) fermerFeuille(); recap.showModal(); history.pushState({recap: 1}, ""); }
+  if (!recap.open) { if (feuille.open) fermerFeuille(); recap.showModal(); recap.focus({preventScroll: true}); history.pushState({recap: 1}, ""); }
   vibrer(14); sceneRecap(0);
 }
 function sceneRecap(i){
@@ -4118,7 +4186,7 @@ function enAvance(){
   AVANCE = setTimeout(() => { if (performance.now() - GESTE > 400) dessiner([...A_DESSINER][0]); enAvance(); }, 120);
 }
 document.addEventListener("visibilitychange", enAvance);
-function rendre({anim = false} = {}){
+function rendre({anim = false, direct = false} = {}){   // direct : juste un nouveau prix, les onglets cachés attendront
   if (!DATA) return;
   lireEnCours(); majEchelles(); ecrire("#capAff", euros(capital()));
   compteur("#nOrdres", valides().length); compteur("#nPos", mesPositions().length); placerIndic();
@@ -4126,7 +4194,8 @@ function rendre({anim = false} = {}){
   dessiner(affiche(), anim); if (ONGLET !== "maintenant") dessiner("bandeau");
   odometres(cadre(affiche()));
   if (tour.open) rendreSalle(marcheCourantSalle());
-  tic(); enAvance();
+  if (FICHE && feuille.open) ouvrirMarche(FICHE.ticker, FICHE.tf);
+  verifierGuide(); tic(); if (direct) clearTimeout(AVANCE); else enAvance();
 }
 let RETARD = false;
 function tic(){
@@ -4152,6 +4221,35 @@ function tic(){
 }
 setInterval(tic, 1000);
 addEventListener("online", tic); addEventListener("offline", tic);
+
+/* =====================================================================
+   Prix en direct des cryptos (Réglages, éteint au départ) : Coinbase envoie leur prix toutes les 5 secondes.
+   Seul l'affichage bouge : les ordres viennent toujours de l'analyse.
+   ===================================================================== */
+const directs = () => DATA ? DATA.actifs.filter(a => a.categorie === "Crypto") : [];
+function reglerDirect(){   // connecté seulement si le réglage est allumé et l'appli à l'écran
+  const l = store.get("direct", false) && !document.hidden ? directs().map(a => a.ticker) : []; clearTimeout(DIRECT.reprise);
+  if (!l.length) { if (DIRECT.ws) { DIRECT.ws.onclose = null; DIRECT.ws.close(); DIRECT.ws = null; } return; }
+  if (DIRECT.ws || !("WebSocket" in window)) return;
+  const ws = DIRECT.ws = new WebSocket("wss://ws-feed.exchange.coinbase.com");
+  ws.onopen = () => ws.send(JSON.stringify({type: "subscribe", product_ids: l, channels: ["ticker_batch"]}));
+  ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (_) { return; }
+    if (m.type !== "ticker" || !l.includes(m.product_id) || !(+m.price > 0)) return;
+    DIRECT.essais = 0; DIRECT.prix.set(m.product_id, {p: +m.price, quand: Date.now()}); dessinerDirect(); };
+  ws.onclose = () => { DIRECT.ws = null; DIRECT.reprise = setTimeout(reglerDirect, Math.min(60000, 2000 * 2 ** DIRECT.essais++)); };   // coupure : on réessaie de plus en plus doucement
+}
+function dessinerDirect(){   // une fois par seconde au plus, et jamais pendant un geste
+  if (DIRECT.dessin) return;
+  DIRECT.dessin = setTimeout(() => { DIRECT.dessin = 0; if (performance.now() - GESTE < 300) { dessinerDirect(); return; }
+    DIRECT.vu = performance.now(); appliquerDirect(); rendre({direct: true}); verifierAlertes(); }, Math.max(150, 1000 - (performance.now() - DIRECT.vu)));
+}
+function appliquerDirect(){   // tant qu'ils sont frais, ces prix remplacent ceux de l'analyse
+  DIRECT.prix.forEach(({p, quand}, t) => { const a = marche(t), avant = prixActuel(t), i = a && a.intraday;
+    if (!a || Date.now() - quand > 30000) { DIRECT.prix.delete(t); return; } if (avant === p) return;
+    if (i && i.variation_jour != null && avant) i.variation_jour = (1 + i.variation_jour) * p / avant - 1;
+    [a, i, ...Object.values(a.echelles || {})].forEach(x => { if (x && x.prix != null) x.prix = p; }); VUES.delete(a); });
+}
+document.addEventListener("visibilitychange", reglerDirect);
 
 /* =====================================================================
    Données
@@ -4190,11 +4288,11 @@ function reprendre(){   // après ce rechargement : au même endroit
 async function charger(){
   try {
     const [d, j] = await Promise.all([lire("signaux.json"), lire("journal.json").catch(() => null)]);
-    const premier = !DATA; DATA = d; JOURNAL = j || JOURNAL;
+    const premier = !DATA; DATA = d; JOURNAL = j || JOURNAL; appliquerDirect();
     lire("rapport.json").then(x => { RAPPORT = x; ["res-preuve", "res-analyse"].forEach(n => A_DESSINER.add(n)); dessiner(affiche()); enAvance(); }).catch(() => {});
     rendre({anim: premier}); if (premier) reprendre();
     if (!CHARGE && !store.get("bienvenue", 0) && !store.get("positions", []).length) setTimeout(bienvenue, 700);
-    CHARGE = true;
+    CHARGE = true; reglerDirect();
     surveillerNouveaux();
     surveillerSorties();
     majEtatPush().then(e => { if (e !== PUSH.dernier) { PUSH.dernier = e; hero(); } });

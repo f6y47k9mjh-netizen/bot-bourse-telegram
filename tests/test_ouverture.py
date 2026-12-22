@@ -61,7 +61,7 @@ class Reseau(Muet):
 
     def do_GET(self):
         chemin, _, demande = self.path.partition("?")
-        if chemin == "/__":
+        if chemin == "/appli/__":
             self.regler(dict(urllib.parse.parse_qsl(demande)))
             self.send_response(204)
             self.end_headers()
