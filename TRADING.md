@@ -131,15 +131,15 @@ confirme que tout marche.
 ## Alertes de prix, même appli fermée
 
 Le téléphone n'a aucun serveur à qui parler. Quand tu crées une alerte (ou que tu notes un trade), il **chiffre** sa liste avec
-une clé tirée du code `SIG1.…` déjà enregistré, et dépose ce message illisible, à une adresse secrète, sur quatre relais publics et
-gratuits à la fois (rien à installer, aucun compte) : deux serveurs ntfy en https et deux serveurs MQTT, tenus par des gens
+une clé tirée du code `SIG1.…` déjà enregistré, et dépose ce message illisible, à une adresse secrète, sur trois relais publics et
+gratuits à la fois (rien à installer, aucun compte) : deux serveurs ntfy en https et un serveur MQTT, tenus par trois opérateurs
 différents. Un seul qui marche suffit. Le robot les relève tous à chaque passage et garde la liste la plus récente, la compare aux
 prix, bougies de 15 min comprises, et envoie la notification à tous les appareils enregistrés, une seule fois. Si tous les relais
-sont en panne, il garde la dernière liste connue ; l'appli la redépose tant que le robot n'a pas dit qu'il l'avait. Le message
-s'efface tout seul des relais. Voir `trading/alertes.py` et `trading/relais.py`.
+sont en panne, il garde la dernière liste connue ; l'appli la redépose tant que le robot n'a pas dit qu'il l'avait, et le signale au
+bout de dix minutes. Le message s'efface tout seul des relais. Voir `trading/alertes.py` et `trading/relais.py`.
 
-ntfy.sh n'en fait pas partie : il refuse les serveurs de GitHub, où tourne le robot (« blocked », mesuré le 22/12/2026 depuis quatre
-serveurs). `labo/relais.py` essaie la chaîne complète sur les vrais relais, puis chaque relais seul ; pour en changer, modifier la
+Mesuré le 22/12/2026 depuis plusieurs serveurs de GitHub, où tourne le robot : ntfy.sh les refuse (« blocked »), et broker.emqx.io
+accepte les messages sans toujours les garder. Ni l'un ni l'autre n'est utilisé. `labo/relais.py` essaie la chaîne complète sur les vrais relais, puis chaque relais seul ; pour en changer, modifier la
 liste dans `trading/relais.py` et dans `modele_site.html` (un test vérifie qu'elles sont identiques).
 
 Délais honnêtes : le robot passe toutes les 2 minutes environ, avec des prix gratuits jusqu'à 10 minutes en retard (cryptos en

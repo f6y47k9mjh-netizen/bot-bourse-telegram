@@ -202,7 +202,7 @@ def test_la_page_et_le_robot_utilisent_les_memes_relais():
     hote = lambda u: re.match(r"(?:https|wss)://([^:/]+)", u).group(1)
     assert [u for u in liste if u.startswith("https")] == [f"{u}/" for u in relais.NTFY]
     assert [hote(u) for u in liste if u.startswith("wss")] == [h for h, _ in relais.MQTT]
-    assert len(relais.NTFY) >= 2 and len(relais.MQTT) >= 2 and not any("ntfy.sh" in u for u in liste)
+    assert len(liste) >= 3 and relais.NTFY and relais.MQTT and not any(x in u for u in liste for x in ("ntfy.sh", "emqx"))   # l'un refuse les serveurs de GitHub, l'autre accepte sans garder
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="Node absent")

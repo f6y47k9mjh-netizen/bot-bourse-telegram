@@ -3583,8 +3583,8 @@ function surveillerNouveaux(){
 const alertesPrix = () => store.get("alertesPrix", []), sonnees = () => store.get("alertesSonnees", []);
 /* Appli fermée, c'est le robot qui surveille. La liste lui arrive chiffrée, par des relais publics (voir trading/alertes.py) ; il répond dans signaux.json : ce qu'il a reçu, ce qui a sonné.
    Aucun relais n'est garanti : elle part sur tous à la fois, un seul qui marche suffit. Les mêmes que dans trading/relais.py. */
-const RELAIS = ["https://ntfy.hostux.net/", "https://ntfy.adminforge.de/", "wss://broker.hivemq.com:8884/mqtt", "wss://broker.emqx.io:8084/mqtt"];
-const PATIENCE_RELAIS = 12000, ROBOT = {m: 0};
+const RELAIS = ["https://ntfy.hostux.net/", "https://ntfy.adminforge.de/", "wss://broker.hivemq.com:8884/mqtt"];
+const PATIENCE_RELAIS = 12000, ROBOT_MUET = 600000, ROBOT = {m: 0};
 async function deposerHttp(adresse, sujet, texte){
   const x = await fetch(adresse + sujet, {method: "POST", body: texte, keepalive: true, signal: AbortSignal.timeout?.(PATIENCE_RELAIS)}); if (!x.ok) throw new Error(x.status);
 }
@@ -3617,8 +3617,8 @@ async function confier(){
   if (!DATA || PUSH.etat !== "actif") return; const abo = abonnement(), c = aSurveiller(), cle = JSON.stringify(c), e = store.get("envoiAlertes", {}), r = recuRobot() || {};
   if (!abo || (!e.q && !c.a.length && !c.p.length && !c.t)) return;   // jamais servi : rien à dire
   if (!e.rate && e.cle === cle && (r.q >= e.q || Date.now() - e.quand < 360000)) return;   // déjà chez lui, ou en route depuis moins de six minutes
-  const q = Math.max(sec(Date.now()), (e.q || 0) + 1, (r.q || 0) + 1);
-  try { await deposer(await sujetRelais(abo), await chiffrer(abo, {v: 1, q, ...c})); store.set("envoiAlertes", {q, cle, quand: Date.now()}); }
+  const q = Math.max(sec(Date.now()), (e.q || 0) + 1, (r.q || 0) + 1), depuis = (e.q && !(r.q >= e.q) && e.depuis) || Date.now();   // depuis quand le robot n'a rien confirmé
+  try { await deposer(await sujetRelais(abo), await chiffrer(abo, {v: 1, q, ...c})); store.set("envoiAlertes", {q, cle, quand: Date.now(), depuis}); }
   catch (err) { store.set("envoiAlertes", {...e, rate: 1}); }
   A_DESSINER.add("out-alertes"); if (affiche() === "out-alertes" && !ALERTE.tire) dessiner("out-alertes");
 }
@@ -4827,7 +4827,7 @@ document.addEventListener("click", e => {
 document.addEventListener("keydown", e => { const b = (e.key === "Enter" || e.key === " ") && e.target.closest && e.target.closest("#heCadran [data-heure],#saCases [data-mois]"); if (b) { e.preventDefault(); b.dispatchEvent(new MouseEvent("click", {bubbles: true})); } });
 
 /* ---------- Alertes : tu tires la ligne, le robot surveille ---------- */
-const ALERTE = {t: "", prix: null, e: null, tire: false};
+const ALERTE = {t: "", prix: null, e: null, tire: false, etat: ""};
 const CLOCHE = `<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2H4.4zM10 21.5h4"/>`, PAS_ALERTE = {Devises: [.2, .5, 1], Crypto: [1, 3, 5]};
 const ecrit = v => String(+(+v).toPrecision(9)).replace(".", ","), lireNombre = s => parseFloat(String(s).replace(/[\s\u202f\u00a0]/g, "").replace(",", ".")), sensPrix = x => x === "dessus" ? "au-dessus" : "en dessous";
 function cran(v, large = 1){   // le prix tombe sur un chiffre rond, plus ou moins fin selon ce que montre le dessin
@@ -4854,14 +4854,18 @@ function reglerAlerte(v){
   const x = vueAlerte(a); l.style.top = x.y + "%"; l.setAttribute("aria-valuenow", v); l.setAttribute("aria-valuetext", prix(v)); $(".al-l .pil").innerHTML = x.pil; $(".al-z").style.cssText = x.zone; $("#alDit").innerHTML = typo(x.dit); $("#alForm .btn").disabled = x.rien;
   const i = $("#alNombre"); if (document.activeElement !== i) i.value = ecrit(v);
 }
-const etatRobot = () => { if (PUSH.etat !== "actif") return "appli"; const e = store.get("envoiAlertes", {}), r = recuRobot(), c = aSurveiller(); return !c.a.length && !c.p.length ? "vide" : e.rate ? "rate" : r && e.q && r.q >= e.q && e.cle === JSON.stringify(c) ? "ok" : "attente"; };
+const etatRobot = () => {
+  if (PUSH.etat !== "actif") return "appli"; const e = store.get("envoiAlertes", {}), r = recuRobot(), c = aSurveiller(), recu = !!(r && e.q && r.q >= e.q); if (!c.a.length && !c.p.length) return "vide";
+  return e.rate ? "rate" : recu && e.cle === JSON.stringify(c) ? "ok" : !recu && Date.now() - e.depuis > ROBOT_MUET ? "lent" : "attente";
+};
 function rendreAlertes(){
   const t = marcheOutil(), a = marche(t), g = bougiesDe(a, "1h"), cur = prixActuel(t, "15m"); if (ALERTE.t !== t) Object.assign(ALERTE, {t, prix: null, e: null});
   if (ALERTE.prix == null) { ALERTE.prix = cur; ALERTE.e = cadrerAlerte(a, g); ALERTE.prix = cran(cur * (1 + (PAS_ALERTE[a.categorie] || [.5, 1])[1] / 100), 6); }
   if (!ALERTE.tire) ALERTE.e = cadrerAlerte(a, g); const e = ALERTE.e, n = e.c.length, x = vueAlerte(a), px = (e.y1 - e.y0) / 100, trace = e.c.map(([i, v], k) => `${k ? "L" : "M"}${(i / (e.g.c.length - 1) * 100).toFixed(1)},${((e.y1 - v) / px).toFixed(1)}`).join("");
-  const pas = PAS_ALERTE[a.categorie] || [.5, 1, 2], jours = g ? Math.max(2, Math.round((g.t[g.t.length - 1] - g.t[0]) / 1440)) : 0, l = alertesPrix().map(y => ({...y, e: ecartAlerte(y)})).sort((y, z) => (y.e ?? 9) - (z.e ?? 9)), s = sonnees(), pos = mesPositions(), suivi = store.get("suiviTrades", true), etat = etatRobot();
+  const pas = PAS_ALERTE[a.categorie] || [.5, 1, 2], jours = g ? Math.max(2, Math.round((g.t[g.t.length - 1] - g.t[0]) / 1440)) : 0, l = alertesPrix().map(y => ({...y, e: ecartAlerte(y)})).sort((y, z) => (y.e ?? 9) - (z.e ?? 9)), s = sonnees(), pos = mesPositions(), suivi = store.get("suiviTrades", true), etat = ALERTE.etat = etatRobot();
   const DIT_ROBOT = {appli: `<div>Pour l'instant, tes alertes ne sonnent que quand l'appli est ouverte. Active les notifications sur cet appareil et elles sonneront même appli fermée.<br><button class="btn plein" data-push>Activer</button></div>`, vide: "<div>Le robot est prêt. Crée une alerte, il la surveille jour et nuit, même quand l'appli est fermée.</div>",
-    ok: "<div><b>Le robot surveille.</b> Ça sonnera même quand l'appli est fermée.</div>", attente: "<div><b>En route vers le robot.</b> Il la prend dans les 2 minutes, tu peux fermer l'appli.</div>", rate: "<div><b>Pas encore partie :</b> le réseau ne répond pas. Laisse l'appli ouverte, elle réessaie toute seule.</div>"};
+    ok: "<div><b>Le robot surveille.</b> Ça sonnera même quand l'appli est fermée.</div>", attente: "<div><b>En route vers le robot.</b> Il la prend dans les 2 minutes, tu peux fermer l'appli.</div>", rate: "<div><b>Pas encore partie :</b> le réseau ne répond pas. Laisse l'appli ouverte, elle réessaie toute seule.</div>",
+    lent: "<div><b>Le robot n'a pas encore confirmé.</b> L'appli la lui renvoie toute seule. D'ici là, elle ne sonne que si l'appli est ouverte.</div>"};
   poser("#oAlertes", `<section class="scene"><div class="duo">
       <div><h2>Choisis un prix, ${PUSH.etat === "actif" || estIOS() ? "ton iPhone" : "l'appli"} sonne</h2><p class="chapo2">Tire la ligne jusqu'à ton prix, ou écris-le.</p>${pucesMarches(t)}</div>
       <div><div class="al-g" id="alZone" data-glisse><div class="al-z" style="${x.zone}"></div><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${n > 1 ? `<path class="tr" d="${trace}"/>` : ""}</svg>
@@ -5323,6 +5327,7 @@ function tic(){
   const txt = hh ? `${hh} h ${String(mm % 60).padStart(2, "0")}` : `${mm}:${ss}`;
   poser("#bougie", `<span>${TF ? `Clôture ${nomTF(TF)}` : "Décision"}</span> <b class="num">${txt}</b>`);
   ecrire("#hHeure", hmParis(Date.now())); if (affiche() === "out-heures") majAiguille();
+  if (affiche() === "out-alertes" && ALERTE.etat && !ALERTE.tire && ALERTE.etat !== etatRobot()) rendreAlertes();   // « en route » ne reste pas écrit si le robot ne répond pas
   $$("[data-chg]").forEach(el => { const s2 = Math.max(0, Math.round((+el.dataset.chg - Date.now()) / 60000));
     ecrire(el, `${el.dataset.sens} dans ${s2 >= 1440 ? Math.floor(s2 / 1440) + " j " + Math.floor(s2 % 1440 / 60) + " h" : s2 >= 60 ? Math.floor(s2 / 60) + " h " + String(s2 % 60).padStart(2, "0") : s2 + " min"}`);
     if (s2 <= 0 && DATA) setTimeout(rendreHorloge, 1500); });

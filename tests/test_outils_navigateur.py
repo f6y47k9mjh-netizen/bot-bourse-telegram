@@ -426,8 +426,8 @@ def test_une_alerte_creee_part_chiffree_vers_le_robot(avertir):
 
 def test_la_liste_part_sur_tous_les_relais_a_la_fois(avertir):
     """Catch : ntfy.sh, seul relais prévu, refuse les serveurs du robot : aucune alerte « appli fermée » n'aurait sonné."""
-    premiers = avertir["depots"][:4]
-    assert sorted(x[0] for x in premiers) == sorted(["ntfy.hostux.net", "ntfy.adminforge.de", "broker.hivemq.com", "broker.emqx.io"])
+    premiers = avertir["depots"][:3]
+    assert sorted(x[0] for x in premiers) == ["broker.hivemq.com", "ntfy.adminforge.de", "ntfy.hostux.net"]
     assert all(lire(x) == recu(avertir, 0) for x in premiers)
 
 
@@ -464,6 +464,11 @@ visiter(async ({p, c, R, f, att, url, pret, relais}) => {
   const creer = () => p.evaluate(async k => { creerAlerte('GC=F', prixActuel('GC=F', '15m') * (1 + k / 100)); clearTimeout(ROBOT.m); ROBOT.m = 0; const t = performance.now(); await confier(); return [etatRobot(), Math.round(performance.now() - t)]; }, k++);
   R.aucun = await creer(); R.seuls = {};
   for (const h of await p.evaluate(() => RELAIS.map(u => new URL(u).hostname))) { marchent = [h]; const n = R.depots.length; R.seuls[h] = [...await creer(), R.depots.length - n, R.depots[R.depots.length - 1]]; }
+  // le robot ne confirme rien : au bout de dix minutes, l'appli le dit et continue d'essayer ; dès qu'il répond, tout rentre dans l'ordre
+  const etat = (dep, recu) => p.evaluate(async ([dep, recu]) => { const e = store.get('envoiAlertes', {}); store.set('envoiAlertes', {...e, depuis: Date.now() - dep, quand: Date.now() - dep}); DATA.push.alertes = recu == null ? {} : {[store.get('pushInfo').empreinte]: {q: e.q + recu, faites: []}}; await att(1200); return [etatRobot(), document.querySelector('#alRobot').textContent]; }, [dep, recu]);   // l'écran suit tout seul
+  await p.evaluate(() => ouvrirOutil('alertes')); await att(700); R.confirme = {neuf: await etat(120000), muet: await etat(660000), ancien: await etat(660000, -5)};
+  R.renvoi = await p.evaluate(async () => { const a = store.get('envoiAlertes'); await confier(); const b = store.get('envoiAlertes'); return [b.q > a.q, b.depuis === a.depuis, etatRobot()]; }); R.confirme.arrive = await etat(660000, 0);
+  R.ajout = await p.evaluate(async () => { creerAlerte('GC=F', 2); const avant = etatRobot(); clearTimeout(ROBOT.m); ROBOT.m = 0; await confier(); return [avant, etatRobot()]; });
   // l'alerte est créée, et l'appli fermée dans la seconde
   marchent = ['ntfy.hostux.net']; const n = R.depots.length;
   await p.evaluate(() => { creerAlerte('GC=F', 1); Object.defineProperty(document, 'hidden', {get: () => true, configurable: true}); document.dispatchEvent(new Event('visibilitychange')); }); await att(600); R.fermee = R.depots.slice(n);
@@ -479,9 +484,18 @@ def relayer(dossier_push):
 
 
 def test_un_seul_relais_qui_marche_suffit(relayer):
-    assert relayer["aucun"][0] == "rate" and len(relayer["seuls"]) == 4
+    assert relayer["aucun"][0] == "rate" and len(relayer["seuls"]) == 3
     for n, (hote, (etat, _, depots, dernier)) in enumerate(relayer["seuls"].items()):
         assert (etat, depots, dernier[0]) == ("attente", 1, hote) and len(lire(dernier)["a"]) == n + 2, hote
+
+
+def test_l_appli_le_dit_si_le_robot_n_a_rien_confirme(relayer):
+    """Catch : un relais qui accepte le message sans le garder (vu le 22/12/2026) : « en route, tu peux fermer l'appli » pour toujours, et rien ne sonne."""
+    c = relayer["confirme"]
+    assert [c[k][0] for k in ("neuf", "muet", "ancien", "arrive")] == ["attente", "lent", "lent", "ok"]
+    assert "En route" in c["neuf"][1] and "ouverte" in c["muet"][1] and "renvoie" in c["muet"][1] and "surveille" in c["arrive"][1]
+    assert relayer["renvoi"] == [True, True, "lent"]                          # renvoyée, sans remettre le compteur à zéro
+    assert relayer["ajout"] == ["attente", "attente"]                         # la précédente était confirmée : la nouvelle a droit à ses dix minutes
 
 
 def test_une_alerte_part_meme_si_on_ferme_l_appli_aussitot(relayer):

@@ -1,8 +1,8 @@
 """Les relais : des boîtes aux lettres publiques et gratuites, sans compte, où le téléphone dépose sa liste chiffrée pour le robot (voir alertes.py).
 
-Aucune n'est garantie, et chacune peut refuser du jour au lendemain les serveurs de GitHub où tourne le robot (ntfy.sh le fait). Le téléphone
-dépose donc partout et le robot relève partout, en même temps : une seule qui marche suffit. La page utilise les mêmes (« RELAIS » dans
-modele_site.html). Deux familles :
+Aucune n'est garantie : ntfy.sh refuse les serveurs de GitHub, où tourne le robot ; broker.emqx.io accepte un message puis, certains jours, ne le
+garde pas. Le téléphone dépose donc partout et le robot relève partout, en même temps : une seule qui marche suffit. La page utilise les mêmes
+(« RELAIS » dans modele_site.html), et dit quand le robot n'a rien confirmé. Deux familles :
   - ntfy, en https : garde environ 12 heures tous les messages reçus à une adresse ;
   - MQTT 5 : garde le dernier message reçu à une adresse, aussi longtemps que l'expéditeur le demande (24 heures ici)."""
 import json
@@ -16,7 +16,7 @@ import time
 import requests
 
 NTFY = ("https://ntfy.hostux.net", "https://ntfy.adminforge.de")
-MQTT = (("broker.hivemq.com", 8883), ("broker.emqx.io", 8883))
+MQTT = (("broker.hivemq.com", 8883),)
 DELAI = 8                                        # secondes laissées à chaque relais pour tout faire
 CALME = 2                                        # un message gardé arrive juste après l'accord du relais ; au-delà, il n'y en a pas
 PLUS_GROS = 65536                                # la liste fait moins de 4 Ko : un paquet géant n'est pas de nous
