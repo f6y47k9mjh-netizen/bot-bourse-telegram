@@ -139,8 +139,9 @@ sont en panne, il garde la dernière liste connue ; l'appli la redépose tant qu
 bout de dix minutes. Le message s'efface tout seul des relais. Voir `trading/alertes.py` et `trading/relais.py`.
 
 Mesuré le 22/12/2026 depuis plusieurs serveurs de GitHub, où tourne le robot : ntfy.sh les refuse (« blocked »), et broker.emqx.io
-accepte les messages sans toujours les garder. Ni l'un ni l'autre n'est utilisé. `labo/relais.py` essaie la chaîne complète sur les vrais relais, puis chaque relais seul ; pour en changer, modifier la
-liste dans `trading/relais.py` et dans `modele_site.html` (un test vérifie qu'elles sont identiques).
+accepte les messages sans toujours les garder. Ni l'un ni l'autre n'est utilisé. `labo/relais.py` essaie la chaîne complète sur
+les vrais relais, puis chaque relais seul ; pour en changer, modifier la liste dans `trading/relais.py` et dans `modele_site.html`
+(un test vérifie qu'elles sont identiques).
 
 Délais honnêtes : le robot passe toutes les 2 minutes environ, avec des prix gratuits jusqu'à 10 minutes en retard (cryptos en
 direct). Une alerte prévient, elle ne ferme rien : ce qui protège l'argent, c'est le stop posé sur Capital.com.
@@ -186,10 +187,10 @@ toutes les vues sur téléphone et ordinateur (rien hors de l'écran, aucun text
 ou coupé, nouvelle version publiée pendant la visite, prix en direct, rien de reconstruit quand rien ne change.
 
 Le dossier `labo/` sert de banc d'essai sur GitHub Actions (`.github/workflows/labo.yml`, lancé quand ses fichiers
-changent) : un passage complet à blanc sur de vrais prix (`essai.py`), ouvert page par page dans WebKit, le moteur de
-Safari sur iPhone (`iphone.py`) ; toutes les visites des tests dans ce même moteur ; les alertes de bout en bout sur les
-vrais relais (`relais.py`) ; et `comparer.py`, qui rejoue les mêmes instants passés avec la version en ligne et avec la
-nouvelle, et vérifie que chaque ordre est identique, chiffre par chiffre.
+changent) : les tests que le robot exige avant de démarrer ; un passage complet à blanc sur de vrais prix (`essai.py`),
+ouvert page par page dans WebKit, le moteur de Safari sur iPhone (`iphone.py`) ; toutes les visites des tests dans ce même
+moteur ; les alertes de bout en bout sur les vrais relais (`relais.py`) ; et `comparer.py`, qui rejoue les mêmes instants
+passés avec la version en ligne et avec la nouvelle, et vérifie que chaque ordre est identique, chiffre par chiffre.
 
 Données : Yahoo Finance, avec Stooq en secours, mises en cache dans `~/.cache/trading_or`. Ce sont des cours **quotidiens** :
 l'outil vise le swing trading (quelques jours à quelques semaines), pas le scalping.

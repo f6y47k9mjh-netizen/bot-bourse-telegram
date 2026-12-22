@@ -8,7 +8,7 @@ import pandas as pd
 import pytest
 import requests
 
-from trading import actualites, calendrier, config, donnees, moteur, page, push, site
+from trading import actualites, calendrier, config, donnees, moteur, page, push, relais, site
 
 MARCHES = ("GC=F", "EURUSD=X", "BTC-USD")
 
@@ -57,7 +57,8 @@ def installer(monkeypatch, tmp_path):
     monkeypatch.setattr(push, "_envoyer", lambda abo, titre, corps, *a: recus["telephone"].append((titre, corps)) or ("ok", 201, ""))
     monkeypatch.setattr(site, "alerter_github", lambda texte, url: recus["github"].append(texte) or True)
     monkeypatch.setattr(site, "notifier_ntfy", lambda *a: False)
-    monkeypatch.setattr(requests, "get", coupe)                        # le relais des alertes : injoignable, sauf si le test en décide autrement
+    monkeypatch.setattr(requests, "get", coupe)                        # les relais des alertes : injoignables, sauf si le test en décide autrement
+    monkeypatch.setattr(relais, "_connexion", coupe)
     dossier = tmp_path / "site"
 
     def passer():
