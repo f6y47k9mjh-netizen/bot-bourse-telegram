@@ -21,7 +21,7 @@ ICI, MAIN, T = Path(__file__).resolve().parent, Path(sys.argv[1]), Path(sys.argv
 HEURES = {True: ("08:02:00", "14:47:00", "16:02:00"), False: ("12:02:00",)}
 JOURS = [dt.date.fromisoformat(sys.argv[3]) + dt.timedelta(days=k) for k in range((dt.date.fromisoformat(sys.argv[4]) - dt.date.fromisoformat(sys.argv[3])).days + 1)]
 INSTANTS = [f"{j} {h}" for j in JOURS for h in HEURES[j.weekday() < 5]]
-IGNORES = {"calcule_le", "relief"}                                      # l'heure du calcul ; le dessin retiré de l'accueil le 22/12/2026
+IGNORES = {"calcule_le", "genere_le", "relief"}                         # les heures de calcul ; le dessin retiré de l'accueil le 22/12/2026
 AJOUTS = set()                                                          # ce que la nouvelle version publie en plus : montré à la fin, ce n'est pas un écart
 
 

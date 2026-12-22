@@ -46,7 +46,10 @@ jobs:
       - if: contains(fromJSON('["essai", "alertes", "iphone"]'), matrix.essai)      # le moteur de l'iPhone (WebKit) et Chrome
         run: |
           mkdir -p /tmp/navigateur && cd /tmp/navigateur && npm init -y > /dev/null && npm i --silent playwright@1.63.0
-          npx playwright install --with-deps webkit chromium > /tmp/installation.txt 2>&1 || { tail -20 /tmp/installation.txt; exit 1; }
+          for i in 1 2 3; do                              # relancée si elle se bloque
+            timeout 240 npx playwright install --with-deps webkit chromium > /tmp/installation.txt 2>&1 && break
+            tail -5 /tmp/installation.txt; [ $i = 3 ] && exit 1; sudo pkill -x apt-get || true; sudo dpkg --configure -a || true
+          done
           echo "NODE_PATH=/tmp/navigateur/node_modules" >> "$GITHUB_ENV"
       - if: matrix.essai == 'essai'
         run: python essai.py 2>&1 | grep -v "Failed download\|possibly delisted\|^$"
