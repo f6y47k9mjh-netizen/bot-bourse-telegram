@@ -16,7 +16,7 @@ Logiciel d'aide à la décision. Il indique **quand** se positionner (achat, ven
 | **Sélection par backtest** | Chaque stratégie est testée sur environ 12 ans pour **chaque actif**, frais inclus. Son poids dans le vote est son ratio de Sharpe : une stratégie non rentable sur un actif est exclue pour cet actif |
 | **Validation honnête** | Les poids sont appris sans la dernière année, puis testés sur celle-ci (hors échantillon) et comparés à l'achat-conservation |
 | **Intermarché** | Tendance du dollar (DXY), des taux US 10 ans et niveau du VIX. Exemple pour l'or : dollar et taux en baisse = favorable |
-| **Actualités** | Google News sur 48 h, sentiment (anglais et français) avec des mots-clés propres à chaque actif (Fed, OPEP, guerre, flux ETF…) et détection des événements à risque (FOMC, CPI, NFP, BCE, OPEP, géopolitique) |
+| **Actualités** | Google News sur 48 h (relu toutes les 10 minutes ; si une lecture est refusée, les derniers articles servent encore), sentiment (anglais et français) avec des mots-clés propres à chaque actif (Fed, OPEP, guerre, flux ETF…) et détection des événements à risque (FOMC, CPI, NFP, BCE, OPEP, géopolitique) |
 | **Gestion du risque** | Stop à 2 × ATR, TP1 à 2 × ATR (on sécurise 50 %), TP2 à 4 × ATR. Taille calculée pour risquer **1 % du capital** par trade, sans levier |
 | **Alertes** | Volatilité extrême, surachat ou survente, signal porté par trop peu de stratégies, ensemble perdant sur la dernière année |
 

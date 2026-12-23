@@ -1,5 +1,7 @@
 """Récupération des cours : Yahoo Finance en priorité, Stooq en secours, cache disque."""
+import datetime as dt
 import io
+import json
 import os
 import time
 from pathlib import Path
@@ -9,6 +11,35 @@ import requests
 
 CACHE = Path(os.environ.get("TRADING_CACHE", Path.home() / ".cache" / "trading_or"))
 COLONNES = ["Open", "High", "Low", "Close", "Volume"]
+APRES_REFUS_MIN = 5    # le calendrier bloque 5 minutes ceux qui le relisent trop ; insister ne ferait que ralentir l'analyse
+
+
+def garder(quoi: str, fichier: str, minutes: float, lire, maintenant: dt.datetime | None = None) -> tuple:
+    """Ce que renvoie `lire()`, relu au plus une fois toutes les `minutes` et gardé sur disque entre deux analyses : une source
+    relue à chaque analyse finit par refuser. Si la lecture échoue, la dernière réussie sert encore, et on réessaie 5 minutes
+    plus tard. Renvoie (contenu, âge en minutes), ou (None, infini) si aucune lecture n'a jamais réussi."""
+    maintenant, copie = maintenant or dt.datetime.now(dt.timezone.utc), CACHE / fichier
+
+    def depuis(quand):
+        return (maintenant - dt.datetime.fromisoformat(quand)).total_seconds() / 60 if quand else float("inf")
+    try:
+        lu = json.loads(copie.read_text(encoding="utf-8"))
+        garde, age, refus = {"lu": lu["lu"], "contenu": lu["contenu"]}, depuis(lu["lu"]), depuis(lu["refus"])
+    except Exception:                                    # pas encore de copie, ou copie abîmée
+        garde, age, refus = {"lu": None, "contenu": None}, float("inf"), float("inf")
+    if 0 <= age < minutes or 0 <= refus < APRES_REFUS_MIN:
+        return garde["contenu"], age
+    try:
+        garde, age = {"lu": maintenant.isoformat(), "refus": None, "contenu": lire()}, 0.0
+    except Exception as e:
+        garde["refus"] = maintenant.isoformat()
+        print(f"  ⚠️ {quoi} : lecture refusée ({e})" + (f", celle d'il y a {age:.0f} min sert encore" if garde["lu"] else ""))
+    try:
+        copie.parent.mkdir(parents=True, exist_ok=True)
+        copie.write_text(json.dumps(garde), encoding="utf-8")
+    except OSError:
+        pass
+    return garde["contenu"], age
 
 
 def _normaliser(df: pd.DataFrame) -> pd.DataFrame:

@@ -5,7 +5,7 @@ import json
 import pytest
 import requests
 
-from trading import calendrier
+from trading import calendrier, donnees
 
 MIDI = dt.datetime(2026, 12, 23, 12, 0, tzinfo=dt.timezone.utc)
 PCE = {"title": "Core PCE Price Index m/m", "country": "USD", "impact": "High", "date": "2026-12-23T08:30:00-05:00"}   # 13 h 30 UTC
@@ -35,7 +35,7 @@ class Source:
 def source(monkeypatch, tmp_path):
     s = Source()
     monkeypatch.setattr(calendrier.requests, "get", s.get)
-    monkeypatch.setattr(calendrier, "CACHE", tmp_path / "pas encore créé", raising=False)
+    monkeypatch.setattr(donnees, "CACHE", tmp_path / "pas encore créé")
     return s
 
 
@@ -70,7 +70,8 @@ def test_premiere_lecture_refusee_puis_acceptee(source):
     source.refuser()
     assert calendrier.charger(MIDI) == {"ok": False, "prochaines": [], "blocage": None}
     source.code, source.corps = bonne
-    assert calendrier.charger(apres(2))["ok"] and source.lectures == 2
+    assert not calendrier.charger(apres(2))["ok"] and source.lectures == 1      # refusée : redemandée 5 minutes plus tard
+    assert calendrier.charger(apres(5))["ok"] and source.lectures == 2
 
 
 @pytest.mark.parametrize("corps", ['{"error": "too many requests"}', "[]"])
@@ -83,6 +84,6 @@ def test_une_reponse_qui_n_est_pas_la_liste_ne_remplace_pas_la_bonne(source, cor
 
 def test_une_copie_abimee_est_relue(source):
     calendrier.charger(MIDI)
-    [copie] = calendrier.CACHE.iterdir()
+    [copie] = donnees.CACHE.iterdir()
     copie.write_text('{"lu": "2026-12')
     assert calendrier.charger(apres(2))["ok"] and source.lectures == 2
