@@ -695,7 +695,8 @@ def rapport_tests(tests: list) -> dict:
 
 
 def _bilan_sorties(lignes: list[dict]) -> dict:
-    """Combien de méthodes testées gagnent à sortir avant l'objectif, et combien ça rapporte en moyenne."""
+    """Combien de méthodes testées gagnent à sortir avant l'objectif, et combien ça rapporte en moyenne. Pas les rebonds : la vente avant l'objectif est leur règle."""
+    lignes = [l for l in lignes if l["tf"] != rebond.TF]
     avec = [l for l in lignes if l.get("sortie")]
     return {"n": len(avec), "sur": len(lignes),
             "gain_moyen_r": float(np.mean([l["gain_sortie"] for l in avec])) if avec else 0.0,

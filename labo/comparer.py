@@ -15,12 +15,14 @@ from pathlib import Path
 from gel import geler
 
 ICI, MAIN, T = Path(__file__).resolve().parent, Path(sys.argv[1]), Path(sys.argv[2])
-# des clôtures de bougies 15 min, 1 h et 4 h, bourses européennes et américaines ouvertes ou non ; le week-end, seules les cryptos bougent
-HEURES = {True: ("08:02:00", "14:47:00", "16:02:00"), False: ("12:02:00",)}
+# des clôtures de bougies 15 min, 1 h et 4 h, bourses européennes et américaines ouvertes ou non ; le soir, les deux analyses qui décident des rebonds
+# (heure d'hiver de New York) ; le week-end, seules les cryptos bougent
+HEURES = {True: ("08:02:00", "14:47:00", "16:02:00", "21:07:00", "21:09:00"), False: ("12:02:00",)}
 JOURS = [dt.date.fromisoformat(sys.argv[3]) + dt.timedelta(days=k) for k in range((dt.date.fromisoformat(sys.argv[4]) - dt.date.fromisoformat(sys.argv[3])).days + 1)]
 INSTANTS = [f"{j} {h}" for j in JOURS for h in HEURES[j.weekday() < 5]]
 IGNORES = {"calcule_le", "genere_le", "relief"}                         # les heures de calcul ; le dessin retiré de l'accueil le 22/12/2026
 AFFICHAGE = ("variation_jour", "reperages", "prix_ideal", "timing")       # corrigés le 23/12/2026 (la veille manquait) : montrés à part, aucun ordre n'en dépend
+RESUMES = ("global", "valides", "simulations", "simulations_toutes")      # tout le rapport résumé en quelques chiffres : les soirs de rebond, ses tests s'y ajoutent
 AJOUTS = set()                                                          # ce que la nouvelle version publie en plus : montré à la fin, ce n'est pas un écart
 
 
@@ -54,7 +56,7 @@ def sans_rebonds(l):
 t0 = time.time()
 geler(T / "gel.pkl")
 print(f"prix gelés en {time.time() - t0:.0f} s")
-total, vus, rebonds, donnes = 0, 0, set(), {}
+total, vus, melanges, rebonds, donnes = 0, 0, 0, set(), {}
 for d in ("en_ligne", "nouvelle"):
     shutil.rmtree(T / d, ignore_errors=True)
 for instant in INSTANTS:
@@ -70,6 +72,8 @@ for instant in INSTANTS:
     ja, jb = lire("en_ligne", "journal.json"), lire("nouvelle", "journal.json")
     rebonds |= {(j["ticker"], j["date"]) for j in jb if j["tf"] == "rebond" and j["vers"] == "ACHAT"}
     ra, rb = lire("en_ligne", "rapport.json"), lire("nouvelle", "rapport.json")
+    if len(sans_rebonds(rb["lignes"])) < len(rb["lignes"]):             # sans rebond, tout le rapport doit rester identique ; avec, chaque ligne des autres ordres
+        ra, rb, melanges = {k: v for k, v in ra.items() if k not in RESUMES}, {k: v for k, v in rb.items() if k not in RESUMES}, melanges + 1
     jb, rb["lignes"] = sans_rebonds(jb), sans_rebonds(rb["lignes"])
     e = ecarts(a["etats"], sans_rebonds(b["etats"]), "états") + ecarts(propre(ja), propre(jb), "journal") + ecarts(propre(ra), propre(rb), "rapport")
     e += ecarts(sorted(x["ticker"] for x in a["actifs"]), sorted(x["ticker"] for x in b["actifs"]), "marchés")
@@ -85,5 +89,5 @@ for instant in INSTANTS:
     for x in e[:12]:
         print("     ÉCART", x)
 print(f"===== {len(INSTANTS)} instants, {len(donnes)} ordres donnés {dict(collections.Counter(donnes.values()))} : {total} écart(s) ; affichage (variation du jour, repères) : {vus}")
-print("===== en plus dans la nouvelle version :", sorted(AJOUTS) or "rien", "; rebonds :", sorted(rebonds) or "aucun")
+print("===== en plus dans la nouvelle version :", sorted(AJOUTS) or "rien", f"; rebonds, comptés dans les résumés du rapport à {melanges} instants :", sorted(rebonds) or "aucun")
 sys.exit(1 if total else 0)

@@ -50,9 +50,13 @@ prevus = {(t, f"{j:%Y-%m-%d}"): r for t, d in D.items() for j, r in rebond.rejou
 rates = 0
 for cle in sorted({*ordres, *prevus}, key=lambda c: c[::-1]):
     j, r = ordres.get(cle), prevus.get(cle)
+    if j and r is not None and j["resultat"] in ("gagne", "perdu"):     # le marché a sauté par-dessus l'objectif ou le stop : la règle compte le prix d'ouverture, le journal le niveau de l'ordre
+        r = max(-1.0, min(1.0, r))
     ok = bool(j) and (j["resultat"] == "en_cours" if r is None else abs((j.get("r") or 0) - r) < .03)
     rates += not ok
     print("  " if ok else "ÉCART", *cle, "robot :", j and (j["resultat"], j.get("r"), j.get("motif"), f"mise {j['risque']:.1%}", "donné", j["date"][11:16], "vendu", (j.get("fin") or "")[:16], "limite", (j.get("jusqua") or "")[:16]),
           "; règle d'un coup :", r and round(r, 3))
+finis = [j for j in ordres.values() if j.get("r") is not None]
+print(f"===== sur ces {len(soirs)} soirs : {sum(j['r'] > 0 for j in finis)} gagnants sur {len(finis)}, {sum(j['r'] for j in finis):+.2f} R, {sum(j['r'] * j['risque'] for j in finis):+.2%} du capital, sans les frais")
 print(f"===== {len(ordres)} ordres donnés par le robot, {len(prevus)} prévus par la règle, {rates} écart(s)")
 sys.exit(bool(rates))

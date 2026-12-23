@@ -344,6 +344,14 @@ def test_examen_sans_aucun_rebond():
 
 
 # ---------- ce que tu reçois ----------
+def test_la_vente_d_un_rebond_n_est_pas_une_sortie_retenue_apres_test():
+    """Catch : « Sortie avant l'objectif : retenue pour N méthodes sur M. Ailleurs, l'appli garde le stop et l'objectif » comptait le rebond parmi les autres."""
+    from trading.robustesse import Validation
+    v = Validation(1, 60, .5, 2, -1, .5, 2, .99, .5, 9, True, [], regle_texte="x", trades=np.array([2., -1.] * 30))
+    seul, avec = (site.rapport_tests([("Or", "1h", v, False), *plus]) for plus in ([], [("S&P 500", rebond.TF, v, True)]))
+    assert avec["sorties"] == seul["sorties"] and avec["sorties"]["sur"] == 1 and len(avec["lignes"]) == 2
+
+
 def test_messages():
     o = {"date": "2026-11-19T21:08+00:00", "ticker": "^GSPC", "nom": "S&P 500", "tf": "rebond", "de": "NEUTRE", "vers": "ACHAT", "prix": 7335.15, "stop": 7086.23,
          "tp2": 7584.07, "jusqua": "2026-11-20T14:30:00+00:00"}
