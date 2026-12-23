@@ -953,6 +953,7 @@ dialog.veille::backdrop{background:#000}
 .ck-pnl{text-align:right;font-family:var(--display);font-weight:800;font-size:38px;letter-spacing:-.045em;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ck-pnl small{display:block;font-family:Inter;font-weight:500;font-size:12px;letter-spacing:0;color:var(--muted);margin-top:7px}
 .ck-c{margin-top:26px}
+.ck-fin{margin-top:28px;font-size:14.5px;line-height:1.5;color:var(--ink2)}
 .ck-c .t{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:var(--muted)}
 .ck-c .t b{font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:-.02em;margin-right:5px;color:var(--ink)}
 .ck-c .b{display:flex;gap:2px;height:10px;margin:8px 0}
@@ -1696,6 +1697,12 @@ function decalage(tz, t){   // avance de cette ville sur l'heure universelle, en
 }
 const heureLocale = (tz, t) => { const d = new Date(+t + decalage(tz, +t)); return {jour: d.getUTCDay(), min: d.getUTCHours() * 60 + d.getUTCMinutes()}; };   // jour 0 = dimanche, minutes dans la journée
 const jourParis = t => new Date(+t + decalage("Europe/Paris", +t)).toISOString().slice(0, 10);   // « 2026-12-22 »
+const premier = s => s.replace(/(^| )1 (?=[a-zéû])/, "$11er ");   // « 1er janvier »
+/* les délais d'un rebond, à l'heure de Paris. t : l'heure limite, m : maintenant */
+const heureDite = t => { const {min} = heureLocale("Europe/Paris", t); return `${Math.floor(min / 60)}\u00a0h${min % 60 ? "\u00a0" + String(min % 60).padStart(2, "0") : ""}`; };
+const jourDit = (t, m, plus) => { const j = jourParis(t), auj = jourParis(m); return j === auj ? "" : Date.parse(j) - Date.parse(auj) === 86400000 ? "demain" : premier(new Date(t).toLocaleDateString("fr-FR", {weekday: "long", ...plus, timeZone: "Europe/Paris"})); };
+const avantLe = (t, m) => `${jourDit(t, m)} ${heureDite(t)}`.trim();   // « 15 h 30 », « demain 15 h 30 », « lundi 15 h 30 »
+const auPlusTard = (t, m) => `${jourDit(t, m, {day: "numeric", month: "long"}) || "ce soir"} vers ${heureDite(t)}`;   // « mardi 24 novembre vers 22 h »
 // Quantité qui fait perdre exactement la mise au stop, sans bloquer plus que le capital. a.euro : ce que vaut 1 € dans la monnaie du marché.
 function calculerPlan(a, {capital, risque, levier}){
   if (a.stop == null || a.prix == null || a.prix === a.stop) return null;
@@ -1920,7 +1927,8 @@ function suitesMarche(nom){   // ce qu'on peut encore demander sur ce marché : 
    ===================================================================== */
 const marche = t => DATA && DATA.actifs.find(a => a.ticker === t) || null;
 const BOUGIES = new Map();   // marché -> {v: analyse lue, d: {échelle: bougies}, attente: lecture en cours}
-const grapheDe = (a, tf) => { const b = a && BOUGIES.get(a.ticker); return b && b.d && b.d[tf] || null; };
+const dessinDe = tf => tf === "rebond" ? "1h" : tf;   // un rebond dure quelques jours : il se regarde en bougies d'une heure
+const grapheDe = (a, tf) => { const b = a && BOUGIES.get(a.ticker); return b && b.d && b.d[dessinDe(tf)] || null; };
 function graphes(ticker){    // bougies à jour de ce marché ; réseau coupé : les dernières connues
   const b = BOUGIES.get(ticker) || {}, v = DATA.genere_le; BOUGIES.set(ticker, b);
   if (b.v === v) return Promise.resolve(b.d);
@@ -1933,7 +1941,7 @@ const MINUTES = {"15m": 15, "1h": 60, "4h": 240, "1d": 1440};
 function bougiesDe(a, tf){   // ce que montre un graphique : les bougies fermées, puis celle qui se forme si le marché est ouvert
   const g = grapheDe(a, tf); if (!g) return null;
   const ouvert = a.categorie === "Crypto" || (a.intraday && a.intraday.ouvert), m = (DIRECT.prix.has(a.ticker) ? Date.now() : utc(DATA.genere_le)) / 60000;
-  const x = ouvert ? avecBougieEnCours(g, grapheDe(a, "15m"), MINUTES[tf], prixActuel(a.ticker, tf), m) : g;
+  const x = ouvert ? avecBougieEnCours(g, grapheDe(a, "15m"), MINUTES[dessinDe(tf)], prixActuel(a.ticker, tf), m) : g;
   return {t: x.t, o: x.o, h: x.h, l: x.l, c: x.cours, mm50: x.mm50, mm200: x.mm200, type: x.o ? "bougies" : "ligne"};
 }
 const etatGraphe = (a, tf) => [DATA.genere_le, tf, prixActuel(a.ticker, tf), JSON.stringify(IND)].join();   // redessiné seulement si l'un d'eux change
@@ -1979,7 +1987,8 @@ const euroDe = p => (marche(p.ticker) || {}).euro;
 const phraseEuro = a => !a.euro || a.euro === 1 ? "" : `Ce marché est en ${a.ticker === "JPY=X" ? "yens" : "dollars"} et ton compte en euros : calculé avec 1 € = ${prix(a.euro)} ${a.ticker === "JPY=X" ? "yens" : "$"}.`;
 const risqueDe = p => p.qte ? Math.max(0, -gainEuros(p, p.stop, euroDe(p))) : 0;   // ce que cette position peut encore perdre, en euros
 const ECHELLES = [["15m", "15 min"], ["1h", "1 h"], ["4h", "4 h"]];
-const NOMS_TF = {"5m": "5 min", "15m": "15 min", "1h": "1 h", "4h": "4 h", "1d": "1 jour"};
+const REBOND = "rebond", estRebond = v => v.tf === REBOND;   // les ordres « rebond » (S&P 500 et Nasdaq), à part : décidés une fois par jour, à la clôture de Wall Street, et jamais mêlés au choix de l'échelle
+const NOMS_TF = {"5m": "5 min", "15m": "15 min", "1h": "1 h", "4h": "4 h", "1d": "1 jour", [REBOND]: "rebond"};
 const MIN_TF = {"15m": 15, "1h": 60, "4h": 240, "1d": 1440};
 const nomTF = tf => NOMS_TF[tf] || tf;
 let TF = store.get("tf3", "");   // l'échelle choisie en haut de « Maintenant », et pour cette page seulement ; rien de choisi : toutes ensemble
@@ -2017,12 +2026,17 @@ function vueActif(a, tf){
 /* toutes les échelles ensemble : celle qui compte le plus en ce moment (un ordre, puis presque un ordre, puis un ordre déjà donné) */
 const rangVue = v => v.ok ? 0 : v.presque || v.en_attente ? 1 : v.decision === "NEUTRE" ? 4 : (v.joue && v.joue.sens === v.decision) || (v.trop_tard && v.valide) ? 2 : 3;
 const surete = v => (v.validation && v.validation.proba_esperance_pos) || 0;
-const meilleureVue = a => ECHELLES.map(([k]) => vueActif(a, k)).filter(Boolean).sort((x, y) => rangVue(x) - rangVue(y) || surete(y) - surete(x))[0] || null;
+const parPriorite = (x, y) => estRebond(x) - estRebond(y) || surete(y) - surete(x);   // un rebond passe après les autres ordres : il rapporte moins
+const meilleureVue = a => [...ECHELLES.map(([k]) => k), REBOND].map(k => vueActif(a, k)).filter(Boolean).sort((x, y) => rangVue(x) - rangVue(y) || parPriorite(x, y))[0] || null;
 const echelleDe = a => { const v = vueActif(a, ""); return v && rangVue(v) < 3 ? v.tf : "1h"; };   // celle sur laquelle s'ouvre sa fiche
 function calculerVue(a, tf){
   if (!tf) return meilleureVue(a);
   const e = (a.echelles || {})[tf], i = a.intraday;
   if (!e) return null;
+  if (tf === REBOND) {   // Wall Street est fermée quand il arrive : c'est l'heure limite qui compte, pas la séance
+    const ok = !!e.valide && Date.now() < utc(e.jusqua);
+    return {...a, ...e, tf, joue: null, trop_tard: !!e.valide && !ok, validation: e.validation ? {...e.validation, valide: ok} : null, alertes: [], raisons: [], actus: [], votes: null, ok, maintenant: ok, intraday: i ? {...i, timing: ok ? "maintenant" : null} : null};
+  }
   const ann = COURTES.includes(tf) && a.categorie !== "Crypto" ? annonceEnCours() : null;
   const sc = ann ? {bloque: true, msg: `Annonce importante (${ann.nom}) : pas de nouvelle position sur ${nomTF(tf)} avant ${hm(+utc(ann.date) + 45 * 60000)}.`} : seance(a);
   const ok = !!e.valide && !sc.bloque && !e.trop_tard && tf !== "1d";
@@ -2031,8 +2045,9 @@ function calculerVue(a, tf){
   return {...a, ...e, tf, validation, alertes, raisons: a.raisons, votes: null, ok,
     maintenant: ok && (!i || i.ouvert), intraday: i ? {...i, timing: ok ? (i.ouvert ? "maintenant" : "ferme") : null} : null};
 }
-const vues = (tf = TF) => DATA ? DATA.actifs.flatMap(a => (tf ? [tf] : ECHELLES.map(([k]) => k)).map(k => vueActif(a, k))).filter(Boolean) : [];   // une par marché et par échelle montrée
-const valides = tf => vues(tf).filter(a => a.ok).sort((a, b) => surete(b) - surete(a));
+const vueAvecRebond = (a, tf) => { const v = vueActif(a, tf), r = vueActif(a, REBOND); return r && r.ok && !(v && v.ok) ? r : v; };   // un rebond n'est sur aucune échelle : il se voit de partout, sauf là où un autre ordre attend
+const vues = (tf = TF) => DATA ? DATA.actifs.flatMap(a => [...(tf ? [tf] : ECHELLES.map(([k]) => k)), REBOND].map(k => vueActif(a, k))).filter(Boolean) : [];   // une par marché et par échelle montrée ; les rebonds, toujours
+const valides = tf => vues(tf).filter(a => a.ok).sort(parPriorite);
 
 /* =====================================================================
    Fiabilité et explications en clair
@@ -2040,6 +2055,7 @@ const valides = tf => vues(tf).filter(a => a.ok).sort((a, b) => surete(b) - sure
 function fiabilite(a){
   const v = a.validation;
   if (!v) return {n: 0, mot: "", phrase: ""};
+  if (estRebond(a)) return {n: 3, mot: "", phrase: bilanRebond(v, (plan(a) || {}).perte || mise())};
   const n = v.valide ? (v.proba_esperance_pos >= 0.99 && v.profit_factor >= 2 ? 4 : 3) : (v.proba_esperance_pos >= 0.8 ? 2 : 1);
   const mot = ["", "Faible", "Moyenne", "Bonne", "Très bonne"][n];
   const duree = a.jours_testes ? (a.jours_testes > 60 ? Math.round(a.jours_testes / 30) + " mois" : a.jours_testes + " jours") : Math.round(v.annees_testees) + " ans";
@@ -2048,10 +2064,11 @@ function fiabilite(a){
     : "Pas assez d'exemples dans le passé pour juger.";
   return {n, mot, phrase};
 }
-const anneau = p => { const r = 25, c = 2 * Math.PI * r;
-  return `<span class="anneau" title="Probabilité que la méthode soit gagnante, d'après les tests"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="${r}" class="fond"/><circle cx="28" cy="28" r="${r}" class="val" style="--c:${c.toFixed(1)};--v:${(c * (1 - p)).toFixed(1)}"/></svg><b>${Math.round(p * 100)}<small>%</small></b></span>`; };
+const anneau = (p, dit = "Probabilité que la méthode soit gagnante, d'après les tests") => { const r = 25, c = 2 * Math.PI * r;
+  return `<span class="anneau" title="${dit}"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="${r}" class="fond"/><circle cx="28" cy="28" r="${r}" class="val" style="--c:${c.toFixed(1)};--v:${(c * (1 - p)).toFixed(1)}"/></svg><b>${Math.round(p * 100)}<small>%</small></b></span>`; };
 const barres = n => `<span class="barres">${[1,2,3,4].map(i => `<i class="${i <= n ? "on" : ""}"></i>`).join("")}</span>`;
 function pourquoi(a){
+  if (estRebond(a)) return pourquoiRebond(a);
   const l = [];
   const fiables = a.votes ? a.votes.filter(v => v.poids > 0).length : (a.fiables || 0);
   const hausse = a.votes ? a.votes.filter(v => v.poids > 0 && v.position > 0).length : a.hausse;
@@ -2073,6 +2090,22 @@ function alertesClaires(a){
     .replace(/^Seulement \d+ stratégie.*$/, "Peu de méthodes fonctionnent bien sur ce marché."));
 }
 const beDe = a => !!(((a.echelles || {})[a.tf || TF] || {}).be);
+/* les rebonds ont leurs phrases à eux : une heure limite pour entrer, de petits gains, et une vente à mon signal. v : l'ordre, tel que l'appli le montre ou tel que le journal l'a gardé */
+const delaiRebond = v => `À passer avant <b>${avantLe(utc(v.jusqua), Date.now())}</b>.`, finRebond = v => auPlusTard(utc(v.au_plus_tard), Date.now());
+const pauseRebond = v => Date.parse(jourParis(utc(v.jusqua))) - Date.parse(jourParis(Date.now())) > 86400000 ? "normal le week-end et les jours fériés" : "petite pause le soir";
+const surCent = x => Math.round(x * 100), demiRebond = () => enFetes() ? "mise réduite de moitié pendant les fêtes" : "mise partagée entre les deux indices";
+const bilanRebond = (v, perte) => `Testé ${v.nb_trades} fois sur ${Math.round(v.annees_testees)} ans : gagnant ${surCent(v.taux_reussite)} fois sur 100. De petits gains : un rebond gagné rapporte en moyenne ${euros(v.gain_moyen * perte)} pour ${euros(perte)} risqués, un rebond raté en coûte ${euros(-v.perte_moyenne * perte)}. Au total, ${eurosS(v.esperance * perte)} par ordre en moyenne, frais compris.`;
+const finDuRebond = j => `<b>${majuscule(esc(j.motif))}</b>${/^\d/.test(j.motif) ? ", on n'insiste pas" : ""} : l'achat donné ${heureFr(j.date)} à <b>${prix(j.prix)}</b> se termine maintenant.`;
+const delaiVente = j => j.ferme_avant && utc(j.ferme_avant) > Date.now() ? `avant <b>${avantLe(utc(j.ferme_avant), Date.now())}</b>` : "<b>dès que possible</b>";
+const etatRebond = v => v.valide ? "En cours" : v.en_attente ? "Presque" : v.decision !== "NEUTRE" ? "Pas d'ordre" : v.suite ? `${v.suite} baisse${v.suite > 1 ? "s" : ""} sur 3` : "Rien de clair";   // il faut trois séances de baisse de suite
+const niveauxDe = v => v.decision && v.decision !== "NEUTRE" && v.stop != null ? [{y: v.stop, couleur: "down", label: "stop"}, {y: v.tp2, couleur: "up", label: estRebond(v) ? "take profit" : "objectif"}] : [];
+function pourquoiRebond(a){
+  const v = a.validation, nom = majuscule(esc(le(a)));
+  return [a.suite >= 3 ? `${nom} vient de baisser <b>${a.suite} séances de suite</b>.` : `${nom} a baissé <b>très vite</b> : son RSI sur 2 jours est à ${Math.round(a.rsi2)}, et la règle demande moins de 10.`,
+    `Dans les tests, acheter à ce moment-là a été gagnant <b>${surCent(v.taux_reussite)} fois sur 100</b>.`,
+    `Environ ${Math.round((1 - v.taux_reussite) * 10)} fois sur 10, ça ne marche pas, et une perte est plus grosse qu'un gain : garde la quantité indiquée.`,
+    `La vente se fait au premier soir où Wall Street finit en hausse, ou au bout de 3 séances. L'appli te prévient.`];
+}
 
 /* =====================================================================
    Graphiques (canvas, sans bibliothèque)
@@ -2456,12 +2489,13 @@ function placerCurseurSeg(){   // la barre n'est là que sur « Maintenant » : 
 /* =====================================================================
    MAINTENANT
    ===================================================================== */
-/* sorties avant l'objectif : à faire dans les 6 heures, tant que tu n'as pas dit « c'est fait » */
+/* sorties avant l'objectif : à faire dans les 6 heures, tant que tu n'as pas dit « c'est fait ». Celle d'un rebond part tard le soir : elle reste jusqu'à l'heure limite, plus 6 heures */
+const SIX_HEURES = 6 * 3600000;
 const cleOrdre = j => `${j.ticker}|${j.tf}|${j.date}`;
 const deNom = n => /^le /i.test(n) ? "du " + n.slice(3) : /^les /i.test(n) ? "des " + n.slice(4) : "de " + n;
 function sortiesAFaire(){
   const vues = store.get("sortiesVues", []);
-  return JOURNAL.filter(j => j.resultat === "sorti" && j.fin && Date.now() - utc(j.fin) < 6 * 3600000 && !vues.includes(cleOrdre(j)))
+  return JOURNAL.filter(j => j.resultat === "sorti" && j.fin && Date.now() - Math.max(utc(j.fin), j.ferme_avant ? utc(j.ferme_avant) : 0) < SIX_HEURES && !vues.includes(cleOrdre(j)))
     .sort((a, b) => utc(b.fin) - utc(a.fin));
 }
 function regleSortie(j){   // sortie anticipée prévue pour cet ordre : "neutre", "inverse" ou null
@@ -2473,7 +2507,6 @@ function ordreDePosition(p){   // l'ordre de l'appli qui correspond à une posit
   return JOURNAL.filter(j => j.ticker === p.ticker && j.tf === p.tf && (j.vers === "ACHAT") === (p.sens > 0) && j.stop != null
     && Math.abs(j.prix - p.entree) <= Math.abs(p.entree) * 0.003).pop() || null;
 }
-const premier = s => s.replace(/(^| )1 (?=[a-zéû])/, "$11er ");   // « 1er janvier »
 const jourFr = iso => premier(new Date(iso + "T12:00:00Z").toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Paris"}));
 const listeFr = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " et " + l[l.length - 1];
 function feriesProches(jours = 2){   // jours fériés à venir (aujourd'hui compris) dans les `jours` prochains jours
@@ -2498,19 +2531,21 @@ function hero(){
   const chiffres = l => `<div class="chiffres">${l.map(([t, v, c = "", odo = "", plus = ""]) => `<div ${plus}><span>${t}</span><b class="num ${c}" ${odo && `data-odo="${odo}"`}>${v}</b></div>`).join("")}</div>`;
   const aussi = (t, l) => l.length ? `<span class="petit muted aussi">${t} : ${l.map(esc).join(", ")}.</span>` : "";
   let cl = "", html, courbe = null;
-  if (sorties.length) {
+  if (sorties.length && !(go.length && sorties.every(j => Date.now() - utc(j.fin) > SIX_HEURES))) {   // une vente de la veille ne cache pas un ordre
     const j = sorties[0], a = marche(j.ticker) || {}, eur = eurDe(j), cle = cleOrdre(j), iPos = mesPositions().findIndex(x => ordreDePosition(x) === j); cl = "prudence sortie";
     html = `${tete(`À faire maintenant · ${nomTF(j.tf)}`, `Sors ${esc(deNom(NOMS[j.ticker] || nomCourt(j)))}`)}
-      <p class="detail">L'ordre ${j.vers === "ACHAT" ? "d'achat" : "de vente"} donné ${heureFr(j.date)} à <b>${prix(j.prix)}</b> n'a plus de raison d'être : ${esc(j.motif || "le signal s'est arrêté")}. Sur Capital.com, ouvre ta position <b>« ${esc(a.capital_com || j.nom)} »</b> et appuie sur <b>Clôturer</b>. Sur ce marché, les tests montrent qu'il vaut mieux sortir maintenant qu'attendre l'objectif.</p>
+      <p class="detail">${estRebond(j) ? `${finDuRebond(j)} Sur Capital.com, ouvre ta position <b>« ${esc(a.capital_com || j.nom)} »</b> et appuie sur <b>Clôturer</b>, ${delaiVente(j)}. Si Capital.com affiche « marché fermé », attends la réouverture.`
+        : `L'ordre ${j.vers === "ACHAT" ? "d'achat" : "de vente"} donné ${heureFr(j.date)} à <b>${prix(j.prix)}</b> n'a plus de raison d'être : ${esc(j.motif || "le signal s'est arrêté")}. Sur Capital.com, ouvre ta position <b>« ${esc(a.capital_com || j.nom)} »</b> et appuie sur <b>Clôturer</b>. Sur ce marché, les tests montrent qu'il vaut mieux sortir maintenant qu'attendre l'objectif.`}</p>
       ${chiffres([["Entrée", prix(j.prix)], ["Sortie conseillée", prix(j.sortie_prix)], ["Résultat", eurosS(eur), eur >= 0 ? "gain" : "perte"], ["Prix actuel", prix(prixActuel(j.ticker, j.tf))]])}
-      <div class="actions"><button class="btn plein" data-fermer-pas="${esc(cle)}">Fermer pas à pas</button>${iPos >= 0 ? `<button class="btn" data-cloturer="${iPos}" data-sortie-vue="${esc(cle)}">J'ai fermé ma position</button>` : `<button class="btn" data-sortie-vue="${esc(cle)}">C'est fait</button>`}<button class="btn leger" data-pourquoi-sortie>Pourquoi sortir avant ?</button>${aussi("Aussi à fermer", sorties.slice(1).map(nomCourt))}</div>`;
+      <div class="actions"><button class="btn plein" data-fermer-pas="${esc(cle)}">Fermer pas à pas</button>${iPos >= 0 ? `<button class="btn" data-cloturer="${iPos}" data-sortie-vue="${esc(cle)}">J'ai fermé ma position</button>` : `<button class="btn" data-sortie-vue="${esc(cle)}">C'est fait</button>`}<button class="btn leger" data-pourquoi-sortie="${j.tf}">${estRebond(j) ? "Pourquoi maintenant ?" : "Pourquoi sortir avant ?"}</button>${aussi("Aussi à fermer", sorties.slice(1).map(nomCourt))}</div>`;
   } else if (go.length) {
     const a = courbe = go[0], x = plan(a), achat = a.decision === "ACHAT"; cl = achat ? "achat" : "vente";
     html = `${tete(`Maintenant · ${nomTF(a.tf)}`, esc(verbe(a)))}
       <p class="detail">Sur Capital.com : <b>« ${esc(a.capital_com || a.nom)} »</b>, puis <b>${achat ? "Acheter" : "Vendre"}</b>. Quantité <b class="num">${prix(x.unites)}</b>, levier ${x.levier}:1, marge bloquée environ <b>${euros(x.marge)}</b>.</p>
+      ${estRebond(a) ? `<p class="detail">${delaiRebond(a)} Si Capital.com affiche « marché fermé » (${pauseRebond(a)}), attends la réouverture : l'ordre reste valable.</p>` : ""}
       ${chiffres([["Prix", prix(a.prix), "", "h-prix"], ["Stop loss", prix(a.stop), "perte", "h-stop"], ["Take profit", prix(a.tp2), "gain", "h-tp"], ["Perte max", euros(x.perte), "", "h-perte"]])}
       <div class="zone-graphe hero-graphe" id="zgHero"></div><div class="info-graphe" id="infoHero"></div>
-      <div class="actions"><button class="btn plein" data-guide="${esc(a.ticker)}" data-tf="${a.tf}">Passer l'ordre pas à pas</button><button class="btn" data-plan="${esc(a.ticker)}" data-tf="${a.tf}">Voir le plan complet</button>${aussi("Aussi maintenant", go.slice(1).map(verbe))}</div>`;
+      <div class="actions"><button class="btn plein" data-guide="${esc(a.ticker)}" data-tf="${a.tf}">Passer l'ordre pas à pas</button><button class="btn" data-plan="${esc(a.ticker)}" data-tf="${a.tf}">Voir le plan complet</button>${aussi("Aussi maintenant", go.slice(1).map(verbe))}${aussi("À fermer", sorties.map(nomCourt))}</div>`;
   } else if (ann && (!TF || COURTES.includes(TF))) {
     cl = "prudence";
     html = `${tete("Pause · annonce économique", "Pas de nouvelle position")}
@@ -2539,11 +2574,11 @@ function courbeHero(a){   // la courbe de l'ordre du moment, avec son stop et so
   const z = $("#zgHero"); if (!a || !z) { if (GP.hero) { GP.hero.detruire(); delete GP.hero; } return; }
   quandGraphe(z, a.ticker, () => { const tout = bougiesDe(a, a.tf); if (!tout || z !== $("#zgHero")) return;
     const n = Math.max(40, Math.min(120, Math.floor((z.clientWidth - 70) / 5))), g = {...tout}; for (const k of ["t", "o", "h", "l", "c"]) if (g[k]) g[k] = g[k].slice(-n);   // les plus récentes, assez larges pour être lues
-    graphePage("hero", z, {info: $("#infoHero")}, [a.ticker, etatGraphe(a, a.tf), a.stop, a.tp2, couleurDe("--up")].join(), () => ({...g, niveaux: [{y: a.stop, couleur: "down", label: "stop"}, {y: a.tp2, couleur: "up", label: "objectif"}],
+    graphePage("hero", z, {info: $("#infoHero")}, [a.ticker, etatGraphe(a, a.tf), a.stop, a.tp2, couleurDe("--up")].join(), () => ({...g, niveaux: [{y: a.stop, couleur: "down", label: "stop"}, {y: a.tp2, couleur: "up", label: estRebond(a) ? "take profit" : "objectif"}],
       zones: [{de: a.prix, a: a.stop, couleur: couleurDe("--down-soft")}, {de: a.prix, a: a.tp2, couleur: couleurDe("--up-soft")}]})); });
 }
 function regle(a){
-  const s = a.decision === "ACHAT" ? 1 : -1, pts = [{v: a.stop, k: "Stop", cl: ""}, {v: a.prix, k: "Entrée", cl: "e"}, {v: a.tp2, k: "Objectif", cl: ""}];
+  const s = a.decision === "ACHAT" ? 1 : -1, pts = [{v: a.stop, k: "Stop", cl: ""}, {v: a.prix, k: "Entrée", cl: "e"}, {v: a.tp2, k: estRebond(a) ? "Take profit" : "Objectif", cl: ""}];
   if (a.stop == null || a.tp2 == null) return "";
   const tri = s > 0 ? pts : pts.slice().reverse(), bas = tri[0].v, haut = tri[2].v, pos = v => (v - bas) / (haut - bas) * 100;
   const e = pos(a.prix);
@@ -2553,28 +2588,29 @@ function regle(a){
 }
 const OUVERTS = new Set(store.get("ouverts", []));
 function ficheOrdre(a, i = 0){
-  const achat = a.decision === "ACHAT", p = plan(a), f = fiabilite(a), sens = achat ? "Acheter" : "Vendre";
+  const achat = a.decision === "ACHAT", p = plan(a), f = fiabilite(a), sens = achat ? "Acheter" : "Vendre", r = estRebond(a);
   if (!p) return "";
   const cle = `${a.ticker}|${a.tf}`, ouvert = OUVERTS.has(cle + "|plan") || (i === 0 && !OUVERTS.has(cle + "|plan-ferme"));
   const etapes = `<ol class="etapes">
-      <li><div>Sur <b>Capital.com</b>, cherche <b>« ${esc(a.capital_com || a.nom)} »</b>, puis appuie sur <b>${sens}</b>.</div></li>
+      <li><div>Sur <b>Capital.com</b>, cherche <b>« ${esc(a.capital_com || a.nom)} »</b>, puis appuie sur <b>${sens}</b>.${r ? `<div class="sous-note">${delaiRebond(a)} S'il est écrit « marché fermé », attends la réouverture : l'ordre reste valable.</div>` : ""}</div></li>
       <li><div>Quantité : <b class="p num">${prix(p.unites)}</b> · levier <b>${p.levier}:1</b><div class="sous-note">Exposition environ ${euros(p.montant)} · marge bloquée environ ${euros(p.marge)}. Levier maximum sur Capital.com pour ce produit : ${a.levier_max || 1}:1 ; vérifie que ton compte utilise le même, sinon la marge sera différente.</div></div></li>
-      <li><div>Active <b>Stop loss</b> à <b class="p num perte">${prix(a.stop)}</b><div class="sous-note">Perte maximum ${euros(p.perte)}${a.risque && a.risque < ((DATA && DATA.risque) || 0.01) ? " · mise réduite de moitié" : ""}${a.validation && a.validation.regle_texte ? ` · placement retenu après test : ${esc(a.validation.regle_texte)}` : ""}.</div></div></li>
-      <li><div>Active <b>Take profit</b> à <b class="p num gain">${prix(a.tp2)}</b><div class="sous-note">Gain visé ${euros(p.gainTotal)}.</div></div></li>
-      <li><div>${beDe(a) ? `<b>Pendant le trade :</b> dès que le prix atteint <b class="num">${prix(a.tp1)}</b>, remonte ton stop loss à ton prix d'entrée. Tu ne pourras plus perdre. Ensuite, ne touche plus à rien.`
+      <li><div>Active <b>Stop loss</b> à <b class="p num perte">${prix(a.stop)}</b><div class="sous-note">Perte maximum ${euros(p.perte)}${a.risque && a.risque < ((DATA && DATA.risque) || 0.01) ? ` · ${r ? demiRebond() : "mise réduite de moitié"}` : ""}${r ? ". Il est placé loin exprès : dans les tests, il est touché environ une fois sur dix" : a.validation && a.validation.regle_texte ? ` · placement retenu après test : ${esc(a.validation.regle_texte)}` : ""}.</div></div></li>
+      <li><div>Active <b>Take profit</b> à <b class="p num gain">${prix(a.tp2)}</b><div class="sous-note">${r ? "C'est une sécurité, presque jamais touchée : la vente se fait avant, sur mon message." : `Gain visé ${euros(p.gainTotal)}.`}</div></div></li>
+      <li><div>${r ? `<b>Ensuite, attends mon message</b> « Sors maintenant » : en moyenne au bout de 2 jours, au plus tard <b>${finRebond(a)}</b>.` : beDe(a) ? `<b>Pendant le trade :</b> dès que le prix atteint <b class="num">${prix(a.tp1)}</b>, remonte ton stop loss à ton prix d'entrée. Tu ne pourras plus perdre. Ensuite, ne touche plus à rien.`
         : `<b>Ensuite, ne touche à rien</b> : laisse le stop loss et le take profit faire leur travail. C'est la règle qui a le mieux marché en test.`}</div></li></ol>
-    <p class="sous-note" style="margin-top:12px">${DATA.source_prix === "capital" ? `Prix Capital.com au moment de l'analyse : ${prix(a.prix)}.` : `Prix de référence ${prix(a.prix)} (source gratuite, environ 10 min de retard pour l'or, le pétrole et les indices). Le prix Capital.com peut différer : garde les mêmes écarts.`}</p>`;
+    <p class="sous-note" style="margin-top:12px">${r ? `Prix de référence ${prix(a.prix)} : la clôture de Wall Street. Celui de Capital.com peut différer : garde le stop loss et le take profit affichés.` : DATA.source_prix === "capital" ? `Prix Capital.com au moment de l'analyse : ${prix(a.prix)}.` : `Prix de référence ${prix(a.prix)} (source gratuite, environ 10 min de retard pour l'or, le pétrole et les indices). Le prix Capital.com peut différer : garde les mêmes écarts.`}</p>`;
   return `<article class="carte ordre" data-cle="${esc(cle)}" style="--i:${i}">
     <div class="haut"><div style="min-width:0">
         <div class="eyebrow"><span class="tag plein ${achat ? "up" : "down"}">${achat ? "Achat" : "Vente"}</span><span>${esc(nomCourt(a))} · ${nomTF(a.tf)}</span></div>
-        <h3>${esc(verbe(a))}<span class="q">${a.ouvert ? `Ordre donné ${heureFr(a.ouvert)} à ${prix(a.entree)} · ` : ""}prix actuel <span class="num" data-v="${a.prix}">${prix(a.prix)}</span>${a.intraday ? ` · ${ilya(a.intraday.heure)}` : ""}</span></h3></div>
-      ${f.n ? `<div class="fiab">${anneau(a.validation.proba_esperance_pos)}<small>Fiabilité ${f.mot.toLowerCase()}</small></div>` : ""}</div>
+        <h3>${esc(verbe(a))}<span class="q">${a.ouvert ? `Ordre donné ${heureFr(a.ouvert)} à ${prix(a.entree)} · ` : ""}prix actuel <span class="num" data-v="${a.prix}">${prix(a.prix)}</span>${a.intraday ? ` · ${r && !a.intraday.ouvert ? "clôture de Wall Street" : ilya(a.intraday.heure)}` : ""}</span></h3></div>
+      ${f.n ? `<div class="fiab">${r ? anneau(a.validation.taux_reussite, "Part des rebonds gagnants dans les tests") : anneau(a.validation.proba_esperance_pos)}<small>${r ? "Gagnants en test" : `Fiabilité ${f.mot.toLowerCase()}`}</small></div>` : ""}</div>
     ${regle(a)}
     <div class="grille">
       <div><span>Quantité</span><b class="num">${prix(p.unites)}</b><em>levier ${p.levier}:1</em></div>
       <div><span>Marge</span><b class="num">${euros(p.marge)}</b><em>bloquée</em></div>
       <div><span>Perte max</span><b class="num perte">${euros(p.perte)}</b><em>${partDe(a.risque || DATA.risque || .01)} du capital</em></div>
-      <div><span>Gain visé</span><b class="num gain">${euros(p.gainTotal)}</b><em>${p.perte ? (p.gainTotal / p.perte).toFixed(1).replace(".", ",") + " fois le risque" : ""}</em></div>
+      ${r ? `<div><span>Gain habituel</span><b class="num gain">${euros(a.validation.gain_moyen * p.perte)}</b><em>${dixieme(a.validation.gain_moyen)} fois le risque</em></div>`
+        : `<div><span>Gain visé</span><b class="num gain">${euros(p.gainTotal)}</b><em>${p.perte ? (p.gainTotal / p.perte).toFixed(1).replace(".", ",") + " fois le risque" : ""}</em></div>`}
     </div>
     <div class="bas">
       ${a.confirme_par && a.confirme_par.length ? `<div class="chips"><span class="chip">Confirmé par l'échelle ${a.confirme_par.map(nomTF).join(" et ")}</span></div>` : ""}
@@ -2626,23 +2662,23 @@ function rendreMaintenant(anim){
     const quand = m < -1 ? "En cours" : m < 60 ? `Dans ${Math.max(m, 0)} min` : utc(e.date).toLocaleString("fr-FR", {weekday: "short", hour: "2-digit", minute: "2-digit"});
     return `<div class="evt ${m <= 60 ? "proche" : ""}" data-cle="${esc(e.date + e.nom)}"><span class="eyebrow">${quand} · ${e.devise === "EUR" ? "Zone euro" : "États-Unis"}</span><b>${esc(e.nom)}</b></div>`;
   }).join(""));
-  const vs = valides(), ou = a => TF ? "" : nomTF(a.tf) + " · ";   // toutes ensemble : chaque ligne dit son échelle
+  const vs = valides(), ou = a => a.tf === TF ? "" : majuscule(nomTF(a.tf)) + " · ";   // une échelle choisie n'est pas répétée à chaque ligne
   const ligne = (a, tag, sous, droite) => `<button class="ligne clic" data-marche="${esc(a.ticker)}" data-tf="${a.tf}" data-cle="${esc(a.ticker + a.tf)}">${tag}
         <div style="min-width:0"><div class="nom"><span>${esc(nomCourt(a))}</span></div><div class="sous">${ou(a)}${esc(sous)}</div></div><div class="droite num">${droite}</div></button>`;
-  ecrire("#asideOrdres", vs.length ? `${vs.length} ${TF ? `sur l'échelle ${nomTF(TF)}` : "en ce moment"}` : "");
+  ecrire("#asideOrdres", vs.length ? `${vs.length} ${TF && vs.every(a => a.tf === TF) ? `sur l'échelle ${nomTF(TF)}` : "en ce moment"}` : "");
   poser("#ordres", vs.length ? vs.map(ficheOrdre).join("") : `<div class="vide"><b>Aucun ordre validé en ce moment</b>Tu reçois une notification sur ton téléphone dès qu'il y en a un.${autresEchelles()}</div>`); if (anim) entrer("#ordres");
   const pr = vues().filter(a => a.presque || a.en_attente);
   poser("#presque", pr.length ? `<div class="titre"><h2>Presque validés</h2><span class="aside">ne les prends pas</span></div>
     <p class="chapo">Ces signaux ont raté l'examen de peu, ou attendent une confirmation. Ils passeront dans les ordres validés s'ils se confirment.</p>
     <div class="liste">${pr.map(a => { const v = a.validation || {};
       return ligne(a, `<span class="tag wait">${a.decision === "ACHAT" ? "Achat ?" : "Vente ?"}</span>`, a.en_attente ? "validé une fois : confirmation à la prochaine analyse" : motif(net((v.motifs && v.motifs[0]) || "contredit par une échelle plus longue")),
-        `${prix(a.prix)}<small class="muted">${v.proba_esperance_pos ? "tests " + pc(v.proba_esperance_pos) : ""}</small>`); }).join("")}</div>` : "");
+        `${prix(a.prix)}<small class="muted">${estRebond(a) ? `${surCent(v.taux_reussite)} % gagnants` : v.proba_esperance_pos ? "tests " + pc(v.proba_esperance_pos) : ""}</small>`); }).join("")}</div>` : "");
   const jo = vues().filter(a => a.decision !== "NEUTRE" && ((a.joue && a.joue.sens === a.decision) || (a.trop_tard && a.valide)));
   poser("#joues", jo.length ? `<div class="titre"><h2>Déjà donnés</h2><span class="aside">ne les reprends pas</span></div>
     <p class="chapo">Un ordre, un seul trade. Quand il est terminé, ou quand le prix est déjà trop loin, on ne rentre pas une deuxième fois : on attend un nouveau signal.</p>
     <div class="liste">${jo.map(a => ligne(a, `<span class="tag neutre">${a.decision === "ACHAT" ? "Achat" : "Vente"}</span>`, a.joue && a.joue.sens === a.decision
       ? `Ordre ${heureFr(a.joue.date)} à ${prix(a.joue.prix)} : ${ISSUE[a.joue.resultat] || "terminé"} ${heureFr(a.joue.fin)}. J'attends un nouveau signal.`
-      : `Ordre ${heureFr(a.ouvert)} à ${prix(a.entree)} : le prix est déjà trop loin, trop tard pour entrer. Si tu l'as pris, garde le stop ${prix(a.stop)} et le take profit ${prix(a.tp2)}.`, prix(a.prix))).join("")}</div>` : "");
+      : estRebond(a) ? `Il fallait entrer avant ${avantLe(utc(a.jusqua), Date.now())}. Si tu l'as pris, garde-le : je te dirai quand vendre, au plus tard ${finRebond(a)}.` : `Ordre ${heureFr(a.ouvert)} à ${prix(a.entree)} : le prix est déjà trop loin, trop tard pour entrer. Si tu l'as pris, garde le stop ${prix(a.stop)} et le take profit ${prix(a.tp2)}.`, prix(a.prix))).join("")}</div>` : "");
   const reps = reperages(), carte = x => `<div class="rep"><div class="t"><b>${esc(nomCourt(x.a))} <span class="muted petit num" style="font-weight:500">à ${prix(x.a.prix)}</span></b><span class="eta">${esc(x.r.eta.replace(/^d'ici /, "").replace(/ environ$/, ""))}</span></div>
       <p>${phraseReperage(x)}</p>${niveauxReperage(x)}<div class="niv">Pourquoi ce prix : ${esc(pourquoiNiveau(x.r.niveau))}.</div></div>`;
   poser("#bientot", reps.length ? reps.slice(0, 6).map(carte).join("") + (reps.length > 6 ? `<details class="plus-l"><summary>Voir les ${Math.min(6, reps.length - 6)} suivants</summary>${reps.slice(6, 12).map(carte).join("")}</details>` : "")
@@ -2663,12 +2699,13 @@ function etatTrade(j){
   const ferme = a.categorie !== "Crypto" && a.intraday && !a.intraday.ouvert;
   const depuis = ferme && a.intraday.heure ? utc(a.intraday.heure) : null;
   const jour = new Date().getDay(), weekend = jour === 6 || jour === 0 || (jour === 5 && new Date().getHours() >= 22);
-  const msg = ferme ? `Marché fermé${depuis ? " depuis " + depuis.toLocaleString("fr-FR", {weekday: "long", hour: "2-digit", minute: "2-digit"}) : ""} : le prix ne bouge pas. ${weekend ? "Réouverture dimanche vers minuit (heure de Paris)." : "Il rouvre à la prochaine séance."} Le trade reprendra à ce moment-là.`
+  const msg = estRebond(j) && r > -0.6 ? "Rien à faire : je regarde à chaque clôture de Wall Street, et je te préviens dès qu'il faut vendre." : ferme ? `Marché fermé${depuis ? " depuis " + depuis.toLocaleString("fr-FR", {weekday: "long", hour: "2-digit", minute: "2-digit"}) : ""} : le prix ne bouge pas. ${weekend ? "Réouverture dimanche vers minuit (heure de Paris)." : "Il rouvre à la prochaine séance."} Le trade reprendra à ce moment-là.`
     : r >= 0.8 ? "Le trade avance bien vers l'objectif." : r <= -0.6 ? "Le prix se rapproche du stop : laisse le stop loss faire son travail, ne le déplace pas." : "Le trade suit son cours : laisse le stop loss et le take profit travailler.";
   return {cur, r, eur, ferme, msg, s};
 }
 
 function noteSortie(j){
+  if (estRebond(j)) return j.sortie_vue ? `<div class="note alerte"><b>C'est peut-être le moment de vendre.</b> Confirmation à la prochaine analyse, dans deux minutes environ.</div>` : "";
   const regle = regleSortie(j);
   if (!regle) return `<p class="sous-note" style="margin-top:10px">Pas de sortie anticipée sur ce marché : dans les tests, attendre le stop loss ou le take profit a mieux marché.</p>`;
   if (j.sortie_vue) return `<div class="note alerte"><b>Le signal faiblit.</b> Si c'est confirmé à la prochaine analyse, l'appli te dira de fermer le trade avant l'objectif.</div>`;
@@ -2694,12 +2731,12 @@ function htmlEnCours(){
       const {s, cur, r, eur, ferme, msg} = etatTrade(j), bas = Math.min(j.stop, j.tp2), haut = Math.max(j.stop, j.tp2), pos = v => Math.min(100, Math.max(0, (v - bas) / (haut - bas) * 100));
       const pe = pos(j.prix), pc2 = pos(cur), c = chances(j.ticker, cur, j.stop, j.tp2), gros = eurosS(Math.abs(j.tp2 - j.prix) / (Math.abs(j.prix - j.stop) || 1) * (j.risque || .01) * capital()), petit = eurosS(-(j.risque || .01) * capital());
       return `<article class="cockpit" data-en-cours="${i}" data-cle="${esc(cleOrdre(j))}">
-        <div class="ck-h"><div style="min-width:0"><span class="tag plein ${s > 0 ? "up" : "down"}">${s > 0 ? "Achat" : "Vente"}</span><div class="nom">${esc(nomCourt(j))}</div><div class="meta">${nomTF(j.tf)} · donné ${heureFr(j.date)} à ${prix(j.prix)}</div></div>
+        <div class="ck-h"><div style="min-width:0"><span class="tag plein ${s > 0 ? "up" : "down"}">${s > 0 ? "Achat" : "Vente"}</span><div class="nom">${esc(nomCourt(j))}</div><div class="meta">${majuscule(nomTF(j.tf))} · donné ${heureFr(j.date)} à ${prix(j.prix)}</div></div>
           <div class="ck-pnl num ${r >= 0 ? "gain" : "perte"}" data-v="${eur}" data-fmt="euros">${eurosS(eur)}<small>${rr(r)} · prix ${prix(cur)}</small></div></div>
         <div class="jauge"><span class="rail" style="background:linear-gradient(90deg,var(${s > 0 ? "--down" : "--up"}) ${pe}%,var(${s > 0 ? "--up" : "--down"}) ${pe}%)"></span>
           <span class="rempli" style="left:${Math.min(pe, pc2)}%;width:${Math.abs(pc2 - pe)}%"></span><span class="e" style="left:${pe}%"></span><span class="c" style="left:${pc2}%"></span>
-          <div class="bornes"><span>${s > 0 ? `Stop ${prix(j.stop)}` : `Objectif ${prix(j.tp2)}`}</span><span>${s > 0 ? `Objectif ${prix(j.tp2)}` : `Stop ${prix(j.stop)}`}</span></div></div>
-        ${c ? `<div class="ck-c"><div class="t"><span><b>${Math.round(c.p * 100)} %</b>objectif, ${gros}</span><span>${petit}, stop<b style="margin:0 0 0 5px">${100 - Math.round(c.p * 100)} %</b></span></div>
+          <div class="bornes"><span>${s > 0 ? `Stop ${prix(j.stop)}` : `Objectif ${prix(j.tp2)}`}</span><span>${s > 0 ? `${estRebond(j) ? "Take profit" : "Objectif"} ${prix(j.tp2)}` : `Stop ${prix(j.stop)}`}</span></div></div>
+        ${estRebond(j) ? `<p class="ck-fin">Vente prévue au premier soir où Wall Street finit en hausse, au plus tard <b>${finRebond(j)}</b>.</p>` : c ? `<div class="ck-c"><div class="t"><span><b>${Math.round(c.p * 100)} %</b>objectif, ${gros}</span><span>${petit}, stop<b style="margin:0 0 0 5px">${100 - Math.round(c.p * 100)} %</b></span></div>
           <div class="b"><i style="flex-basis:${c.p * 100}%"></i><i style="flex-basis:${100 - c.p * 100}%"></i></div>
           <p class="sous-note">Chances d'être touché en premier si le prix bouge au hasard${c.h ? `. Dénouement probable : ${dureeH(c.h)} de cotation` : ""}.</p></div>` : ""}
         ${j.sortie_vue ? noteSortie(j) : ""}${noteFerie(j)}
@@ -2711,25 +2748,32 @@ function htmlEnCours(){
 document.addEventListener("click", e => {
   const v = e.target.closest("[data-sortie-vue]");
   if (v) { const l = store.get("sortiesVues", []); l.push(v.dataset.sortieVue); store.set("sortiesVues", l.slice(-50)); vibrer(14); setTimeout(() => rendre(), 50); }
-  if (e.target.closest("[data-pourquoi-sortie]")) pourquoiSortie();
+  const q = e.target.closest("[data-pourquoi-sortie]"); if (q) (q.dataset.pourquoiSortie === REBOND ? pourquoiVendre : pourquoiSortie)();
 });
 function fermerPasAPas(cle){
   const j = JOURNAL.find(x => cleOrdre(x) === cle); if (!j) return;
   const a = DATA.actifs.find(x => x.ticker === j.ticker) || {}, achat = j.vers === "ACHAT", cur = prixActuel(j.ticker, j.tf);
   const R = Math.abs(j.prix - j.stop) || 1, rCur = (achat ? 1 : -1) * ((cur ?? j.sortie_prix) - j.prix) / R, eur = rCur * (j.risque || DATA.risque || 0.01) * capital();
   const iPos = mesPositions().findIndex(p => ordreDePosition(p) === j);
-  ouvrirFeuille(`<div class="eyebrow">Sortie avant l'objectif · ${nomTF(j.tf)}</div><h3>Fermer ta position : ${esc(nomCourt(j))}</h3>`,
+  ouvrirFeuille(`<div class="eyebrow">${estRebond(j) ? "Vente prévue" : "Sortie avant l'objectif"} · ${nomTF(j.tf)}</div><h3>Fermer ta position : ${esc(nomCourt(j))}</h3>`,
     `<div class="kpis" style="margin-top:14px"><div><span>Prix actuel</span><b class="num">${prix(cur)}</b></div><div><span>Résultat si tu fermes</span><b class="num ${eur >= 0 ? "gain" : "perte"}">${eurosS(eur)}</b><em>${rr(rCur)}</em></div></div>
      <ol class="etapes" style="margin-top:14px">
        <li><div>Ouvre <b>Capital.com</b> (l'appli ou le site).<br><a class="btn leger" style="margin-top:10px" href="https://capital.com/trading/platform/" target="_blank" rel="noopener">Ouvrir Capital.com</a></div></li>
        <li><div>Va dans <b>Portefeuille</b> (ou « Positions », « Portfolio »).</div></li>
        <li><div>Touche ta position <b>« ${esc(a.capital_com || j.nom)} »</b>, ${achat ? "à l'achat" : "à la vente"}, ouverte vers <b>${prix(j.prix)}</b>.</div></li>
-       <li><div>Appuie sur <b>Clôturer</b> (« Close »), puis confirme. Le stop loss et le take profit s'annulent tout seuls.</div></li>
+       <li><div>Appuie sur <b>Clôturer</b> (« Close »), puis confirme. Le stop loss et le take profit s'annulent tout seuls.${estRebond(j) ? `<div class="sous-note">Si Capital.com affiche « marché fermé », attends la réouverture.</div>` : ""}</div></li>
        <li><div>Reviens ici et confirme.</div></li></ol>
      <div class="boutons" style="margin-top:6px">${iPos >= 0 ? `<button class="btn plein" data-fermer-feuille data-cloturer="${iPos}" data-sortie-vue="${esc(cle)}">J'ai fermé ma position</button>` : `<button class="btn plein" data-fermer-feuille data-sortie-vue="${esc(cle)}">C'est fait</button>`}</div>
      <p class="sous-note">Si tu n'avais pas pris ce trade, appuie simplement sur « C'est fait » pour enlever l'alerte.</p>`);
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-fermer-pas]"); if (b) { vibrer(); fermerPasAPas(b.dataset.fermerPas); } });
+function pourquoiVendre(){   // la vente d'un rebond est prévue dès l'achat
+  const v = DATA.actifs.map(a => ((a.echelles || {})[REBOND] || {}).validation).find(Boolean);
+  ouvrirFeuille(`<div class="eyebrow">Vente d'un rebond</div><h3>Pourquoi vendre maintenant ?</h3>`,
+    `<p class="g-texte" style="margin-top:14px">Un rebond, c'est court : on achète après quelques jours de baisse, on vend dès que Wall Street finit une séance en hausse, ou au bout de 3 séances. C'était prévu dès l'achat.</p>
+     ${v ? `<p class="g-texte">Dans les tests, cette règle a gagné <b>${surCent(v.taux_reussite)} fois sur 100</b> : un rebond gagné rapporte en moyenne ${enFois(v.gain_moyen)} fois le risque, un rebond raté en coûte ${enFois(-v.perte_moyenne)}. Garder plus longtemps, ce serait faire un autre pari, que ces chiffres ne couvrent plus.</p>` : ""}
+     <p class="sous-note" style="margin-top:14px">La décision est prise à la clôture de Wall Street et confirmée deux analyses de suite.</p>`);
+}
 function pourquoiSortie(){
   const s = RAPPORT && RAPPORT.sorties;
   ouvrirFeuille(`<div class="eyebrow">Sortie avant l'objectif</div><h3>Pourquoi sortir maintenant ?</h3>`,
@@ -2754,7 +2798,7 @@ function autresEchelles(){   // une échelle est choisie : ce qu'elle cache est 
 let FILTRE = store.get("filtre", "Tous");
 const favoris = () => new Set(store.get("favoris", []));
 function etatMarche(a, tf = ""){   // sans échelle précisée : toutes ensemble, et le texte dit laquelle parle
-  const v = vueActif(a, tf), ou = v && !tf ? `, ${nomTF(v.tf)}` : "";
+  const v = vueAvecRebond(a, tf), ou = v && v.tf !== tf ? `, ${nomTF(v.tf)}` : "";
   if (!v) return {tag: `<span class="tag neutre">–</span>`, txt: ""};
   if (v.decision === "NEUTRE") return {tag: `<span class="tag neutre">Rien</span>`, txt: "rien de clair"};
   if (v.ok) return {tag: `<span class="tag plein ${v.decision === "ACHAT" ? "up" : "down"}">${v.decision === "ACHAT" ? "Acheter" : "Vendre"}</span>`, txt: "ordre validé" + ou};
@@ -2805,14 +2849,14 @@ $("#filtreTexte").addEventListener("input", () => rendreMarches(false));
 /* fiche d'un marché */
 function ouvrirMarche(ticker, tf){
   const a = DATA.actifs.find(x => x.ticker === ticker); if (!a) return;
-  tf = tf || echelleDe(a); G_FICHE = ticker;
-  const fav = favoris().has(ticker), v = a.intraday && a.intraday.variation_jour, vu = vueActif(a, tf) || {}, e = (a.echelles || {})[tf] || {};
+  tf = dessinDe(tf || echelleDe(a)); G_FICHE = ticker;
+  const fav = favoris().has(ticker), v = a.intraday && a.intraday.variation_jour, vu = vueAvecRebond(a, tf) || {}, e = (a.echelles || {})[tf] || {}, o = vu.ok ? vu : e;
   const tete = `<div class="eyebrow">${esc(cat(a))} · « ${esc(a.capital_com || a.nom)} » · levier max ${a.levier_max || 1}:1</div>
     <h3>${esc(nomCourt(a))} <span class="num" style="font-size:.7em;color:var(--muted);font-family:var(--display)">${prix(e.prix ?? a.prix)}</span>${v == null ? "" : ` <span class="petit ${ton(v)}" style="font-family:Inter;letter-spacing:0">${pct(v)}</span>`}</h3>`;
   const ligneTF = t => { const x = vueActif(a, t); if (!x) return "";
-    const val = x.validation || {}, etat = x.ok ? "Ordre validé" : x.decision === "NEUTRE" ? "Rien de clair" : x.joue && x.joue.sens === x.decision ? "Déjà joué" : x.presque ? "Presque" : t === "1d" ? "Sert à confirmer" : "Pas assez sûr";
-    return `<tr><td>${nomTF(t)}</td><td><span class="tag ${x.decision === "ACHAT" ? "up" : x.decision === "VENTE" ? "down" : "neutre"} ${x.ok ? "plein" : ""}">${x.decision === "ACHAT" ? "Hausse" : x.decision === "VENTE" ? "Baisse" : "Neutre"}</span></td>
-      <td>${etat}</td><td class="n num">${val.proba_esperance_pos ? pc(val.proba_esperance_pos) : "–"}</td><td class="n num">${val.nb_trades || "–"}</td></tr>`; };
+    const val = x.validation || {}, etat = x.ok ? "Ordre validé" : estRebond(x) ? etatRebond(x) : x.decision === "NEUTRE" ? "Rien de clair" : x.joue && x.joue.sens === x.decision ? "Déjà joué" : x.presque ? "Presque" : t === "1d" ? "Sert à confirmer" : "Pas assez sûr";
+    return `<tr><td>${majuscule(nomTF(t))}</td><td><span class="tag ${x.decision === "ACHAT" ? "up" : x.decision === "VENTE" ? "down" : "neutre"} ${x.ok ? "plein" : ""}">${x.decision === "ACHAT" ? "Hausse" : x.decision === "VENTE" ? "Baisse" : "Neutre"}</span></td>
+      <td>${etat}</td><td class="n num">${val.proba_esperance_pos ? pc(estRebond(x) ? Math.min(.99, val.proba_esperance_pos) : val.proba_esperance_pos) : "–"}</td><td class="n num">${val.nb_trades || "–"}</td></tr>`; };
   const motifs = (e.validation && e.validation.motifs || []).map(m => motif(net(m)));
   const votes = (a.votes || []).filter(x => x.poids > 0).sort((x, y) => y.poids - x.poids), maxP = Math.max(...votes.map(x => x.poids), .0001);
   const corps = `
@@ -2824,11 +2868,11 @@ function ouvrirMarche(ticker, tf){
     <div class="zone-graphe" id="zgM" style="height:min(50vh,400px)"></div><div class="info-graphe" id="infoM"></div>
     ${vu.ok ? `<div class="section-f">${ficheOrdre(vu)}</div>` : `<div class="note ${vu.decision === "NEUTRE" ? "" : "alerte"}" style="margin-top:18px">${vu.decision === "NEUTRE" ? `Rien de clair sur l'échelle ${nomTF(tf)} pour l'instant.`
       : `Le marché penche à la <b>${vu.decision === "ACHAT" ? "hausse" : "baisse"}</b> sur ${nomTF(tf)}, mais ce n'est pas un ordre : ${esc(motifs[0] || "pas assez sûr")}.`}</div>`}
-    <button class="btn plein large" style="margin-top:16px" data-feu="${esc(ticker)}" data-tf="${tf === "1d" ? echelleDe(a) : tf}">Puis-je entrer maintenant ?</button>
+    <button class="btn plein large" style="margin-top:16px" data-feu="${esc(ticker)}" data-tf="${vu.ok ? vu.tf : tf === "1d" ? echelleDe(a) : tf}">Puis-je entrer maintenant ?</button>
     <div id="energieM">${htmlEnergie(a)}</div>
     ${(() => { const l = liensDe(ticker).filter(x => Math.abs(x.v) >= .5).slice(0, 4); return l.length ? `<div class="section-f"><span class="eyebrow">Bouge avec</span><p style="margin:10px 0 0;font-size:14.5px;line-height:1.6">${l.map(x => `<b>${esc(nomDe(x.ticker))}</b> à ${Math.round(Math.abs(x.v) * 100)} %${x.v < 0 ? " (à l'opposé)" : ""}`).join(", ")}. Prendre deux de ces marchés en même temps, c'est doubler le même pari.</p></div>` : ""; })()}
     <div class="section-f"><span class="eyebrow">Lecture par échelle</span><div class="defile"><table class="t"><tr><th>Échelle</th><th>Direction</th><th>État</th><th class="n">Sûr à</th><th class="n">Tests</th></tr>
-      ${["15m", "1h", "4h", "1d"].map(ligneTF).join("")}</table></div></div>
+      ${["15m", "1h", "4h", "1d", REBOND].map(ligneTF).join("")}</table></div></div>
     <div class="section-f"><span class="eyebrow">Pourquoi</span><ul class="pourquoi">${pourquoi({...a, ...e, votes: a.votes}).map(x => `<li>${x}</li>`).join("")}</ul>
       ${alertesClaires({alertes: e.alertes || a.alertes}).map(x => `<div class="note alerte">${esc(x)}</div>`).join("")}</div>
     ${votes.length ? `<div class="section-f"><span class="eyebrow">Les méthodes d'analyse (1 jour)</span>${votes.map(x => `<div class="vote"><span>${esc(x.strategie)}</span>
@@ -2847,7 +2891,7 @@ function ouvrirMarche(ticker, tf){
     const nouveau = g.pour !== cle, vu = etatGraphe(a, tf); if (g.vuA === vu) return; Object.assign(g, {pour: cle, vuA: vu});
     quandGraphe(z, ticker, () => { if (g.vuA !== vu) return;
       const gr = bougiesDe(a, tf) || bougiesDe(a, "1d") || {}, nv = [];
-      if (e.decision && e.decision !== "NEUTRE" && e.stop != null) nv.push({y: e.stop, couleur: "down", label: "stop"}, {y: e.tp2, couleur: "up", label: "objectif"});
+      nv.push(...niveauxDe(o));
       const series = tf === "1d" && gr.mm50 ? [{v: gr.mm50, couleur: "", pointille: true}, {v: gr.mm200, couleur: ""}] : [];
       g[nouveau ? "donner" : "suivre"]({...gr, niveaux: nv, series});
       $("#energieM").innerHTML = typo(htmlEnergie(a));
@@ -3864,7 +3908,7 @@ let LISTE_SALLE = [], GF = null; const GT = new Map();   // GT : marché -> son 
 const SALLE = {tf: null, filtre: "Tous", tri: store.get("salleTri", "signal"), focus: null};
 function listeSalle(){
   const tf = SALLE.tf, f = SALLE.filtre;
-  const rang = x => { const v = vueActif(x, tf); return v && v.ok ? 0 : v && v.decision !== "NEUTRE" ? 1 : 2; };
+  const rang = x => { const v = vueAvecRebond(x, tf); return v && v.ok ? 0 : v && v.decision !== "NEUTRE" ? 1 : 2; };
   const varj = x => (x.intraday && x.intraday.variation_jour) || 0;
   return DATA.actifs.filter(a => f === "Tous" || (f === "Signaux" ? rang(a) < 2 : f === "Favoris" ? favoris().has(a.ticker) : cat(a) === f))
     .sort((a, b) => SALLE.tri === "variation" ? Math.abs(varj(b)) - Math.abs(varj(a)) : SALLE.tri === "nom" ? a.nom.localeCompare(b.nom, "fr") : rang(a) - rang(b) || Math.abs(varj(b)) - Math.abs(varj(a)));
@@ -3879,7 +3923,7 @@ function ctrlSalle(){
 const lectures = (a, tests) => `<div class="t-tfs">${Object.keys(MINUTES).map(t => { const x = (a.echelles || {})[t] || {}, f = (x.validation || {}).proba_esperance_pos, on = SALLE.tf === t;
   return `<button data-s-tf="${t}" class="${on ? "on" : ""}" aria-pressed="${on}"><span>${nomTF(t)}</span><b class="${x.decision === "ACHAT" ? "gain" : x.decision === "VENTE" ? "perte" : "muted"}">${x.decision === "ACHAT" ? "Hausse" : x.decision === "VENTE" ? "Baisse" : "—"}</b>${tests && f ? `<small>tests ${pc(f)}</small>` : ""}</button>`; }).join("")}</div>`;
 function pageSalle(a, i, n){
-  const tf = SALLE.tf, v = (a.intraday && a.intraday.variation_jour) || 0, e = (a.echelles || {})[tf] || {}, vu2 = vueActif(a, tf) || {};
+  const tf = SALLE.tf, v = (a.intraday && a.intraday.variation_jour) || 0, e = (a.echelles || {})[tf] || {}, vu2 = vueAvecRebond(a, tf) || {};
   const etat = vu2.ok ? `<span class="tag plein ${vu2.decision === "ACHAT" ? "up" : "down"}">${vu2.decision === "ACHAT" ? "Acheter" : "Vendre"}</span>` : (() => {
     if (!e.decision || e.decision === "NEUTRE") return `<span class="tag neutre">Rien</span>`;
     return `<span class="tag wait">${e.decision === "ACHAT" ? "Monte ?" : "Baisse ?"}</span>`; })();
@@ -3889,7 +3933,7 @@ function pageSalle(a, i, n){
     <div class="t-prix">${pointDirect(a)}<b class="num" data-tsp="${esc(a.ticker)}">${prix(e.prix ?? a.prix)}</b><span class="${ton(v)} num">${pct(v)}</span>${etat}${a.intraday && !a.intraday.ouvert && a.categorie !== "Crypto" ? `<span class="mini muted">marché fermé</span>` : ""}</div>
     <div class="t-graphe"></div>
     ${lectures(a)}
-    <div class="t-actions"><button class="btn leger" data-t-fiche="${esc(a.ticker)}">Voir la fiche</button>${vu2.ok && tf !== "1d" ? `<button class="btn plein" data-guide="${esc(a.ticker)}" data-tf="${tf}">Passer l'ordre</button>` : `<button class="btn leger" data-t-zoom="${esc(a.ticker)}">Graphique en grand</button>`}</div>
+    <div class="t-actions"><button class="btn leger" data-t-fiche="${esc(a.ticker)}">Voir la fiche</button>${vu2.ok ? `<button class="btn plein" data-guide="${esc(a.ticker)}" data-tf="${vu2.tf}">Passer l'ordre</button>` : `<button class="btn leger" data-t-zoom="${esc(a.ticker)}">Graphique en grand</button>`}</div>
   </section>`;
 }
 function rendreSalle(depart){
@@ -3933,7 +3977,7 @@ function marcheCourantSalle(){
 function ouvrirFocus(ticker, silencieux){
   const a = DATA.actifs.find(x => x.ticker === ticker); if (!a) return;
   SALLE.focus = ticker;
-  const tf = SALLE.tf, e = (a.echelles || {})[tf] || {}, v = (a.intraday && a.intraday.variation_jour) || 0, vu2 = vueActif(a, tf) || {}, val = e.validation || {};
+  const tf = SALLE.tf, e = (a.echelles || {})[tf] || {}, v = (a.intraday && a.intraday.variation_jour) || 0, vu2 = vueAvecRebond(a, tf) || {}, o = vu2.ok ? vu2 : e, val = o.validation || {};
   const idx = LISTE_SALLE.findIndex(x => x.ticker === ticker);
   poser("#tFocus", `<div class="t-focus" style="${silencieux ? "animation:none" : ""}">
     <div class="f-tete"><button class="lien" data-focus-retour>Salle des marchés</button>
@@ -3955,20 +3999,19 @@ function ouvrirFocus(ticker, silencieux){
           <div class="f-ligne"><span>Gains / pertes</span><b>${val.profit_factor ? val.profit_factor.toFixed(2).replace(".", ",") : "–"}</b></div>
           <div class="f-ligne"><span>Examen à l'aveugle</span><b>${val.proba_recente ? pc(val.proba_recente) : "–"}</b></div>
           <div class="f-ligne"><span>Méthodes en hausse / baisse</span><b>${e.hausse ?? "–"} / ${e.baisse ?? "–"}</b></div>
-          ${e.stop != null && e.decision !== "NEUTRE" ? `<div class="f-ligne"><span>Stop loss</span><b class="perte">${prix(e.stop)}</b></div><div class="f-ligne"><span>Take profit</span><b class="gain">${prix(e.tp2)}</b></div>` : ""}
+          ${o.stop != null && o.decision !== "NEUTRE" ? `<div class="f-ligne"><span>Stop loss</span><b class="perte">${prix(o.stop)}</b></div><div class="f-ligne"><span>Take profit</span><b class="gain">${prix(o.tp2)}</b></div>` : ""}
         </div>
         <div style="display:grid;gap:8px;margin-top:20px">
-          ${vu2.ok && tf !== "1d" ? `<button class="btn plein" data-guide="${esc(a.ticker)}" data-tf="${tf}">Passer l'ordre</button>` : ""}
+          ${vu2.ok ? `<button class="btn plein" data-guide="${esc(a.ticker)}" data-tf="${vu2.tf}">Passer l'ordre</button>` : ""}
           <button class="btn leger" data-t-fiche="${esc(a.ticker)}">Fiche complète</button>
           <button class="btn leger" data-alerte-rapide="${esc(a.ticker)}">M'alerter à un prix</button>
         </div>
         ${(val.motifs || []).length && !vu2.ok ? `<p class="sous-note" style="margin-top:16px">Pas d'ordre ici : ${esc(motif(net(val.motifs[0])))}.</p>` : ""}
       </div></div></div>`);
   if (!GF) GF = GRAPHES_OUTILS.focus = new Graphe($("#zgF"), {info: $("#infoF"), zoom: true});
-  const nv = [], ici = GF, cle = ticker + tf, nouveau = GF.pour !== cle, vu = ticker + etatGraphe(a, tf); if (GF.vuA === vu) return;
+  const ici = GF, cle = ticker + tf, nouveau = GF.pour !== cle, vu = ticker + etatGraphe(a, tf); if (GF.vuA === vu) return;
   Object.assign(GF, {pour: cle, vuA: vu}); GF.opts.ind = {...IND};
-  if (e.decision && e.decision !== "NEUTRE" && e.stop != null) nv.push({y: e.stop, couleur: "down", label: "stop"}, {y: e.tp2, couleur: "up", label: "objectif"});
-  quandGraphe($("#zgF"), ticker, () => { if (GF === ici && ici.vuA === vu) ici[nouveau ? "donner" : "suivre"]({...(bougiesDe(a, tf) || {}), niveaux: nv}); });
+  quandGraphe($("#zgF"), ticker, () => { if (GF === ici && ici.vuA === vu) ici[nouveau ? "donner" : "suivre"]({...(bougiesDe(a, tf) || {}), niveaux: niveauxDe(o)}); });
 }
 function fermerFocus(){ SALLE.focus = null; if (GF) { GF.detruire(); GF = null; } remplacer("#tFocus", ""); }
 function fermerSalle(depuisHistorique){

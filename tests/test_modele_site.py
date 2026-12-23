@@ -189,3 +189,16 @@ def test_aucune_raison_du_serveur_oubliee(monkeypatch):
     raisons += court.motifs
     assert len(set(raisons)) == 6
     assert [r for r, dite in zip(raisons, js("D.m.map(motif)", m=raisons)) if r == dite or re.search(r"[<≥=]|espérance", dite)] == []
+
+
+def test_les_delais_d_un_rebond_a_l_heure_de_paris():
+    """Catch : « avant vendredi 14 h 30 » (heure universelle) ou « demain » dit après minuit, quand c'est déjà le jour même."""
+    avant = lambda t, m: js("avantLe(Date.parse(D.t), Date.parse(D.m)).replaceAll('\\u00a0', ' ')", t=t, m=m)
+    ouverture = "2026-11-20T14:30Z"                                    # Wall Street ouvre à 15 h 30 à Paris
+    assert [avant(ouverture, m) for m in ("2026-11-19T21:08Z", "2026-11-19T23:30Z", "2026-11-20T08:00Z")] == ["demain 15 h 30", "15 h 30", "15 h 30"]
+    assert [avant("2026-11-23T14:30Z", m) for m in ("2026-11-20T21:08Z", "2026-11-22T22:59Z", "2026-11-22T23:01Z")] == ["lundi 15 h 30", "demain 15 h 30", "15 h 30"]
+    assert avant("2027-03-16T13:30Z", "2027-03-15T20:08Z") == "demain 14 h 30"                       # New York est déjà à l'heure d'été, pas Paris
+
+    tard = lambda t, m: js("auPlusTard(Date.parse(D.t), Date.parse(D.m)).replaceAll('\\u00a0', ' ')", t=t, m=m)
+    assert [tard("2026-11-24T21:00Z", m) for m in ("2026-11-19T21:08Z", "2026-11-23T21:08Z", "2026-11-24T08:00Z")] == ["mardi 24 novembre vers 22 h", "demain vers 22 h", "ce soir vers 22 h"]
+    assert tard("2026-12-01T21:00Z", "2026-11-26T21:08Z") == "mardi 1er décembre vers 22 h" and tard("2026-12-24T18:00Z", "2026-12-23T21:08Z") == "demain vers 19 h"

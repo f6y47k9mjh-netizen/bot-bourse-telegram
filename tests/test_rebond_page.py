@@ -1,0 +1,311 @@
+"""Les ordres « rebond » dans l'appli, du soir de l'achat au message de vente : le vrai robot, la vraie page, un vrai navigateur à l'heure de Paris.
+
+Tout se passe en novembre 2026, avec les bougies de test_rebond.py : les textes attendus sont donc écrits en entier. Sauté si Node ou Playwright est absent."""
+import copy
+import datetime as dt
+import json
+import re
+
+import pytest
+
+from test_page_navigateur import fabriquer, naviguer, playwright
+from test_rebond import CALME, TROIS_BAISSES, Monde
+from trading import calendrier
+
+pytestmark = pytest.mark.skipif(not playwright(), reason="Node ou Playwright absent")
+
+EXAMEN = {"nb_trades": 424, "taux_reussite": .71, "gain_moyen": .34, "perte_moyenne": -.57, "esperance": .08, "profit_factor": 1.5, "proba_esperance_pos": .9994,
+          "proba_recente": .99, "annees_testees": 11.1}                 # les vrais chiffres du 23/12/2026, à la place de ceux des faux marchés
+INDICES = {"^GSPC": ("S&P 500", "US 500"), "^NDX": ("Nasdaq 100", "US Tech 100")}
+VIDE = {"decision": "NEUTRE", "valide": False, "en_attente": False, "presque": False, "stop": None, "tp1": None, "tp2": None, "validation": None}
+DATE = re.compile(r'"(\d{4}-\d\d-\d\d(?:T\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:\+00:00)?)?)"')
+
+
+def raconter(suite, passages, nq=()):
+    """Le robot, passage après passage : ce qu'il publie sur les deux indices, et son journal."""
+    out = {}
+    with pytest.MonkeyPatch.context() as m:
+        monde = Monde(m, suite, nq)
+        for quand, nom in passages:
+            monde.passage(quand)
+            if nom:
+                out[nom] = {"quand": quand, "journal": copy.deepcopy(monde.journal), "rebonds": {a["ticker"]: copy.deepcopy(a["echelles"]["rebond"]) for a in monde.avant["actifs"]}}
+    return out
+
+
+def decaler(texte, ecart):
+    """Les dates d'un fichier du site, toutes avancées d'autant."""
+    def une(m):
+        d = dt.datetime.fromisoformat(m[1]) + ecart
+        return f'"{d.date().isoformat() if len(m[1]) == 10 else d.isoformat(timespec="seconds" if len(m[1]) in (19, 25) else "minutes")}"'
+    return DATE.sub(une, texte)
+
+
+def indice(modele, ticker, e, ouvert):
+    """La fiche d'un indice : celle de l'or, à son prix, sans signal des autres méthodes."""
+    a, (nom, capital) = copy.deepcopy(modele), INDICES[ticker]
+    k = e["prix"] / a["prix"]
+    a.update(ticker=ticker, nom=nom, capital_com=capital, categorie="Indices actions", levier_max=20, prix=e["prix"], atr=a["atr"] * k, mini=[x * k for x in a["mini"]], actus=[], news=0.0,
+             raisons=[], alertes=[], decision="NEUTRE", stop=None, tp1=None, tp2=None, validation=None, euro=1.0)
+    a["intraday"].update(prix=e["prix"], ouvert=ouvert, heure=e["heure"], prix_ideal=None, reperages=[], timing=None)
+    a["echelles"] = {tf: {**x, **VIDE, "prix": e["prix"], "atr": x["atr"] * k} for tf, x in a["echelles"].items()}
+    a["echelles"]["rebond"] = {**e, "validation": {**e["validation"], **EXAMEN} if e["validation"] else None}
+    return a
+
+
+def ecrire(site, nom, s, garder=()):
+    """Les fichiers du site à cet instant de l'histoire, dans scenes/<nom>/."""
+    lire = lambda f: (site / f).read_text(encoding="utf-8")
+    quand = dt.datetime.fromisoformat(s["quand"])
+    ecart = quand - dt.datetime.fromisoformat(json.loads(lire("signaux.json"))["genere_le"]).replace(tzinfo=None)
+    D, J, V, R = (json.loads(decaler(lire(f), ecart)) for f in ("signaux.json", "journal.json", "version.json", "rapport.json"))
+    modele = next(a for a in D["actifs"] if a["ticker"] == "GC=F")
+    seance = dt.time(14, 30) <= quand.time() < dt.time(21) and quand.weekday() < 5
+    nouveaux = [indice(modele, t, e, seance) for t, e in s["rebonds"].items()]
+    if "GC=F" not in garder:                                           # l'ordre en cours sur l'or : gardé seulement dans la scène qui en a besoin
+        J = [j for j in J if j["resultat"] != "en_cours"]
+        modele["echelles"]["1h"].update(VIDE)
+    D["actifs"] += nouveaux
+    D.update(feries=calendrier.feries(quand.replace(tzinfo=dt.timezone.utc)), calendrier={"ok": True, "prochaines": [], "blocage": None})
+    R["lignes"] = [*R["lignes"], {"nom": "S&P 500 et Nasdaq 100", "tf": "rebond", "sens": 1, "valide": True, "regle": "achat après 3 séances de baisse", "sortie": "", "gain_sortie": 0.0, "n": 424, "reussite": .71,
+                                  "esperance_r": .08, "profit_factor": 1.5}]
+    d = site / "scenes" / nom
+    (d / "graphes").mkdir(parents=True)
+    for f, x in {"signaux": D, "journal": J + s["journal"], "version": V, "rapport": R}.items():
+        (d / f"{f}.json").write_text(json.dumps(x), encoding="utf-8")
+    for f in (site / "graphes").glob("*.json"):
+        G = json.loads(f.read_text(encoding="utf-8"))
+        for g in G.values():
+            g["t"][0] += round(ecart.total_seconds() / 60)
+        (d / "graphes" / f.name).write_text(json.dumps(G), encoding="utf-8")
+        if f.stem == "GC_F":
+            for a in nouveaux:
+                k = a["prix"] / modele["prix"]
+                H = {tf: {c: [x and x * k for x in v] if c in ("o", "h", "l", "cours", "mm50", "mm200") else v for c, v in g.items()} for tf, g in G.items()}
+                (d / "graphes" / (re.sub(r"[^A-Za-z0-9-]", "_", a["ticker"]) + ".json")).write_text(json.dumps(H), encoding="utf-8")
+    return {"quand": s["quand"], "D": D, "J": J + s["journal"]}
+
+
+@pytest.fixture(scope="module")
+def histoire(tmp_path_factory):
+    """Le site et ses scènes : le S&P 500 baisse trois séances de suite, l'ordre part le jeudi soir, la vente vient le vendredi soir."""
+    site = fabriquer(tmp_path_factory.mktemp("rebond"))
+    H = raconter(TROIS_BAISSES + [.8], [("2026-11-19 20:50", "avant"), ("2026-11-19 21:06", None), ("2026-11-19 21:08", "soir"), ("2026-11-20 08:00", "matin"), ("2026-11-20 14:46", "seance"),
+                                        ("2026-11-20 21:06", None), ("2026-11-20 21:08", "vente"), ("2026-11-23 16:00", "apres")])
+    H["avec_l_or"] = H["soir"]
+    return site, {nom: ecrire(site, nom, s, ("GC=F",) if nom == "avec_l_or" else ()) for nom, s in H.items()}
+
+
+VISITE = r"""
+const {chromium} = require('playwright');
+(async () => {
+  const url = process.argv[1], HEURES = /*HEURES*/, R = {erreurs: []}, b = await chromium.launch(); let S = 'avant';
+  const c = await b.newContext({viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true, serviceWorkers: 'block', timezoneId: 'Europe/Paris', locale: 'fr-FR'});
+  await c.route(/\/(signaux|journal|version|rapport)\.json|\/graphes\//, r => r.continue({url: url + 'scenes/' + S + '/' + new URL(r.request().url()).pathname.replace('/appli/', '')}));
+  await c.addInitScript(g => { const Vrai = Date; window.__heure = g; window.Date = class extends Vrai { constructor(...a){ if (a.length) super(...a); else super(__heure); } static now(){ return __heure; } };
+    for (const [k, v] of Object.entries({bienvenue: 1, installMasque: true})) if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(v)); sessionStorage.setItem('intro', '1');
+    window.att = ms => new Promise(r => setTimeout(r, ms)); const plat = t => t.replace(/\s+/g, ' ').trim();   // un chiffre qui roule se lit dans son étiquette
+    window.texte = s => { const e = typeof s === 'string' ? document.querySelector(s) : s; if (!e) return null; const o = [...e.querySelectorAll('x-odo')].map(x => [x, x.innerText]); return plat(o.reduce((t, [x, l]) => t.replace(l, x.getAttribute('aria-label')), e.innerText)); }; window.textes = s => [...document.querySelectorAll(s)].map(texte);
+    window.vu = s => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0; }; }, HEURES.avant);
+  const p = await c.newPage(); p.on('pageerror', e => R.erreurs.push(S + ' : ' + e.message)); p.on('console', m => m.type() === 'error' && R.erreurs.push(S + ' : ' + m.text() + ' ' + (m.location().url || '')));
+  const att = ms => p.waitForTimeout(ms), f = async (nom, code, x) => { let v; try { v = await p.evaluate(code, x); } catch(e) { v = 'ERREUR ' + e.message.split('\n')[0]; } (R[S] = R[S] || {})[nom] = v; };
+  const scene = async nom => { S = nom; await p.evaluate(async h => { __heure = h; await verifier(); }, HEURES[nom]); await att(500); };
+  await p.goto(url); await p.waitForFunction(() => typeof CHARGE !== 'undefined' && CHARGE); await att(600);
+  /*VISITE*/
+  console.log(JSON.stringify(R)); await b.close();
+})().catch(e => { console.error(e); process.exit(1); });
+"""
+
+ETAPES = r"""
+  const accueil = () => f('accueil', () => ({hero: texte('#hero'), titre: texte('#hero h1'), sur: texte('#hero .eyebrow'), detail: texte('#hero .detail'), chiffres: textes('#hero .chiffres > div'),
+    boutons: [...document.querySelectorAll('#hero .actions [data-tf]')].map(b => [b.textContent, b.dataset.tf]), ordres: [...document.querySelectorAll('#ordres .carte.ordre')].map(c => c.dataset.cle), nombre: document.querySelector('#nOrdres').textContent}));
+  await accueil();
+  await scene('soir'); await accueil();
+  await f('carte', () => { const c = document.querySelector('#ordres .carte.ordre'); c.querySelectorAll('details').forEach(d => d.open = true); return {haut: texte(c.querySelector('.haut')), anneau: c.querySelector('.anneau').title, grille: [...c.querySelectorAll('.grille > div')].map(texte),
+    bas: texte(c.querySelector('.bas')), etapes: [...c.querySelectorAll('.etapes li')].map(texte), prix: texte(c.querySelector('.etapes + .sous-note')), pourquoi: [...c.querySelectorAll('.pourquoi li')].map(texte)}; });
+  await f('echelle', () => { choisirTF('4h'); const r = [texte('#asideOrdres'), [...document.querySelectorAll('#ordres .carte.ordre')].map(c => c.dataset.cle)]; choisirTF(''); return [...r, texte('#asideOrdres')]; });
+  const enCours = () => f('en_cours', () => { const c = document.querySelector('#enCours .cockpit'); if (!c) return null; c.querySelector('details').open = true; return {tout: texte(c), chances: !!c.querySelector('.ck-c')}; });
+  await enCours();
+  await f('marches', () => { ouvrirOnglet('marches', {anim: false}); const l = texte('#marches [data-marche="^GSPC"]'); choisirTF('4h'); const a = marche('^GSPC'), r = [etatMarche(a, '4h').txt, etatMarche(marche('GC=F'), '4h').txt]; choisirTF(''); ouvrirOnglet('maintenant', {anim: false}); return [l, ...r]; });
+  const fiche = (nom, t, tf) => f(nom, async ([t, tf]) => { ouvrirMarche(t, tf); await att(700); const r = {echelle: texte('#tfsFiche .on'), cartes: [...document.querySelectorAll('#feuilleCorps .carte.ordre')].map(c => c.dataset.cle), entrer: document.querySelector('#feuilleCorps [data-feu]').dataset.tf,
+      niveaux: ((GRAPHES_OUTILS.fiche.d || {}).niveaux || []).map(n => [n.label, prix(n.y).replace(/\s/g, " ")]), bougies: ((GRAPHES_OUTILS.fiche.d || {}).c || []).length > 20, lecture: textes('#feuilleCorps .defile table.t tr').slice(1)}; fermerFeuille(); await att(400); return r; }, [t, tf]);
+  await fiche('fiche', '^GSPC'); await fiche('fiche_4h', '^GSPC', '4h'); await fiche('fiche_nasdaq', '^NDX'); await fiche('fiche_or', 'GC=F');
+  await f('salle', async () => { ouvrirSalle('^GSPC'); await att(900); const p = document.querySelector('#tPiste [data-t="^GSPC"]'), r = {premier: LISTE_SALLE[0].ticker, page: texte(p), bouton: (p.querySelector('[data-guide]') || {dataset: {}}).dataset.tf};
+    ouvrirFocus('^GSPC'); await att(700); Object.assign(r, {focus: texte('#tFocus .t-prix'), lignes: textes('#tFocus .f-ligne'), ordre: (document.querySelector('#tFocus [data-guide]') || {dataset: {}}).dataset.tf, niveaux: ((GF.d || {}).niveaux || []).map(n => n.label)});
+    ouvrirFocus('^NDX'); await att(300); r.calme = [texte('#tFocus .t-prix'), !!document.querySelector('#tFocus [data-guide]')]; fermerFocus(); fermerSalle(); await att(400); return r; });
+  await scene('matin'); await accueil();
+  await scene('avec_l_or'); await accueil();
+  await scene('seance'); await accueil(); await enCours(); await f('deja', () => textes('#joues .ligne .sous')); await fiche('fiche', '^GSPC');
+  await f('bientot_vendu', () => { const j = EN_COURS.find(j => j.tf === 'rebond'); j.sortie_vue = 1; const t = noteSortie(j); delete j.sortie_vue; const d = document.createElement('div'); d.innerHTML = t; return d.textContent; });
+  const pousser = async s => { await p.locator(s).first().click({timeout: 1500}).catch(() => R.erreurs.push(S + ' : rien à toucher, ' + s)); await att(500); };
+  await scene('vente'); await accueil();
+  await pousser('#hero [data-pourquoi-sortie]'); await f('pourquoi', () => [texte('#feuilleTete'), texte('#feuilleCorps')]); await p.evaluate(() => fermerFeuille()); await att(400);
+  await pousser('#hero [data-fermer-pas]'); await f('fermer', () => [texte('#feuilleTete'), textes('#feuilleCorps .etapes li')]); await p.evaluate(() => fermerFeuille()); await att(400);
+  await f('sans_rebond', () => { const j = JOURNAL.find(j => j.tf === 'rebond' && j.stop), m = j.motif; j.motif = '3 séances sans rebond'; hero(); const t = texte('#hero .detail'); j.motif = m; hero(); return t; });
+  await f('a_cote_d_un_ordre', () => { const j = JOURNAL.find(j => j.tf === 'rebond' && j.stop), fin = j.fin, a = marche('GC=F'), e = a.echelles['1h'], g = {...e}, v = {proba_esperance_pos: .98, nb_trades: 60, taux_reussite: .55, profit_factor: 2, annees_testees: 2, valide: true, motifs: []};
+    Object.assign(e, {decision: 'ACHAT', valide: true, stop: e.prix * .99, tp1: e.prix * 1.01, tp2: e.prix * 1.02, risque: .01, alertes: [], validation: v}); VUES.delete(a); const r = [], voir = () => { hero(); r.push(texte('#hero h1')); };
+    voir(); j.fin = new Date(Date.now() - 7 * 3600000).toISOString(); voir(); r.push(texte('#hero .aussi')); a.echelles['1h'] = g; VUES.delete(a); voir(); j.fin = fin; hero(); return r; });
+  await scene('apres'); await accueil();
+  await pousser('#hero [data-sortie-vue]'); await f('fini', () => texte('#hero h1'));
+"""
+
+
+def fr(x, decimales=2):
+    """Un prix comme la page l'écrit : « 5 812,34 »."""
+    t = f"{x:,.{decimales}f}".replace(",", " ").replace(".", ",")
+    return t.rstrip("0").rstrip(",") if "," in t else t
+
+
+@pytest.fixture(scope="module")
+def visite(histoire):
+    site, scenes = histoire
+    heures = {n: int(dt.datetime.fromisoformat(s["quand"] + "+00:00").timestamp() * 1000) + 60000 for n, s in scenes.items()}
+    return naviguer(VISITE.replace("/*HEURES*/", json.dumps(heures)).replace("/*VISITE*/", ETAPES), site)
+
+
+@pytest.fixture(scope="module")
+def ordre(histoire):
+    """L'ordre du jeudi soir, tel que le robot l'a publié."""
+    return next(j for j in histoire[1]["soir"]["J"] if j["tf"] == "rebond" and j["vers"] == "ACHAT")
+
+
+def test_aucune_erreur(visite):
+    assert visite["erreurs"] == []
+
+
+# ---------- la page Maintenant ----------
+def test_sans_rebond_la_page_reste_la_meme(visite):
+    a = visite["avant"]["accueil"]
+    assert (a["titre"], a["ordres"], a["nombre"]) == ("Rien à faire", [], "0")
+
+
+def test_le_soir_l_ordre_est_en_haut_de_l_ecran(visite, ordre):
+    """Catch : Wall Street est fermée à 22 h, l'appli aurait dit « Marché fermé, prépare un ordre en attente » : il se passe tout de suite."""
+    a = visite["soir"]["accueil"]
+    assert (a["sur"], a["titre"], a["nombre"]) == ("MAINTENANT · REBOND", "Achète le S&P 500", "1")
+    assert a["detail"].startswith("Sur Capital.com : « US 500 », puis Acheter. Quantité ")
+    assert "À passer avant demain 15 h 30. Si Capital.com affiche « marché fermé » (petite pause le soir), attends la réouverture : l'ordre reste valable." in a["hero"]
+    assert a["chiffres"][:3] == [f"PRIX {fr(ordre['prix'])}", f"STOP LOSS {fr(ordre['stop'])}", f"TAKE PROFIT {fr(ordre['tp2'])}"] and a["chiffres"][3] == "PERTE MAX 100 €"
+    assert a["boutons"] == [["Passer l'ordre pas à pas", "rebond"], ["Voir le plan complet", "rebond"]] and a["ordres"] == ["^GSPC|rebond"]
+
+
+def test_le_lendemain_matin_il_se_passe_encore(visite):
+    a = visite["matin"]["accueil"]
+    assert (a["titre"], a["ordres"]) == ("Achète le S&P 500", ["^GSPC|rebond"]) and "À passer avant 15 h 30." in a["hero"]
+
+
+def test_un_ordre_des_autres_methodes_passe_devant(visite):
+    """Les ordres actuels gagnent plus : un rebond ne prend jamais leur place."""
+    a = visite["avec_l_or"]["accueil"]
+    assert a["titre"] == "Achète l'or" and a["ordres"] == ["GC=F|1h", "^GSPC|rebond"] and "Aussi maintenant : Achète le S&P 500." in a["hero"]
+
+
+# ---------- la carte de l'ordre ----------
+def test_la_carte_dit_vrai(visite, ordre):
+    """Catch : « Gain visé 100 € » alors qu'un rebond gagné rapporte trois fois moins, « Fiabilité 100 % », « gains 1,5 fois plus gros que les pertes » (faux ici : c'est leur total)."""
+    c = visite["soir"]["carte"]
+    assert c["haut"].startswith("ACHAT S&P 500 · REBOND Achète le S&P 500 prix actuel ") and c["haut"].endswith("clôture de Wall Street 71% GAGNANTS EN TEST")
+    assert c["anneau"] == "Part des rebonds gagnants dans les tests"
+    assert c["grille"][2:] == ["PERTE MAX 100 € 1 % du capital", "GAIN HABITUEL 34 € 0,3 fois le risque"]
+    assert ("Testé 424 fois sur 11 ans : gagnant 71 fois sur 100. De petits gains : un rebond gagné rapporte en moyenne 34 € pour 100 € risqués, un rebond raté en coûte 57 €. "
+            "Au total, +8 € par ordre en moyenne, frais compris.") in c["bas"]
+
+
+def test_les_etapes_sur_capital(visite, ordre):
+    e = visite["soir"]["carte"]["etapes"]
+    assert e[0] == "Sur Capital.com, cherche « US 500 », puis appuie sur Acheter. À passer avant demain 15 h 30. S'il est écrit « marché fermé », attends la réouverture : l'ordre reste valable."
+    assert e[2] == f"Active Stop loss à {fr(ordre['stop'])} Perte maximum 100 €. Il est placé loin exprès : dans les tests, il est touché environ une fois sur dix."
+    assert e[3] == f"Active Take profit à {fr(ordre['tp2'])} C'est une sécurité, presque jamais touchée : la vente se fait avant, sur mon message."
+    assert e[4] == "Ensuite, attends mon message « Sors maintenant » : en moyenne au bout de 2 jours, au plus tard mardi 24 novembre vers 22 h."
+    assert visite["soir"]["carte"]["prix"].startswith(f"Prix de référence {fr(ordre['prix'])} : la clôture de Wall Street.")
+
+
+def test_pourquoi_ce_conseil(visite):
+    assert visite["soir"]["carte"]["pourquoi"] == [
+        "Le S&P 500 vient de baisser 3 séances de suite.",
+        "Dans les tests, acheter à ce moment-là a été gagnant 71 fois sur 100.",
+        "Environ 3 fois sur 10, ça ne marche pas, et une perte est plus grosse qu'un gain : garde la quantité indiquée.",
+        "La vente se fait au premier soir où Wall Street finit en hausse, ou au bout de 3 séances. L'appli te prévient."]
+
+
+def test_l_echelle_choisie_ne_cache_pas_un_rebond(visite):
+    """Un rebond n'est sur aucune des trois échelles : le choix en haut de la page ne doit pas le faire disparaître."""
+    assert visite["soir"]["echelle"] == ["1 en ce moment", ["^GSPC|rebond"], "1 en ce moment"]
+
+
+# ---------- le trade en cours ----------
+def test_pendant_le_trade_l_heure_de_la_vente(visite, ordre):
+    """Catch : « 50 % de chances de toucher l'objectif », alors qu'un rebond se vend presque toujours avant ; « Marché fermé : le trade reprendra » toute la nuit."""
+    for scene, donne in (("soir", "à 22:08"), ("seance", "jeudi à 22:08")):
+        e = visite[scene]["en_cours"]
+        assert f"Rebond · donné {donne} à {fr(ordre['prix'])}" in e["tout"] and f"Stop {fr(ordre['stop'])} Take profit {fr(ordre['tp2'])}" in e["tout"] and not e["chances"]
+        assert "Vente prévue au premier soir où Wall Street finit en hausse, au plus tard mardi 24 novembre vers 22 h." in e["tout"]
+        assert "Rien à faire : je regarde à chaque clôture de Wall Street, et je te préviens dès qu'il faut vendre." in e["tout"]
+        assert not re.search("objectif|Marché fermé|anticipée", e["tout"])
+    assert visite["seance"]["bientot_vendu"].replace("\xa0", " ") == "C'est peut-être le moment de vendre. Confirmation à la prochaine analyse, dans deux minutes environ."
+
+
+def test_une_fois_wall_street_ouverte_c_est_trop_tard(visite):
+    a = visite["seance"]
+    assert (a["accueil"]["titre"], a["accueil"]["ordres"]) == ("Rien à faire", [])
+    assert a["deja"] == ["Rebond · Il fallait entrer avant 15 h 30. Si tu l'as pris, garde-le : je te dirai quand vendre, au plus tard mardi 24 novembre vers 22 h."]
+
+
+# ---------- la vente ----------
+def test_l_ordre_de_vendre(visite, ordre):
+    """Catch : « n'a plus de raison d'être », « avant l'objectif » : la vente d'un rebond est prévue depuis le début."""
+    a = visite["vente"]["accueil"]
+    assert (a["sur"], a["titre"]) == ("À FAIRE MAINTENANT · REBOND", "Sors du S&P 500")
+    assert a["detail"] == (f"Le rebond a eu lieu : l'achat donné jeudi à 22:08 à {fr(ordre['prix'])} se termine maintenant. Sur Capital.com, ouvre ta position « US 500 » et appuie sur Clôturer, "
+                           "avant lundi 15 h 30. Si Capital.com affiche « marché fermé », attends la réouverture.")
+    assert "Pourquoi maintenant ?" in a["hero"].replace("POURQUOI MAINTENANT ?", "Pourquoi maintenant ?")
+    assert visite["vente"]["sans_rebond"].startswith("3 séances sans rebond, on n'insiste pas : l'achat donné jeudi à 22:08 ")
+
+
+def test_pourquoi_vendre_maintenant(visite):
+    tete, corps = visite["vente"]["pourquoi"]
+    assert tete.endswith("Pourquoi vendre maintenant ?") and "on vend dès que Wall Street finit une séance en hausse, ou au bout de 3 séances" in corps and "objectif" not in tete + corps
+    tete, etapes = visite["vente"]["fermer"]
+    assert tete == "VENTE PRÉVUE · REBOND Fermer ta position : S&P 500" and "Si Capital.com affiche « marché fermé », attends la réouverture." in etapes[3]
+
+
+def test_la_vente_reste_affichee_jusqu_au_bout(visite):
+    """Catch : le message part à 22 h 08 ; six heures plus tard, au réveil, la carte aurait disparu. Une fois l'heure passée, elle ne donne plus de date dépassée."""
+    a = visite["apres"]
+    assert a["accueil"]["titre"] == "Sors du S&P 500" and "appuie sur Clôturer, dès que possible." in a["accueil"]["detail"] and "15 h 30" not in a["accueil"]["detail"]
+    assert a["fini"] == "Rien à faire"
+
+
+def test_une_vente_de_la_veille_ne_cache_pas_un_nouvel_ordre(visite):
+    assert visite["vente"]["a_cote_d_un_ordre"] == ["Sors du S&P 500", "Achète l'or", "À fermer : S&P 500.", "Sors du S&P 500"]
+
+
+# ---------- les marchés ----------
+def test_dans_la_liste_des_marches(visite):
+    ligne, choisie, or_ = visite["soir"]["marches"]
+    assert "ordre validé, rebond" in ligne and "ACHETER" in ligne.upper()
+    assert (choisie, or_) == ("ordre validé, rebond", "rien de clair")   # même avec une échelle choisie
+
+
+def test_la_fiche_du_marche_montre_l_ordre(visite, ordre):
+    """Catch : la fiche s'ouvre sur l'échelle « rebond », qui n'a pas de graphique, ou dit « Rien de clair » alors qu'un ordre attend."""
+    for f, echelle in (("fiche", "1 h"), ("fiche_4h", "4 h")):
+        x = visite["soir"][f]
+        assert (x["echelle"].lower(), x["cartes"], x["entrer"], x["bougies"]) == (echelle, ["^GSPC|rebond"], "rebond", True)
+        assert x["niveaux"] == [["stop", fr(ordre["stop"])], ["take profit", fr(ordre["tp2"])]]
+        assert x["lecture"][-1] == "Rebond HAUSSE Ordre validé 99 % 424" and len(x["lecture"]) == 5
+    x = visite["seance"]["fiche"]
+    assert x["cartes"] == [] and x["lecture"][-1] == "Rebond HAUSSE En cours 99 % 424"
+
+
+def test_les_autres_marches_ne_changent_pas(visite):
+    x = visite["soir"]["fiche_nasdaq"]
+    assert (x["cartes"], x["entrer"], x["niveaux"]) == ([], "1h", []) and x["lecture"][-1] == "Rebond NEUTRE 1 baisse sur 3 99 % 424"
+    assert len(visite["soir"]["fiche_or"]["lecture"]) == 4             # l'or n'a pas de rebonds
+
+
+def test_dans_la_salle_des_marches(visite, ordre):
+    s = visite["soir"]["salle"]
+    assert s["premier"] == "^GSPC" and "ACHETER" in s["page"].upper() and s["bouton"] == s["ordre"] == "rebond" and "ACHETER" in s["focus"].upper()
+    assert s["lignes"][:3] == ["Tests 424", "Gagnants 71 %", "Gains / pertes 1,50"] and f"Stop loss {fr(ordre['stop'])}" in s["lignes"] and s["niveaux"] == ["stop", "take profit"]
+    assert "RIEN" in s["calme"][0].upper() and s["calme"][1] is False
