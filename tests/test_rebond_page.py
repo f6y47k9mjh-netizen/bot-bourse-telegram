@@ -93,6 +93,7 @@ def histoire(tmp_path_factory):
     H = raconter(TROIS_BAISSES + [.8], [("2026-11-19 20:50", "avant"), ("2026-11-19 21:06", None), ("2026-11-19 21:08", "soir"), ("2026-11-20 08:00", "matin"), ("2026-11-20 14:46", "seance"),
                                         ("2026-11-20 21:06", None), ("2026-11-20 21:08", "vente"), ("2026-11-23 16:00", "apres")])
     H["avec_l_or"] = H["soir"]
+    H["deux"] = raconter(TROIS_BAISSES + [.8], [("2026-11-19 21:06", None), ("2026-11-19 21:08", "deux")], TROIS_BAISSES + [.8])["deux"]
     return site, {nom: ecrire(site, nom, s, ("GC=F",) if nom == "avec_l_or" else ()) for nom, s in H.items()}
 
 
@@ -186,6 +187,29 @@ ETAPES_SUITE = r"""
 """
 
 
+ETAPES_OUTILS = r"""
+  const outil = n => p.evaluate(n => ouvrirOutil(n), n).then(() => att(600));
+  const demande = (nom, q) => f(nom, q => { demander(q); return {h: texte('#dmR h3'), txt: texte('#dmR .dm-txt'), v: texte('#dmR .dm-v'), note: texte('#dmR .dm-n'), boutons: [...document.querySelectorAll('#dmR .actions button')].map(b => [b.textContent.replace(/\s+/g, ' '), b.dataset.tf || null]), suites: textes('#dmR .dm-s button')}; }, q);
+  const rebonds = () => f('radar', () => [textes('#raRebonds .ra-lg'), [...document.querySelectorAll('#raRebonds .ra-lg')].map(b => b.querySelectorAll('i.ok').length), texte('#raRebonds .sous-note')]);
+  await outil('radar'); await rebonds(); await outil('demande');
+  await demande('rebond', 'y a un rebond ?'); await demande('pas_ordre', "pourquoi pas d'ordre sur le s&p ?"); await demande('or', "pourquoi pas d'ordre sur l'or ?"); await demande('mot', "c'est quoi un rebond ?");
+  await scene('soir');
+  await demande('que_faire', 'je fais quoi ?'); await demande('pas_ordre', "pourquoi j'ai pas d'ordre ?"); await demande('rebond', 'y a un rebond ?'); await demande('acheter', 'je peux acheter le s&p ?'); await demande('vendre', 'je peux vendre le s&p ?');
+  await demande('quantite', 'quelle quantité pour le s&p ?'); await demande('ouvert', 'le s&p est ouvert ?'); await demande('ouvert_nasdaq', 'le nasdaq est ouvert ?'); await demande('mot', "c'est quoi un rebond ?");
+  await outil('radar'); await rebonds(); await outil('demande');
+  await scene('seance');
+  await demande('que_faire', 'je fais quoi ?'); await demande('mon_trade', 'où en est mon trade ?'); await demande('sortir', 'je sors ou pas ?'); await demande('rebond', 'y a un rebond ?'); await demande('duree', 'combien de temps dure un rebond ?');
+  await p.evaluate(() => { EN_COURS.find(j => j.tf === 'rebond').sortie_vue = 1; }); await demande('faiblit', 'je sors ou pas ?'); await p.evaluate(() => { delete EN_COURS.find(j => j.tf === 'rebond').sortie_vue; });
+  await p.evaluate(() => { const j = EN_COURS.find(j => j.tf === 'rebond'); store.set('positions', [{id: 'x', ticker: j.ticker, nom: 'S&P 500', tf: 'rebond', sens: 1, entree: j.prix, stop: j.stop, tp: j.tp2, qte: .5, date: j.date}]); }); await demande('note', 'où en est mon trade ?'); await p.evaluate(() => store.set('positions', []));
+  await scene('vente'); await demande('que_faire', 'je fais quoi ?'); await demande('sortir', 'je sors ou pas ?');
+  await scene('apres'); await demande('mon_trade', 'où en est mon trade ?');
+  await p.evaluate(() => { window.__j = JOURNAL; const j = JOURNAL.find(j => j.tf === 'rebond' && j.stop); JOURNAL = [...JOURNAL, {...j, ticker: '^NDX'}, {...j, ticker: '^NDX', date: j.date.replace('-19T', '-18T')}]; }); await demande('duree', 'combien de temps dure un trade ?'); await p.evaluate(() => { JOURNAL = __j; });
+  await scene('deux'); await p.evaluate(() => ouvrirOnglet('maintenant', {anim: false}));
+  await f('accueil', () => ({titre: texte('#hero h1'), hero: texte('#hero'), ordres: [...document.querySelectorAll('#ordres .carte.ordre')].map(c => { c.querySelectorAll('details').forEach(d => d.open = true); return [c.dataset.cle, texte(c.querySelector('.grille')), texte(c.querySelector('.etapes'))]; })}));
+  await outil('demande'); await demande('que_faire', 'je fais quoi ?');
+"""
+
+
 def fr(x, decimales=2):
     """Un prix comme la page l'écrit : « 5 812,34 »."""
     t = f"{x:,.{decimales}f}".replace(",", " ").replace(".", ",")
@@ -199,11 +223,11 @@ def plat(notifs):
 
 @pytest.fixture(scope="module")
 def visites(histoire):
-    """Deux visites en même temps, chacune avec son navigateur : la page Maintenant et les marchés ; puis tout ce qui suit."""
+    """Trois visites en même temps, chacune avec son navigateur : la page Maintenant et les marchés ; tout ce qui suit l'ordre ; les outils."""
     site, scenes = histoire
     heures = {n: int(dt.datetime.fromisoformat(s["quand"] + "+00:00").timestamp() * 1000) + 60000 for n, s in scenes.items()}
     with ThreadPoolExecutor() as en_meme_temps:
-        return list(en_meme_temps.map(lambda etapes: naviguer(VISITE.replace("/*HEURES*/", json.dumps(heures)).replace("/*VISITE*/", etapes), site), (ETAPES, ETAPES_SUITE)))
+        return list(en_meme_temps.map(lambda etapes: naviguer(VISITE.replace("/*HEURES*/", json.dumps(heures)).replace("/*VISITE*/", etapes), site), (ETAPES, ETAPES_SUITE, ETAPES_OUTILS)))
 
 
 @pytest.fixture(scope="module")
@@ -217,13 +241,18 @@ def suite(visites):
 
 
 @pytest.fixture(scope="module")
+def outils(visites):
+    return visites[2]
+
+
+@pytest.fixture(scope="module")
 def ordre(histoire):
     """L'ordre du jeudi soir, tel que le robot l'a publié."""
     return next(j for j in histoire[1]["soir"]["J"] if j["tf"] == "rebond" and j["vers"] == "ACHAT")
 
 
-def test_aucune_erreur(visite, suite):
-    assert visite["erreurs"] == [] and suite["erreurs"] == []
+def test_aucune_erreur(visite, suite, outils):
+    assert visite["erreurs"] == [] and suite["erreurs"] == [] and outils["erreurs"] == []
 
 
 @pytest.fixture(scope="module")
@@ -496,3 +525,81 @@ def test_les_deux_indices_ne_doublent_pas_la_mise(suite):
     c = suite["soir"]["controles"]
     assert [c[k][:2] for k in ("meme_marche", "autre_indice", "rebond_entier")] == [["non", "Tu as déjà ce pari"]] * 3
     assert c["rebond_partage"] == ["ok", "Mise déjà réduite", "Ta position sur Nasdaq 100 suit presque ce marché : la mise de cet ordre a été réduite de moitié pour ça."]
+
+
+# ---------- les outils : Demande-moi, le radar ----------
+def test_demande_moi_donne_l_ordre(outils, ordre):
+    """Catch : « Ordre validé, échelle rebond », « si l'objectif est touché, tu gagnes 100 € » (un rebond gagné rapporte trois fois moins)."""
+    s, p = outils["soir"], fr(ordre["prix"])
+    for q in ("que_faire", "pas_ordre", "rebond"):
+        assert s[q]["h"] == "Achète le S&P 500" and s[q]["boutons"] == [["Passer l'ordre pas à pas", "rebond"], ["Puis-je entrer ?", "rebond"]]
+        assert s[q]["txt"] == f"Ordre « rebond », à passer avant demain 15 h 30. Entrée vers {p}. Si le stop est touché, tu perds environ 100 €. Un rebond gagné rapporte en moyenne 34 €, un rebond raté en coûte 57 €."
+    assert s["acheter"]["h"] == "Oui : achète le S&P 500" and s["acheter"]["txt"] == s["que_faire"]["txt"]
+    assert s["vendre"]["h"] == "Non, l'ordre du moment dit d'acheter" and s["vendre"]["txt"] == f"Faire l'inverse, ce serait jouer contre les tests qui l'ont validé. Acheter, ordre « rebond », vers {p}."
+    assert s["quantite"]["h"].startswith("Quantité pour le S&P 500 : ") and s["quantite"]["txt"].startswith("Pour l'ordre validé en ce moment (achat, rebond). Si le stop est touché, tu perds environ 100 €.")
+
+
+def test_wall_street_fermee_n_empeche_pas_le_rebond(outils):
+    """Catch : à 22 h 08, « Non, le S&P 500 est fermé » tout court, alors que l'ordre se passe justement à ce moment-là."""
+    s = outils["soir"]
+    phrase = "Ton ordre « rebond » se passe quand même : sur Capital.com, ce marché s'échange presque jour et nuit en semaine."
+    assert s["ouvert"]["h"] == "Non, le S&P 500 est fermé" and s["ouvert"]["txt"].endswith(phrase) and "ne donne pas d'ordre" not in s["ouvert"]["txt"]
+    assert s["ouvert_nasdaq"]["h"] == "Non, le Nasdaq est fermé" and "rebond" not in s["ouvert_nasdaq"]["txt"]
+
+
+def test_demande_moi_explique_le_rebond(outils):
+    for scene in ("avant", "soir"):
+        r = outils[scene]["mot"]
+        assert r["h"] == "Un rebond, c'est acheter après trois jours de baisse"
+        assert r["txt"].startswith("Quand le S&P 500 ou le Nasdaq finit trois séances de suite en baisse, il remonte souvent un peu juste après. L'appli te dit d'acheter, puis de vendre 1 à 3 jours plus tard.")
+        assert "gagnant 71 fois sur 100" in r["txt"] and "une perte est plus grosse qu'un gain" in r["txt"]
+
+
+def test_demande_moi_dit_ou_en_sont_les_rebonds(outils, ordre):
+    r = outils["avant"]["rebond"]
+    assert r["h"] == "Pas de rebond en ce moment" and "trois séances de baisse de suite" in r["txt"] and "vers 22 h" in r["txt"]
+    assert "S&P 500 2 baisses sur 3" in r["v"] and "Nasdaq 100 rien de clair" in r["v"]
+    r = outils["seance"]["rebond"]
+    assert r["h"] == "Un rebond est en cours sur le S&P 500" and f"achat à {fr(ordre['prix'])}" in r["v"]
+    assert "2 baisses sur 3" in outils["avant"]["pas_ordre"]["note"] and "rebond" not in (outils["avant"]["or"]["note"] or "")
+
+
+def test_demande_moi_suit_le_trade(outils, ordre):
+    """Catch : « le stop et l'objectif travaillent tout seuls » : un rebond se vend sur le message de l'appli."""
+    s, fin = outils["seance"], "au plus tard mardi 24 novembre vers 22 h."
+    assert s["que_faire"]["h"] == "Rien à faire pour l'instant" and s["que_faire"]["txt"].endswith("Le trade en cours continue : je te préviens dès qu'il faut vendre.")
+    assert s["mon_trade"]["h"].startswith("Le trade sur le S&P 500 ") and s["mon_trade"]["txt"] == "Rien à faire : je regarde à chaque clôture de Wall Street, et je te préviens dès qu'il faut vendre."
+    assert f"Take profit {fr(ordre['tp2'])}" in s["mon_trade"]["v"] and "Objectif" not in s["mon_trade"]["v"]
+    assert s["note"]["h"].startswith("Ton trade sur le S&P 500 ") and s["note"]["txt"] == f"Rien à faire pour l'instant : je te préviens dès qu'il faut vendre, {fin}"
+    assert s["sortir"]["h"] == "Non, garde-le" and s["sortir"]["txt"] == f"Rien ne dit de vendre en ce moment. Je regarde à chaque clôture de Wall Street, et je te préviens dès qu'il faut vendre, {fin}"
+    assert s["faiblit"]["h"] == "Pas encore, mais c'est peut-être pour bientôt" and s["faiblit"]["txt"] == "Confirmation à la prochaine analyse, dans deux minutes environ : si c'est bon, je te dis de vendre."
+    assert s["duree"]["h"] == "Un rebond dure 1 à 3 jours de bourse" and "au bout de 3 séances" in s["duree"]["txt"]
+
+
+def test_demande_moi_dit_de_vendre(outils, ordre, vendu):
+    for q in ("que_faire", "sortir"):
+        r = outils["vente"][q]
+        assert r["h"] == "Sors du S&P 500" and r["boutons"] == [["Fermer pas à pas", None]]
+        assert r["txt"] == (f"Le rebond a eu lieu : l'achat donné jeudi à 22:08 à {fr(ordre['prix'])} se termine maintenant. Ferme ta position sur Capital.com avant lundi 15 h 30 : environ +{round(100 * vendu['r'])} €.")
+    a = outils["apres"]
+    assert a["mon_trade"]["h"] == "Aucun trade en cours" and a["mon_trade"]["txt"] == f"Le dernier terminé : S&P 500, vendu, +{round(100 * vendu['r'])} €."
+    assert a["duree"]["v"].endswith("Rebond environ 1 jour") and a["duree"]["v"].startswith("Échelle ")
+
+
+def test_le_radar_montre_les_rebonds(outils):
+    """Une autre règle que les six conditions du radar : à part, en bas de l'outil."""
+    lignes, faits, note = outils["avant"]["radar"]
+    assert lignes == ["S&P 500achat · rebond 2 baisses sur 3", "Nasdaq 100achat · rebond rien de clair"] and faits == [2, 0]
+    assert note == "Trois séances de baisse de suite, et l'appli dit d'acheter, puis de vendre 1 à 3 jours plus tard. Décidé chaque soir à la clôture de Wall Street, vers 22 h."
+    lignes, faits, _ = outils["soir"]["radar"]
+    assert lignes[0] == "S&P 500achat · rebond ordre validé" and faits[0] == 3
+
+
+def test_les_deux_rebonds_le_meme_soir(outils):
+    """Catch : deux ordres à 1 % sur deux marchés qui bougent ensemble : deux fois le même pari."""
+    a = outils["deux"]["accueil"]
+    assert [c for c, *_ in a["ordres"]] == ["^GSPC|rebond", "^NDX|rebond"] and a["titre"] == "Achète le S&P 500" and "Achète le Nasdaq" in a["hero"]
+    for _, grille, etapes in a["ordres"]:
+        assert "PERTE MAX 50 € 0,5 % du capital" in grille and "Perte maximum 50 € · mise partagée entre les deux indices." in etapes
+    r = outils["deux"]["que_faire"]
+    assert "tu perds environ 50 €" in r["txt"] and r["txt"].endswith("Il y a aussi : Achète le Nasdaq.")
