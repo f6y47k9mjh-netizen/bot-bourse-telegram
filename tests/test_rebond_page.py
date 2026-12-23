@@ -65,7 +65,8 @@ def ecrire(site, nom, s, garder=()):
     nouveaux = [indice(modele, t, e, seance) for t, e in s["rebonds"].items()]
     if "GC=F" not in garder:                                           # l'ordre en cours sur l'or : gardé seulement dans la scène qui en a besoin
         J = [j for j in J if j["resultat"] != "en_cours"]
-        modele["echelles"]["1h"].update(VIDE)
+        for e in modele["echelles"].values():                          # calme sur toutes ses échelles : ses faux signaux changent avec l'heure à laquelle l'essai tourne
+            e.update(VIDE)
     D["actifs"] += nouveaux
     D.update(feries=calendrier.feries(quand.replace(tzinfo=dt.timezone.utc)), calendrier={"ok": True, "prochaines": [], "blocage": None})
     R["lignes"] = [*R["lignes"], {"nom": "S&P 500 et Nasdaq 100", "tf": "rebond", "sens": 1, "valide": True, "regle": "achat après 3 séances de baisse", "sortie": "", "gain_sortie": 0.0, "n": 424, "reussite": .71,

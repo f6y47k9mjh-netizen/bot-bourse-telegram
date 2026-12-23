@@ -2570,7 +2570,7 @@ function hero(){
   poser(h, html);
   poser("#notesHero", (age >= 10 ? `<div class="note alerte retard">La dernière analyse date de ${Math.round(age)} min : n'agis pas sur ces conseils tant que l'indicateur n'est pas revenu « en direct ».</div>` : "")
     + (limiteAtteinte() ? `<div class="note perte"><b>Limite de perte du mois atteinte.</b> Pause conseillée jusqu'au 1er. <button class="lien-t" data-ouvre="objectif">Régler ma limite</button></div>` : "")
-    + noteMini(f.aujourdhui ? `${majuscule(esc(f.aujourdhui.nom))} : pas de nouvel ordre, sauf cryptos` : f.fetes ? "Fêtes : mise réduite de moitié" : "Jour férié à venir", bandeauFetes()));
+    + noteMini(f.aujourdhui ? `${nomFerie(f.aujourdhui.nom).length > 20 ? "Jour férié" : majuscule(esc(nomFerie(f.aujourdhui.nom)))} : cryptos seulement` : f.fetes ? "Fêtes : mise réduite de moitié" : "Jour férié à venir", bandeauFetes()));
   courbeHero(courbe);
 }
 function courbeHero(a){   // la courbe de l'ordre du moment, avec son stop et son objectif ; sans ordre : aucun dessin
