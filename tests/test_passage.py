@@ -1,4 +1,5 @@
 """Un passage complet du générateur, sans réseau : le vrai moteur, de l'analyse jusqu'à la notification."""
+import datetime as dt
 import json
 import re
 from pathlib import Path
@@ -11,6 +12,7 @@ import requests
 from trading import actualites, calendrier, config, donnees, moteur, page, push, relais, site
 
 MARCHES = ("GC=F", "EURUSD=X", "BTC-USD")
+LIRE_ANNONCES = calendrier.charger                                     # le vrai, avant que `installer` ne le remplace
 
 
 def bougies(n, minutes, graine, prix=100.0):
@@ -109,6 +111,25 @@ def test_un_ordre_du_signal_a_la_notification(monde, monkeypatch):
     envois = len(recus["telephone"])
     p = passer()                                                       # deux minutes plus tard
     assert len(p["journal"]) == 1 and len(recus["telephone"]) == envois and len(recus["github"]) == 1
+
+
+def test_pas_d_ordre_pendant_une_annonce_meme_si_la_source_refuse(monde, monkeypatch, tmp_path):
+    """Catch (23/12/2026) : la source des annonces refusait plus d'une lecture sur deux, et la pause des ordres 15 min et 1 h sautait à chaque fois."""
+    passer, recus, _ = monde
+    valider_un_achat(monkeypatch)
+    monkeypatch.setattr(calendrier, "charger", LIRE_ANNONCES)
+    monkeypatch.setattr(calendrier, "CACHE", tmp_path, raising=False)
+    maintenant = dt.datetime.now(dt.timezone.utc)
+
+    def inflation(minutes):                                            # liste lue il y a deux heures ; depuis, plus de réponse
+        (tmp_path / "calendrier.json").write_text(json.dumps({"lu": (maintenant - dt.timedelta(hours=2)).isoformat(), "evenements": [
+            {"title": "CPI m/m", "country": "USD", "impact": "High", "date": (maintenant + dt.timedelta(minutes=minutes)).isoformat()}]}))
+    inflation(10)
+    p = passer()
+    assert p["journal"] == [] and not any("ACHETER" in titre for titre, _ in recus["telephone"])
+    assert p["signaux"]["calendrier"]["blocage"]["nom"] == "inflation"
+    inflation(-50)                                                     # la pause est finie : l'ordre part
+    assert [(j["ticker"], j["tf"], j["vers"]) for j in passer()["journal"]] == [("GC=F", "1h", "ACHAT")]
 
 
 def test_aucun_ordre_long(monde):

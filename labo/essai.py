@@ -9,7 +9,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, "..")
-from trading import moteur, site   # noqa: E402
+from trading import calendrier, moteur, site   # noqa: E402
 
 URL = "https://f6y47k9mjh-netizen.github.io/bot-bourse-telegram/"
 D, DUREES = Path("/tmp/site"), {}
@@ -45,6 +45,11 @@ def passage(titre, precedent):
 
 j1, j2 = passage("PASSAGE NORMAL", URL), passage("DEUXIÈME PASSAGE", D)
 print("===== ordres redonnés au deuxième passage :", [x for x in j2 if (x["ticker"], x.get("tf"), x["date"]) not in {(y["ticker"], y.get("tf"), y["date"]) for y in j1}])
+lectures, lire = [], calendrier.requests.get    # dix analyses de suite : la source des annonces refuse d'être relue si souvent
+calendrier.requests.get = lambda *a, **k: lectures.append(1) or lire(*a, **k)
+c = [calendrier.charger() for _ in range(10)]
+calendrier.requests.get = lire
+print(f"===== annonces : {sum(x['ok'] for x in c)} analyses sur 10 les connaissent, {len(lectures)} lecture(s) de la source ; à venir :", [(x["nom"], x["date"]) for x in c[-1]["prochaines"]])
 b = io.BytesIO()                       # le résultat, imprimé en texte : sert à travailler la page
 with tarfile.open(fileobj=b, mode="w:xz") as t:
     for f in ("signaux.json", "journal.json", "rapport.json", "version.json", "outils.json", "graphes"):

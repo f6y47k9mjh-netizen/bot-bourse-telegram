@@ -1,14 +1,20 @@
 """Calendrier économique : grandes annonces (inflation, emploi, taux) pendant lesquelles on n'ouvre pas de position.
 
-Source : flux public de la semaine en cours (Forex Factory, JSON). En cas d'échec, on continue sans blocage.
+Source : flux public de la semaine en cours (Forex Factory, JSON). Elle refuse tout pendant 5 minutes à qui la lit trois
+fois en 5 minutes, et le robot fait une analyse toutes les 2 minutes : on la lit donc une fois par heure et on garde la liste
+entre deux analyses. Si une lecture échoue, la dernière liste sert encore.
 """
 import datetime as dt
+import json
 
 import requests
+
+from .donnees import CACHE
 
 URL = "https://nfs.faireconomy.media/ff_calendar_thisweek.json"
 DEVISES = ("USD", "EUR")          # nos 18 marchés sont cotés en dollar ou en euro
 AVANT_MIN, APRES_MIN = 30, 45     # fenêtre de prudence autour d'une annonce à fort impact
+RELIRE_H, FIABLE_H = 1, 24        # une lecture par heure ; liste vieille de plus d'un jour : elle sert encore, mais « ok » passe à faux
 TRADUCTIONS = {"CPI": "inflation", "Non-Farm": "emploi US", "Unemployment": "chômage", "FOMC": "Fed",
                "Federal Funds": "taux Fed", "Fed Chair": "discours Fed", "GDP": "croissance (PIB)",
                "PCE": "inflation PCE", "Retail Sales": "ventes au détail", "PPI": "prix à la production",
@@ -19,15 +25,38 @@ def _traduire(titre: str) -> str:
     return next((fr for cle, fr in TRADUCTIONS.items() if cle.lower() in titre.lower()), titre)
 
 
+def _semaine(maintenant: dt.datetime) -> tuple[list, float]:
+    """Toutes les annonces de la semaine, et l'âge de cette liste en heures (infini si on n'en a aucune)."""
+    copie = CACHE / "calendrier.json"
+    try:
+        garde = json.loads(copie.read_text(encoding="utf-8"))
+        evenements, age = garde["evenements"], (maintenant - dt.datetime.fromisoformat(garde["lu"])).total_seconds() / 3600
+    except Exception:                                    # pas encore de copie, ou copie abîmée
+        evenements, age = [], float("inf")
+    if 0 <= age < RELIRE_H:
+        return evenements, age
+    try:
+        r = requests.get(URL, timeout=15, headers={"User-Agent": "signaux-trading"})
+        r.raise_for_status()
+        neufs = r.json()
+        if not isinstance(neufs, list) or not neufs:     # une semaine sans aucune annonce n'existe pas
+            raise ValueError("ce n'est pas la liste des annonces")
+    except Exception as e:
+        print(f"  ⚠️ calendrier indisponible : {e}" + (f" (dernière liste gardée : {age:.0f} h)" if evenements else ""))
+        return evenements, age
+    try:
+        CACHE.mkdir(parents=True, exist_ok=True)
+        copie.write_text(json.dumps({"lu": maintenant.isoformat(), "evenements": neufs}), encoding="utf-8")
+    except OSError:
+        pass
+    return neufs, 0.0
+
+
 def charger(maintenant: dt.datetime | None = None, evenements: list | None = None) -> dict:
     """Annonces à fort impact des prochaines 24 h, et blocage si l'une est dans la fenêtre de prudence."""
-    maintenant = maintenant or dt.datetime.now(dt.timezone.utc)
+    maintenant, age = maintenant or dt.datetime.now(dt.timezone.utc), 0.0
     if evenements is None:
-        try:
-            evenements = requests.get(URL, timeout=15, headers={"User-Agent": "signaux-trading"}).json()
-        except Exception as e:
-            print(f"  ⚠️ calendrier indisponible : {e}")
-            return {"ok": False, "prochaines": [], "blocage": None}
+        evenements, age = _semaine(maintenant)
     prochaines, blocage = [], None
     for ev in evenements:
         if ev.get("impact") != "High" or ev.get("country") not in DEVISES:
@@ -44,7 +73,7 @@ def charger(maintenant: dt.datetime | None = None, evenements: list | None = Non
             if -APRES_MIN <= ecart <= AVANT_MIN and blocage is None:
                 blocage = e
     prochaines.sort(key=lambda e: e["date"])
-    return {"ok": True, "prochaines": prochaines[:8], "blocage": blocage}
+    return {"ok": age < FIABLE_H, "prochaines": prochaines[:8], "blocage": blocage}
 
 
 # ---------------------------------------------------------------------------------------------------------------

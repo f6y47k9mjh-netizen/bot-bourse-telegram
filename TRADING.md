@@ -249,7 +249,7 @@ Filtres supplémentaires :
 - **Échelle 15 min plus exigeante** : historique gratuit limité à ~60 jours (hors crypto), donc au moins 30 trades et 97 % de probabilité, et toujours une mise réduite (0,5 %).
 - **Rentable récemment** : le dernier tiers des trades testés doit lui aussi être gagnant en moyenne. Une méthode qui marchait il y a des années mais plus aujourd'hui est rejetée.
 - **Confirmation multi-échelles** : aucune échelle plus longue ne doit aller en sens inverse (celles qui vont dans le même sens sont affichées).
-- **Annonces économiques** : pas de nouvel ordre en 15 min et 1 h dans la fenêtre de 30 min avant à 45 min après une annonce à fort impact USD ou EUR (inflation, emploi, Fed, BCE…).
+- **Annonces économiques** : pas de nouvel ordre en 15 min et 1 h dans la fenêtre de 30 min avant à 45 min après une annonce à fort impact USD ou EUR (inflation, emploi, Fed, BCE…). Le calendrier est lu une fois par heure et gardé entre deux analyses : la source bloque 5 minutes ceux qui la relisent trop souvent, et la pause sautait pendant ce temps.
 - **L'ordre exact est testé** : le test sur le passé rejoue l'ordre tel que l'appli te le donne (entrée, stop loss, take profit). Neuf façons de placer le stop sont essayées pour chaque marché et chaque échelle : à distance fixe (1 à 3 ATR) ou **juste derrière le dernier creux (achat) ou sommet (vente)** avec une marge de 0,25 ATR, là où les mèches viennent chercher les stops trop serrés. Le choix se fait sur les deux premiers tiers des trades ; le dernier tiers, jamais vu, doit rester gagnant. Les résultats sont mesurés en « R » (1 R = la perte au stop), comme la mise réelle.
 
 **Pendant le trade** : chaque règle de stop est aussi testée avec « stop remonté au prix d'entrée dès +1 fois le risque ».
