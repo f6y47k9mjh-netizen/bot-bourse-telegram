@@ -2045,7 +2045,7 @@ function calculerVue(a, tf){
   return {...a, ...e, tf, validation, alertes, raisons: a.raisons, votes: null, ok,
     maintenant: ok && (!i || i.ouvert), intraday: i ? {...i, timing: ok ? (i.ouvert ? "maintenant" : "ferme") : null} : null};
 }
-const vueAvecRebond = (a, tf) => { const v = vueActif(a, tf), r = vueActif(a, REBOND); return r && r.ok && !(v && v.ok) ? r : v; };   // un rebond n'est sur aucune échelle : il se voit de partout, sauf là où un autre ordre attend
+const vueAvecRebond = (a, tf) => { const v = vueActif(a, tf), r = vueActif(a, REBOND); return r && r.ok ? r : v; };   // un rebond n'est sur aucune échelle : il se voit de partout (le robot ne donne jamais deux ordres sur le même marché)
 const vues = (tf = TF) => DATA ? DATA.actifs.flatMap(a => [...(tf ? [tf] : ECHELLES.map(([k]) => k)), REBOND].map(k => vueActif(a, k))).filter(Boolean) : [];   // une par marché et par échelle montrée ; les rebonds, toujours
 const valides = tf => vues(tf).filter(a => a.ok).sort(parPriorite);
 

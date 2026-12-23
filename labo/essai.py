@@ -1,10 +1,7 @@
 """Essai à blanc du vrai générateur sur de vrais prix : rien n'est publié, aucun message ne part (pas de secrets ici).
 Un passage normal, puis un deuxième juste après, qui ne doit redonner aucun ordre."""
-import base64
-import io
 import json
 import sys
-import tarfile
 import time
 from pathlib import Path
 
@@ -62,10 +59,3 @@ compter(actualites.feedparser, "parse", "actualités")
 connues = [(calendrier.charger(), sum(bool(actualites.recuperer(a.requete_news)) for a in config.ACTIFS)) for _ in range(10)]
 print("===== dix analyses de suite : annonces connues", sum(c["ok"] for c, _ in connues), "fois sur 10 ; marchés avec actualités", [n for _, n in connues],
       "; lectures des sources", LUS, "; à venir :", [(x["nom"], x["date"]) for x in connues[-1][0]["prochaines"]])
-b = io.BytesIO()                       # le résultat, imprimé en texte : sert à travailler la page
-with tarfile.open(fileobj=b, mode="w:xz") as t:
-    for f in ("signaux.json", "journal.json", "rapport.json", "version.json", "outils.json", "graphes"):
-        t.add(D / f, f)
-x = base64.b64encode(b.getvalue()).decode()
-for i in range(0, len(x), 200):
-    print("@@" + x[i:i + 200])

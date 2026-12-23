@@ -136,6 +136,7 @@ ETAPES = r"""
     ouvrirFocus('^NDX'); await att(300); r.calme = [texte('#tFocus .t-prix'), !!document.querySelector('#tFocus [data-guide]')]; fermerFocus(); fermerSalle(); await att(400); return r; });
   await scene('matin'); await accueil();
   await scene('avec_l_or'); await accueil();
+  await f('annonces', () => { document.querySelector('#toasts').innerHTML = ''; choisirTF('4h'); store.set('vus3', []); surveillerNouveaux(); choisirTF(''); return textes('#toasts .toast span'); });
   await scene('seance'); await accueil(); await enCours(); await f('deja', () => textes('#joues .ligne .sous')); await fiche('fiche', '^GSPC');
   await f('bientot_vendu', () => { const j = EN_COURS.find(j => j.tf === 'rebond'); j.sortie_vue = 1; const t = noteSortie(j); delete j.sortie_vue; const d = document.createElement('div'); d.innerHTML = t; return d.textContent; });
   const pousser = async s => { await p.locator(s).first().click({timeout: 1500}).catch(() => R.erreurs.push(S + ' : rien à toucher, ' + s)); await att(500); };
@@ -179,6 +180,7 @@ ETAPES_SUITE = r"""
   await voir('bilan'); await f('bilan', () => ({ligne: texte('#perfListe .ligne'), etat: document.querySelector('#perfListe .res').className, chiffres: textes('#perf .kpis > div')}));
   await f('courbe', async () => { document.querySelector('#perfListe .ligne').click(); await att(600); const r = [texte('#feuilleTete'), grapheFeuille[grapheFeuille.length - 1].d.niveaux.map(n => n.label), textes('#feuilleCorps .kpis > div')]; fermerFeuille(); await att(400); return r; });
   await voir('semaines'); await f('semaine', () => textes('#perfSem .ligne .sous')); await f('coupees', () => [...document.querySelectorAll('.sem-d')].filter(d => d.scrollWidth > d.clientWidth).map(d => d.textContent));
+  await f('semaine_choisie', () => { const b = [...document.querySelectorAll('.sem-b')], avant = SEM.cle; b[0].click(); const choisie = SEM.cle; majSemaines(); return [b.length > 1, choisie !== avant, SEM.cle === choisie]; });
   await voir('analyse'); await f('analyse', () => [textes('#perfAnalyse .pro-barre > span'), textes('#perfAnalyse .pro-grille > div').pop()]);
   await voir('preuve'); await f('rapport', () => { document.querySelector('#rapport details').open = true; return textes('#rapport table.t tr').filter(t => /Nasdaq/.test(t)); });
   await f('recap', () => { const s = perfParSemaine().find(s => s.ordres.some(o => o.tf === 'rebond')), o = s.ordres.find(o => o.tf === 'rebond'), or = {...s.ordres.find(o => o.tf !== 'rebond') || ordresFinis()[0]}, lire = l => scenesRecap({...s, ordres: l}).map(x => { const d = document.createElement('div'); d.innerHTML = typo(x.h); return texte(d); });
@@ -203,6 +205,9 @@ ETAPES_OUTILS = r"""
   await p.evaluate(() => { const j = EN_COURS.find(j => j.tf === 'rebond'); store.set('positions', [{id: 'x', ticker: j.ticker, nom: 'S&P 500', tf: 'rebond', sens: 1, entree: j.prix, stop: j.stop, tp: j.tp2, qte: .5, date: j.date}]); }); await demande('note', 'où en est mon trade ?'); await p.evaluate(() => store.set('positions', []));
   await scene('vente'); await demande('que_faire', 'je fais quoi ?'); await demande('sortir', 'je sors ou pas ?');
   await scene('apres'); await demande('mon_trade', 'où en est mon trade ?');
+  const oubliee = async (nom, plus) => { await p.evaluate(plus => { const j = JOURNAL.find(j => j.tf === 'rebond' && j.stop); store.set('sortiesVues', [cleOrdre(j)]); store.set('positions', [{id: 'x', ticker: j.ticker, nom: 'S&P 500', tf: 'rebond', sens: 1, entree: j.prix, stop: j.stop, tp: j.tp2, qte: .5, date: j.date, ...plus}]); }, plus);
+    await demande(nom, 'je sors ou pas ?'); await p.evaluate(() => { store.set('sortiesVues', []); store.set('positions', []); }); };
+  await oubliee('vente_oubliee', {}); await oubliee('stop_touche', {stop: 9e5});
   await p.evaluate(() => { window.__j = JOURNAL; const j = JOURNAL.find(j => j.tf === 'rebond' && j.stop); JOURNAL = [...JOURNAL, {...j, ticker: '^NDX'}, {...j, ticker: '^NDX', date: j.date.replace('-19T', '-18T')}]; }); await demande('duree', 'combien de temps dure un trade ?'); await p.evaluate(() => { JOURNAL = __j; });
   await scene('deux'); await p.evaluate(() => ouvrirOnglet('maintenant', {anim: false}));
   await f('accueil', () => ({titre: texte('#hero h1'), hero: texte('#hero'), ordres: [...document.querySelectorAll('#ordres .carte.ordre')].map(c => { c.querySelectorAll('details').forEach(d => d.open = true); return [c.dataset.cle, texte(c.querySelector('.grille')), texte(c.querySelector('.etapes'))]; })}));
@@ -442,6 +447,11 @@ def test_les_semaines_sont_lisibles_et_a_jour(suite):
     assert suite["vente"]["coupees"] == [] and suite["vente"]["semaine"] != []
 
 
+def test_une_semaine_choisie_reste_affichee(suite):
+    """Sans choix, la semaine du dernier trade terminé ; après un choix, une nouvelle analyse ne le change pas."""
+    assert suite["vente"]["semaine_choisie"] == [True, True, True]
+
+
 def test_dans_le_recap_de_la_semaine(suite):
     """Catch : « Le stop loss a limité la perte à la mise prévue » pour un trade fermé avant le stop, avec une perte plus petite."""
     r = suite["vente"]["recap"]
@@ -467,6 +477,11 @@ def test_l_annonce_d_un_rebond(suite, ordre):
     assert "Nouvel ordre : Achète le S&P 500 (rebond)" in toasts
     assert plat(notifs) == [["Achète le S&P 500 (rebond)", f"À passer avant demain 15 h 30. Prix {fr(ordre['prix'])} · stop {fr(ordre['stop'])} · take profit {fr(ordre['tp2'])}"]]
     assert echelle == "4h" and "L'appli a 1 ordre validé en ce moment (rebond)." in suite["soir"]["point"]
+
+
+def test_l_echelle_choisie_ne_cache_aucune_annonce(visite):
+    """Choisir « 4 h » en haut de la page trie ce qui est affiché : un nouvel ordre sur 1 h s'annonce quand même."""
+    assert sorted(visite["avec_l_or"]["annonces"]) == ["Nouvel ordre : Achète l'or (1 h)", "Nouvel ordre : Achète le S&P 500 (rebond)"]
 
 
 def test_l_annonce_de_la_vente(suite, vendu):
@@ -584,6 +599,14 @@ def test_demande_moi_dit_de_vendre(outils, ordre, vendu):
     a = outils["apres"]
     assert a["mon_trade"]["h"] == "Aucun trade en cours" and a["mon_trade"]["txt"] == f"Le dernier terminé : S&P 500, vendu, +{round(100 * vendu['r'])} €."
     assert a["duree"]["v"].endswith("Rebond environ 1 jour") and a["duree"]["v"].startswith("Échelle ")
+
+
+def test_je_sors_ou_pas_regarde_aussi_ma_position(outils, vendu):
+    """Catch : « Non, garde-le » alors que l'appli a déjà dit de vendre, ou que le stop a été touché : la position notée le sait."""
+    r = outils["apres"]["vente_oubliee"]
+    assert r["h"] == "Oui, sors du S&P 500" and r["txt"].startswith("À faire maintenant : ferme cette position") and f"l'appli a vendu vendredi à 22:08 à {fr(vendu['sortie_prix'])}" in r["txt"]
+    r = outils["apres"]["stop_touche"]
+    assert r["h"] == "Vérifie ta position sur le S&P 500" and r["txt"].startswith("Le stop loss a sans doute été touché")
 
 
 def test_le_radar_montre_les_rebonds(outils):
