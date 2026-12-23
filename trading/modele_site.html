@@ -668,9 +668,9 @@ dialog.tour::backdrop{background:var(--bg)}
 .sem-entete{display:flex;justify-content:space-between;align-items:flex-end;gap:14px}
 .sem-entete h3{font-family:var(--display);font-size:26px;font-weight:600;letter-spacing:-.02em;line-height:1.2;margin:6px 0 0}
 .sem-aide{font-size:12.5px;color:var(--muted);line-height:1.55;margin-top:10px;max-width:60ch}
-.sem-barres{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(54px,1fr);gap:4px;margin-top:16px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;scroll-snap-type:x proximity}
+.sem-barres{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(max-content,1fr);gap:4px;margin-top:16px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;scroll-snap-type:x proximity}
 .sem-barres::-webkit-scrollbar{display:none}
-.sem-b{display:flex;flex-direction:column;align-items:stretch;gap:6px;background:none;border:0;padding:6px 2px 8px;color:var(--ink);font:inherit;cursor:pointer;scroll-snap-align:end;border-bottom:2px solid transparent;transition:background .25s,border-color .25s}
+.sem-b{min-width:54px;display:flex;flex-direction:column;align-items:stretch;gap:6px;background:none;border:0;padding:6px 2px 8px;color:var(--ink);font:inherit;cursor:pointer;scroll-snap-align:end;border-bottom:2px solid transparent;transition:background .25s,border-color .25s}
 .sem-b:hover{background:var(--s2)}
 .sem-b.on{border-bottom-color:var(--ink);background:var(--s2)}
 .sem-v{font-size:11.5px;font-weight:600;text-align:center;white-space:nowrap;min-height:15px;letter-spacing:-.01em}
@@ -2097,8 +2097,9 @@ const surCent = x => Math.round(x * 100), demiRebond = () => enFetes() ? "mise r
 const bilanRebond = (v, perte) => `Testé ${v.nb_trades} fois sur ${Math.round(v.annees_testees)} ans : gagnant ${surCent(v.taux_reussite)} fois sur 100. De petits gains : un rebond gagné rapporte en moyenne ${euros(v.gain_moyen * perte)} pour ${euros(perte)} risqués, un rebond raté en coûte ${euros(-v.perte_moyenne * perte)}. Au total, ${eurosS(v.esperance * perte)} par ordre en moyenne, frais compris.`;
 const finDuRebond = j => `<b>${majuscule(esc(j.motif))}</b>${/^\d/.test(j.motif) ? ", on n'insiste pas" : ""} : l'achat donné ${heureFr(j.date)} à <b>${prix(j.prix)}</b> se termine maintenant.`;
 const delaiVente = j => j.ferme_avant && utc(j.ferme_avant) > Date.now() ? `avant <b>${avantLe(utc(j.ferme_avant), Date.now())}</b>` : "<b>dès que possible</b>";
+const BIENTOT_VENDU = "<b>C'est peut-être le moment de vendre.</b> Confirmation à la prochaine analyse, dans deux minutes environ.", but = v => estRebond(v) ? "take profit" : "objectif";   // le take profit d'un rebond n'est qu'une sécurité
 const etatRebond = v => v.valide ? "En cours" : v.en_attente ? "Presque" : v.decision !== "NEUTRE" ? "Pas d'ordre" : v.suite ? `${v.suite} baisse${v.suite > 1 ? "s" : ""} sur 3` : "Rien de clair";   // il faut trois séances de baisse de suite
-const niveauxDe = v => v.decision && v.decision !== "NEUTRE" && v.stop != null ? [{y: v.stop, couleur: "down", label: "stop"}, {y: v.tp2, couleur: "up", label: estRebond(v) ? "take profit" : "objectif"}] : [];
+const niveauxDe = v => v.decision && v.decision !== "NEUTRE" && v.stop != null ? [{y: v.stop, couleur: "down", label: "stop"}, {y: v.tp2, couleur: "up", label: but(v)}] : [];
 function pourquoiRebond(a){
   const v = a.validation, nom = majuscule(esc(le(a)));
   return [a.suite >= 3 ? `${nom} vient de baisser <b>${a.suite} séances de suite</b>.` : `${nom} a baissé <b>très vite</b> : son RSI sur 2 jours est à ${Math.round(a.rsi2)}, et la règle demande moins de 10.`,
@@ -2653,6 +2654,9 @@ const pourquoiNiveau = n => n.startsWith("Fibonacci") ? `${n} : un prix où le m
   : n.includes("plus bas") ? "le plus bas des derniers jours, un plancher qui retient souvent le prix"
   : `${n}, calculé à partir de la journée d'hier`;
 const ISSUE = {gagne: "objectif atteint", perdu: "stop touché", neutre: "sorti à zéro", expire: "expiré", sorti: "sorti avant l'objectif"};
+const LIB = {gagne: "Gagné", perdu: "Perdu", neutre: "À zéro", en_cours: "En cours", expire: "Expiré", sorti: "Sorti avant", annule: "Annulé"};
+const vendu = j => estRebond(j) && j.resultat === "sorti";   // la vente est la fin prévue d'un rebond : ce n'est pas une sortie avant l'objectif, il est gagné ou perdu
+const issue = j => vendu(j) ? "vendu" : ISSUE[j.resultat] || "terminé", etatFinal = j => vendu(j) ? (j.r > 0 ? "gagne" : j.r < 0 ? "perdu" : "neutre") : j.resultat || "en_cours";
 function rendreMaintenant(anim){
   hero();
   poser("#enCours", htmlEnCours());
@@ -2705,7 +2709,7 @@ function etatTrade(j){
 }
 
 function noteSortie(j){
-  if (estRebond(j)) return j.sortie_vue ? `<div class="note alerte"><b>C'est peut-être le moment de vendre.</b> Confirmation à la prochaine analyse, dans deux minutes environ.</div>` : "";
+  if (estRebond(j)) return j.sortie_vue ? `<div class="note alerte">${BIENTOT_VENDU}</div>` : "";
   const regle = regleSortie(j);
   if (!regle) return `<p class="sous-note" style="margin-top:10px">Pas de sortie anticipée sur ce marché : dans les tests, attendre le stop loss ou le take profit a mieux marché.</p>`;
   if (j.sortie_vue) return `<div class="note alerte"><b>Le signal faiblit.</b> Si c'est confirmé à la prochaine analyse, l'appli te dira de fermer le trade avant l'objectif.</div>`;
@@ -3005,7 +3009,8 @@ function etatPosition(p){
   if (tpTouche) return {cur, cls: "gain", msg: "Le take profit a sans doute été touché : vérifie sur Capital.com, la position devrait être clôturée en gain.", fini: "tp"};
   if (slTouche) return {cur, cls: "perte", msg: p.stopRemonte ? "Le stop remonté au prix d'entrée a sans doute été touché : la position est clôturée à zéro." : "Le stop loss a sans doute été touché : vérifie sur Capital.com, la position devrait être clôturée.", fini: "sl"};
   if (o && o.resultat === "sorti") return {cur, cls: "alerte", fini: "sortie",
-    msg: `<b>À faire maintenant : ferme cette position</b> (prix ${prix(cur)}). L'appli est sortie ${heureFr(o.fin)} à ${prix(o.sortie_prix)} : ${esc(o.motif || "le signal s'est arrêté")}. Puis appuie sur « Position clôturée ».`};
+    msg: vendu(o) ? `<b>À faire maintenant : ferme cette position</b> (prix ${prix(cur)}), ${delaiVente(o)}. ${majuscule(esc(o.motif))} : l'appli a vendu ${heureFr(o.fin)} à ${prix(o.sortie_prix)}. Puis appuie sur « Position clôturée ».` : `<b>À faire maintenant : ferme cette position</b> (prix ${prix(cur)}). L'appli est sortie ${heureFr(o.fin)} à ${prix(o.sortie_prix)} : ${esc(o.motif || "le signal s'est arrêté")}. Puis appuie sur « Position clôturée ».`};
+  if (estRebond(p)) return {cur, cls: o && o.sortie_vue ? "alerte" : "", msg: o && o.sortie_vue ? BIENTOT_VENDU : `Rien à faire pour l'instant : je te préviens dès qu'il faut vendre${o ? `, au plus tard <b>${finRebond(o)}</b>` : ""}.`};
   if (o && o.resultat === "en_cours" && o.sortie_vue) return {cur, cls: "alerte", msg: `<b>Le signal faiblit.</b> Si c'est confirmé à la prochaine analyse, l'appli te dira de fermer avant l'objectif.`};
   if (retourne) return {cur, cls: "alerte", msg: `Le signal ${nomTF(p.tf)} s'est retourné. ${o && regleSortie(o) ? "Si c'est confirmé, l'appli te dira de fermer." : "Sur ce marché, les tests disent de garder ton stop loss et ton take profit."}`};
   if (p.be && !p.stopRemonte && cur != null) {
@@ -3037,7 +3042,7 @@ function rendrePositions(){
         <span class="rail" style="background:linear-gradient(90deg,var(${p.sens > 0 ? "--down" : "--up"}) ${pe}%,var(${p.sens > 0 ? "--up" : "--down"}) ${pe}%)"></span>
         <span class="rempli" style="left:${Math.min(pe, pc2)}%;width:${Math.abs(pc2 - pe)}%"></span>
         <span class="e" style="left:${pe}%"></span><span class="c" style="left:${pc2}%"></span>
-        <div class="bornes"><span>${p.sens > 0 ? `Stop ${prix(p.stop)}` : `Objectif ${prix(p.tp)}`}</span><span>${p.sens > 0 ? `Objectif ${prix(p.tp)}` : `Stop ${prix(p.stop)}`}</span></div>
+        <div class="bornes"><span>${p.sens > 0 ? `Stop ${prix(p.stop)}` : `Objectif ${prix(p.tp)}`}</span><span>${p.sens > 0 ? `${majuscule(but(p))} ${prix(p.tp)}` : `Stop ${prix(p.stop)}`}</span></div>
       </div>
       <div class="note ${cls}" style="margin-top:20px">${msg}</div>
       <div class="boutons">
@@ -3056,7 +3061,7 @@ function rendrePositions(){
   const ilYa3j = Date.now() - 3 * 86400000;
   PASSES = JOURNAL.filter(j => (j.vers === "ACHAT" || j.vers === "VENTE") && j.stop != null && new Date(j.date) > ilYa3j).reverse();
   poser("#listePasses", PASSES.length ? PASSES.map((j, i) => `<div class="passe"><span class="tag ${j.vers === "ACHAT" ? "up" : "down"}">${j.vers === "ACHAT" ? "Achat" : "Vente"}</span>
-      <div><b style="font-weight:500">${esc(nomCourt(j))}</b> <span class="mini muted">${nomTF(j.tf || "1d")} · ${jourHeure(j.date)} à ${prix(j.prix)}</span><div class="mini muted">stop ${prix(j.stop)} · objectif ${prix(j.tp2)}</div></div>
+      <div><b style="font-weight:500">${esc(nomCourt(j))}</b> <span class="mini muted">${nomTF(j.tf || "1d")} · ${jourHeure(j.date)} à ${prix(j.prix)}</span><div class="mini muted">stop ${prix(j.stop)} · ${but(j)} ${prix(j.tp2)}</div></div>
       <button class="btn leger" style="min-height:34px;padding:0 10px;font-size:9.5px" data-passe="${i}">Je l'ai pris</button></div>`).join("")
     : `<p class="petit muted">Aucun conseil des 3 derniers jours.</p>`);
   rendreBilanPerso();
@@ -3173,14 +3178,13 @@ function rendreBilan(){
   poser("#enCoursRes", htmlEnCours());
   const o = ordresDonnes(), fini = ordresFinis();
   if (!o.length) { poser("#perf", `<div class="vide" style="margin-top:32px">Aucun ordre conseillé pour l'instant.</div>`); return; }
-  const g = fini.filter(j => (j.r || 0) > 0).length, p = fini.filter(j => (j.r || 0) < 0).length, nSortis = fini.filter(j => j.resultat === "sorti").length;
+  const g = fini.filter(j => (j.r || 0) > 0).length, p = fini.filter(j => (j.r || 0) < 0).length, nSortis = fini.filter(j => j.resultat === "sorti" && !vendu(j)).length;
   const enCours = o.filter(j => !j.resultat || j.resultat === "en_cours").length, annules = o.filter(j => j.resultat === "annule").length;
   const totalR = fini.reduce((t, j) => t + (j.r || 0), 0), eurT = fini.reduce((t, j) => t + eurDe(j), 0), couleur = x => fini.length ? x >= 0 ? "gain" : "perte" : "";
-  const LIB = {gagne: "Gagné", perdu: "Perdu", neutre: "À zéro", en_cours: "En cours", expire: "Expiré", sorti: "Sorti avant", annule: "Annulé"};
   PERF_LISTE = o.slice().reverse().slice(0, 40);
-  const liste = (de, a) => PERF_LISTE.slice(de, a).map((j, i) => { const etat = j.resultat || "en_cours", r = etat === "annule" ? null : j.r ?? (etat === "en_cours" ? etatTrade(j).r : j.r_actuel);
+  const liste = (de, a) => PERF_LISTE.slice(de, a).map((j, i) => { const etat = etatFinal(j), r = etat === "annule" ? null : j.r ?? (etat === "en_cours" ? etatTrade(j).r : j.r_actuel);
       return `<button class="ligne clic" data-courbe-journal="${de + i}" data-cle="${esc(cleOrdre(j))}"><span class="tag ${j.vers === "ACHAT" ? "up" : "down"}">${j.vers === "ACHAT" ? "Achat" : "Vente"}</span>
-        <div style="min-width:0"><div class="nom"><span>${esc(nomCourt(j))}</span></div><div class="sous">${nomTF(j.tf)} · ${jourHeure(j.date)} à ${prix(j.prix)}</div></div>
+        <div style="min-width:0"><div class="nom"><span>${esc(nomCourt(j))}</span></div><div class="sous">${majuscule(nomTF(j.tf))} · ${jourHeure(j.date)} à ${prix(j.prix)}</div></div>
         <div class="droite"><span class="res ${etat}">${LIB[etat] || LIB.en_cours}</span>${etat === "annule" ? `<small class="muted">marché fermé</small>` : r == null ? "" : `<small class="num ${r >= 0 ? "gain" : "perte"}">${eurosS(r * (j.risque || .01) * capital())}</small>`}</div></button>`; }).join("");
   const case_ = (t, v, dit, cl = "", plus = "") => `<div><span>${t}</span><b class="num ${cl}" ${plus}>${v}</b><em>${dit}</em></div>`;
   poser("#perf", `<div class="titre"><h2>Performances réelles de l'appli</h2></div>
@@ -3345,7 +3349,7 @@ function tableauPro(fini){
   const durees = fini.filter(j => j.fin).map(j => (utc(j.fin) - utc(j.date)) / 3600000).filter(h => h >= 0);
   const dm = moy(durees), duree = dm < 1 ? Math.round(dm * 60) + " min" : dm < 48 ? dm.toFixed(1).replace(".", ",") + " h" : (dm / 24).toFixed(1).replace(".", ",") + " jours";
   const groupe = cle => { const g = {}; fini.forEach(j => { const k = cle(j); (g[k] = g[k] || {n: 0, r: 0, eur: 0, g: 0}); g[k].n++; g[k].r += j.r || 0; g[k].eur += eurDe(j); g[k].g += (j.r || 0) > 0; }); return g; };
-  const ORDRE_TF = ["5m", "15m", "1h", "4h", "1d", "ACHAT", "VENTE"];
+  const ORDRE_TF = ["5m", "15m", "1h", "4h", "1d", REBOND, "ACHAT", "VENTE"];
   const barres = (g, nom) => { const l = Object.entries(g).sort((a, b) => ORDRE_TF.indexOf(a[0]) - ORDRE_TF.indexOf(b[0])), mx = Math.max(1, ...l.map(([, x]) => Math.abs(x.eur)));
     return l.map(([k, x]) => `<div class="pro-barre"><span>${esc(nom(k))} <small class="muted">· ${x.n} ordre${x.n > 1 ? "s" : ""}, ${Math.round(x.g / x.n * 100)} % gagnés</small></span>
       <s><i class="${x.eur >= 0 ? "up" : "down"}" style="width:${Math.abs(x.eur) / mx * 50}%"></i></s><em class="${x.eur >= 0 ? "gain" : "perte"}">${eurosS(x.eur)}</em></div>`).join(""); };
@@ -3359,9 +3363,9 @@ function tableauPro(fini){
       <div><span>Pire série</span><b class="num">${pire}</b><em>perte${pire > 1 ? "s" : ""} d'affilée</em></div>
       <div><span>Plus grosse baisse</span><b class="num ${creux < 0 ? "perte" : ""}">${creux < 0 ? eurosS(creux) : "0 €"}</b><em>du plus haut au plus bas</em></div>
       <div><span>Durée moyenne</span><b class="num">${durees.length ? duree : "–"}</b><em>de l'entrée à la sortie</em></div>
-      <div><span>Sorties anticipées</span><b class="num">${fini.filter(j => j.resultat === "sorti").length}</b><em>« Sors maintenant » suivis</em></div>
+      <div><span>Sorties anticipées</span><b class="num">${fini.filter(j => j.resultat === "sorti" && !vendu(j)).length}</b><em>« Sors maintenant » suivis</em></div>
     </div>
-    <div class="pro-repart"><h4>Par échelle de temps</h4>${barres(groupe(j => j.tf), nomTF)}
+    <div class="pro-repart"><h4>Par échelle de temps</h4>${barres(groupe(j => j.tf), k => majuscule(nomTF(k)))}
       <h4>Achats et ventes</h4>${barres(groupe(j => j.vers), k => k === "ACHAT" ? "Achats" : "Ventes")}</div>
     ${fini.length < 30 ? `<p class="sous-note" style="margin-top:12px">Moins de 30 ordres terminés : ces chiffres bougent encore beaucoup.</p>` : ""}</section>`;
 }
@@ -3383,7 +3387,7 @@ function rendreRapport(){
       : `<div class="simu">Pas assez d'ordres validés en ce moment pour simuler. Sur tous les signaux (validés ou non) : ${r.simulations_toutes && r.simulations_toutes[0] ? phraseSim(r.simulations_toutes[0]) : "–"}</div>`}
     <details class="acc" style="margin-top:12px"><summary>Le détail par marché et par échelle</summary><div class="contenu"><div class="defile"><table class="t">
       <tr><th>Marché</th><th>Échelle</th><th>Sens</th><th class="n">Trades</th><th class="n">Gagnants</th><th class="n">Moyenne</th><th>Validé</th></tr>
-      ${r.lignes.slice(0, 40).map(l => `<tr><td>${esc(net(l.nom).replace(/ \(.*\)/, ""))}</td><td>${nomTF(l.tf)}</td><td>${l.sens > 0 ? "Achat" : "Vente"}</td>
+      ${r.lignes.slice(0, 40).map(l => `<tr><td>${esc(net(l.nom).replace(/ \(.*\)/, ""))}</td><td>${majuscule(nomTF(l.tf))}</td><td>${l.sens > 0 ? "Achat" : "Vente"}</td>
         <td class="n num">${l.n}</td><td class="n num">${pc(l.reussite)}</td><td class="n num ${l.esperance_r >= 0 ? "gain" : "perte"}">${rr(l.esperance_r)}</td><td>${l.valide ? "Oui" : "–"}</td></tr>`).join("")}
     </table></div><p class="sous-note">Résultats passés : ils ne garantissent pas l'avenir.</p></div></details>`);
 }
@@ -3392,8 +3396,8 @@ function rendreRapport(){
 function ouvrirCourbe(o){
   COURBE_VUE = o;
   if (!o || !o.t || o.t.length < 2) { toast("Pas encore assez de données de prix pour ce trade."); return; }
-  const r = o.r ?? o.r_actuel, LIB = {gagne: "Gagné", perdu: "Perdu", neutre: "À zéro", en_cours: "En cours", expire: "Expiré", sorti: "Sorti avant"};
-  ouvrirFeuille(`<div class="eyebrow">${o.sens > 0 ? "Achat" : "Vente"} · ${nomTF(o.tf)} · ${jourHeure(o.date)}</div><h3>${esc(o.nom)}${o.resultat ? ` <span class="res ${o.resultat}" style="font-size:11px;vertical-align:middle">${LIB[o.resultat] || ""}</span>` : ""}</h3>`,
+  const r = o.r ?? o.r_actuel;
+  ouvrirFeuille(`<div class="eyebrow">${o.sens > 0 ? "Achat" : "Vente"} · ${nomTF(o.tf)} · ${jourHeure(o.date)}</div><h3>${esc(o.nom)}${o.resultat ? ` <span class="res ${etatFinal(o)}" style="font-size:11px;vertical-align:middle">${LIB[etatFinal(o)] || ""}</span>` : ""}</h3>`,
     `<div class="zone-graphe" id="zgC" style="margin-top:18px"></div><div class="info-graphe" id="infoC"></div>
      <div class="kpis" style="margin-top:18px"><div><span>Entrée</span><b class="num">${prix(o.entree)}</b></div><div><span>Stop loss</span><b class="num perte">${prix(o.stop)}</b></div>
        <div><span>Take profit</span><b class="num gain">${prix(o.tp)}</b></div><div><span>Résultat</span><b class="num ${r == null ? "" : r >= 0 ? "gain" : "perte"}">${r == null ? "–" : rr(r)}</b></div></div>
@@ -3403,7 +3407,7 @@ function ouvrirCourbe(o){
       const idx = iso => { if (!iso) return -1; const m = utc(iso).getTime() / 60000; let k = 0; o.t.forEach((x, i) => { if (Math.abs(x - m) < Math.abs(o.t[k] - m)) k = i; }); return k; };
       const cs = getComputedStyle(document.documentElement);
       g.donner({t: o.t, c: o.c, o: o.o, h: o.h, l: o.l, type: o.o ? "bougies" : "ligne",
-        niveaux: [{y: o.entree, couleur: "muted", label: "entrée"}, {y: o.stop, couleur: "down", label: "stop"}, {y: o.tp, couleur: "up", label: "objectif"}],
+        niveaux: [{y: o.entree, couleur: "muted", label: "entrée"}, {y: o.stop, couleur: "down", label: "stop"}, {y: o.tp, couleur: "up", label: but(o)}],
         zones: [{de: o.entree, a: o.stop, couleur: cs.getPropertyValue("--down-soft").trim()}, {de: o.entree, a: o.tp, couleur: cs.getPropertyValue("--up-soft").trim()}],
         reperes: [{i: idx(o.date), label: "entrée"}, ...(o.fin ? [{i: idx(o.fin), label: "sortie"}] : [])]});
     });
@@ -4083,7 +4087,7 @@ function joursPerf(){   // ordres terminés, regroupés par jour de sortie (heur
   return parJour;
 }
 /* ---------- Semaine par semaine ---------- */
-const SEM = {cle: null, jour: null};
+const SEM = {cle: null, jour: null, choisie: false};
 let SEM_LISTE = [];
 const ajoutJour = (k, n) => { const d = new Date(k + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const lundiDe = k => ajoutJour(k, -((new Date(k + "T12:00:00Z").getUTCDay() + 6) % 7));
@@ -4113,7 +4117,8 @@ function majSemaines(){
 const recadrerSemaines = () => { const z = $("#semBarres"), on = z && z.querySelector(".on"); if (on) z.scrollLeft = on.offsetLeft - z.clientWidth + on.offsetWidth + 8; };   // la semaine choisie bien en vue
 function contenuSemaines(){
   const S = perfParSemaine(); if (!S.length) return "";
-  if (!SEM.cle || !S.some(s => s.lundi === SEM.cle)) { const c = S[S.length - 1]; SEM.cle = c.ordres.length || S.length < 2 ? c.lundi : S[S.length - 2].lundi; SEM.jour = null; }
+  if (!SEM.choisie || !S.some(s => s.lundi === SEM.cle)) {   // tant que tu n'as pas touché une semaine : la dernière où un trade s'est terminé
+    const c = S[S.length - 1], cle = c.ordres.length || S.length < 2 ? c.lundi : S[S.length - 2].lundi; if (cle !== SEM.cle) { SEM.cle = cle; SEM.jour = null; } }
   const vis = S.slice(-16), max = Math.max(1, ...vis.map(s => Math.abs(s.eur)));
   const sel = S.find(s => s.lundi === SEM.cle);
   const auj = new Date(), cleMois = jourParis(auj).slice(0, 7);
@@ -4142,7 +4147,7 @@ function contenuSemaines(){
     return `<div class="sem-jt"><b>${esc(majuscule(dateFr(j.k, {weekday: "long", day: "numeric", month: "long"})))}</b><span class="num ${j.x.eur >= 0 ? "gain" : "perte"}">${eurosS(j.x.eur)}</span></div>
       <div class="liste">${ordres.map(o => { const i = SEM_LISTE.push(o) - 1, eur = eurDe(o);
         return `<button class="ligne clic" data-sem-trade="${i}"><span class="tag ${o.vers === "ACHAT" ? "up" : "down"}">${o.vers === "ACHAT" ? "Achat" : "Vente"}</span>
-          <div style="min-width:0"><div class="nom"><span>${esc(nomCourt(o))}</span></div><div class="sous">${nomTF(o.tf)} · ${esc(ISSUE[o.resultat] || "terminé")} à ${hm(utc(o.fin))} · entré ${jourHeure(utc(o.date))}</div></div>
+          <div style="min-width:0"><div class="nom"><span>${esc(nomCourt(o))}</span></div><div class="sous">${majuscule(nomTF(o.tf))} · ${esc(issue(o))} à ${hm(utc(o.fin))} · entré ${jourHeure(utc(o.date))}</div></div>
           <div class="droite"><span class="num ${eur >= 0 ? "gain" : "perte"}">${eurosS(eur)}</span><small class="num muted">${rr(o.r || 0)}</small></div></button>`; }).join("")}</div>`;
   }).join("");
   const enCoursSem = JOURNAL.filter(j => j.resultat === "en_cours").length;
@@ -4184,7 +4189,7 @@ function chronologie(s){   // chaque trade de la semaine, de son entrée à sa s
 }
 document.addEventListener("click", e => {
   const s = e.target.closest("[data-sem]"), j = e.target.closest("[data-sem-jour]"), t = e.target.closest("[data-sem-trade]");
-  if (s) { SEM.cle = s.dataset.sem; SEM.jour = null; vibrer(8); majSemaines(); recadrerSemaines(); }
+  if (s) { SEM.cle = s.dataset.sem; SEM.jour = null; SEM.choisie = true; vibrer(8); majSemaines(); recadrerSemaines(); }
   else if (j) { SEM.jour = j.dataset.semJour === SEM.jour ? null : j.dataset.semJour || null; vibrer(8); majSemaines(); }
   else if (t) { vibrer(); avecCourbe(SEM_LISTE[+t.dataset.semTrade], ouvrirCourbe); }
 });
@@ -4224,10 +4229,10 @@ function scenesRecap(s){
     const fiche = (o, titre, phrase) => ({glow: glow(eurDe(o)), h: `<span class="rc-sur" style="--d:0">${titre}</span>
       <h2 class="rc-titre" style="--d:1">${esc(nomCourt(o))}</h2>
       <div class="rc-geant ${cl(eurDe(o))}" style="--d:2" data-rc-compte="${eurDe(o)}">${eurosS(0)}</div>
-      <p class="rc-texte" style="--d:3">${o.vers === "ACHAT" ? "Achat" : "Vente"} · ${nomTF(o.tf)} · ${esc(ISSUE[o.resultat] || "terminé")} · ${rr(o.r || 0)}. ${phrase}</p>${courbe(o)}`});
-    if (eurDe(trie[0]) > 0) sc.push(fiche(trie[0], "Le meilleur trade", trie[0].resultat === "sorti" ? "Sorti avant l'objectif, au bon moment." : "Le take profit a fait son travail."));
+      <p class="rc-texte" style="--d:3">${o.vers === "ACHAT" ? "Achat" : "Vente"} · ${nomTF(o.tf)} · ${esc(issue(o))} · ${rr(o.r || 0)}. ${phrase}</p>${courbe(o)}`});
+    if (eurDe(trie[0]) > 0) sc.push(fiche(trie[0], "Le meilleur trade", vendu(trie[0]) ? "Le rebond a eu lieu, et l'appli a dit de vendre." : trie[0].resultat === "sorti" ? "Sorti avant l'objectif, au bon moment." : "Le take profit a fait son travail."));
     const pire = trie[trie.length - 1];
-    if (eurDe(pire) < 0) sc.push(fiche(pire, "Le trade le plus dur", "Le stop loss a limité la perte à la mise prévue : c'est son rôle."));
+    if (eurDe(pire) < 0) sc.push(fiche(pire, "Le trade le plus dur", pire.resultat === "sorti" ? "Fermé avant le stop loss : la perte est plus petite que la mise prévue." : "Le stop loss a limité la perte à la mise prévue : c'est son rôle."));
     const parMarche = {};
     s.ordres.forEach(o => { const k = nomCourt(o); parMarche[k] = (parMarche[k] || 0) + eurDe(o); });
     const marches = Object.entries(parMarche).sort((a, b) => b[1] - a[1]), maxM = Math.max(1, ...marches.map(m => Math.abs(m[1])));
@@ -4235,7 +4240,7 @@ function scenesRecap(s){
       <h2 class="rc-titre" style="--d:1">${marches.length} marchés tradés</h2>
       <div class="rc-lignes" style="--d:2">${marches.slice(0, 6).map(([m, v], k) => `<div class="rc-ligne"><b>${esc(m)}</b><em class="${cl(v)}">${eurosS(v)}</em>
         <s><i style="--w:${Math.round(Math.abs(v) / maxM * 100)}%;--k:${k};background:${v >= 0 ? "var(--rc-up)" : "var(--rc-down)"}"></i></s></div>`).join("")}</div>`});
-    const sortis = s.ordres.filter(o => o.resultat === "sorti");
+    const sortis = s.ordres.filter(o => o.resultat === "sorti" && !vendu(o));
     if (sortis.length) { const v = sortis.reduce((t, o) => t + eurDe(o), 0);
       sc.push({glow: glow(v), h: `<span class="rc-sur" style="--d:0">Sorties avant l'objectif</span><div class="rc-geant" style="--d:1">${sortis.length}</div>
         <p class="rc-texte" style="--d:2">fois, l'appli t'a dit « Sors maintenant » quand le signal s'est arrêté. Résultat de ces sorties : <b class="${cl(v)}">${eurosS(v)}</b>.</p>`}); }
@@ -4478,7 +4483,8 @@ const cine = $("#cine"), CI = {o: null, p: 0, joue: false, vit: 1, raf: 0, der: 
 function ouvrirCine(o){
   if (!o || !o.t || o.t.length < 6) { toast("Pas encore assez de prix pour revoir ce trade."); return; }
   const R = Math.abs(o.entree - o.stop) || 1, m0 = utc(o.date) / 60000, m1 = o.fin ? utc(o.fin) / 60000 : Infinity;
-  let a = o.t.findIndex(t => t >= m0); if (a < 0) a = 0; let b = o.t.length - 1; while (b > a && o.t[b] > m1) b--;
+  let b = o.t.length - 1, a = o.t.findIndex(t => t >= m0); if (a < 0) a = b;   // donné marché fermé : pas encore de bougie après lui
+  while (b > a && o.t[b] > m1) b--;
   const r = o.t.map((t, i) => i < a ? 0 : i >= b && o.r != null ? o.r : o.sens * (o.c[i] - o.entree) / R);
   let haut = a, bas = a; for (let i = a; i <= b; i++) { if (r[i] > r[haut]) haut = i; if (r[i] < r[bas]) bas = i; }
   const vals = [...o.c, o.entree, o.stop, o.tp].filter(x => x != null);
@@ -4520,11 +4526,12 @@ function dessinerCine(t = 0){
 }
 function finCine(){
   const {o, r, a, b, haut, bas, k} = CI, q = i => new Date(o.t[i] * 60000).toLocaleString("fr-FR", {weekday: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris"}), fin = r[b];
-  const verdict = o.fin ? `<b>${majuscule(ISSUE[o.resultat] || "terminé")} : ${eurosS(fin * k)}.</b>` : `<b>Toujours en cours : ${eurosS(fin * k)}.</b>`;
+  const verdict = o.fin ? `<b>${majuscule(issue(o))} : ${eurosS(fin * k)}.</b>` : `<b>Toujours en cours : ${eurosS(fin * k)}.</b>`;
   let suite = "";
   if (haut !== b && r[haut] > .25) suite = ` Au mieux, il était à <b>${eurosS(r[haut] * k)}</b> ${q(haut)}.`;
   if (fin > 0 && r[bas] < -.25) suite += ` Il était pourtant descendu à ${eurosS(r[bas] * k)} : le stop l'a laissé respirer.`;
-  if (fin < 0 && r[haut] <= .25) suite += " Il n'a presque jamais été gagnant : le signal était mauvais dès le départ.";
+  if (fin < 0 && estRebond(o)) suite += " Le rebond n'est pas venu.";
+  else if (fin < 0 && r[haut] <= .25) suite += " Il n'a presque jamais été gagnant : le signal était mauvais dès le départ.";
   else if (fin < 0 && r[haut] >= .8) suite += " C'est exactement le genre de trade que la sortie anticipée doit maintenant couper plus tôt.";
   $("#ciVerdict").innerHTML = typo(`<p>${verdict}${suite}</p>`); $("#ciVerdict").classList.add("on"); vibrer(fin >= 0 ? [16, 50, 16] : 40);
 }

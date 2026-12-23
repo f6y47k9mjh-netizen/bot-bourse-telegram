@@ -28,7 +28,7 @@ DEBUT = 210                              # premières séances de l'historique i
 MIN_TRADES = 100
 CONFIRMATIONS = 2                        # comme les autres ordres : vu à deux analyses de suite, pour l'achat comme pour la vente
 QUART = pd.Timedelta(minutes=15)
-MARGE = pd.Timedelta(minutes=5)          # après la clôture, le temps que le dernier prix se pose
+MARGE = pd.Timedelta(minutes=5)          # après la clôture, le temps que le dernier prix se pose (vu en ligne le 23/12/2026 : il ne bouge plus 2 minutes après, et aucune bougie de plus n'arrive)
 VIDE = {"decision": "NEUTRE", "valide": False, "en_attente": False, "serie": 0, "prix": None, "stop": None, "tp1": None, "tp2": None, "be": False,
         "sortie": TF, "validation": None}
 

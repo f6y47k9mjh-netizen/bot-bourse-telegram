@@ -5,6 +5,7 @@ import copy
 import datetime as dt
 import json
 import re
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
@@ -149,6 +150,26 @@ ETAPES = r"""
   await pousser('#hero [data-sortie-vue]'); await f('fini', () => texte('#hero h1'));
 """
 
+ETAPES_SUITE = r"""
+  const position = nom => f(nom || 'position', () => { ouvrirOnglet('positions', {anim: false}); const c = document.querySelector('#positions .pos'); return c && {meta: texte(c.querySelector('.meta')), note: texte(c.querySelector('.note')), bornes: texte(c.querySelector('.bornes')),
+    pas: !!c.querySelector('[data-fermer-pas]')}; });
+  await scene('soir');
+  await f('pris', () => { document.querySelector('#ordres [data-prendre]').click(); return mesPositions().map(p => [p.ticker, p.tf, p.entree, p.stop, p.tp]); });
+  await position(); await f('conseils', () => { const d = document.querySelector('#listePasses').closest('details'); if (d) d.open = true; return textes('#listePasses .passe'); });
+  await f('film', async () => { ouvrirCine(courbeJournal(EN_COURS.find(j => j.tf === 'rebond'))); await att(100); const r = [CI.a, CI.o.t.length - 1]; CI.p = 1; finCine(); r.push(texte('#ciVerdict')); fermerCine(); await att(300); return r; });
+  await scene('seance'); await f('faiblit', () => { const j = EN_COURS.find(j => j.tf === 'rebond'); j.sortie_vue = 1; const t = etatPosition(mesPositions()[0]).msg; delete j.sortie_vue; return t.replace(/<[^>]+>/g, ''); });
+  await scene('vente'); await position();
+  const voir = async sous => p.evaluate(s => { ouvrirOnglet('resultats', {anim: false}); ouvrirSous(s); }, sous).then(() => att(300));
+  await voir('bilan'); await f('bilan', () => ({ligne: texte('#perfListe .ligne'), etat: document.querySelector('#perfListe .res').className, chiffres: textes('#perf .kpis > div')}));
+  await f('courbe', async () => { document.querySelector('#perfListe .ligne').click(); await att(600); const r = [texte('#feuilleTete'), grapheFeuille[grapheFeuille.length - 1].d.niveaux.map(n => n.label), textes('#feuilleCorps .kpis > div')]; fermerFeuille(); await att(400); return r; });
+  await voir('semaines'); await f('semaine', () => textes('#perfSem .ligne .sous')); await f('coupees', () => [...document.querySelectorAll('.sem-d')].filter(d => d.scrollWidth > d.clientWidth).map(d => d.textContent));
+  await voir('analyse'); await f('analyse', () => [textes('#perfAnalyse .pro-barre > span'), textes('#perfAnalyse .pro-grille > div').pop()]);
+  await voir('preuve'); await f('rapport', () => { document.querySelector('#rapport details').open = true; return textes('#rapport table.t tr').filter(t => /Nasdaq/.test(t)); });
+  await f('recap', () => { const s = perfParSemaine().find(s => s.ordres.some(o => o.tf === 'rebond')), o = s.ordres.find(o => o.tf === 'rebond'), or = {...s.ordres.find(o => o.tf !== 'rebond') || ordresFinis()[0]}, lire = l => scenesRecap({...s, ordres: l}).map(x => { const d = document.createElement('div'); d.innerHTML = typo(x.h); return texte(d); });
+    return {gagne: lire([o]), rate: lire([{...o, r: -.4}]), or_sorti: lire([{...or, resultat: 'sorti', r: -.4}]), or_stop: lire([{...or, resultat: 'perdu', r: -1}])}; });
+  await f('film_fini', async () => { const j = JOURNAL.find(j => j.tf === 'rebond' && j.stop), r = []; for (const x of [j, {...j, r: -.4}]) { ouvrirCine(courbeJournal(x)); await att(100); CI.p = 1; finCine(); r.push(texte('#ciVerdict')); fermerCine(); await att(300); } return r; });
+"""
+
 
 def fr(x, decimales=2):
     """Un prix comme la page l'écrit : « 5 812,34 »."""
@@ -157,10 +178,22 @@ def fr(x, decimales=2):
 
 
 @pytest.fixture(scope="module")
-def visite(histoire):
+def visites(histoire):
+    """Deux visites en même temps, chacune avec son navigateur : la page Maintenant et les marchés ; puis tout ce qui suit."""
     site, scenes = histoire
     heures = {n: int(dt.datetime.fromisoformat(s["quand"] + "+00:00").timestamp() * 1000) + 60000 for n, s in scenes.items()}
-    return naviguer(VISITE.replace("/*HEURES*/", json.dumps(heures)).replace("/*VISITE*/", ETAPES), site)
+    with ThreadPoolExecutor() as en_meme_temps:
+        return list(en_meme_temps.map(lambda etapes: naviguer(VISITE.replace("/*HEURES*/", json.dumps(heures)).replace("/*VISITE*/", etapes), site), (ETAPES, ETAPES_SUITE)))
+
+
+@pytest.fixture(scope="module")
+def visite(visites):
+    return visites[0]
+
+
+@pytest.fixture(scope="module")
+def suite(visites):
+    return visites[1]
 
 
 @pytest.fixture(scope="module")
@@ -169,8 +202,14 @@ def ordre(histoire):
     return next(j for j in histoire[1]["soir"]["J"] if j["tf"] == "rebond" and j["vers"] == "ACHAT")
 
 
-def test_aucune_erreur(visite):
-    assert visite["erreurs"] == []
+def test_aucune_erreur(visite, suite):
+    assert visite["erreurs"] == [] and suite["erreurs"] == []
+
+
+@pytest.fixture(scope="module")
+def vendu(histoire):
+    """Le même ordre, une fois vendu le vendredi soir."""
+    return next(j for j in histoire[1]["vente"]["J"] if j["tf"] == "rebond" and j["vers"] == "ACHAT")
 
 
 # ---------- la page Maintenant ----------
@@ -309,3 +348,64 @@ def test_dans_la_salle_des_marches(visite, ordre):
     assert s["premier"] == "^GSPC" and "ACHETER" in s["page"].upper() and s["bouton"] == s["ordre"] == "rebond" and "ACHETER" in s["focus"].upper()
     assert s["lignes"][:3] == ["Tests 424", "Gagnants 71 %", "Gains / pertes 1,50"] and f"Stop loss {fr(ordre['stop'])}" in s["lignes"] and s["niveaux"] == ["stop", "take profit"]
     assert "RIEN" in s["calme"][0].upper() and s["calme"][1] is False
+
+
+# ---------- tes positions ----------
+def test_ta_position_suit_le_rebond(suite, ordre):
+    """Catch : « laisse ton take profit travailler », alors qu'un rebond se vend à mon message, presque toujours avant."""
+    assert suite["soir"]["pris"] == [["^GSPC", "rebond", ordre["prix"], ordre["stop"], ordre["tp2"]]]
+    p = suite["soir"]["position"]
+    assert p["note"] == "Rien à faire pour l'instant : je te préviens dès qu'il faut vendre, au plus tard mardi 24 novembre vers 22 h." and not p["pas"]
+    assert p["bornes"] == f"Stop {fr(ordre['stop'])} Take profit {fr(ordre['tp2'])}" and " · rebond · " in p["meta"]
+    assert suite["seance"]["faiblit"] == "C'est peut-être le moment de vendre. Confirmation à la prochaine analyse, dans deux minutes environ."
+
+
+def test_ta_position_dit_quand_vendre(suite, vendu):
+    p = suite["vente"]["position"]
+    assert re.fullmatch(r"À faire maintenant : ferme cette position \(prix [\d ,]+\), avant lundi 15 h 30\. Le rebond a eu lieu : l'appli a vendu à 22:08 à " + re.escape(fr(vendu["sortie_prix"]))
+                        + r"\. Puis appuie sur « Position clôturée »\.", p["note"]) and p["pas"]
+
+
+def test_dans_les_conseils_passes(suite, ordre):
+    assert suite["soir"]["conseils"][0] == f"ACHAT S&P 500 rebond · 19 nov., 22:08 à {fr(ordre['prix'])} stop {fr(ordre['stop'])} · take profit {fr(ordre['tp2'])} JE L'AI PRIS"
+
+
+# ---------- les résultats ----------
+def test_un_rebond_vendu_est_gagne_ou_perdu(suite, vendu, histoire):
+    """Catch : « Sorti avant » et « sorti avant l'objectif », alors que la vente est la fin prévue ; les sorties anticipées ne le comptent pas."""
+    b = suite["vente"]["bilan"]
+    assert b["ligne"] == f"ACHAT S&P 500 Rebond · 19 nov., 22:08 à {fr(vendu['prix'])} GAGNÉ +{round(vendu['r'] * 100)} €" and b["etat"] == "res gagne"
+    finis = [j for j in histoire[1]["vente"]["J"] if j.get("resultat") in ("gagne", "perdu", "expire", "sorti")]
+    assert next(c for c in b["chiffres"] if c.startswith("RÉUSSITE")).endswith(f"{sum(j['r'] > 0 for j in finis)} gagnés, {sum(j['r'] < 0 for j in finis)} perdus")
+    tete, niveaux, chiffres = suite["vente"]["courbe"]
+    assert tete.startswith("ACHAT · REBOND · ") and tete.endswith("S&P 500 GAGNÉ") and niveaux == ["entrée", "stop", "take profit"] and chiffres[3] == f"RÉSULTAT +{vendu['r']:.2f} R".replace(".", ",")
+
+
+def test_dans_les_semaines_et_l_analyse(suite, vendu):
+    assert [l for l in suite["vente"]["semaine"] if "endu" in l or "ebond" in l] == ["Rebond · vendu à 22:08 · entré 19 nov., 22:08"], suite["vente"]["semaine"]
+    barres, sorties = suite["vente"]["analyse"]
+    assert "Rebond · 1 ordre, 100 % gagnés" in barres and barres.index("Rebond · 1 ordre, 100 % gagnés") == len(barres) - 2 and sorties.startswith("SORTIES ANTICIPÉES 0 ")
+    assert suite["vente"]["rapport"] == ["S&P 500 et Nasdaq 100 Rebond Achat 424 71 % +0,08 R Oui"]
+
+
+def test_les_semaines_sont_lisibles_et_a_jour(suite):
+    """Catch : « Cette sem. » coupée au bord de l'écran à partir de six semaines ; l'appli restée ouverte qui montre encore la semaine passée quand un trade vient de finir."""
+    assert suite["vente"]["coupees"] == [] and suite["vente"]["semaine"] != []
+
+
+def test_dans_le_recap_de_la_semaine(suite):
+    """Catch : « Le stop loss a limité la perte à la mise prévue » pour un trade fermé avant le stop, avec une perte plus petite."""
+    r = suite["vente"]["recap"]
+    assert any("Achat · rebond · vendu · +" in s and "Le rebond a eu lieu, et l'appli a dit de vendre." in s for s in r["gagne"])
+    for s in (r["rate"], r["or_sorti"]):
+        assert any(x.startswith("Le trade le plus dur") and "Fermé avant le stop loss : la perte est plus petite que la mise prévue." in x for x in s)
+    assert any("Le stop loss a limité la perte à la mise prévue" in x for x in r["or_stop"])
+    assert not any(x.startswith("Sorties avant l'objectif") for x in r["gagne"] + r["rate"]) and any(x.startswith("Sorties avant l'objectif") for x in r["or_sorti"])
+
+
+def test_le_film_d_un_rebond(suite, vendu):
+    """Catch : un ordre donné marché fermé n'a pas encore de bougie après lui : le film le faisait commencer à la toute première bougie, des jours trop tôt."""
+    a, derniere, verdict = suite["soir"]["film"]
+    assert a == derniere and verdict.startswith("Toujours en cours : ")
+    gagne, rate = suite["vente"]["film_fini"]
+    assert gagne.startswith(f"Vendu : +{round(vendu['r'] * 100)} €.") and rate.startswith("Vendu : −40 €.") and rate.endswith("Le rebond n'est pas venu.")
