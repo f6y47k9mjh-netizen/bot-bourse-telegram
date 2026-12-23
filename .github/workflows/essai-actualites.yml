@@ -1,0 +1,51 @@
+name: Essai provisoire des actualités
+on:
+  push:
+    branches: ['claude/trading-gold-commodities-software-9yhu6l']
+    paths: ['.github/workflows/essai-actualites.yml']
+permissions:
+  contents: read
+jobs:
+  lire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install -q feedparser pandas numpy requests
+          python - <<'PY'
+          import collections, time, urllib.parse
+          from concurrent.futures import ThreadPoolExecutor
+          import feedparser
+          from trading import config
+
+          def lire(a):      # exactement la lecture du robot (trading/actualites.py)
+              u = "https://news.google.com/rss/search?q=" + urllib.parse.quote(f"{a.requete_news} when:2d") + "&hl=en-US&gl=US&ceid=US:en"
+              t0 = time.time()
+              try:
+                  f = feedparser.parse(u)
+              except Exception as e:
+                  return a.ticker, type(e).__name__, str(e)[:160], 0, round(time.time() - t0, 1), {}
+              h = {k: v for k, v in (f.get("headers") or {}).items() if k.lower() in ("content-type", "retry-after", "server", "location")}
+              return a.ticker, f.get("status"), (type(f.get("bozo_exception")).__name__ + " : " + str(f.get("bozo_exception"))[:160]) if f.bozo else "", len(f.entries), round(time.time() - t0, 1), h
+
+          bilan = collections.Counter()
+          for tour in range(9):
+              t0 = time.time()
+              with ThreadPoolExecutor(max_workers=8) as ex:
+                  r = list(ex.map(lire, config.ACTIFS))
+              vides = [x for x in r if not x[3]]
+              bilan.update(str(x[1]) + (" vide" if not x[3] else "") for x in r)
+              print(time.strftime("%H:%M:%S"), f"{time.time() - t0:.1f} s", "articles :", [x[3] for x in r], "vides :", [x[0] for x in vides], flush=True)
+              for x in vides[:4]:
+                  print("     ", x, flush=True)
+              time.sleep(max(0, 20 - (time.time() - t0)))
+          print("BILAN", dict(bilan))
+          PY
