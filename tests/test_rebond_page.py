@@ -164,6 +164,7 @@ ETAPES_SUITE = r"""
     DATA.feries = {...feries, aujourdhui: {nom: 'Thanksgiving', ferme: true}}; r.ferie = chercher(/férié/); DATA.feries = feries;
     DATA.liens = {t: ['^GSPC', '^NDX'], c: [[100, 95], [95, 100]]}; const double = l => { store.set('positions', l); return chercher(/pari|doublon|Mise/); };
     r.meme_marche = double([pos]); r.autre_indice = double([{...nq, tf: '1h'}]); const risque = v.risque; r.rebond_entier = double([nq]); v.risque = .005; r.rebond_partage = double([nq]); v.risque = risque; DATA.liens = liens; store.set('positions', []); return r; });
+  await f('feu', async () => { ouvrirFeu('^GSPC', 'rebond'); await att(500); const r = [texte('#feuilleTete'), texte('.feu h4'), [...document.querySelectorAll('.ctl small')].map(x => [...x.childNodes].length)]; fermerFeuille(); await att(400); return r; });
   await f('guide', async () => { document.querySelector('#hero [data-guide]').click(); await att(300); const r = []; for (let i = 0; i < 6; i++) { r.push(texte('#gCorps')); document.querySelector('#gSuiv').click(); await att(60); }
     r.push(texte('#gCorps')); document.querySelector('#gSuiv').click(); await att(700); const l = mesPositions().map(p => [p.ticker, p.tf]); store.set('positions', []); return {textes: r, positions: l, onglet: ONGLET}; });
   await f('pris', () => { ouvrirOnglet('maintenant', {anim: false}); document.querySelector('#ordres [data-prendre]').click(); return mesPositions().map(p => [p.ticker, p.tf, p.entree, p.stop, p.tp]); });
@@ -475,6 +476,12 @@ def test_puis_je_entrer_dans_un_rebond(suite):
     assert c["seul"][1][1:] == ["Tu as encore le temps", "À passer avant demain 15 h 30. Si Capital.com affiche « marché fermé », attends la réouverture."]
     assert c["en_1h"] == ["non", "Aucun ordre validé", "Rien sur 1 h, mais il y a un ordre « rebond »."]
     assert suite["seance"]["trop_tard"] == ["non", "Trop tard pour cet ordre", "Il fallait entrer avant 15 h 30. On ne court pas après."]
+
+
+def test_le_feu_vert_d_un_rebond_se_lit_d_une_traite(suite):
+    """Catch : un mot en gras dans une explication, affiché seul sur sa ligne."""
+    tete, mot, morceaux = suite["soir"]["feu"]
+    assert tete == "PUIS-JE ENTRER MAINTENANT ? S&P 500 · rebond" and mot == "Feu vert" and morceaux == [1] * len(morceaux)
 
 
 def test_annonce_et_jour_ferie_n_annulent_pas_un_rebond(suite):

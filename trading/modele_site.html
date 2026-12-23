@@ -2093,6 +2093,7 @@ const beDe = a => !!(((a.echelles || {})[a.tf || TF] || {}).be);
 /* les rebonds ont leurs phrases à eux : une heure limite pour entrer, de petits gains, et une vente à mon signal. v : l'ordre, tel que l'appli le montre ou tel que le journal l'a gardé */
 const delaiRebond = v => `À passer avant <b>${avantLe(utc(v.jusqua), Date.now())}</b>.`, finRebond = v => auPlusTard(utc(v.au_plus_tard), Date.now());
 const pauseRebond = v => Date.parse(jourParis(utc(v.jusqua))) - Date.parse(jourParis(Date.now())) > 86400000 ? "normal le week-end et les jours fériés" : "petite pause le soir";
+const sansGras = t => t.replace(/<[^>]+>/g, "");   // pour les messages du téléphone et les listes où le gras prendrait sa propre ligne
 const surCent = x => Math.round(x * 100), demiRebond = () => enFetes() ? "mise réduite de moitié pendant les fêtes" : "mise partagée entre les deux indices";
 const bilanRebond = (v, perte) => `Testé ${v.nb_trades} fois sur ${Math.round(v.annees_testees)} ans : gagnant ${surCent(v.taux_reussite)} fois sur 100. De petits gains : un rebond gagné rapporte en moyenne ${euros(v.gain_moyen * perte)} pour ${euros(perte)} risqués, un rebond raté en coûte ${euros(-v.perte_moyenne * perte)}. Au total, ${eurosS(v.esperance * perte)} par ordre en moyenne, frais compris.`;
 const finDuRebond = j => `<b>${majuscule(esc(j.motif))}</b>${/^\d/.test(j.motif) ? ", on n'insiste pas" : ""} : l'achat donné ${heureFr(j.date)} à <b>${prix(j.prix)}</b> se termine maintenant.`;
@@ -3598,7 +3599,7 @@ function surveillerSorties(){
     const titre = `Sors maintenant : ${nomCourt(j)} (${nomTF(j.tf)})`;
     toast(`<b>${esc(titre)}</b> · ferme ta position au prix du moment`, {type: "", duree: 12000, action: {texte: "Voir", fn: () => { ouvrirOnglet("maintenant"); scrollTo({top: 0, behavior: "smooth"}); }}});
     if ("Notification" in window && Notification.permission === "granted" && document.hidden)
-      try { new Notification(titre, {body: vendu(j) ? `${majuscule(j.motif)} : ferme ta position ${delaiVente(j).replace(/<[^>]+>/g, "")} (vente conseillée à ${prix(j.sortie_prix)}).` : `Le signal s'est arrêté : ferme ta position (sortie conseillée à ${prix(j.sortie_prix)}).`, icon: "icone-192.png", tag: "sortie-" + cleOrdre(j)}); } catch(e){}
+      try { new Notification(titre, {body: vendu(j) ? `${majuscule(j.motif)} : ferme ta position ${sansGras(delaiVente(j))} (vente conseillée à ${prix(j.sortie_prix)}).` : `Le signal s'est arrêté : ferme ta position (sortie conseillée à ${prix(j.sortie_prix)}).`, icon: "icone-192.png", tag: "sortie-" + cleOrdre(j)}); } catch(e){}
     carillon(); vibrer([30, 80, 30, 80, 30]);
     if (veille.open) alerteVeille("", "Sors maintenant", nomCourt(j), () => fermerVeille());
   });
@@ -3613,7 +3614,7 @@ function surveillerNouveaux(){
       toast(`Nouvel ordre : <b>${esc(verbe(a))}</b> (${nomTF(tf)})`, {type: a.decision === "ACHAT" ? "up" : "down", duree: 9000,
         action: {texte: "Voir", fn: () => { ouvrirOnglet("maintenant"); if (TF && TF !== tf && tf !== REBOND) choisirTF(""); }}});
       if ("Notification" in window && Notification.permission === "granted" && document.hidden)
-        try { new Notification(`${verbe(a)} (${nomTF(tf)})`, {body: `${estRebond(a) ? delaiRebond(a).replace(/<[^>]+>/g, "") + " " : ""}Prix ${prix(a.prix)} · stop ${prix(a.stop)} · ${but(a)} ${prix(a.tp2)}`, icon: "icone-192.png", tag: k}); } catch(e){}
+        try { new Notification(`${verbe(a)} (${nomTF(tf)})`, {body: `${estRebond(a) ? sansGras(delaiRebond(a)) + " " : ""}Prix ${prix(a.prix)} · stop ${prix(a.stop)} · ${but(a)} ${prix(a.tp2)}`, icon: "icone-192.png", tag: k}); } catch(e){}
     });
     if (nouveaux.length) { carillon(); vibrer([12, 60, 12]);
       if (veille.open) { const [t, tf] = nouveaux[0].split("|"), a = vueActif(DATA.actifs.find(x => x.ticker === t), tf);
@@ -4445,7 +4446,7 @@ function verifications(ticker, tf){
   else if (e.trop_tard && e.valide) add("non", "Trop tard pour cet ordre", "Le prix est déjà parti trop loin du prix conseillé. On ne court pas après.");
   else add("non", "Aucun ordre validé", autre ? `Rien sur ${nomTF(tf)}, mais il y a un ordre ${estRebond(autre) ? "« rebond »" : `sur ${nomTF(autre.tf)}`}.` : "L'appli n'a pas trouvé d'avantage prouvé ici. Entrer maintenant, ce serait jouer à pile ou face, avec les frais en plus.");
   const ouvert = crypto || (a.intraday && a.intraday.ouvert);
-  if (reb) add("ok", "Tu as encore le temps", `${delaiRebond(v)} Si Capital.com affiche « marché fermé », attends la réouverture.`);
+  if (reb) add("ok", "Tu as encore le temps", `${sansGras(delaiRebond(v))} Si Capital.com affiche « marché fermé », attends la réouverture.`);
   else add(ouvert ? "ok" : "non", ouvert ? "Le marché est ouvert" : "Le marché est fermé", !ouvert ? "Le prix peut sauter à la réouverture : attends." : crypto || DATA.source_prix === "capital" ? "Le prix affiché est le prix du moment." : "Le prix affiché a environ 10 min de retard : regarde celui de Capital.com avant d'entrer.");
   const age = (Date.now() - utc(DATA.genere_le)) / 60000;
   add(age < 10 ? "ok" : "non", age < 10 ? "L'analyse est fraîche" : "L'analyse est trop vieille", age < 10 ? `Faite il y a ${Math.max(0, Math.round(age))} min.` : `Elle date de ${Math.round(age)} min : attends que l'appli soit de nouveau en direct.`);
