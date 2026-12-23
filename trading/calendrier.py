@@ -1,14 +1,20 @@
 """Calendrier économique : grandes annonces (inflation, emploi, taux) pendant lesquelles on n'ouvre pas de position.
 
-Source : flux public de la semaine en cours (Forex Factory, JSON). En cas d'échec, on continue sans blocage.
+Source : flux public de la semaine en cours (Forex Factory, JSON). Elle refuse tout pendant 5 minutes à qui la lit trois
+fois en 5 minutes, et le robot fait une analyse toutes les 2 minutes : on la lit donc une fois par heure et on garde la liste
+entre deux analyses. Si une lecture échoue, la dernière liste sert encore.
 """
 import datetime as dt
 
 import requests
 
+from . import donnees
+
 URL = "https://nfs.faireconomy.media/ff_calendar_thisweek.json"
 DEVISES = ("USD", "EUR")          # nos 18 marchés sont cotés en dollar ou en euro
 AVANT_MIN, APRES_MIN = 30, 45     # fenêtre de prudence autour d'une annonce à fort impact
+RELIRE_MIN = 60                   # une lecture par heure suffit : la semaine est connue d'avance
+FIABLE_MIN = 24 * 60              # liste vieille de plus d'un jour : elle sert encore, mais « ok » passe à faux et l'appli prévient
 TRADUCTIONS = {"CPI": "inflation", "Non-Farm": "emploi US", "Unemployment": "chômage", "FOMC": "Fed",
                "Federal Funds": "taux Fed", "Fed Chair": "discours Fed", "GDP": "croissance (PIB)",
                "PCE": "inflation PCE", "Retail Sales": "ventes au détail", "PPI": "prix à la production",
@@ -19,17 +25,22 @@ def _traduire(titre: str) -> str:
     return next((fr for cle, fr in TRADUCTIONS.items() if cle.lower() in titre.lower()), titre)
 
 
+def _lire() -> list:
+    r = requests.get(URL, timeout=15, headers={"User-Agent": "signaux-trading"})
+    r.raise_for_status()
+    evenements = r.json()
+    if not isinstance(evenements, list) or not evenements:   # une semaine sans aucune annonce n'existe pas
+        raise ValueError("ce n'est pas la liste des annonces")
+    return evenements
+
+
 def charger(maintenant: dt.datetime | None = None, evenements: list | None = None) -> dict:
     """Annonces à fort impact des prochaines 24 h, et blocage si l'une est dans la fenêtre de prudence."""
-    maintenant = maintenant or dt.datetime.now(dt.timezone.utc)
+    maintenant, age = maintenant or dt.datetime.now(dt.timezone.utc), 0.0
     if evenements is None:
-        try:
-            evenements = requests.get(URL, timeout=15, headers={"User-Agent": "signaux-trading"}).json()
-        except Exception as e:
-            print(f"  ⚠️ calendrier indisponible : {e}")
-            return {"ok": False, "prochaines": [], "blocage": None}
+        evenements, age = donnees.garder("calendrier des annonces", "calendrier.json", RELIRE_MIN, _lire, maintenant)
     prochaines, blocage = [], None
-    for ev in evenements:
+    for ev in evenements or ():
         if ev.get("impact") != "High" or ev.get("country") not in DEVISES:
             continue
         try:
@@ -44,7 +55,7 @@ def charger(maintenant: dt.datetime | None = None, evenements: list | None = Non
             if -APRES_MIN <= ecart <= AVANT_MIN and blocage is None:
                 blocage = e
     prochaines.sort(key=lambda e: e["date"])
-    return {"ok": True, "prochaines": prochaines[:8], "blocage": blocage}
+    return {"ok": age < FIABLE_MIN, "prochaines": prochaines[:8], "blocage": blocage}
 
 
 # ---------------------------------------------------------------------------------------------------------------

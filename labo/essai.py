@@ -9,7 +9,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, "..")
-from trading import moteur, site   # noqa: E402
+from trading import actualites, calendrier, config, moteur, site   # noqa: E402
 
 URL = "https://f6y47k9mjh-netizen.github.io/bot-bourse-telegram/"
 D, DUREES = Path("/tmp/site"), {}
@@ -45,6 +45,23 @@ def passage(titre, precedent):
 
 j1, j2 = passage("PASSAGE NORMAL", URL), passage("DEUXIÈME PASSAGE", D)
 print("===== ordres redonnés au deuxième passage :", [x for x in j2 if (x["ticker"], x.get("tf"), x["date"]) not in {(y["ticker"], y.get("tf"), y["date"]) for y in j1}])
+LUS = {"annonces": 0, "actualités": 0}
+
+
+def compter(module, nom, quoi):
+    lire = getattr(module, nom)
+
+    def lecture(*a, **k):
+        LUS[quoi] += 1
+        return lire(*a, **k)
+    setattr(module, nom, lecture)
+
+
+compter(calendrier.requests, "get", "annonces")
+compter(actualites.feedparser, "parse", "actualités")
+connues = [(calendrier.charger(), sum(bool(actualites.recuperer(a.requete_news)) for a in config.ACTIFS)) for _ in range(10)]
+print("===== dix analyses de suite : annonces connues", sum(c["ok"] for c, _ in connues), "fois sur 10 ; marchés avec actualités", [n for _, n in connues],
+      "; lectures des sources", LUS, "; à venir :", [(x["nom"], x["date"]) for x in connues[-1][0]["prochaines"]])
 b = io.BytesIO()                       # le résultat, imprimé en texte : sert à travailler la page
 with tarfile.open(fileobj=b, mode="w:xz") as t:
     for f in ("signaux.json", "journal.json", "rapport.json", "version.json", "outils.json", "graphes"):

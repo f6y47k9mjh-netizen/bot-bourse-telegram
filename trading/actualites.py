@@ -5,6 +5,9 @@ import urllib.parse
 
 import feedparser
 
+from . import donnees
+
+RELIRE_MIN = 10
 POSITIFS = ("surge", "soar", "rally", "jump", "gain", "rise", "record high", "all-time high", "bullish", "beats",
             "rebound", "climbs", "strong demand", "upgrade", "breakout", "inflows",
             "bondit", "s'envole", "hausse", "grimpe", "record", "rebond", "progresse", "flambe")
@@ -29,23 +32,24 @@ def _score_titre(titre: str, haussiers=(), baissiers=()) -> float:
     return max(-3.0, min(3.0, s))
 
 
-def recuperer(requete: str, heures: int = 48, max_articles: int = 30) -> list[dict]:
-    url = ("https://news.google.com/rss/search?q=" + urllib.parse.quote(f"{requete} when:2d")
-           + "&hl=en-US&gl=US&ceid=US:en")
-    try:
-        flux = feedparser.parse(url)
-    except Exception:
-        return []
-    maintenant = dt.datetime.now(dt.timezone.utc)
-    articles = []
-    for e in flux.entries[:max_articles]:
-        date = None
-        if getattr(e, "published_parsed", None):
-            date = dt.datetime(*e.published_parsed[:6], tzinfo=dt.timezone.utc)
-        if date and (maintenant - date).total_seconds() > heures * 3600:
-            continue
-        articles.append({"titre": e.title, "lien": e.link, "date": date})
-    return articles
+def _lire(requete: str, max_articles: int) -> list[dict]:
+    flux = feedparser.parse("https://news.google.com/rss/search?q=" + urllib.parse.quote(f"{requete} when:2d")
+                            + "&hl=en-US&gl=US&ceid=US:en")
+    if not flux.entries and (flux.get("status") != 200 or flux.get("bozo")):   # refus : une page au lieu de la liste
+        raise ValueError(f"réponse {flux.get('status', 'absente')}")
+    return [{"titre": e.title, "lien": e.link,
+             "date": dt.datetime(*e.published_parsed[:6], tzinfo=dt.timezone.utc).isoformat() if getattr(e, "published_parsed", None) else None}
+            for e in flux.entries[:max_articles]]
+
+
+def recuperer(requete: str, heures: int = 48, max_articles: int = 30, maintenant: dt.datetime | None = None) -> list[dict]:
+    """Articles des dernières `heures`, relus toutes les 10 minutes. Google refuse une partie des lectures à qui relit 20 marchés
+    toutes les 2 minutes : les derniers articles lus servent alors encore, au lieu de compter comme « aucune actualité »."""
+    maintenant = maintenant or dt.datetime.now(dt.timezone.utc)
+    fichier = "actus/" + re.sub(r"[^a-z0-9]+", "-", requete.lower()) + ".json"
+    lus, _ = donnees.garder(f"actualités « {requete} »", fichier, RELIRE_MIN, lambda: _lire(requete, max_articles), maintenant)
+    articles = [{**a, "date": dt.datetime.fromisoformat(a["date"]) if a["date"] else None} for a in lus or ()]
+    return [a for a in articles if not a["date"] or (maintenant - a["date"]).total_seconds() <= heures * 3600]
 
 
 def analyser(articles: list[dict], haussiers=(), baissiers=()) -> dict:
