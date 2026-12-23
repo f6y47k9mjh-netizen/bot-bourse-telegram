@@ -3598,23 +3598,22 @@ function surveillerSorties(){
     const titre = `Sors maintenant : ${nomCourt(j)} (${nomTF(j.tf)})`;
     toast(`<b>${esc(titre)}</b> · ferme ta position au prix du moment`, {type: "", duree: 12000, action: {texte: "Voir", fn: () => { ouvrirOnglet("maintenant"); scrollTo({top: 0, behavior: "smooth"}); }}});
     if ("Notification" in window && Notification.permission === "granted" && document.hidden)
-      try { new Notification(titre, {body: `Le signal s'est arrêté : ferme ta position (sortie conseillée à ${prix(j.sortie_prix)}).`, icon: "icone-192.png", tag: "sortie-" + cleOrdre(j)}); } catch(e){}
+      try { new Notification(titre, {body: vendu(j) ? `${majuscule(j.motif)} : ferme ta position ${delaiVente(j).replace(/<[^>]+>/g, "")} (vente conseillée à ${prix(j.sortie_prix)}).` : `Le signal s'est arrêté : ferme ta position (sortie conseillée à ${prix(j.sortie_prix)}).`, icon: "icone-192.png", tag: "sortie-" + cleOrdre(j)}); } catch(e){}
     carillon(); vibrer([30, 80, 30, 80, 30]);
     if (veille.open) alerteVeille("", "Sors maintenant", nomCourt(j), () => fermerVeille());
   });
   store.set("sortiesNotif", cles.slice(-100));
 }
 function surveillerNouveaux(){
-  const cles = [];
-  DATA.actifs.forEach(a => ECHELLES.forEach(([tf]) => { const v = vueActif(a, tf); if (v && v.ok) cles.push(`${a.ticker}|${tf}`); }));
+  const cles = valides("").map(v => `${v.ticker}|${v.tf}`);
   const vus = store.get("vus3", null);
   if (vus) {
     const nouveaux = cles.filter(k => !vus.includes(k));
     nouveaux.slice(0, 3).forEach(k => { const [t, tf] = k.split("|"), a = vueActif(DATA.actifs.find(x => x.ticker === t), tf);
       toast(`Nouvel ordre : <b>${esc(verbe(a))}</b> (${nomTF(tf)})`, {type: a.decision === "ACHAT" ? "up" : "down", duree: 9000,
-        action: {texte: "Voir", fn: () => { ouvrirOnglet("maintenant"); if (TF && TF !== tf) choisirTF(""); }}});
+        action: {texte: "Voir", fn: () => { ouvrirOnglet("maintenant"); if (TF && TF !== tf && tf !== REBOND) choisirTF(""); }}});
       if ("Notification" in window && Notification.permission === "granted" && document.hidden)
-        try { new Notification(`${verbe(a)} (${nomTF(tf)})`, {body: `Prix ${prix(a.prix)} · stop ${prix(a.stop)} · objectif ${prix(a.tp2)}`, icon: "icone-192.png", tag: k}); } catch(e){}
+        try { new Notification(`${verbe(a)} (${nomTF(tf)})`, {body: `${estRebond(a) ? delaiRebond(a).replace(/<[^>]+>/g, "") + " " : ""}Prix ${prix(a.prix)} · stop ${prix(a.stop)} · ${but(a)} ${prix(a.tp2)}`, icon: "icone-192.png", tag: k}); } catch(e){}
     });
     if (nouveaux.length) { carillon(); vibrer([12, 60, 12]);
       if (veille.open) { const [t, tf] = nouveaux[0].split("|"), a = vueActif(DATA.actifs.find(x => x.ticker === t), tf);
@@ -3718,7 +3717,7 @@ function rendrePoint(){
   const tri = avecVar.slice().sort((a, b) => b.intraday.variation_jour - a.intraday.variation_jour);
   const haut = tri[0], bas = tri[tri.length - 1];
   const ouverts = DATA.actifs.filter(a => a.categorie === "Crypto" || (a.intraday && a.intraday.ouvert)).length;
-  const tous = DATA.actifs.map(a => ECHELLES.map(([tf]) => vueActif(a, tf)).filter(v => v && v.ok)).flat();
+  const tous = valides("");
   const evs = ((DATA.calendrier && DATA.calendrier.prochaines) || []).filter(e => utc(e.date) > Date.now()).sort((a, b) => utc(a.date) - utc(b.date));
   const semaine = JOURNAL.filter(j => FINIS.includes(j.resultat) && j.fin && utc(j.fin) > Date.now() - 7 * 86400000);
   const rSem = semaine.reduce((t, j) => t + (j.r || 0), 0), enCours = JOURNAL.filter(j => j.resultat === "en_cours").length;
@@ -3839,19 +3838,19 @@ let G = null;
 const nombreCopie = x => (+x).toLocaleString("fr-FR", {maximumFractionDigits: Math.abs(x) < 10 ? 4 : 2, useGrouping: false});
 function ouvrirGuide(a){
   const p = plan(a); if (!p) return;
-  const achat = a.decision === "ACHAT", sens = achat ? "Acheter" : "Vendre", cl = achat ? "gain" : "perte";
+  const achat = a.decision === "ACHAT", sens = achat ? "Acheter" : "Vendre", cl = achat ? "gain" : "perte", r = estRebond(a);
   const cc = a.capital_com || a.nom;
   G = {a, i: 0, etapes: [
-    {e: "Ouvre Capital.com", h: `<div class="g-valeur">« ${esc(cc)} »</div><p class="g-texte">Dans l'appli Capital.com, touche la loupe et cherche ce nom. Ouvre le marché qui s'affiche.</p>`, copie: cc},
+    {e: "Ouvre Capital.com", h: `<div class="g-valeur">« ${esc(cc)} »</div><p class="g-texte">Dans l'appli Capital.com, touche la loupe et cherche ce nom. Ouvre le marché qui s'affiche.${r ? ` ${delaiRebond(a)} S'il est écrit « marché fermé » (${pauseRebond(a)}), attends la réouverture : l'ordre reste valable.` : ""}</p>`, copie: cc},
     {e: "Le sens", h: `<div class="g-valeur ${cl}">${sens}</div><p class="g-texte">${achat ? "Tu gagnes si le prix monte." : "Tu gagnes si le prix baisse : sur Capital.com, on peut vendre sans rien posséder."} Appuie sur <b>${sens}</b> pour ouvrir le ticket d'ordre.</p>`},
     {e: "La quantité", h: `<div class="g-valeur num">${prix(p.unites)}</div><p class="g-texte">Saisis cette quantité. Levier ${p.levier}:1, marge bloquée environ <b>${euros(p.marge)}</b>. Vérifie que ton compte utilise le même levier, sinon la marge sera différente.</p>`, copie: nombreCopie(p.unites)},
     {e: "Le stop loss", h: `<div class="g-valeur num perte">${prix(a.stop)}</div><p class="g-texte">Active <b>Stop loss</b> et saisis ce prix. Si le marché va contre toi, la position se ferme toute seule : perte maximum <b>${euros(p.perte)}</b>. Ne l'enlève jamais.</p>`, copie: nombreCopie(a.stop)},
-    {e: "Le take profit", h: `<div class="g-valeur num gain">${prix(a.tp2)}</div><p class="g-texte">Active <b>Take profit</b> et saisis ce prix. Quand il est atteint, le gain est encaissé tout seul : environ <b>${euros(p.gainTotal)}</b>.</p>`, copie: nombreCopie(a.tp2)},
+    {e: "Le take profit", h: `<div class="g-valeur num gain">${prix(a.tp2)}</div><p class="g-texte">Active <b>Take profit</b> et saisis ce prix. ${r ? "C'est une sécurité, presque jamais touchée : la vente se fait avant, sur mon message." : `Quand il est atteint, le gain est encaissé tout seul : environ <b>${euros(p.gainTotal)}</b>.`}</p>`, copie: nombreCopie(a.tp2)},
     {e: "Vérifie et valide", h: `<div class="g-valeur" style="font-size:clamp(34px,9vw,64px)">Tout est prêt</div>
       <div class="g-recap"><div><span>Marché</span><b>${esc(cc)}</b></div><div><span>Sens</span><b class="${cl}">${sens}</b></div>
         <div><span>Quantité</span><b class="num">${prix(p.unites)}</b></div><div><span>Levier</span><b>${p.levier}:1</b></div>
         <div><span>Stop loss</span><b class="num perte">${prix(a.stop)}</b></div><div><span>Take profit</span><b class="num gain">${prix(a.tp2)}</b></div></div>
-      <p class="g-texte">Vérifie ces chiffres sur ton ticket, puis appuie sur <b>${sens}</b> dans Capital.com. ${beDe(a) ? `Pendant le trade, quand le prix atteint ${prix(a.tp1)}, remonte ton stop à ton prix d'entrée : l'appli te le rappellera.` : "Ensuite, ne touche plus à rien : l'appli suit le trade pour toi."}</p>`, fin: true},
+      <p class="g-texte">Vérifie ces chiffres sur ton ticket, puis appuie sur <b>${sens}</b> dans Capital.com. ${r ? `Ensuite, attends mon message « Sors maintenant », au plus tard <b>${finRebond(a)}</b>.` : beDe(a) ? `Pendant le trade, quand le prix atteint ${prix(a.tp1)}, remonte ton stop à ton prix d'entrée : l'appli te le rappellera.` : "Ensuite, ne touche plus à rien : l'appli suit le trade pour toi."}</p>`, fin: true},
   ]};
   $("#gBarres").innerHTML = G.etapes.map(() => `<span></span>`).join("");
   if (!guide.open) { guide.showModal(); guide.focus({preventScroll: true}); history.pushState({guide: 1}, ""); }
@@ -3860,7 +3859,7 @@ function ouvrirGuide(a){
 function etapeGuide(i, sens){
   G.i = i; const et = G.etapes[i], c = $("#gCorps");
   c.className = "g-corps " + (sens > 0 ? "entre-d" : "entre-g");
-  c.innerHTML = typo(`${G.perime ? `<div class="note perte g-perime"><b>Cet ordre n'est plus valable.</b> L'analyse vient de le retirer : si tu ne l'as pas encore passé, ne le passe pas. Si c'est déjà fait, garde ton stop loss et ton take profit.</div>` : ""}<span class="eyebrow">${esc(nomCourt(G.a))} · ${nomTF(G.a.tf)}</span>${et.h}${et.copie ? `<button class="btn leger g-copier" data-copie="${esc(et.copie)}">${SVG.copier}Copier</button>` : ""}`);
+  c.innerHTML = typo(`${G.perime ? `<div class="note perte g-perime"><b>Cet ordre n'est plus valable.</b> ${estRebond(G.a) ? `Il fallait entrer avant ${avantLe(utc(G.a.jusqua), Date.now())}` : "L'analyse vient de le retirer"} : si tu ne l'as pas encore passé, ne le passe pas. Si c'est déjà fait, ${estRebond(G.a) ? "garde-le : je te dirai quand vendre" : "garde ton stop loss et ton take profit"}.</div>` : ""}<span class="eyebrow">${esc(nomCourt(G.a))} · ${nomTF(G.a.tf)}</span>${et.h}${et.copie ? `<button class="btn leger g-copier" data-copie="${esc(et.copie)}">${SVG.copier}Copier</button>` : ""}`);
   $("#gEtape").textContent = `Étape ${String(i + 1).padStart(2, "0")} / ${String(G.etapes.length).padStart(2, "0")} · ${et.e}`;
   $$("#gBarres span").forEach((b, k) => b.classList.toggle("on", k <= i));
   $("#gPrec").style.visibility = i ? "visible" : "hidden";
@@ -4388,7 +4387,7 @@ const dureeH = h => h == null ? "" : h < 1.5 ? "environ 1 h" : h < 20 ? `environ
 function htmlEnergie(a){
   const n = energie(a); if (!n) return "";
   return `<div class="section-f energie"><span class="eyebrow">Énergie du jour</span><div class="b"><i style="width:${Math.min(100, n.part / 1.5 * 100)}%"></i></div>
-    <p>${esc(nomCourt(a))} a déjà parcouru <b>${Math.round(n.part * 100)} %</b> de sa distance habituelle d'une journée ${n.jour}. ${n.part < .6 ? "Il lui reste de la marge pour bouger." : n.part < 1.05 ? "Le gros du mouvement est sans doute fait." : "Journée très agitée : entrer maintenant, c'est arriver tard."}</p></div>`;
+    <p>${esc(nomCourt(a))} a déjà parcouru <b>${Math.round(n.part * 100)} %</b> de sa distance habituelle d'une journée ${n.jour}. ${n.part < .6 ? "Il lui reste de la marge pour bouger." : n.part < 1.05 ? "Le gros du mouvement est sans doute fait." : (vueActif(a, REBOND) || {}).ok ? "Journée très agitée." : "Journée très agitée : entrer maintenant, c'est arriver tard."}</p></div>`;
 }
 function energie(a){
   const j = grapheDe(a, "1d"), m = grapheDe(a, "15m"); if (!j || !j.h || !m || !m.h) return null;
@@ -4439,22 +4438,26 @@ document.addEventListener("click", e => { const g = e.target.closest("[data-nd]"
 function verifications(ticker, tf){
   const a = DATA.actifs.find(x => x.ticker === ticker), v = vueActif(a, tf) || {}, l = [], add = (e, t, d) => l.push({e, t, d});
   const e = (a.echelles || {})[tf] || {}, val = e.validation || {}, crypto = a.categorie === "Crypto";
-  const autre = ECHELLES.map(([k]) => vueActif(a, k)).find(x => x && x.ok);
-  if (v.ok) add("ok", "L'appli a donné un ordre", `${verbe(v)} sur ${nomTF(tf)}, fiable à ${Math.round((val.proba_esperance_pos || 0) * 100)} % dans les tests.`);
+  const autre = [...ECHELLES.map(([k]) => k), REBOND].map(k => vueActif(a, k)).find(x => x && x.ok), reb = v.ok && estRebond(v);   // un rebond se passe du soir au lendemain 15 h 30 : ni la séance, ni l'écart de prix, ni une annonce ne l'annulent
+  if (reb) add("ok", "L'appli a donné un ordre", `${verbe(v)}, un rebond : gagnant ${surCent(val.taux_reussite)} fois sur 100 dans les tests.`);
+  else if (v.ok) add("ok", "L'appli a donné un ordre", `${verbe(v)} sur ${nomTF(tf)}, fiable à ${Math.round((val.proba_esperance_pos || 0) * 100)} % dans les tests.`);
+  else if (tf === REBOND && v.trop_tard) add("non", "Trop tard pour cet ordre", `Il fallait entrer avant ${avantLe(utc(v.jusqua), Date.now())}. On ne court pas après.`);
   else if (e.trop_tard && e.valide) add("non", "Trop tard pour cet ordre", "Le prix est déjà parti trop loin du prix conseillé. On ne court pas après.");
-  else add("non", "Aucun ordre validé", autre ? `Rien sur ${nomTF(tf)}, mais il y a un ordre sur ${nomTF(autre.tf)}.` : "L'appli n'a pas trouvé d'avantage prouvé ici. Entrer maintenant, ce serait jouer à pile ou face, avec les frais en plus.");
+  else add("non", "Aucun ordre validé", autre ? `Rien sur ${nomTF(tf)}, mais il y a un ordre ${estRebond(autre) ? "« rebond »" : `sur ${nomTF(autre.tf)}`}.` : "L'appli n'a pas trouvé d'avantage prouvé ici. Entrer maintenant, ce serait jouer à pile ou face, avec les frais en plus.");
   const ouvert = crypto || (a.intraday && a.intraday.ouvert);
-  add(ouvert ? "ok" : "non", ouvert ? "Le marché est ouvert" : "Le marché est fermé", !ouvert ? "Le prix peut sauter à la réouverture : attends." : crypto || DATA.source_prix === "capital" ? "Le prix affiché est le prix du moment." : "Le prix affiché a environ 10 min de retard : regarde celui de Capital.com avant d'entrer.");
+  if (reb) add("ok", "Tu as encore le temps", `${delaiRebond(v)} Si Capital.com affiche « marché fermé », attends la réouverture.`);
+  else add(ouvert ? "ok" : "non", ouvert ? "Le marché est ouvert" : "Le marché est fermé", !ouvert ? "Le prix peut sauter à la réouverture : attends." : crypto || DATA.source_prix === "capital" ? "Le prix affiché est le prix du moment." : "Le prix affiché a environ 10 min de retard : regarde celui de Capital.com avant d'entrer.");
   const age = (Date.now() - utc(DATA.genere_le)) / 60000;
   add(age < 10 ? "ok" : "non", age < 10 ? "L'analyse est fraîche" : "L'analyse est trop vieille", age < 10 ? `Faite il y a ${Math.max(0, Math.round(age))} min.` : `Elle date de ${Math.round(age)} min : attends que l'appli soit de nouveau en direct.`);
   if (v.ok && e.avance_r != null) { const x = Math.abs(e.avance_r); add(x < .2 ? "ok" : "bof", x < .2 ? "Le prix est encore bon" : "Le prix a un peu bougé", `Il s'est éloigné de ${Math.round(x * 100)} % de la distance du stop depuis l'ordre (maximum 40 %).`); }
   const c = DATA.calendrier || {}, ann = (c.prochaines || []).find(x => { const m = (utc(x.date) - Date.now()) / 60000; return m > -45 && m < 60; });
-  if (ann) add("non", "Grosse annonce tout de suite", `${ann.nom} à ${hm(utc(ann.date))} : le prix peut partir dans tous les sens.`);
+  if (ann) add(reb ? "bof" : "non", "Grosse annonce tout de suite", `${ann.nom} à ${hm(utc(ann.date))} : le prix peut partir dans tous les sens.${reb && utc(ann.date) < utc(v.jusqua) ? " Tu peux attendre qu'elle soit passée : l'ordre reste valable." : ""}`);
   else if (c.ok) add("ok", "Pas de grosse annonce dans l'heure", "Ni taux, ni emploi, ni inflation."); else add("bof", "Calendrier des annonces indisponible", "Vérifie sur Capital.com qu'aucune grosse annonce n'arrive dans l'heure.");
-  const f = DATA.feries || {}; if (f.aujourdhui && !crypto) add("non", "Jour férié", `${f.aujourdhui.nom} : pas de nouvel ordre aujourd'hui.`); else if (f.fetes) add("bof", "Période des fêtes", "Marchés au ralenti : la mise est déjà réduite de moitié.");
+  const f = DATA.feries || {}; if (f.aujourdhui && !crypto) add(reb ? "bof" : "non", "Jour férié", `${f.aujourdhui.nom} : ${reb ? "si Capital.com affiche « marché fermé », attends la réouverture, l'ordre reste valable" : "pas de nouvel ordre aujourd'hui"}.`); else if (f.fetes) add("bof", "Période des fêtes", "Marchés au ralenti : la mise est déjà réduite de moitié.");
   const s = v.decision === "ACHAT" ? 1 : v.decision === "VENTE" ? -1 : 0, pos = mesPositions();
   const double = pos.map(p => ({p, l: p.ticker === ticker ? 1 : lienEntre(ticker, p.ticker)})).filter(x => x.l != null && Math.abs(x.l) >= .7 && (!s || Math.sign(x.l) * x.p.sens === s));
-  if (double.length) add("non", "Tu as déjà ce pari", `${double[0].p.ticker === ticker ? "Une position est déjà ouverte sur ce marché" : `Ta position sur ${esc(double[0].p.nom)} bouge à ${Math.round(Math.abs(double[0].l) * 100)} % avec ce marché`} : tu doublerais le risque.`);
+  if (reb && double.length && v.risque < DATA.risque && double.every(({p}) => p.tf === REBOND && p.ticker !== ticker)) add("ok", "Mise déjà réduite", `Ta position sur ${esc(double[0].p.nom)} suit presque ce marché : la mise de cet ordre a été réduite de moitié pour ça.`);
+  else if (double.length) add("non", "Tu as déjà ce pari", `${double[0].p.ticker === ticker ? "Une position est déjà ouverte sur ce marché" : `Ta position sur ${esc(double[0].p.nom)} bouge à ${Math.round(Math.abs(double[0].l) * 100)} % avec ce marché`} : tu doublerais le risque.`);
   else add("ok", "Pas de doublon", pos.length ? "Tes autres positions sont différentes de celle-ci." : "Aucune autre position enregistrée dans l'appli.");
   const pl = v.ok ? plan(v) : null, deja = pos.reduce((t, p) => t + risqueDe(p), 0), tot = (deja + (pl ? pl.perte : 0)) / capital();
   add(tot <= .03 ? "ok" : "non", tot <= .03 ? "Risque total sous contrôle" : "Trop de risque en même temps", `Si tous tes stops étaient touchés : ${(tot * 100).toFixed(1).replace(".", ",")} % de ton capital (maximum conseillé 3 %).`);

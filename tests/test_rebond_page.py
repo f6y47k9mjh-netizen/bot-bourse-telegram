@@ -80,9 +80,8 @@ def ecrire(site, nom, s, garder=()):
             g["t"][0] += round(ecart.total_seconds() / 60)
         (d / "graphes" / f.name).write_text(json.dumps(G), encoding="utf-8")
         if f.stem == "GC_F":
-            for a in nouveaux:
-                k = a["prix"] / modele["prix"]
-                H = {tf: {c: [x and x * k for x in v] if c in ("o", "h", "l", "cours", "mm50", "mm200") else v for c, v in g.items()} for tf, g in G.items()}
+            for a in nouveaux:                                         # le dessin de l'or, à son prix et dix fois plus calme : le stop reste loin
+                H = {tf: {c: [x and round(a["prix"] * (1 + .1 * (x / g["cours"][-1] - 1)), 2) for x in v] if c in ("o", "h", "l", "cours", "mm50", "mm200") else v for c, v in g.items()} for tf, g in G.items()}
                 (d / "graphes" / (re.sub(r"[^A-Za-z0-9-]", "_", a["ticker"]) + ".json")).write_text(json.dumps(H), encoding="utf-8")
     return {"quand": s["quand"], "D": D, "J": J + s["journal"]}
 
@@ -153,12 +152,27 @@ ETAPES = r"""
 ETAPES_SUITE = r"""
   const position = nom => f(nom || 'position', () => { ouvrirOnglet('positions', {anim: false}); const c = document.querySelector('#positions .pos'); return c && {meta: texte(c.querySelector('.meta')), note: texte(c.querySelector('.note')), bornes: texte(c.querySelector('.bornes')),
     pas: !!c.querySelector('[data-fermer-pas]')}; });
+  await p.evaluate(() => { window.__notifs = []; window.__cachee = false; window.Notification = class { constructor(t, o){ __notifs.push([t, o.body]); } static get permission(){ return 'granted'; } };
+    Object.defineProperty(document, 'hidden', {configurable: true, get: () => __cachee}); window.prevenir = (cle, fn) => { store.set(cle, []); __cachee = true; fn(); __cachee = false; return __notifs.splice(0); }; });
   await scene('soir');
-  await f('pris', () => { document.querySelector('#ordres [data-prendre]').click(); return mesPositions().map(p => [p.ticker, p.tf, p.entree, p.stop, p.tp]); });
+  await f('annonce', () => { const r = [textes('#toasts .toast span'), prevenir('vus3', surveillerNouveaux)]; choisirTF('4h'); prevenir('vus3', surveillerNouveaux); [...document.querySelectorAll('#toasts .toast button')].pop().click(); r.push(TF); choisirTF(''); return r; });
+  await f('point', () => { rendrePoint(); return texte('#point'); });
+  await f('energie', () => { const e0 = energie; energie = () => ({part: 1.3, jour: "aujourd'hui"}); const r = ['^GSPC', 'GC=F'].map(t => { const d = document.createElement('div'); d.innerHTML = htmlEnergie(marche(t)); return texte(d); }); energie = e0; return r; });
+  await f('controles', () => { const lire = (t, tf) => verifications(t, tf).map(x => [x.e, x.t, x.d.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ')]), chercher = m => lire('^GSPC', 'rebond').find(x => m.test(x[1])), r = {seul: lire('^GSPC', 'rebond'), en_1h: lire('^GSPC', '1h')[0]};
+    const {calendrier, feries, liens} = DATA, v = vueActif(marche('^GSPC'), 'rebond'), pos = {id: 'x', ticker: '^GSPC', nom: 'S&P 500', tf: 'rebond', sens: 1, entree: 7300, stop: 7200, tp: 7400, qte: .5, date: new Date().toISOString()}, nq = {...pos, ticker: '^NDX', nom: 'Nasdaq 100'};
+    DATA.calendrier = {ok: true, prochaines: [{nom: 'Inflation américaine', date: new Date(Date.now() + 30 * 60000).toISOString()}]}; r.annonce = chercher(/annonce/); DATA.calendrier = calendrier;
+    DATA.feries = {...feries, aujourdhui: {nom: 'Thanksgiving', ferme: true}}; r.ferie = chercher(/férié/); DATA.feries = feries;
+    DATA.liens = {t: ['^GSPC', '^NDX'], c: [[100, 95], [95, 100]]}; const double = l => { store.set('positions', l); return chercher(/pari|doublon|Mise/); };
+    r.meme_marche = double([pos]); r.autre_indice = double([{...nq, tf: '1h'}]); const risque = v.risque; r.rebond_entier = double([nq]); v.risque = .005; r.rebond_partage = double([nq]); v.risque = risque; DATA.liens = liens; store.set('positions', []); return r; });
+  await f('guide', async () => { document.querySelector('#hero [data-guide]').click(); await att(300); const r = []; for (let i = 0; i < 6; i++) { r.push(texte('#gCorps')); document.querySelector('#gSuiv').click(); await att(60); }
+    r.push(texte('#gCorps')); document.querySelector('#gSuiv').click(); await att(700); const l = mesPositions().map(p => [p.ticker, p.tf]); store.set('positions', []); return {textes: r, positions: l, onglet: ONGLET}; });
+  await f('pris', () => { ouvrirOnglet('maintenant', {anim: false}); document.querySelector('#ordres [data-prendre]').click(); return mesPositions().map(p => [p.ticker, p.tf, p.entree, p.stop, p.tp]); });
   await position(); await f('conseils', () => { const d = document.querySelector('#listePasses').closest('details'); if (d) d.open = true; return textes('#listePasses .passe'); });
   await f('film', async () => { ouvrirCine(courbeJournal(EN_COURS.find(j => j.tf === 'rebond'))); await att(100); const r = [CI.a, CI.o.t.length - 1]; CI.p = 1; finCine(); r.push(texte('#ciVerdict')); fermerCine(); await att(300); return r; });
-  await scene('seance'); await f('faiblit', () => { const j = EN_COURS.find(j => j.tf === 'rebond'); j.sortie_vue = 1; const t = etatPosition(mesPositions()[0]).msg; delete j.sortie_vue; return t.replace(/<[^>]+>/g, ''); });
-  await scene('vente'); await position();
+  await scene('matin'); await p.evaluate(() => { ouvrirOnglet('maintenant', {anim: false}); document.querySelector('#hero [data-guide]').click(); });
+  await scene('seance'); await f('guide_perime', async () => { const t = texte('.g-perime'); fermerGuide(); await att(300); return t; }); await f('trop_tard', () => { const x = verifications('^GSPC', 'rebond')[0]; return [x.e, x.t, x.d.replace(/\s+/g, ' ')]; });
+  await f('faiblit', () => { const j = EN_COURS.find(j => j.tf === 'rebond'); j.sortie_vue = 1; const t = etatPosition(mesPositions()[0]).msg; delete j.sortie_vue; return t.replace(/<[^>]+>/g, ''); });
+  await scene('vente'); await f('annonce', () => [prevenir('sortiesNotif', surveillerSorties), textes('#toasts .toast span').filter(t => /Sors/.test(t))]); await position();
   const voir = async sous => p.evaluate(s => { ouvrirOnglet('resultats', {anim: false}); ouvrirSous(s); }, sous).then(() => att(300));
   await voir('bilan'); await f('bilan', () => ({ligne: texte('#perfListe .ligne'), etat: document.querySelector('#perfListe .res').className, chiffres: textes('#perf .kpis > div')}));
   await f('courbe', async () => { document.querySelector('#perfListe .ligne').click(); await att(600); const r = [texte('#feuilleTete'), grapheFeuille[grapheFeuille.length - 1].d.niveaux.map(n => n.label), textes('#feuilleCorps .kpis > div')]; fermerFeuille(); await att(400); return r; });
@@ -175,6 +189,11 @@ def fr(x, decimales=2):
     """Un prix comme la page l'écrit : « 5 812,34 »."""
     t = f"{x:,.{decimales}f}".replace(",", " ").replace(".", ",")
     return t.rstrip("0").rstrip(",") if "," in t else t
+
+
+def plat(notifs):
+    """Les messages du téléphone, avec des espaces ordinaires."""
+    return [[re.sub(r"\s", " ", x) for x in n] for n in notifs]
 
 
 @pytest.fixture(scope="module")
@@ -409,3 +428,64 @@ def test_le_film_d_un_rebond(suite, vendu):
     assert a == derniere and verdict.startswith("Toujours en cours : ")
     gagne, rate = suite["vente"]["film_fini"]
     assert gagne.startswith(f"Vendu : +{round(vendu['r'] * 100)} €.") and rate.startswith("Vendu : −40 €.") and rate.endswith("Le rebond n'est pas venu.")
+
+
+# ---------- les messages dans l'appli ----------
+def test_l_annonce_d_un_rebond(suite, ordre):
+    """Catch : un rebond validé dont l'appli ouverte ne dit rien ; « Voir » qui efface l'échelle choisie alors qu'un rebond se voit de partout."""
+    toasts, notifs, echelle = suite["soir"]["annonce"]
+    assert "Nouvel ordre : Achète le S&P 500 (rebond)" in toasts
+    assert plat(notifs) == [["Achète le S&P 500 (rebond)", f"À passer avant demain 15 h 30. Prix {fr(ordre['prix'])} · stop {fr(ordre['stop'])} · take profit {fr(ordre['tp2'])}"]]
+    assert echelle == "4h" and "L'appli a 1 ordre validé en ce moment (rebond)." in suite["soir"]["point"]
+
+
+def test_l_annonce_de_la_vente(suite, vendu):
+    notifs, toasts = suite["vente"]["annonce"]
+    assert plat(notifs) == [["Sors maintenant : S&P 500 (rebond)", f"Le rebond a eu lieu : ferme ta position avant lundi 15 h 30 (vente conseillée à {fr(vendu['sortie_prix'])})."]]
+    assert toasts and toasts[0].startswith("Sors maintenant : S&P 500 (rebond)")
+
+
+def test_l_energie_du_jour_ne_contredit_pas_l_ordre(suite):
+    """Catch : « entrer maintenant, c'est arriver tard » juste sous un ordre d'achat donné après la clôture."""
+    sp, or_ = suite["soir"]["energie"]
+    assert sp.endswith("aujourd'hui. Journée très agitée.") and or_.endswith("Journée très agitée : entrer maintenant, c'est arriver tard.")
+
+
+# ---------- passer l'ordre pas à pas ----------
+def test_l_ordre_pas_a_pas(suite, ordre):
+    g = suite["soir"]["guide"]
+    ouvrir, sens, quantite, stop, tp, fin, fait = g["textes"]
+    assert "À passer avant demain 15 h 30. S'il est écrit « marché fermé » (petite pause le soir), attends la réouverture : l'ordre reste valable." in ouvrir
+    assert "ACHETER" in sens.upper() and fr(ordre["stop"]) in stop
+    assert "C'est une sécurité, presque jamais touchée : la vente se fait avant, sur mon message." in tp and "encaissé" not in tp
+    assert "Ensuite, attends mon message « Sors maintenant », au plus tard mardi 24 novembre vers 22 h." in fin and "ne touche plus à rien" not in fin
+    assert "Trade enregistré" in fait and g["positions"] == [["^GSPC", "rebond"]] and g["onglet"] == "positions"
+
+
+def test_le_pas_a_pas_s_arrete_a_l_heure_limite(suite):
+    assert suite["seance"]["guide_perime"] == ("Cet ordre n'est plus valable. Il fallait entrer avant 15 h 30 : si tu ne l'as pas encore passé, ne le passe pas. Si c'est déjà fait, garde-le : je te dirai quand vendre.")
+
+
+# ---------- « Puis-je entrer ? » ----------
+def test_puis_je_entrer_dans_un_rebond(suite):
+    """Catch : « Le marché est fermé : attends » (l'ordre arrive toujours après la clôture), « fiable à 100 % »."""
+    c = suite["soir"]["controles"]
+    assert [x[0] for x in c["seul"]] == ["ok"] * len(c["seul"])
+    assert c["seul"][0][1:] == ["L'appli a donné un ordre", "Achète le S&P 500, un rebond : gagnant 71 fois sur 100 dans les tests."]
+    assert c["seul"][1][1:] == ["Tu as encore le temps", "À passer avant demain 15 h 30. Si Capital.com affiche « marché fermé », attends la réouverture."]
+    assert c["en_1h"] == ["non", "Aucun ordre validé", "Rien sur 1 h, mais il y a un ordre « rebond »."]
+    assert suite["seance"]["trop_tard"] == ["non", "Trop tard pour cet ordre", "Il fallait entrer avant 15 h 30. On ne court pas après."]
+
+
+def test_annonce_et_jour_ferie_n_annulent_pas_un_rebond(suite):
+    """Un rebond attend jusqu'au lendemain : on peut laisser passer l'annonce, ou la fermeture."""
+    c = suite["soir"]["controles"]
+    assert c["annonce"][0] == "bof" and c["annonce"][2].endswith(" : le prix peut partir dans tous les sens. Tu peux attendre qu'elle soit passée : l'ordre reste valable.")
+    assert c["ferie"] == ["bof", "Jour férié", "Thanksgiving : si Capital.com affiche « marché fermé », attends la réouverture, l'ordre reste valable."]
+
+
+def test_les_deux_indices_ne_doublent_pas_la_mise(suite):
+    """Le S&P 500 et le Nasdaq bougent ensemble : deux rebonds ne sont acceptés que si la mise a été partagée."""
+    c = suite["soir"]["controles"]
+    assert [c[k][:2] for k in ("meme_marche", "autre_indice", "rebond_entier")] == [["non", "Tu as déjà ce pari"]] * 3
+    assert c["rebond_partage"] == ["ok", "Mise déjà réduite", "Ta position sur Nasdaq 100 suit presque ce marché : la mise de cet ordre a été réduite de moitié pour ça."]
