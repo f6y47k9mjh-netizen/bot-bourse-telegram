@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 import requests
 
-from . import actualites, alertes, calendrier, push, capital_api, config, donnees, intermarche, intraday, outils, page, rapport
+from . import actualites, alertes, calendrier, push, capital_api, config, donnees, intermarche, intraday, outils, page, rapport, rebond
 from . import indicateurs as ind
 from .__main__ import charger_macro
 from .moteur import Signal, analyser_actif
@@ -269,7 +269,7 @@ def detecter_changements(actifs: list[dict], precedent: dict | None,
     avant = precedent.get("etats") or {f"{a['ticker']}|{tf}": etat(e) for a in precedent.get("actifs", [])
                                        for tf, e in a.get("echelles", {}).items()}
     now = dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes")
-    out, etats = [], {}
+    out, etats = [], {k: x for k, x in avant.items() if k.endswith(f"|{rebond.TF}")}   # marché absent de ce passage : son rebond ne sonnera pas deux fois
     for a in actifs:
         for tf, e in a["echelles"].items():
             cle = f"{a['ticker']}|{tf}"
@@ -284,6 +284,8 @@ def detecter_changements(actifs: list[dict], precedent: dict | None,
                             "be": e.get("be", False), "risque": e.get("risque")})
                 if nouveau in ("ACHAT", "VENTE"):
                     out[-1].update(sortie=e.get("sortie"), pos_tech=e.get("pos_tech"))
+                    if e.get("jusqua"):
+                        out[-1]["jusqua"] = e["jusqua"]
                 if nouveau in ("ACHAT", "VENTE"):           # contexte du signal, pour analyser les résultats plus tard
                     v = e.get("validation") or {}
                     out[-1]["contexte"] = {
@@ -339,7 +341,7 @@ def evaluer_journal(journal: list[dict], bougies: dict) -> list[dict]:
         if df is None or df.empty:
             continue
         avant = df[df.index <= debut]
-        if not avant.empty and (debut - avant.index[-1]) > dt.timedelta(minutes=MARCHE_FERME_MIN):
+        if j["tf"] != rebond.TF and not avant.empty and (debut - avant.index[-1]) > dt.timedelta(minutes=MARCHE_FERME_MIN):
             # dernière bougie bien avant l'ordre : il a été donné marché fermé (leçon de l'or, dimanche 20/12)
             j.update(resultat="annule", motif="donné marché fermé, au prix de la dernière séance")
             continue
@@ -423,7 +425,7 @@ def un_ordre_par_marche(actifs: list[dict], journal: list[dict]) -> None:
         if j.get("tf") and j.get("vers") in ("ACHAT", "VENTE") and j.get("stop") is not None \
                 and j.get("resultat") in (None, "en_cours") and _utc(j["date"]) > limite:
             ouverts.setdefault(j["ticker"], []).append(j)
-    noms = {"15m": "15 min", "1h": "1 h", "4h": "4 h", "1d": "1 jour"}
+    noms = {"15m": "15 min", "1h": "1 h", "4h": "4 h", "1d": "1 jour", "rebond": "rebond"}
     for a in actifs:
         candidats = []
         for tf, e in a["echelles"].items():
@@ -563,10 +565,11 @@ def sorties_anticipees(actifs: list[dict], journal: list[dict], maintenant: dt.d
 
 def evenement_sortie(j: dict, actifs: list[dict]) -> dict:
     """Changement « sors maintenant » pour les alertes et le fil, à partir de l'ordre terminé par une sortie."""
+    plus = {n: j[k] for k, n in (("motif", "motif"), ("ferme_avant", "jusqua")) if j["tf"] == rebond.TF and j.get(k)}
     nom = next((a["nom"] for a in actifs if a["ticker"] == j["ticker"]), j.get("nom", j["ticker"]))
     return {"date": j["fin"], "ticker": j["ticker"], "nom": nom, "tf": j["tf"], "de": j["vers"], "vers": "NEUTRE",
             "prix": j["sortie_prix"], "stop": None, "tp1": None, "tp2": None, "joue": ISSUES["sorti"],
-            "sortie": j["sortie_prix"], "r": j["r"], "ouvert": j["date"]}
+            "sortie": j["sortie_prix"], "r": j["r"], "ouvert": j["date"], **plus}
 
 
 PAUSE_JOURS, PAUSE_MIN_ORDRES, PAUSE_SEUIL_R = 14, 4, -2.0
@@ -581,7 +584,7 @@ def pauses_reelles(journal: list[dict]) -> dict:
     limite = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=PAUSE_JOURS)
     bilan, suites = {}, {}
     for j in sorted(journal, key=lambda j: j.get("fin") or j["date"]):
-        if j.get("resultat") not in TERMINES or not j.get("tf"):
+        if j.get("resultat") not in TERMINES or j.get("tf") in (None, rebond.TF):   # rebonds : s'arrêter après deux pertes fait moins bien (mesuré)
             continue
         if dt.datetime.fromisoformat(j["date"]) < limite:
             continue
@@ -704,7 +707,7 @@ def _p(x: float) -> str:
     return texte.replace(",", " ").replace(".", ",")  # format français : 1 253,20
 
 
-NOMS_TF = {"5m": "5 min", "15m": "15 min", "1h": "1 heure", "4h": "4 heures", "1d": "1 jour"}
+NOMS_TF = {"5m": "5 min", "15m": "15 min", "1h": "1 heure", "4h": "4 heures", "1d": "1 jour", "rebond": "rebond"}
 
 
 def message_alerte(changements: list[dict], url_site: str | None) -> str:
@@ -716,8 +719,8 @@ def message_alerte(changements: list[dict], url_site: str | None) -> str:
         if c["vers"] == "NEUTRE" and c.get("joue") == ISSUES["sorti"]:
             sortie = c.get("sortie") or c["prix"]
             lignes.append(f"🟡 *SORS MAINTENANT — {c['nom']}* ({tf}) : ferme ta position {c['de'].lower()} "
-                          f"(prix {_p(sortie)}). Le signal s'est arrêté : les tests montrent qu'il vaut mieux "
-                          f"sortir que d'attendre l'objectif.")
+                          f"(prix {_p(sortie)}). " + (f"{push.phrase(c['motif'])}. À faire {push.delai(c)}." if c.get("motif") else
+                                                      "Le signal s'est arrêté : les tests montrent qu'il vaut mieux sortir que d'attendre l'objectif."))
         elif c["vers"] == "NEUTRE" and c.get("joue"):
             lignes.append(f"⚪ *{c['nom']}* ({tf}) : ordre {c['de'].lower()} terminé ({c['joue']}). "
                           f"Ne le reprends pas : j'attends un nouveau signal.")
@@ -726,9 +729,12 @@ def message_alerte(changements: list[dict], url_site: str | None) -> str:
                           f"Si tu es déjà en position, garde ton stop et ton objectif : je te préviens s'il faut sortir avant.")
         else:
             verbe = "ACHETER" if c["vers"] == "ACHAT" else "VENDRE"
-            lignes += [f"{'🟢' if c['vers'] == 'ACHAT' else '🔴'} *{verbe} {c['nom']}* — échelle {tf}",
+            lignes += [f"{'🟢' if c['vers'] == 'ACHAT' else '🔴'} *{verbe} {c['nom']}* — {tf if c['tf'] == rebond.TF else 'échelle ' + tf}",
                        f"   Capital.com : « {nom_cc} » → {verbe.capitalize()} · prix {_p(c['prix'])}",
                        f"   Stop loss {_p(c['stop'])} · Take profit {_p(c['tp2'])} (levier max {levier}:1)"]
+            if c.get("jusqua"):
+                lignes.append(f"   À passer avant {push.quand(c['jusqua'])}. Je te dirai quand revendre : à la première séance de hausse, "
+                              f"au plus tard après {rebond.SEANCES_MAX} séances.")
         lignes.append("")
     if url_site:
         lignes.append(f"👉 Quantité et marge calculées pour ton capital : {url_site}")
@@ -804,6 +810,24 @@ def precharger(actifs, avec_news: bool = True) -> dict:
     return dict(res_news)
 
 
+def decider(actifs: list[dict], journal: list[dict], precedent: dict | None, bougies: dict, cours: dict, tests: list, gelees: tuple = ()) -> tuple[list, list, dict]:
+    """De l'analyse aux ordres : suit ceux qui sont en cours, décide des nouveaux. Rend le journal à jour, ce qui vient de changer, et l'état de chaque échelle."""
+    filtre_bitcoin(actifs)
+    stabiliser(actifs, precedent)
+    journal = evaluer_journal(journal[-MAX_JOURNAL:], bougies)       # issue à jour des ordres déjà donnés
+    sorties = sorties_anticipees(actifs, journal)
+    suivre_ordres(actifs, journal, precedent)
+    un_ordre_par_marche(actifs, journal)
+    sorties += sans_risque(rebond.appliquer, actifs, journal, precedent, cours, tests) or []
+    for j in sorties:
+        print(f"🟡 Sortie anticipée : {j['ticker']} {j['tf']} {j['vers']} à {j['sortie_prix']} ({j['r']:+.2f} R)")
+    changements, etats = detecter_changements(actifs, precedent, gelees)
+    deja = {(j["ticker"], j["tf"]) for j in sorties}
+    changements = [c for c in changements if (c["ticker"], c["tf"]) not in deja or c["vers"] != "NEUTRE"]
+    changements += [evenement_sortie(j, actifs) for j in sorties]     # « sors maintenant » : toujours signalé
+    return evaluer_journal((journal + changements)[-MAX_JOURNAL:], bougies), changements, etats
+
+
 def page_accueil() -> tuple[str, str]:
     """La page et sa version, écrite dedans et dans version.json : un appareil resté sur l'ancienne se met à jour tout seul."""
     html = MODELE.read_text(encoding="utf-8")
@@ -826,7 +850,7 @@ def main(argv=None):
 
     macro = charger_macro()
     ctx = intermarche.contexte(macro)
-    actifs, tests, bougies_15m, quotidien, horaire = [], [], {}, {}, {}
+    actifs, tests, bougies_15m, quotidien, horaire, cours = [], [], {}, {}, {}, {}
     pauses = pauses_reelles(journal)
     if pauses:
         print("⏸️ En pause (résultats réels) :", ", ".join(f"{t} {tf} {s}" for t, tf, s in pauses))
@@ -849,7 +873,10 @@ def main(argv=None):
     news_pre = precharger(config.ACTIFS, avec_news=not a.sans_news)
     for actif in config.ACTIFS:
         print(f"⏳ {actif.nom}")
-        df = avec_capital(actif.ticker, "1d", donnees.charger(actif.ticker, actif.stooq, config.HISTORIQUE_ANNEES))
+        jour = donnees.charger(actif.ticker, actif.stooq, config.HISTORIQUE_ANNEES)
+        if actif.ticker in config.BOURSES:
+            jour = donnees.combler(jour, donnees.charger_intraday(actif.ticker, "60m", 730))
+        df = avec_capital(actif.ticker, "1d", jour)
         quotidien[actif.ticker] = df
         s = analyser_actif(actif, df, ctx, avec_news=False, news=news_pre.get(actif.ticker),
                            cle_cache=f"{actif.ticker}|1d")
@@ -859,7 +886,9 @@ def main(argv=None):
                 if len(d15) < 5000:
                     d15 = donnees.charger_intraday(actif.ticker, "15m", 60)
             else:
-                d15 = avec_capital(actif.ticker, "15m", donnees.charger_intraday(actif.ticker, "15m", 60))
+                d15 = donnees.charger_intraday(actif.ticker, "15m", 60)
+                cours[actif.ticker] = (jour, d15, donnees.lu_le(actif.ticker, "15m"))       # pour les rebonds
+                d15 = avec_capital(actif.ticker, "15m", d15)
             bougies_15m[actif.ticker] = d15
             d1h = avec_capital(actif.ticker, "1h", donnees.charger_intraday(actif.ticker, "60m", 730))
             d = appliquer_intraday(signal_vers_dict(s, df), intraday.analyser(d15, d1h, df, s.decision))
@@ -898,19 +927,7 @@ def main(argv=None):
     gelees = ECHELLES_COURTES if cal["blocage"] else ()
     if gelees:
         print(f"📅 Annonce « {cal['blocage']['nom']} » : pas de nouvel ordre court terme")
-    filtre_bitcoin(actifs)
-    stabiliser(actifs, precedent)
-    journal = evaluer_journal(journal[-MAX_JOURNAL:], bougies_15m)   # issue à jour des ordres déjà donnés
-    sorties = sorties_anticipees(actifs, journal)
-    for j in sorties:
-        print(f"🟡 Sortie anticipée : {j['ticker']} {j['tf']} {j['vers']} à {j['sortie_prix']} ({j['r']:+.2f} R)")
-    suivre_ordres(actifs, journal, precedent)
-    un_ordre_par_marche(actifs, journal)
-    changements, etats = detecter_changements(actifs, precedent, gelees)
-    deja = {(j["ticker"], j["tf"]) for j in sorties}
-    changements = [c for c in changements if (c["ticker"], c["tf"]) not in deja or c["vers"] != "NEUTRE"]
-    changements += [evenement_sortie(j, actifs) for j in sorties]   # « sors maintenant » : toujours signalé
-    journal = evaluer_journal((journal + changements)[-MAX_JOURNAL:], bougies_15m)
+    journal, changements, etats = decider(actifs, journal, precedent, bougies_15m, cours, tests, gelees)
     abos = push.abonnements()   # notifications directes sur le téléphone (secret PUSH_IPHONE)
     appareils = [push.empreinte(x["e"]) for x in abos]
     if abos:
@@ -962,7 +979,7 @@ def main(argv=None):
     (sortie / ".nojekyll").touch()
     print(f"✅ Site généré dans {sortie}/ — {len(changements)} changement(s) de signal")
 
-    a_signaler = [c for c in changements if c["tf"] in config.ECHELLES_ALERTES]
+    a_signaler = [c for c in changements if c["tf"] in (*config.ECHELLES_ALERTES, rebond.TF)]
     if a_signaler and abos:
         b = push.notifier(a_signaler, url_site, abos)
         print(f"📱 Notifications iPhone envoyées : {b['ok']}")
