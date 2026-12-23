@@ -104,6 +104,8 @@ def test_heures_de_wall_street():
     # jours fériés américains : le 18 janvier 2027, et le 4 juillet 2026 (un samedi) pris le vendredi 3 ; le lundi de Pâques et le 1er mai, New York cote
     assert [ouvre(j) for j in ("2027-01-15", "2026-07-02", "2027-03-25", "2026-04-30")] == \
         ["2027-01-19 14:30", "2026-07-06 13:30", "2027-03-29 13:30", "2026-05-01 13:30"]
+    fin = lambda j: str(rebond.derniere_sortie(pd.Timestamp(j)))[:16]                                 # trois séances plus tard, fêtes et week-ends sautés
+    assert [fin(j) for j in ("2026-11-19", "2026-11-16", "2026-12-23", "2026-12-21")] == ["2026-11-24 21:00", "2026-11-19 21:00", "2026-12-29 21:00", "2026-12-24 18:00"]
 
 
 # ---------- un ordre, de sa naissance à sa fin ----------
@@ -117,6 +119,7 @@ def test_un_rebond_du_soir_au_lendemain(monde):
     assert (o["ticker"], o["tf"], o["de"], o["vers"], o["be"], o["risque"], o["sortie"]) == ("^GSPC", "rebond", "NEUTRE", "ACHAT", False, .01, "rebond")
     assert [o["prix"], o["stop"], o["tp2"]] == pytest.approx([prix, prix - risque, prix + risque], rel=1e-5) and o["jusqua"].startswith(f"{VENDREDI}T14:30")
     assert m.e()["valide"] and m.e()["seance"] == JEUDI and m.e()["suite"] == 3 and m.e()["validation"]["nb_trades"] > 100
+    assert m.e()["au_plus_tard"] == m.journal[0]["au_plus_tard"] == f"{MARDI}T21:00:00+00:00"
     assert m.passage(f"{JEUDI} 21:10") == m.passage(f"{VENDREDI} 09:00") == [] and not m.e()["trop_tard"]     # le lendemain matin, il se passe encore
     assert m.passage(f"{VENDREDI} 14:46") == [] and m.e()["trop_tard"] and m.e()["valide"] and m.journal[0]["resultat"] == "en_cours"
     assert m.passage(f"{VENDREDI} 20:50") == []
@@ -146,7 +149,7 @@ def test_trois_seances_au_plus(monde):
     assert len(m.soir(JEUDI)) == 1
     assert m.soir(VENDREDI) == m.soir(LUNDI) == [] and m.e()["valide"]
     (s,) = m.soir(MARDI)
-    assert s["motif"] == "3 séances sans rebond" and m.journal[0]["r"] < 0
+    assert s["motif"] == "3 séances sans rebond" and m.journal[0]["r"] < 0 and m.journal[0]["au_plus_tard"][:10] == m.journal[0]["fin"][:10] == MARDI
     assert m.passage(f"{MARDI} 21:10") == m.passage(f"{MERCREDI} 09:00") == []                       # le signal est encore là, mais on vient de vendre
     assert [x["vers"] for x in m.soir(MERCREDI)] == ["ACHAT"]                                         # le lendemain, un nouvel ordre est possible
 

@@ -43,12 +43,23 @@ def fermeture(jour) -> pd.Timestamp:
     return _heure(jour, 13 if calendrier.demi_seance(pd.Timestamp(jour).date()) else 16)
 
 
-def ouverture_suivante(jour) -> pd.Timestamp:
-    """La prochaine ouverture : un ordre du soir se passe avant."""
+def _seance_suivante(jour) -> pd.Timestamp:
     j = pd.Timestamp(jour) + pd.Timedelta(days=1)
     while calendrier.wall_street_fermee(j.date()):
         j += pd.Timedelta(days=1)
-    return _heure(j, 9.5)
+    return j
+
+
+def ouverture_suivante(jour) -> pd.Timestamp:
+    """La prochaine ouverture : un ordre du soir se passe avant."""
+    return _heure(_seance_suivante(jour), 9.5)
+
+
+def derniere_sortie(jour) -> pd.Timestamp:
+    """Un achat de ce soir-là est revendu au plus tard à cette clôture : les week-ends et les jours fériés ne comptent pas."""
+    for _ in range(SEANCES_MAX):
+        jour = _seance_suivante(jour)
+    return fermeture(jour)
 
 
 def seances(jour: pd.DataFrame, quinze: pd.DataFrame, lu: pd.Timestamp | None) -> pd.DataFrame | None:
@@ -139,7 +150,7 @@ def _suivi(j: dict | None, prix: float | None, maintenant: pd.Timestamp) -> dict
         return {"joue": {"sens": "ACHAT", "resultat": j["resultat"], "fin": j.get("fin") or j["date"], "date": j["date"], "prix": j["prix"],
                          "sortie": j.get("sortie_prix"), "r": j.get("r")}} if j else {}
     prix = prix or j["prix"]
-    return {**{k: j.get(k) for k in ("stop", "tp1", "tp2", "risque", "jusqua")}, "decision": "ACHAT", "valide": True, "en_attente": False, "prix": prix, "entree": j["prix"],
+    return {**{k: j.get(k) for k in ("stop", "tp1", "tp2", "risque", "jusqua", "au_plus_tard")}, "decision": "ACHAT", "valide": True, "en_attente": False, "prix": prix, "entree": j["prix"],
             "ouvert": j["date"], "avance_r": round((prix - j["prix"]) / (j["prix"] - j["stop"]), 3), "trop_tard": maintenant >= _utc(j["jusqua"])}
 
 
@@ -203,7 +214,7 @@ def appliquer(actifs: list[dict], journal: list[dict], precedent: dict | None, c
         if e["valide"] or vient_de_finir or not x.achat or not jusqua:
             continue
         risque = K_ATR * float(x.atr)
-        e.update(decision="ACHAT", stop=prix - risque, tp1=prix + risque, tp2=prix + risque, jusqua=jusqua)
+        e.update(decision="ACHAT", stop=prix - risque, tp1=prix + risque, tp2=prix + risque, jusqua=jusqua, au_plus_tard=f"{derniere_sortie(soir).isoformat()}+00:00")
         ferie, autre = calendrier.jours_feries(soir.year).get(soir.date()), _deja_pris(indices[t], journal, maintenant)
         if not ensemble:
             continue

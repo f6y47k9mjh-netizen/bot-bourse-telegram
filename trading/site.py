@@ -285,7 +285,7 @@ def detecter_changements(actifs: list[dict], precedent: dict | None,
                 if nouveau in ("ACHAT", "VENTE"):
                     out[-1].update(sortie=e.get("sortie"), pos_tech=e.get("pos_tech"))
                     if e.get("jusqua"):
-                        out[-1]["jusqua"] = e["jusqua"]
+                        out[-1].update(jusqua=e["jusqua"], au_plus_tard=e["au_plus_tard"])
                 if nouveau in ("ACHAT", "VENTE"):           # contexte du signal, pour analyser les résultats plus tard
                     v = e.get("validation") or {}
                     out[-1]["contexte"] = {
