@@ -20,12 +20,12 @@ const {chromium} = require('playwright');
     c.on('request', r => { if (!r.url().startsWith(url) && !r.url().startsWith('data:') && !r.url().startsWith('blob:')) R.ailleurs.push(r.url()); }); return c; };
   const ouvrir = async c => { const p = await c.newPage(); p.chargements = 0; p.on('load', () => p.chargements++); p.on('pageerror', e => R.erreurs.push(e.message)); await p.goto(url, {waitUntil: 'commit'}); return p; };
   const dit = (p, code) => p.evaluate(code).catch(e => 'ERREUR ' + e.message.split('\n')[0]);
-  const attend = (p, code, ms = 6000) => p.waitForFunction(code, null, {timeout: ms}).then(() => true, () => false);
+  const attend = (p, code, ms = 6000) => p.waitForFunction(code, null, {timeout: ms}).then(() => true, () => false), pret = () => typeof CHARGE !== 'undefined' && CHARGE;   // sur une machine lente, la question peut arriver avant la page
   const etat = () => ({attente: document.body.classList.contains('en-maj'), statut: document.querySelector('#statut').textContent, charge: CHARGE, messages: document.querySelectorAll('#toasts > *').length,
     bouton: getComputedStyle(document.querySelector('#hero .actions button')).pointerEvents, trades: document.querySelectorAll('#enCours article').length});
 
   const c = await contexte(); let p = await ouvrir(c);                                 // première visite
-  await attend(p, () => CHARGE); await dit(p, async () => { await navigator.serviceWorker.ready; while (!navigator.serviceWorker.controller) await new Promise(r => setTimeout(r, 30)); await charger(); });
+  await attend(p, pret); await dit(p, async () => { await navigator.serviceWorker.ready; while (!navigator.serviceWorker.controller) await new Promise(r => setTimeout(r, 30)); await charger(); });
   await p.waitForTimeout(400); R.police = await dit(p, () => document.fonts.check('600 20px "Inter Tight"') && [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family.replace(/"/g, '')).sort());
   const cdp = process.env.MOTEUR ? null : await c.newCDPSession(p), pages = async () => cdp ? (await cdp.send('Performance.getMetrics')).metrics.find(m => m.name === 'LayoutCount').value : 0;   // cette mesure n'existe que dans Chrome
   if (cdp) await cdp.send('Performance.enable'); await p.waitForTimeout(3000); const avant = await pages(); await p.waitForTimeout(2000); R.repos = await pages() - avant;   // page ouverte, personne n'y touche
@@ -34,11 +34,11 @@ const {chromium} = require('playwright');
 
   await regler('attente=2500'); p = await ouvrir(c);                                   // réseau lent
   R.vite = await attend(p, () => typeof DATA !== 'undefined' && DATA && document.querySelector('#enCours article'), 2000); R.pendant = await dit(p, etat);
-  await attend(p, () => CHARGE); await p.waitForTimeout(500); R.apres = await dit(p, etat); await p.close();
+  await attend(p, pret); await p.waitForTimeout(500); R.apres = await dit(p, etat); await p.close();
 
-  await regler('attente=0&coupe=1'); p = await ouvrir(c); await attend(p, () => typeof CHARGE !== 'undefined' && CHARGE); R.coupe = await dit(p, etat); await p.close();   // réseau coupé
+  await regler('attente=0&coupe=1'); p = await ouvrir(c); await attend(p, pret); R.coupe = await dit(p, etat); await p.close();   // réseau coupé
 
-  await regler('coupe=0&annonce=pas-encore'); p = await ouvrir(c); await attend(p, () => CHARGE);   // une version annoncée, mais pas encore en ligne
+  await regler('coupe=0&annonce=pas-encore'); p = await ouvrir(c); await attend(p, pret);   // une version annoncée, mais pas encore en ligne
   await dit(p, () => verifier()); await p.waitForTimeout(900); R.annonce = [p.chargements, await dit(p, () => document.documentElement.dataset.page !== 'pas-encore')]; await p.close();
 
   await regler('version=nouvelle'); p = await ouvrir(c); await attend(p, () => document.documentElement.dataset.page === 'nouvelle');   // une nouvelle version en ligne

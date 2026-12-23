@@ -190,8 +190,8 @@ ETAPES_SUITE = r"""
 
 
 ETAPES_OUTILS = r"""
-  const outil = n => p.evaluate(n => ouvrirOutil(n), n).then(() => att(600));
-  const demande = (nom, q) => f(nom, q => { demander(q); return {h: texte('#dmR h3'), txt: texte('#dmR .dm-txt'), v: texte('#dmR .dm-v'), note: texte('#dmR .dm-n'), boutons: [...document.querySelectorAll('#dmR .actions button')].map(b => [b.textContent.replace(/\s+/g, ' '), b.dataset.tf || null]), suites: textes('#dmR .dm-s button')}; }, q);
+  const outil = n => p.evaluate(n => ouvrirOutil(n), n).then(() => p.waitForFunction(n => OUTIL === n && document.querySelector(`[data-outil="${n}"]`).textContent.trim().length > 60, n, {timeout: 8000})).then(() => att(600));
+  const demande = (nom, q) => f(nom, q => { demander(q); return {h: document.querySelector('#dmR h3').textContent.replace(/\s+/g, ' ').trim(), txt: texte('#dmR .dm-txt'), v: texte('#dmR .dm-v'), note: texte('#dmR .dm-n'), boutons: [...document.querySelectorAll('#dmR .actions button')].map(b => [b.textContent.replace(/\s+/g, ' '), b.dataset.tf || null]), suites: textes('#dmR .dm-s button')}; }, q);
   const rebonds = () => f('radar', () => [textes('#raRebonds .ra-lg'), [...document.querySelectorAll('#raRebonds .ra-lg')].map(b => b.querySelectorAll('i.ok').length), texte('#raRebonds .sous-note')]);
   await outil('radar'); await rebonds(); await outil('demande');
   await demande('rebond', 'y a un rebond ?'); await demande('pas_ordre', "pourquoi pas d'ordre sur le s&p ?"); await demande('or', "pourquoi pas d'ordre sur l'or ?"); await demande('mot', "c'est quoi un rebond ?");

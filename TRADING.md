@@ -119,7 +119,7 @@ deuxième attend son tour, sinon chaque ordre sonnerait deux fois.
 ## Notification Claude (toutes les heures)
 
 Une tâche planifiée Claude vérifie toutes les heures s'il y a eu un nouvel ordre et envoie une notification sur le
-téléphone (appli Claude) avec le marché, le sens, le prix, le stop et l'objectif, ainsi que les consignes « Sors maintenant ». Pour être prévenu **tout de suite**,
+téléphone (appli Claude) avec le marché, le sens, le prix, le stop et l'objectif, ainsi que les consignes « Sors maintenant » (et l'heure limite pour un rebond). Pour être prévenu **tout de suite**,
 utiliser ntfy (ci-dessous).
 
 ## Notifications directes sur l'iPhone (sans appli, sans crédit Claude)
@@ -194,8 +194,10 @@ ou coupé, nouvelle version publiée pendant la visite, prix en direct, rien de 
 Le dossier `labo/` sert de banc d'essai sur GitHub Actions (`.github/workflows/labo.yml`, lancé quand ses fichiers
 changent) : les tests que le robot exige avant de démarrer ; un passage complet à blanc sur de vrais prix (`essai.py`),
 ouvert page par page dans WebKit, le moteur de Safari sur iPhone (`iphone.py`) ; toutes les visites des tests dans ce même
-moteur ; les alertes de bout en bout sur les vrais relais (`relais.py`) ; et `comparer.py`, qui rejoue les mêmes instants
-passés avec la version en ligne et avec la nouvelle, et vérifie que chaque ordre est identique, chiffre par chiffre.
+moteur ; les alertes de bout en bout sur les vrais relais (`relais.py`) ; `comparer.py`, qui rejoue les mêmes instants
+passés avec la version en ligne et avec la nouvelle, et vérifie que chaque ordre est identique, chiffre par chiffre ; et
+`rebonds.py`, qui refait l'examen des rebonds puis rejoue les derniers mois soir par soir avec le vrai générateur. Ces journaux
+sont publics : ils ne contiennent que des résultats, jamais de copie des prix.
 
 Données : Yahoo Finance, avec Stooq en secours, mises en cache dans `~/.cache/trading_or`. Ce sont des cours **quotidiens** :
 l'outil vise le swing trading (quelques jours à quelques semaines), pas le scalping.
@@ -263,6 +265,25 @@ puis 10 000 simulations de 20 et 100 ordres validés (1 % risqué par ordre) : p
 ⚠️ « Validé » veut dire : statistiquement solide **par le passé**. Ce n'est pas une garantie. Même une bonne méthode
 perd souvent un trade sur deux : elle gagne parce que ses gains sont plus gros que ses pertes. D'où le stop obligatoire.
 Le score d'actualités et le contexte macro ne sont pas inclus dans ce test historique, faute d'archives.
+
+## Les rebonds (S&P 500 et Nasdaq 100)
+
+Une méthode à part, en plus des autres, qui ne change rien à leurs ordres (`trading/rebond.py`). Tout se décide une fois par
+jour, cinq minutes après la clôture de Wall Street (vers 22 h 05, heure de Paris) :
+
+- **Achat** après 3 séances de baisse de suite, ou après une très forte chute (RSI sur 2 jours sous 10). L'ordre reste valable
+  jusqu'à l'ouverture suivante (15 h 30) : le passer le soir même ou le lendemain matin donne d'aussi bons résultats.
+- **Vente** au premier soir où l'indice finit en hausse, au plus tard au bout de 3 séances (week-ends et jours fériés ne
+  comptent pas). L'appli dit « Sors maintenant ». Stop à 2 ATR sous le prix, objectif à 2 ATR au-dessus, rarement touchés.
+- **Mise** : 1 % du capital, 0,5 % chacun quand les deux indices donnent un ordre (ils montent et baissent ensemble), et moitié
+  du 20 décembre au 2 janvier.
+- **Un seul ordre par marché** : pas de rebond si un autre ordre est en cours sur cet indice, et inversement. Pas de nouveau
+  rebond un jour férié, ni le soir d'une vente.
+- **Examen** refait à chaque analyse sur tout l'historique des deux indices, frais compris : au moins 100 rebonds, probabilité
+  ≥ 95 % que le gain moyen soit réel, dernier tiers gagnant. S'il échoue, les rebonds s'arrêtent d'eux-mêmes.
+
+Règle choisie sur 1990-2014, puis vérifiée une seule fois sur 2015-2026 : environ 35 ordres par an, 7 gagnants sur 10, mais de
+petits gains (+0,34 R en moyenne) et des pertes plus grandes (−0,57 R), soit +0,08 R par ordre ; jusqu'à 7 ratés de suite en 36 ans.
 
 ## Lire un signal
 
