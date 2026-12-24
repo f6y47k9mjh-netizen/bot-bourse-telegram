@@ -135,12 +135,16 @@ def sans_risque(calcul, *a):
         return None
 
 
+MOYENNE_LONGUE = 200   # bougies
+
+
 def echelle_vers_dict(s: Signal, df) -> dict:
     """Résumé compact d'un signal à une échelle de temps donnée (site + alertes)."""
     v = s.validation
     debut = df.index[min(len(df) - 1, 756)]
     vue = df.iloc[-120:]
     fiables = [p for p, w in s.votes.values() if w > 0]
+    moyenne = float(df["Close"].iloc[-MOYENNE_LONGUE:].mean())
     return {
         "decision": s.decision, "score": round(float(s.score), 3),   # score : la page montre à quel point un marché est proche d'un signal
         "prix": s.prix, "stop": s.stop, "tp1": s.tp1, "tp2": s.tp2, "atr": s.atr,
@@ -157,6 +161,7 @@ def echelle_vers_dict(s: Signal, df) -> dict:
         "sortie": (v.regle[4] if v and v.regle and len(v.regle) > 4 else None),
         "sorties": {"ACHAT": getattr(s, "sorties", {}).get(1), "VENTE": getattr(s, "sorties", {}).get(-1)},
         "pos_tech": _position(getattr(s, "score_technique", None)),
+        "mm200": _n(moyenne), "tendance": (s.prix > moyenne) - (s.prix < moyenne),   # tendance longue de cette échelle, voir suivre_tendance
         "jours_testes": max(1, (df.index[-1] - debut).days), "alertes": s.alertes,
         "hausse": sum(p > 0 for p in fiables), "baisse": sum(p < 0 for p in fiables), "fiables": len(fiables),
         "heure": df.index[-1].isoformat(),
@@ -635,6 +640,18 @@ def lecons(d: dict, feries: dict | None = None) -> None:
             (e.get("validation") or {}).setdefault("motifs", []).insert(0, motif)
 
 
+def suivre_tendance(echelles: dict) -> None:
+    """Jamais de NOUVEL ordre contre la tendance longue : acheter seulement si le prix est au-dessus de sa moyenne des 200 dernières bougies de
+    l'échelle, vendre seulement s'il est en dessous. Des 28 confirmations essayées sur les vrais prix (24/12/2026), la seule qui ait aidé partout.
+    Un ordre déjà donné n'est pas retiré pour autant (voir stabiliser), et les rebonds ont leur propre règle."""
+    for e in echelles.values():
+        achat = e["decision"] == "ACHAT"
+        if e.get("valide") and e["tendance"] != (1 if achat else -1):
+            e["valide"] = False
+            (e.get("validation") or {}).setdefault("motifs", []).insert(
+                0, f"contre la tendance longue : le prix est {'sous' if achat else 'au-dessus de'} sa moyenne des {MOYENNE_LONGUE} dernières bougies")
+
+
 def appliquer_pauses(ticker: str, echelles: dict, pauses: dict) -> None:
     for tf, e in echelles.items():
         p = pauses.get((ticker, tf, e.get("decision")))
@@ -918,6 +935,7 @@ def main(argv=None):
             confirmer_echelles(d["echelles"])
             appliquer_pauses(actif.ticker, d["echelles"], pauses)
             lecons(d, feries)
+            suivre_tendance(d["echelles"])
             for tf, e in d["echelles"].items():   # 1 jour : sert à confirmer, jamais d'ordre
                 if tf not in config.ECHELLES_ORDRES:
                     e["valide"] = False

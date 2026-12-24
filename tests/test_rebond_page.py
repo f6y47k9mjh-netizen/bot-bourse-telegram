@@ -632,7 +632,7 @@ def test_je_sors_ou_pas_regarde_aussi_ma_position(outils, vendu):
 
 
 def test_le_radar_montre_les_rebonds(outils):
-    """Une autre règle que les six conditions du radar : à part, en bas de l'outil."""
+    """Une autre règle que les conditions du radar : à part, en bas de l'outil."""
     lignes, faits, note = outils["avant"]["radar"]
     assert lignes == ["S&P 500achat · rebond 2 baisses sur 3", "Nasdaq 100achat · rebond rien de clair"] and faits == [2, 0]
     assert note == "Trois séances de baisse de suite, et l'appli dit d'acheter, puis de vendre 1 à 3 jours plus tard. Décidé chaque soir à la clôture de Wall Street, vers 22 h."

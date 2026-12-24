@@ -195,7 +195,8 @@ Le dossier `labo/` sert de banc d'essai sur GitHub Actions (`.github/workflows/l
 changent) : les tests que le robot exige avant de démarrer ; un passage complet à blanc sur de vrais prix (`essai.py`),
 ouvert page par page dans WebKit, le moteur de Safari sur iPhone (`iphone.py`) ; toutes les visites des tests dans ce même
 moteur ; les alertes de bout en bout sur les vrais relais (`relais.py`) ; `comparer.py`, qui rejoue les mêmes instants
-passés avec la version en ligne et avec la nouvelle, et vérifie que chaque ordre est identique, chiffre par chiffre ; et
+passés avec la version en ligne et avec la nouvelle : sans la règle de la tendance longue, chaque ordre doit être identique,
+chiffre par chiffre ; avec elle, seuls des ordres contre la tendance peuvent disparaître ; et
 `rebonds.py`, qui refait l'examen des rebonds puis rejoue les derniers mois soir par soir avec le vrai générateur, rappels du matin compris. Ces journaux
 sont publics : ils ne contiennent que des résultats, jamais de copie des prix.
 
@@ -250,6 +251,7 @@ Filtres supplémentaires :
 - **Crypto en 15 min : 1 an d'historique en temps réel** (API publique Coinbase, sans compte) au lieu de 60 jours : environ 6 fois plus de trades pour tester chaque ordre. Historique gardé en cache, seules les nouvelles bougies sont redemandées.
 - **Échelle 15 min plus exigeante** : historique gratuit limité à ~60 jours (hors crypto), donc au moins 30 trades et 97 % de probabilité, et toujours une mise réduite (0,5 %).
 - **Rentable récemment** : le dernier tiers des trades testés doit lui aussi être gagnant en moyenne. Une méthode qui marchait il y a des années mais plus aujourd'hui est rejetée.
+- **Jamais contre la tendance longue** : l'appli dit d'acheter seulement si le prix (dernière bougie fermée) est au-dessus de sa moyenne des 200 dernières bougies, sur l'échelle de l'ordre, et de vendre seulement s'il est en dessous. C'est la seule des 28 confirmations essayées sur les vrais prix (grosse bougie, volume, RSI, MACD, marchés voisins…) qui ait aidé à la fois sur les 20 marchés de l'appli et sur 32 autres. Sur 18 mois rejoués : 73 ordres au lieu de 78, 36 % gagnants au lieu de 34 %, +6,6 R au lieu de +1,6 R ; sur les 32 autres marchés, −5,5 R au lieu de −8,5 R. Un petit plus, pas une garantie. Un ordre déjà donné n'est pas retiré quand la tendance change. Les rebonds ont leur propre règle : ce filtre ne leur apportait rien.
 - **Confirmation multi-échelles** : aucune échelle plus longue ne doit aller en sens inverse (celles qui vont dans le même sens sont affichées).
 - **Annonces économiques** : pas de nouvel ordre en 15 min et 1 h dans la fenêtre de 30 min avant à 45 min après une annonce à fort impact USD ou EUR (inflation, emploi, Fed, BCE…). Le calendrier est lu une fois par heure et gardé entre deux analyses : la source bloque 5 minutes ceux qui la relisent trop souvent, et la pause sautait pendant ce temps.
 - **L'ordre exact est testé** : le test sur le passé rejoue l'ordre tel que l'appli te le donne (entrée, stop loss, take profit). Neuf façons de placer le stop sont essayées pour chaque marché et chaque échelle : à distance fixe (1 à 3 ATR) ou **juste derrière le dernier creux (achat) ou sommet (vente)** avec une marge de 0,25 ATR, là où les mèches viennent chercher les stops trop serrés. Le choix se fait sur les deux premiers tiers des trades ; le dernier tiers, jamais vu, doit rester gagnant. Les résultats sont mesurés en « R » (1 R = la perte au stop), comme la mise réelle.

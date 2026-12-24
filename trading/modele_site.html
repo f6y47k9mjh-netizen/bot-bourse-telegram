@@ -1494,6 +1494,7 @@ dialog.cine::backdrop{background:#000}
         <li><div><b>Signaux décidés sur bougies fermées.</b> Des ordres apparaissaient puis disparaissaient en 2 minutes (Brent, 17/12)&nbsp;: ils étaient décidés sur une bougie pas encore finie.</div></li>
         <li><div><b>Un ordre, un seul trade.</b> Après un stop, le même ordre était reproposé avec de nouveaux niveaux (Brent, 16/12).</div></li>
         <li><div><b>Au moins deux méthodes d'accord.</b> Les ventes Brent perdantes ne reposaient que sur une seule méthode d'analyse.</div></li>
+        <li><div><b>Jamais contre la tendance longue.</b> L'appli n'achète que si le prix est au-dessus de sa moyenne des 200 dernières bougies, et ne vend que s'il est en dessous. Des 28 confirmations essayées sur les vrais prix, c'est la seule qui ait aidé partout. Les rebonds, eux, ont leur propre règle.</div></li>
         <li><div><b>Coupe-circuit.</b> Deux pertes réelles de suite sur un même marché et un même sens&nbsp;: pause de 14 jours.</div></li>
         <li><div><b>Jamais d'ordre marché fermé.</b> Une vente d'or donnée un dimanche, au prix du vendredi, a été annulée (20/12).</div></li>
         <li><div><b>Mise réduite de moitié</b> quand une grosse actualité touche le marché (géopolitique, OPEP, banques centrales).</div></li>
@@ -1780,17 +1781,19 @@ function conditions(a, tf, {btc = {}, ouvert = true, blocage = "", attente = "",
     : gp < 1.4 ? [`Dans les tests, ${euro2(gp)} gagné pour 1 € perdu, il faut ${euro2(1.4)}.`, .8] : !recents ? ["Elle a perdu sur ses trades les plus récents.", .6] : ["Le marché bouge trop fort en ce moment.", .7];
   dire("examen", "L'examen du passé", bon, `Réussi : fiable à ${proba} % sur ${n} trades rejoués.`, rate, pres);
   const suite = Object.keys(SUITE_TF), autre = suite.slice(suite.indexOf(tf) + 1).find(k => a.echelles[k] && a.echelles[k].decision === inverse), bitcoin = crypto && a.ticker !== "BTC-USD" && btc[tf] === inverse;
-  dire("tendance", "Pas d'avis contraire", !autre && !bitcoin && !e.contredit, "Aucune échelle plus longue ne dit le contraire.", bitcoin && !autre ? "Le Bitcoin va dans l'autre sens." : autre ? `L'échelle ${SUITE_TF[autre]} dit le contraire.` : "Une échelle plus longue dit le contraire.", .3);
+  dire("tendance", "Les échelles d'accord", !autre && !bitcoin && !e.contredit, "Aucune échelle plus longue ne dit le contraire.", bitcoin && !autre ? "Le Bitcoin va dans l'autre sens." : autre ? `L'échelle ${SUITE_TF[autre]} dit le contraire.` : "Une échelle plus longue dit le contraire.", .3);
+  if (e.tendance != null) dire("longue", "La tendance longue", e.tendance === (achat ? 1 : -1), `Le prix est ${achat ? "au-dessus" : "en dessous"} de sa moyenne des 200 dernières bougies.`,
+    `Le prix est ${achat ? "sous" : "au-dessus de"} sa moyenne des 200 dernières bougies (${prix(e.mm200)}) : pas ${achat ? "d'achat" : "de vente"} contre la tendance.`, e.atr > 0 ? borner(1 - Math.abs((e.cloture ?? e.prix) - e.mm200) / (5 * e.atr), 0, .95) : .3);
   dire("marche", "Le marché ouvert", crypto || ouvert, crypto ? "Ouvert jour et nuit." : "Ouvert en ce moment.", "Fermé : pas de nouvel ordre avant la réouverture.", .5);
   let stop = attente ? attente : blocage ? `Annonce importante (${blocage}) : pas de nouvel ordre avant qu'elle soit passée.` : occupe ? "Un ordre est déjà en cours sur ce marché : un seul à la fois." : neutre ? "" : e.pause ? "En pause : ses derniers ordres ont perdu." : e.joue && (e.joue.sens || sens) === sens ? "Cet ordre a déjà été joué : il faut un nouveau signal."
     : e.annule ? "Ordre annulé : il avait été donné marché fermé." : e.parti || e.trop_tard ? "Le prix est déjà parti : trop tard pour ce signal." : e.en_attente ? "Validé une fois : il faut que l'analyse suivante le confirme." : "";
   if (!stop && !e.valide && l.every(x => x.ok)) { const x = motif(((v || {}).motifs || [])[0] || "le robot attend encore un peu"); stop = x[0].toUpperCase() + x.slice(1) + "."; }
-  dire("feu", "Rien ne le bloque", !stop, "Ni pause, ni annonce, ni ordre déjà en cours.", stop, e.en_attente ? .95 : .4);
+  dire("feu", "La voie libre", !stop, "Ni pause, ni annonce, ni ordre déjà en cours.", stop, e.en_attente ? .95 : .4);
   const reste = l.filter(x => !x.ok);
   return {sens, valide: !!e.valide, l, manque: reste.length, d: reste.length ? reste.length - .8 * moyenneSimple(reste.map(x => x.pres)) : 0};
 }
 /* la place d'un marché sur le radar : l'angle dit lequel (il ne change jamais), la distance ce qu'il manque. 0 au centre : ordre validé ; premier cercle : il manque une chose… */
-const CERCLES = [[0, .1], [1, .38], [2, .61], [3, .81], [6, .98]];
+const CERCLES = [[0, .1], [1, .38], [2, .61], [3, .81], [7, .98]];
 function rayonRadar(d){ const i = CERCLES.findIndex(c => d <= c[0] + 1e-9), k = i < 0 ? CERCLES.length - 1 : Math.max(1, i), [d0, r0] = CERCLES[k - 1], [d1, r1] = CERCLES[k]; return r0 + (r1 - r0) * borner((d - d0) / (d1 - d0), 0, 1); }
 function placesRadar(l){   // l : [{t, cat, d}], les familles à la suite ; rayon du radar = 1, le haut à 0°, dans le sens des aiguilles d'une montre
   const noms = [...new Set(l.map(x => x.cat))], vide = .8, pas = 360 / (l.length + noms.length * vide), familles = [], points = []; let k = 0;
@@ -2074,6 +2077,7 @@ function pourquoi(a){
   const hausse = a.votes ? a.votes.filter(v => v.poids > 0 && v.position > 0).length : a.hausse;
   const baisse = a.votes ? a.votes.filter(v => v.poids > 0 && v.position < 0).length : a.baisse;
   if (fiables) l.push(`Sur ${fiables} méthode${fiables > 1 ? "s" : ""} d'analyse fiable${fiables > 1 ? "s" : ""} pour ce marché, <b>${hausse} voi${hausse > 1 ? "ent" : "t"} une hausse</b> et <b>${baisse} une baisse</b>.`);
+  if (a.tendance) l.push(`Le prix est <b>${a.tendance > 0 ? "au-dessus" : "en dessous"} de sa moyenne des 200 dernières bougies</b> : la tendance longue est à la ${a.tendance > 0 ? "hausse" : "baisse"}.`);
   (a.raisons || []).forEach(r => l.push(esc(net(r))));
   if (a.news > 0.15) l.push(`Les actualités récentes sont plutôt <b>positives</b> (${a.nb_actus} articles lus).`);
   else if (a.news < -0.15) l.push(`Les actualités récentes sont plutôt <b>négatives</b> (${a.nb_actus} articles lus).`);
@@ -4720,7 +4724,7 @@ function etatsRadar(){   // les mêmes règles que le robot, échelle par échel
   const cle = [DATA.genere_le, Math.floor(Date.now() / 60000), EN_COURS.length].join(); if (RADAR.cle === cle) return RADAR.l; RADAR.cle = cle;
   const ann = annonceEnCours(), jour = (DATA.feries || {}).aujourdhui, bitcoin = marche("BTC-USD"), btc = {}, pris = new Set(EN_COURS.map(j => j.ticker)); ECHELLES.forEach(([k]) => { btc[k] = bitcoin && ((bitcoin.echelles || {})[k] || {}).decision; });
   return RADAR.l = DATA.actifs.map(a => { const crypto = a.categorie === "Crypto", ouvert = crypto || !!(a.intraday && a.intraday.ouvert), s = seance(a);
-    const attente = crypto ? "" : jour ? `Jour férié (${jour.nom}) : pas de nouvel ordre aujourd'hui.` : ouvert && s.bloque ? s.msg : "";
+    const attente = crypto ? "" : jour ? `Jour férié (${nomFerie(jour.nom)}) : pas de nouvel ordre aujourd'hui.` : ouvert && s.bloque ? s.msg : "";
     return {a, l: ECHELLES.filter(([k]) => (a.echelles || {})[k]).map(([k]) => { const e = a.echelles[k], x = vueActif(a, k).ok === !!e.valide ? a : {...a, echelles: {...a.echelles, [k]: {...e, valide: false}}};   // validé, mais en pause : on dit pourquoi
       return {a, tf: k, ouvert, ...conditions(x, k, {btc, ouvert, attente, blocage: !crypto && ann && COURTES.includes(k) ? ann.nom : "", occupe: pris.has(a.ticker)})}; })}; }).filter(x => x.l.length);
 }
@@ -4739,7 +4743,7 @@ function dessinRadar(l, V, {mini = false, sel = ""} = {}){
   const pts = points.map(q => { const o = q.o, cl = `ra-pt ${o.sens === "ACHAT" ? "up" : "down"}${o.ouvert ? "" : " ferme"}${o.valide ? " valide-r" : ""}${!mini && q.t === sel ? " on" : ""}`, st = `left:${(50 + 50 * q.x * R / c).toFixed(2)}%;top:${(50 + 50 * q.y * R / c).toFixed(2)}%;--a:${q.angle.toFixed(1)}`;
     const forme = `<i></i><svg viewBox="0 0 12 12"><path d="${o.sens === "ACHAT" ? "M6 .8L11.4 10.6H.6z" : "M6 11.2L.6 1.4H11.4z"}"/></svg>`;
     return mini ? `<span class="${cl}" style="${st}">${forme}</span>` : `<button class="${cl}" style="${st}" data-radar="${esc(q.t)}" data-cle="${esc(q.t)}" aria-label="${esc(`${nomCourt(o.a)}, ${unSens(o)}, échelle ${nomTF(o.tf)} : ${o.valide ? "ordre validé" : nbChoses(o.manque)}`)}">${forme}</button>`; }).join("");
-  return `<div class="radar" ${mini ? `aria-hidden="true"` : `id="raZone"`} style="--marge:${(marge / V * 100).toFixed(2)}%"><svg viewBox="0 0 ${V} ${V}" aria-hidden="true">${[1, 2, 3, 6].map(n => `<circle cx="${c}" cy="${c}" r="${(rayonRadar(n) * R).toFixed(1)}"/>`).join("")}${traits}
+  return `<div class="radar" ${mini ? `aria-hidden="true"` : `id="raZone"`} style="--marge:${(marge / V * 100).toFixed(2)}%"><svg viewBox="0 0 ${V} ${V}" aria-hidden="true">${CERCLES.slice(1).map(([n]) => `<circle cx="${c}" cy="${c}" r="${(rayonRadar(n) * R).toFixed(1)}"/>`).join("")}${traits}
       <circle class="coeur" cx="${c}" cy="${c}" r="${(R * .15).toFixed(1)}"/>${choisi ? `<line class="fil-r" x1="${c}" y1="${c}" x2="${(c + choisi.x * R).toFixed(1)}" y2="${(c + choisi.y * R).toFixed(1)}"/>` : ""}${noms}
       ${chiffres.map(q => `<text class="cer" x="${c}" y="${(c + q.y + 3.5).toFixed(1)}">${q.n}</text>`).join("")}${mots.map(m => `<text class="ra-n${m.t === sel ? " on" : ""}" data-cle="n${esc(m.t)}" x="${(c + m.x).toFixed(1)}" y="${(c + m.y).toFixed(1)}">${esc(nomRadar(marche(m.t)))}</text>`).join("")}</svg>
     <div class="balai"></div>${pts}</div>`;
@@ -4753,7 +4757,7 @@ function htmlConditions(x){
   const ic = {ok: `<path d="M5 12.5l4.5 4.5L19 7.5"/>`, non: `<path d="M7 7l10 10M17 7L7 17"/>`};
   return `<ul class="ctl">${x.l.map((c, k) => `<li class="${c.ok ? "ok" : "non"}" style="--k:${k * .6}"><svg viewBox="0 0 24 24">${ic[c.ok ? "ok" : "non"]}</svg><div><b>${c.t}</b><small>${esc(c.d)}</small></div></li>`).join("")}</ul>`;
 }
-function htmlRebonds(){   // une autre règle que les six conditions, sur deux marchés seulement : à part, sous le radar
+function htmlRebonds(){   // une autre règle que les conditions du radar, sur deux marchés seulement : à part, sous le radar
   const l = DATA.actifs.map(a => vueActif(a, REBOND)).filter(Boolean); if (!l.length) return "";
   return `<div class="titre"><h2>Rebonds</h2><span class="aside">une autre règle</span></div>${l.map(v => `<button class="ra-lg" data-marche="${esc(v.ticker)}"><b>${esc(nomCourt(v))}<small>achat · rebond</small></b><em>${v.ok ? "ordre validé" : etatRebond(v).toLowerCase()}</em><span class="seg6">${[1, 2, 3].map(k => `<i class="${v.ok || v.suite >= k ? "ok" : ""}"></i>`).join("")}</span></button>`).join("")}
     <p class="sous-note" style="margin-top:14px">Trois séances de baisse de suite, et l'appli dit d'acheter, puis de vendre 1 à 3 jours plus tard. Décidé chaque soir à la clôture de Wall Street, vers 22 h.</p>`;
@@ -5018,7 +5022,7 @@ function ditSortie(l){
   const j = l[0], eur = eurDe(j);
   return {h: `Sors ${esc(deNom(NOMS[j.ticker] || nomCourt(j)))}`, b: `${vendu(j) ? `${finDuRebond(j)} Ferme ta position sur Capital.com ${delaiVente(j)}` : `L'ordre donné ${heureFr(j.date)} à <b>${prix(j.prix)}</b> n'a plus de raison d'être : ${esc(j.motif || "le signal s'est arrêté")}. Ferme ta position sur Capital.com`} : environ <b>${eurosS(eur)}</b>.${l.length > 1 ? ` À fermer aussi : ${esc(listeFr(l.slice(1).map(nomCourt)))}.` : ""}`, k: [dmBouton("Fermer pas à pas", `data-fermer-pas="${esc(cleOrdre(j))}"`, true)]};
 }
-const ditManque = (x, h) => ({h, b: `Pour ${unSens(x)}, échelle ${nomTF(x.tf)}. L'ordre sort seulement quand les six conditions sont réunies.`, v: htmlConditions(x), k: [voirLe(x.a, x.tf)]});
+const ditManque = (x, h) => ({h, b: `Pour ${unSens(x)}, échelle ${nomTF(x.tf)}. L'ordre sort seulement quand toutes ces conditions sont réunies.`, v: htmlConditions(x), k: [voirLe(x.a, x.tf)]});
 const nomFerie = n => n.replace(/ \(.*\)/, ""), detailFerie = n => (/\((.*)\)/.exec(n) || [])[1] || "";
 const leFerie = nom => { const n = nomFerie(nom), min = /^(Jour|Lundi|Vendredi|Fête)/.test(n) ? n[0].toLowerCase() + n.slice(1) : n; return /^(Noël|Thanksgiving|Juneteenth)$/.test(n) ? n : (/^(veille|Fête|Saint-)/.test(n) ? "la " : "le ") + min; };   // « c'est Noël », « c'est le jour de l'an »
 function ditDemain(a){
@@ -5049,7 +5053,7 @@ const MOTS = {
   bougie: () => ["Une bougie résume un morceau de temps", "15 min, 1 h ou 4 h. Le trait montre le plus haut et le plus bas, le corps montre où le prix a ouvert et où il a fermé. Verte : il a monté. Rouge : il a baissé.", croquis(crBougie(18, "up", "fermeture", "ouverture") + crBougie(196, "down", "ouverture", "fermeture"))],
   rsi(){ const a = marche(DM.c.t || marcheOutil()), r = a && a.intraday && a.intraday.rsi15; return ["Le RSI dit si un marché s'emballe", `Il va de 0 à 100. Au-dessus de 70, le prix a monté très vite ; en dessous de 30, il a baissé très vite. Il peut alors souffler, mais ce n'est jamais sûr.${r != null ? ` En ce moment, sur 15 min, ${lePetit(a)} ${accord(a, "est", "sont")} à <b>${Math.round(r)}</b>.` : ""}`,
     croquis(crBloc(0, 44, 102, 12, "down") + crBloc(102, 44, 136, 12, "pale") + crBloc(238, 44, 102, 12, "up") + crTexte(0, 80, "baissé vite") + crTexte(238, 80, "monté vite") + crTexte(94, 32, "30") + crTexte(230, 32, "70") + (r != null ? `<circle class="pt" cx="${(borner(r, 0, 100) * 3.4).toFixed(0)}" cy="50" r="10"/>` : ""), 90)]; },
-  mm(){ const n = (/(200|50|20)/.exec(plat(DM.q)) || [0, 50])[1]; return [`La MM${n}, c'est le prix moyen des ${n} dernières bougies`, `Elle efface les à-coups et montre la direction. Prix au-dessus de la ligne : plutôt une hausse. Prix en dessous : plutôt une baisse. ${+n === 200 ? "La MM50 fait pareil, en plus rapide." : "La MM200 fait pareil, en plus lent."}`, croquis(crTrait(BRUIT, "pale") + crTrait(DOUX, "gros") + crTexte(256, 22, "prix") + crTexte(256, 40, `MM${n}`, "fort"))]; },
+  mm(){ const n = (/(200|50|20)/.exec(plat(DM.q)) || [0, 50])[1]; return [`La MM${n}, c'est le prix moyen des ${n} dernières bougies`, `Elle efface les à-coups et montre la direction. Prix au-dessus de la ligne : plutôt une hausse. Prix en dessous : plutôt une baisse. ${+n === 200 ? "À part les rebonds, l'appli n'achète jamais en dessous et ne vend jamais au-dessus." : "La MM200 fait pareil, en plus lent."}`, croquis(crTrait(BRUIT, "pale") + crTrait(DOUX, "gros") + crTexte(256, 22, "prix") + crTexte(256, 40, `MM${n}`, "fort"))]; },
   bollinger: () => ["Les bandes de Bollinger entourent le prix", "Elles s'écartent quand ça bouge et se resserrent quand c'est calme. Le prix y reste la plupart du temps : quand il touche un bord, il est allé loin, et vite.", croquis(`<path class="aire" d="M0,44L60,54L120,50L180,26L246,8L246,112L180,96L120,74L60,78L0,92Z"/>` + crTrait([70, 62, 74, 66, 60, 68, 58, 70, 40, 62, 30, 48, 14]) + crTexte(256, 14, "haut") + crTexte(256, 114, "bas"))],
   fibo: () => ["Fibonacci marque les étages où le prix aime s'arrêter", "Après une forte hausse, il redescend souvent de 38, 50 ou 62 % avant de repartir. L'appli s'en sert comme repères, jamais tout seuls.", croquis(crNiveau(52, "", "38 %") + crNiveau(64, "", "50 %") + crNiveau(76, "", "62 %") + crTrait([116, 100, 106, 78, 86, 46, 54, 14, 34, 28, 50, 44, 64, 52, 36, 24]))],
   pivot: () => ["Un support est un plancher, une résistance un plafond", "Ce sont des prix où le marché a déjà rebondi. Les pivots sont les mêmes repères, recalculés chaque jour avec les prix de la veille.", croquis(crNiveau(20, "down", "résistance") + crNiveau(108, "up", "support") + crTrait([64, 40, 22, 48, 80, 106, 78, 44, 23, 52, 86, 105, 70, 46]))],
@@ -5088,7 +5092,7 @@ const REPONSES = {
   proche(){
     const l = plusProches(pourRadar("")).slice(0, 5), x = l[0]; if (!x) return REPONSES.pas_ordre({});
     return {h: x.valide ? esc(plusPrePhrase(x)) : `${esc(plusPrePhrase(x))} d'un ordre`, b: x.valide ? "Son ordre est validé en ce moment." : `${majuscule(nbChoses(x.manque))} pour ${unSens(x)}, échelle ${nomTF(x.tf)} : ${esc(x.l.filter(y => !y.ok).map(y => y.t.toLowerCase()).join(", "))}.`,
-      v: dmBarres(l.map(y => ({t: y.a.ticker, nom: `${esc(nomCourt(y.a))}<small>${y.sens === "ACHAT" ? "achat" : "vente"} · ${nomTF(y.tf)}</small>`, v: 6 - y.manque, txt: y.valide ? "ordre validé" : `${6 - y.manque} sur 6`})), 6), p: "Être proche ne veut pas dire que l'ordre va sortir : le marché peut repartir dans l'autre sens.", k: [versOutil("radar", "Ouvrir le radar", null, true)]};
+      v: dmBarres(l.map(y => ({t: y.a.ticker, nom: `${esc(nomCourt(y.a))}<small>${y.sens === "ACHAT" ? "achat" : "vente"} · ${nomTF(y.tf)}</small>`, v: y.l.length - y.manque, txt: y.valide ? "ordre validé" : `${y.l.length - y.manque} sur ${y.l.length}`})), x.l.length), p: "Être proche ne veut pas dire que l'ordre va sortir : le marché peut repartir dans l'autre sens.", k: [versOutil("radar", "Ouvrir le radar", null, true)]};
   },
   puis_je(c){
     const a = marche(c.t), veut = dansQ(/\bvend|\bvente\b|\bshort/) ? "VENTE" : dansQ(/\bache?t|\bachat|\blong\b/) ? "ACHAT" : null, v = ordresValides().find(x => x.ticker === a.ticker);

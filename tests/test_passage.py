@@ -113,6 +113,32 @@ def test_un_ordre_du_signal_a_la_notification(monde, monkeypatch):
     assert len(p["journal"]) == 1 and len(recus["telephone"]) == envois and len(recus["github"]) == 1
 
 
+@pytest.mark.parametrize("sens", ["ACHAT", "VENTE"])
+def test_un_ordre_ne_sort_que_dans_le_sens_de_la_tendance_longue(monde, monkeypatch, sens):
+    """Catch : la règle écrite, mais oubliée dans le vrai passage ; ou lue sur la mauvaise échelle, ou sur une bougie pas finie."""
+    passer, recus, _ = monde
+    sain = site.lecons
+
+    def lecons(d, feries=None):                                        # l'examen valide cet ordre, tout le reste du passage est réel
+        if d["ticker"] == "BTC-USD":
+            e = d["echelles"]["1h"]
+            e.update(decision=sens, valide=True, hausse=4, baisse=4, stop=e["prix"] * (0.98 if sens == "ACHAT" else 1.02), parti=False, sortie=None,
+                     tp1=e["prix"] * (1.02 if sens == "ACHAT" else 0.98), tp2=e["prix"] * (1.04 if sens == "ACHAT" else 0.96),
+                     validation={"sens": 1, "nb_trades": 60, "taux_reussite": 0.55, "esperance": 0.4, "profit_factor": 1.9, "proba_esperance_pos": 0.98,
+                                 "annees_testees": 6.0, "valide": True, "motifs": [], "regle": ["atr", 1.0, 2.0, False], "regle_texte": "stop à 1,0 ATR"})
+        sain(d, feries)
+    monkeypatch.setattr(site, "lecons", lecons)
+    c = site.bougies_fermees(donnees.charger_intraday("BTC-USD", "60m"), 60)["Close"]
+    monte = c.iloc[-1] > c.iloc[-200:].mean()
+    for _ in range(2):                                                 # vu à deux analyses de suite : l'ordre part
+        p = passer()
+    attendu = [("BTC-USD", "1h", sens)] if (sens == "ACHAT") == monte else []
+    assert [(j["ticker"], j["tf"], j["vers"]) for j in p["journal"]] == attendu
+    assert len(recus["github"]) == len(attendu)
+    e = next(a for a in p["signaux"]["actifs"] if a["ticker"] == "BTC-USD")["echelles"]["1h"]
+    assert e["tendance"] == (1 if monte else -1) and (attendu or "tendance longue" in e["validation"]["motifs"][0])
+
+
 def test_pas_d_ordre_pendant_une_annonce_meme_si_la_source_refuse(monde, monkeypatch):
     """Catch (23/12/2026) : la source des annonces refusait plus d'une lecture sur deux, et la pause des ordres 15 min et 1 h sautait à chaque fois."""
     passer, recus, _ = monde

@@ -620,6 +620,48 @@ def test_ordre_deja_donne_reste_quand_le_marche_ferme():
     assert d["echelles"]["4h"]["valide"]       # déjà donné vendredi : toujours suivi pendant le week-end
 
 
+def test_la_tendance_longue_est_celle_des_200_dernieres_bougies():
+    """Prix au-dessus de sa moyenne des 200 dernières bougies de l'échelle : +1 ; en dessous : −1. Catch : une bougie de trop, ou une de moins."""
+    from types import SimpleNamespace
+    from trading.site import echelle_vers_dict
+
+    def lu(prix, premiere=80.0):                                              # la plus ancienne des 200 compte, l'ancien niveau d'avant (500) ne compte plus
+        cours = np.r_[np.full(600, 500.0), premiere, np.full(198, 100.0), prix]
+        df = pd.DataFrame({c: cours for c in ("Open", "High", "Low", "Close")}, index=pd.date_range("2026-01-01", periods=800, freq="h"))
+        e = echelle_vers_dict(SimpleNamespace(validation=None, votes={}, decision="NEUTRE", score=0.0, prix=prix, stop=None, tp1=None, tp2=None, atr=1.0, alertes=[]), df)
+        return e["tendance"], e["mm200"]
+    assert lu(101.0) == (1, pytest.approx(99.905)) and lu(99.0) == (-1, pytest.approx(99.895)) and lu(100.0, 100.0) == (0, 100.0)
+
+
+@pytest.mark.parametrize("sens,tendance,garde", [("ACHAT", 1, True), ("VENTE", -1, True), ("ACHAT", -1, False), ("VENTE", 1, False), ("ACHAT", 0, False), ("VENTE", 0, False)])
+def test_jamais_contre_la_tendance_longue(sens, tendance, garde):
+    """Choisi par l'utilisateur le 24/12/2026 : acheter seulement au-dessus de la moyenne des 200 dernières bougies, vendre seulement en dessous."""
+    from trading.site import suivre_tendance
+    e = {"decision": sens, "valide": True, "tendance": tendance, "validation": {"motifs": ["autre"]}}
+    suivre_tendance({"4h": e})
+    assert e["valide"] is garde
+    assert garde or ("tendance longue" in e["validation"]["motifs"][0] and ("sous" if sens == "ACHAT" else "au-dessus de") in e["validation"]["motifs"][0])
+
+
+def test_la_tendance_longue_ne_touche_pas_aux_ordres_deja_refuses_ni_aux_marches_neutres():
+    from trading.site import suivre_tendance
+    refuse = {"decision": "ACHAT", "valide": False, "tendance": -1, "validation": {"motifs": ["trop peu de tests"]}}
+    neutre = {"decision": "NEUTRE", "valide": False, "tendance": -1, "validation": None}
+    suivre_tendance({"1h": refuse, "4h": neutre})
+    assert refuse["validation"]["motifs"] == ["trop peu de tests"] and neutre["validation"] is None      # la vraie raison reste affichée
+
+
+def test_un_ordre_deja_donne_reste_quand_la_tendance_longue_change():
+    """La règle choisit les NOUVEAUX ordres : elle ne fait pas sortir d'un trade en cours."""
+    from trading.site import stabiliser, suivre_tendance
+    v = {"proba_esperance_pos": 0.98, "profit_factor": 2.0, "nb_trades": 30, "motifs": []}
+    avant = [{"ticker": "GC=F", "echelles": {"4h": {"decision": "ACHAT", "valide": True, "validation": v}}}]
+    d = {"ticker": "GC=F", "echelles": {"4h": {"decision": "ACHAT", "valide": True, "tendance": -1, "validation": dict(v, motifs=[])}}}
+    suivre_tendance(d["echelles"])
+    stabiliser([d], {"actifs": avant})
+    assert d["echelles"]["4h"]["valide"]
+
+
 def test_ordre_donne_marche_ferme_annule():
     """Leçon de l'or (dimanche 20/12) : un ordre donné longtemps après la dernière bougie (marché fermé) est annulé,
     n'est pas compté dans les résultats, et n'est plus affiché."""

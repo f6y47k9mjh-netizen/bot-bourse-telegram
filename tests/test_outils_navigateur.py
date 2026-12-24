@@ -157,7 +157,8 @@ visiter(async ({p, R, f, att, url, pret}) => {
   await f('fiche', async () => { document.querySelector('#raDetail [data-marche]').click(); await att(500); const a = [feuille.open, texte('#feuilleTete h3').startsWith('EUR/USD')]; history.back(); await att(500); return [...a, feuille.open, OUTIL]; });
   await f('echelle', async () => { document.querySelector('#oRadar [data-radar-tf="4h"]').click(); await att(200); return [RADAR.tf, document.querySelector('#oRadar [data-radar-tf].on').dataset.radarTf, pourRadar().every(x => x.tf === '4h')]; });
   await f('echelle_du_haut', async () => { choisirTF('15m'); await att(200); const a = RADAR.tf; document.querySelector('#oRadar [data-radar-tf=""]').click(); await att(100); choisirTF(''); return [a, RADAR.tf]; });
-  await f('liste', async () => { const l = [...document.querySelectorAll('#raListe [data-radar]')]; l[l.length - 1].click(); await att(700); return [l.length === Math.min(5, DATA.actifs.length), RADAR.sel === l[l.length - 1].dataset.radar, document.querySelectorAll('#raListe .seg6 i').length === 6 * l.length]; });
+  await f('liste', async () => { const l = [...document.querySelectorAll('#raListe [data-radar]')]; l[l.length - 1].click(); await att(700); return [l.length === Math.min(5, DATA.actifs.length), RADAR.sel === l[l.length - 1].dataset.radar, document.querySelectorAll('#raListe .seg6 i').length === 7 * l.length]; });
+  await f('ferie', () => { const g = DATA.feries; DATA.feries = {...g, aujourdhui: {nom: 'veille de Noël (séances écourtées)'}}; RADAR.cle = ''; const d = etatsRadar().find(x => x.a.categorie !== 'Crypto').l[0].l.find(x => x.cle === 'feu').d; DATA.feries = g; RADAR.cle = ''; return d; });
   await f('identique', () => { rendre(); return changements(document.querySelector('#oRadar'), () => rendre()); });
   const marche = () => p.evaluate(() => getComputedStyle(document.querySelector('#oRadar .balai')).animationPlayState);
   await p.evaluate(() => scrollTo(0, 0)); await att(300); const a = await marche(); await p.evaluate(() => scrollTo(0, 99999)); await att(400); R.dort = [a, await marche(), await p.evaluate(() => scrollY > 300)];
@@ -177,7 +178,7 @@ def test_radar_un_point_par_marche(radar):
 
 
 def test_radar_le_plus_proche_est_explique_d_abord(radar):
-    assert radar["choisi"] == [True, 6, True]
+    assert radar["choisi"] == [True, 7, True]
 
 
 def test_radar_un_ordre_valide_est_au_centre(radar):
@@ -192,6 +193,11 @@ def test_radar_chaque_point_se_voit(radar):
 def test_radar_toucher_un_point_dit_ce_qu_il_manque(radar):
     """Promis : « Tu touches un point et tu vois ce qu'il manque. »"""
     assert radar["touche"] == ["EUR/USD", "EURUSD=X"] and radar["fiche"] == [True, True, False, "radar"]
+
+
+def test_radar_un_jour_ferie_se_lit_d_un_trait(radar):
+    """Catch : « Jour férié (veille de Noël (séances écourtées)) »."""
+    assert radar["ferie"] == "Jour férié (veille de Noël) : pas de nouvel ordre aujourd'hui."
 
 
 def test_radar_une_echelle_ou_toutes(radar):
@@ -587,8 +593,8 @@ visiter(async ({p, c, R, f, att, url, pret}) => {
     const poserQ = q => { demander(q); return [texte('#dmR h3'), texte('#dmR'), !!document.querySelector('#dmR [data-guide="GC=F"]'), !!document.querySelector('#dmR [data-fermer-pas]')]; };
     for (const x of DATA.actifs) { for (const e of Object.values(x.echelles)) Object.assign(e, {valide: false, presque: false, en_attente: false, trop_tard: false}); VUES.delete(x); } JOURNAL = JOURNAL.filter(j => j.resultat !== 'en_cours'); RADAR.cle = ''; rendre();
     r.pas_ordre = poserQ("pourquoi j'ai pas d'ordre ?"); { const x = plusProches(pourRadar(''))[0]; r.proche = [nomCourt(x.a), DATA.actifs.length, nbChoses(x.manque)]; } r.calme = poserQ('je fais quoi ?'); r.suites_calme = ENTREE.flatMap(suites); r.rien = poserQ('où en est mon trade ?'); r.sortir_rien = poserQ('je sors ou pas ?');
-    Object.assign(a.echelles['4h'], {decision: 'VENTE', valide: true, stop: a.echelles['4h'].prix * 1.01, tp1: a.echelles['4h'].prix * .99, tp2: a.echelles['4h'].prix * .98, risque: .01, alertes: [], validation: v}); a.intraday.ouvert = true; VUES.delete(a); RADAR.cle = ''; rendre();
-    BLOCS.maintenant(); r.accueil = [texte('#hero h1')]; for (const q of ['je fais quoi ?', "pourquoi j'ai pas d'ordre ?", "je peux vendre de l'or ?", "je peux acheter de l'or ?", "quelle quantité pour l'or ?"]) r[q] = poserQ(q);
+    Object.assign(a.echelles['4h'], {decision: 'VENTE', valide: true, tendance: -1, mm200: a.echelles['4h'].prix * 1.02, stop: a.echelles['4h'].prix * 1.01, tp1: a.echelles['4h'].prix * .99, tp2: a.echelles['4h'].prix * .98, risque: .01, alertes: [], validation: v}); a.intraday.ouvert = true; VUES.delete(a); RADAR.cle = ''; rendre();
+    BLOCS.maintenant(); r.accueil = [texte('#hero h1')]; r.raisons = pourquoi(vueActif(a, '4h')).join(' '); for (const q of ['je fais quoi ?', "pourquoi j'ai pas d'ordre ?", "je peux vendre de l'or ?", "je peux acheter de l'or ?", "quelle quantité pour l'or ?"]) r[q] = poserQ(q);
     store.set('positions', [{id: 'x', ticker: 'BTC-USD', nom: 'Bitcoin', tf: '1h', sens: 1, entree: prixActuel('BTC-USD') * .99, stop: prixActuel('BTC-USD') * .98, tp: prixActuel('BTC-USD') * 1.03, qte: .001, date: DATA.genere_le}]); rendre(); r.note = poserQ('où en est mon trade ?'); store.set('positions', []);
     JOURNAL.push({...JOURNAL[JOURNAL.length - 1], ticker: 'GC=F', nom: 'Or (Gold)', tf: '1h', vers: 'ACHAT', resultat: 'sorti', r: .4, fin: DATA.genere_le, sortie_prix: a.prix, motif: 'le signal s’est arrêté'}); rendre(); r.sortie = [poserQ('je fais quoi ?'), poserQ('je sors ou pas ?')];
     DATA = JSON.parse(g[0]); JOURNAL = JSON.parse(g[1]); RADAR.cle = ''; rendre(); return r; });
@@ -623,6 +629,11 @@ def test_pourquoi_j_ai_pas_d_ordre(demande):
     (titre, tout, *_), (proche, n, manque) = m["pas_ordre"], m["proche"]
     assert proche in tout and f"sur {n} marchés" in tout and manque in tout and titre and "Ordre validé" not in tout
     assert "Ordre validé" in demande["pas_ordre"][1]   # et s'il y en a un, il est donné
+
+
+def test_un_ordre_dit_ou_va_la_tendance_longue(demande):
+    """« Pourquoi ce conseil » : la règle ajoutée le 24/12/2026 se lit sur chaque ordre."""
+    assert "en dessous de sa moyenne des 200 dernières bougies</b> : la tendance longue est à la baisse." in demande["moments"]["raisons"]
 
 
 def test_l_or_est_ouvert(demande):
