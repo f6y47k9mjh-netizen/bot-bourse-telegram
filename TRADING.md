@@ -195,10 +195,11 @@ Le dossier `labo/` sert de banc d'essai sur GitHub Actions (`.github/workflows/l
 changent) : les tests que le robot exige avant de démarrer ; un passage complet à blanc sur de vrais prix (`essai.py`),
 ouvert page par page dans WebKit, le moteur de Safari sur iPhone (`iphone.py`) ; toutes les visites des tests dans ce même
 moteur ; les alertes de bout en bout sur les vrais relais (`relais.py`) ; `comparer.py`, qui rejoue les mêmes instants
-passés avec la version en ligne et avec la nouvelle : sans la règle de la tendance longue, chaque ordre doit être identique,
-chiffre par chiffre ; avec elle, seuls des ordres contre la tendance peuvent disparaître ; et
-`rebonds.py`, qui refait l'examen des rebonds puis rejoue les derniers mois soir par soir avec le vrai générateur, rappels du matin compris. Ces journaux
-sont publics : ils ne contiennent que des résultats, jamais de copie des prix.
+passés avec la version en ligne et avec la nouvelle : sans les deux confirmations (la tendance longue, la peur pour les
+rebonds), chaque ordre doit être identique, chiffre par chiffre ; avec elles, seuls des ordres non confirmés peuvent
+disparaître ; et `rebonds.py`, qui refait l'examen des rebonds, avec et sans leur confirmation, puis rejoue les derniers mois
+soir par soir avec le vrai générateur, rappels du matin compris. Ces journaux sont publics : ils ne contiennent que des
+résultats, jamais de copie des prix.
 
 Données : Yahoo Finance, avec Stooq en secours, mises en cache dans `~/.cache/trading_or`. Ce sont des cours **quotidiens** :
 l'outil vise le swing trading (quelques jours à quelques semaines), pas le scalping.
@@ -302,7 +303,7 @@ L'achat et la vente ont été choisis sur 1990-2014, puis vérifiés une seule f
 | pire baisse du capital | 4,9 % | 1,9 % |
 
 Moins de risque, donc, mais un peu moins de gain au total. Les gains restent petits (+0,38 R en moyenne) et les pertes plus grandes
-(−0,66 R). La peur n'évite pas toutes les pertes : en novembre 2026, deux rebonds confirmés ont été perdus.
+(−0,66 R). La peur n'évite pas toutes les pertes : en novembre 2026, deux rebonds confirmés auraient perdu.
 
 ## Lire un signal
 
