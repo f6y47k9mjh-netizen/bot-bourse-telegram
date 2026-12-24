@@ -36,7 +36,7 @@ config.COUTS.update({"GBPUSD=X": .0001, "AUDUSD=X": .0001, "CAD=X": .00015, "CHF
                      "EURCHF=X": .00015, "AUDJPY=X": .00015, "ES=F": .0001, "NQ=F": .0001, "YM=F": .0001, "RTY=F": .0002, "NKD=F": .0003, "^N225": .0003, "^FTSE": .00015,
                      "^STOXX50E": .0003, "^HSI": .0005, "^AXJO": .0002, "^SSMI": .0003, "^IBEX": .0005, "^AEX": .0003, "FTSEMIB.MI": .0004, "PA=F": .004, "KC=F": .002,
                      "CC=F": .003, "SB=F": .002, "ZS=F": .0015, "CT=F": .0025, "RB=F": .0015, "HO=F": .0015})
-TOUS = list(config.ACTIFS) + (PLUS if "plus" in sys.argv else [])
+TOUS = PLUS if "autres" in sys.argv else list(config.ACTIFS) + (PLUS if "plus" in sys.argv else [])       # « autres » : les marchés qui n'ont servi à aucun choix
 
 
 def faux(a):
@@ -126,7 +126,7 @@ class Vue(Serie):
         return res
 
 
-DESSUS = {"15m": ("1h", "4h", "1d"), "1h": ("4h", "1d"), "4h": ("1d",)}
+DESSUS = {"15m": ("1h", "4h", "1d"), "1h": ("4h", "1d"), "4h": ("1d",), "1d": ()}
 SIGNES = ("une bougie dans le bon sens", "finit au-delà de la bougie d'avant", "RSI du bon côté, qui accélère", "MACD qui accélère", "bon côté de la MM50", "bon côté de la MM200",
           "4 méthodes d'accord", "l'échelle du dessus d'accord", "dollar et taux d'accord", "les marchés voisins d'accord")          # comptés ensemble : en avoir plusieurs aide-t-il ?
 GROUPE = {"Métaux industriels": "Métaux précieux"}
@@ -313,5 +313,5 @@ if __name__ == "__main__":
             avis.update(v)
         (T / "avis.pkl").write_bytes(pickle.dumps(avis))
     print(f"séries prêtes en {time.time() - t0:.0f} s", flush=True)
-    import confirmation
-    confirmation.lancer(TOUS, t0)
+    import verification
+    verification.lancer(TOUS, t0)
