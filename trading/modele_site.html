@@ -2641,8 +2641,9 @@ function ficheOrdre(a, i = 0){
     </div></details>
   </article>`;
 }
-function reperages(){   // les prix importants du jour : les mêmes quelle que soit l'échelle
-  return DATA.actifs.flatMap(a => ((a.intraday || {}).reperages || []).map(r => ({a, r}))).sort((x, y) => x.r.eta_min - y.r.eta_min);
+function reperages(){   // les prix importants du jour, les mêmes quelle que soit l'échelle, et les mêmes règles que les ordres : jamais contre la tendance longue, les cryptos seulement un jour férié
+  const ferie = (DATA.feries || {}).aujourdhui, permis = (a, r) => { const t = ((a.echelles || {})["1h"] || {}).tendance; return (!ferie || a.categorie === "Crypto") && (t == null || r.sens === t); };
+  return DATA.actifs.flatMap(a => ((a.intraday || {}).reperages || []).filter(r => permis(a, r)).map(r => ({a, r}))).sort((x, y) => x.r.eta_min - y.r.eta_min);
 }
 function niveauxReperage({a, r}){
   const atr = ((a.echelles || {})["1h"] || {}).atr || a.atr;
