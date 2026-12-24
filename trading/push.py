@@ -98,10 +98,14 @@ NOMS_TF = {"15m": "15 min", "1h": "1 h", "4h": "4 h", "1d": "1 jour", "rebond": 
 JOURS = ("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche")
 
 
+def _paris(iso: str) -> dt.datetime:
+    from zoneinfo import ZoneInfo
+    return dt.datetime.fromisoformat(iso).astimezone(ZoneInfo("Europe/Paris"))
+
+
 def quand(iso: str) -> str:
     """« vendredi 15 h 30 », à l'heure de Paris."""
-    from zoneinfo import ZoneInfo
-    d = dt.datetime.fromisoformat(iso).astimezone(ZoneInfo("Europe/Paris"))
+    d = _paris(iso)
     return f"{JOURS[d.weekday()]} {d.hour} h {d.minute:02d}"
 
 
@@ -110,12 +114,18 @@ def delai(c: dict) -> str:
     return f"avant {quand(c['jusqua'])}" if c.get("jusqua") else "maintenant"
 
 
+def rappel(c: dict) -> str:
+    """Le deuxième message d'une vente, envoyé le jour même de l'heure limite."""
+    d = _paris(c["jusqua"])
+    return f"Ferme ton achat au prix du moment, aujourd'hui avant {d.hour} h {d.minute:02d}. Déjà fait ? Ignore ce message."
+
+
 def phrase(s: str) -> str:
     return s[0].upper() + s[1:]
 
 
 def message(c: dict) -> tuple[str, str, str] | None:
-    """(titre, texte, étiquette) d'une notification pour un changement : nouvel ordre ou « sors maintenant ».
+    """(titre, texte, étiquette) d'une notification pour un changement : nouvel ordre, « sors maintenant », ou son rappel du matin.
     Les autres changements (ordre qui n'est plus proposé…) ne réveillent pas le téléphone."""
     tf = NOMS_TF.get(c["tf"], c["tf"])
     if c.get("vers") in ("ACHAT", "VENTE"):
@@ -124,6 +134,8 @@ def message(c: dict) -> tuple[str, str, str] | None:
                 f"Prix {_p(c['prix'])} · stop {_p(c['stop'])} · objectif {_p(c['tp2'])}. "
                 + (f"À passer avant {quand(c['jusqua'])}. " if c.get("jusqua") else "") + "Ouvre l'appli pour la quantité.",
                 f"ordre-{c['ticker']}-{c['tf']}")
+    if c.get("vers") == "RAPPEL":
+        return f"🟡 RAPPEL · vends ton {c['nom']}", rappel(c), f"rappel-{c['ticker']}-{c['tf']}"
     if c.get("vers") == "NEUTRE" and c.get("sortie") is not None and c.get("r") is not None:
         if c.get("motif"):                                  # un rebond : la raison est connue
             return (f"🟡 SORS MAINTENANT · {c['nom']}",
@@ -144,9 +156,10 @@ def notifier(changements: list[dict], url_site: str | None, abos: list[dict] | N
         m = message(c)
         if not m:
             continue
-        reste = dt.datetime.fromisoformat(c["jusqua"]) - dt.datetime.now(dt.timezone.utc) if c.get("jusqua") else dt.timedelta()
+        reste = int((dt.datetime.fromisoformat(c["jusqua"]) - dt.datetime.now(dt.timezone.utc)).total_seconds()) if c.get("jusqua") else 0
+        garder = reste if c.get("vers") == "RAPPEL" else max(GARDER, reste)       # un rappel n'arrive jamais après l'heure qu'il annonce
         for abo in abos:
-            r = envoyer(abo, *m[:2], url=url_site, tag=m[2], sujet=url_site, garder=max(GARDER, int(reste.total_seconds())))
+            r = envoyer(abo, *m[:2], url=url_site, tag=m[2], sujet=url_site, garder=garder)
             bilan["ok"] += r == "ok"
             if r == "expire":
                 bilan["expire"].add(empreinte(abo["e"]))

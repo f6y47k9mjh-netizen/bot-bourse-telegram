@@ -717,7 +717,9 @@ def message_alerte(changements: list[dict], url_site: str | None) -> str:
     for c in sorted(changements, key=lambda c: c["vers"] == "NEUTRE"):
         nom_cc, levier = config.CAPITAL_COM.get(c["ticker"], (c["nom"], 1))
         tf = NOMS_TF.get(c["tf"], c["tf"])
-        if c["vers"] == "NEUTRE" and c.get("joue") == ISSUES["sorti"]:
+        if c["vers"] == "RAPPEL":
+            lignes.append(f"🟡 *RAPPEL : vends ton {c['nom']}* ({tf}). {push.rappel(c)}")
+        elif c["vers"] == "NEUTRE" and c.get("joue") == ISSUES["sorti"]:
             sortie = c.get("sortie") or c["prix"]
             lignes.append(f"🟡 *SORS MAINTENANT — {c['nom']}* ({tf}) : ferme ta position {c['de'].lower()} "
                           f"(prix {_p(sortie)}). " + (f"{push.phrase(c['motif'])}. À faire {push.delai(c)}." if c.get("motif") else
@@ -929,6 +931,9 @@ def main(argv=None):
     if gelees:
         print(f"📅 Annonce « {cal['blocage']['nom']} » : pas de nouvel ordre court terme")
     journal, changements, etats = decider(actifs, journal, precedent, bougies_15m, cours, tests, gelees)
+    rappels = sans_risque(rebond.rappels, journal) or []             # une vente décidée hier soir, à faire avant l'ouverture de Wall Street
+    for c in rappels:
+        print(f"🔔 Rappel : vendre {c['ticker']} avant {c['jusqua']}")
     abos = push.abonnements()   # notifications directes sur le téléphone (secret PUSH_IPHONE)
     appareils = [push.empreinte(x["e"]) for x in abos]
     if abos:
@@ -980,7 +985,7 @@ def main(argv=None):
     (sortie / ".nojekyll").touch()
     print(f"✅ Site généré dans {sortie}/ — {len(changements)} changement(s) de signal")
 
-    a_signaler = [c for c in changements if c["tf"] in (*config.ECHELLES_ALERTES, rebond.TF)]
+    a_signaler = [c for c in changements if c["tf"] in (*config.ECHELLES_ALERTES, rebond.TF)] + rappels
     if a_signaler and abos:
         b = push.notifier(a_signaler, url_site, abos)
         print(f"📱 Notifications iPhone envoyées : {b['ok']}")

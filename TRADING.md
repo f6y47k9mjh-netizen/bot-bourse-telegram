@@ -128,8 +128,8 @@ L'appli ajoutée à l'écran d'accueil de l'iPhone (Safari → Partager → « S
 peut recevoir de vraies notifications, même fermée. Dans l'appli : Réglages → Notifications sur l'iPhone → Activer.
 Le téléphone crée lui-même sa clé et son abonnement et affiche un code `SIG1.…` à coller une fois dans le secret
 GitHub `PUSH_IPHONE` (`PUSH_IPHONE_2`, `PUSH_IPHONE_3` pour d'autres appareils). L'analyse l'envoie alors directement
-(Web Push, signature VAPID) à chaque nouvel ordre et à chaque « Sors maintenant », en quelques secondes. Le code ne
-permet que d'envoyer des notifications à cet appareil. Le secret est lu au démarrage de l'analyse : après l'avoir
+(Web Push, signature VAPID) à chaque nouvel ordre et à chaque « Sors maintenant », en quelques secondes. Dans l'appli, « Sors »
+reste affiché jusqu'à ce que tu touches « C'est fait » (sept jours au plus). Le code ne permet que d'envoyer des notifications à cet appareil. Le secret est lu au démarrage de l'analyse : après l'avoir
 ajouté, relancer l'analyse (ou attendre la relance automatique, toutes les 6 h). Un « ✅ Notifications activées »
 confirme que tout marche.
 
@@ -275,6 +275,8 @@ jour, cinq minutes après la clôture de Wall Street (vers 22 h 05, heure de Par
   jusqu'à l'ouverture suivante (15 h 30) : le passer le soir même ou le lendemain matin donne d'aussi bons résultats.
 - **Vente** au premier soir où l'indice finit en hausse, au plus tard au bout de 3 séances (week-ends et jours fériés ne
   comptent pas). L'appli dit « Sors maintenant ». Stop à 2 ATR sous le prix, objectif à 2 ATR au-dessus, rarement touchés.
+- **Rappel** : ce message part vers 22 h, et il faut vendre avant l'ouverture suivante (15 h 30). Un deuxième, un seul, part donc
+  vers 9 h le matin du jour où il faut vendre. Le robot ne sait pas si la position est déjà fermée : dans ce cas, l'ignorer.
 - **Mise** : 1 % du capital, 0,5 % chacun quand les deux indices donnent un ordre (ils montent et baissent ensemble), et moitié
   du 20 décembre au 2 janvier.
 - **Un seul ordre par marché** : pas de rebond si un autre ordre est en cours sur cet indice, et inversement. Pas de nouveau

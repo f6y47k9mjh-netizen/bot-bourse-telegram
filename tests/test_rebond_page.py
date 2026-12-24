@@ -147,8 +147,10 @@ ETAPES = r"""
   await f('sans_rebond', () => { const j = JOURNAL.find(j => j.tf === 'rebond' && j.stop), m = j.motif; j.motif = '3 séances sans rebond'; hero(); const t = texte('#hero .detail'); j.motif = m; hero(); return t; });
   await f('a_cote_d_un_ordre', () => { const j = JOURNAL.find(j => j.tf === 'rebond' && j.stop), fin = j.fin, a = marche('GC=F'), e = a.echelles['1h'], g = {...e}, v = {proba_esperance_pos: .98, nb_trades: 60, taux_reussite: .55, profit_factor: 2, annees_testees: 2, valide: true, motifs: []};
     Object.assign(e, {decision: 'ACHAT', valide: true, stop: e.prix * .99, tp1: e.prix * 1.01, tp2: e.prix * 1.02, risque: .01, alertes: [], validation: v}); VUES.delete(a); const r = [], voir = () => { hero(); r.push(texte('#hero h1')); };
-    voir(); j.fin = new Date(Date.now() - 7 * 3600000).toISOString(); voir(); r.push(texte('#hero .aussi')); a.echelles['1h'] = g; VUES.delete(a); voir(); j.fin = fin; hero(); return r; });
+    voir(); j.fin = new Date(Date.now() - 7 * 3600000).toISOString(); voir(); r.push(texte('#hero .aussi')); const d = REPONSES.que_faire({}), x = document.createElement('div'); for (const h of [d.h, d.p]) { x.innerHTML = h; r.push(x.textContent); } a.echelles['1h'] = g; VUES.delete(a); voir(); j.fin = fin; hero(); return r; });
   await scene('apres'); await accueil();
+  await f('plus_tard', () => { const h = __heure, r = [2, 4, 4.5].map(j => { __heure = h + j * 86400000; hero(); return texte('#hero h1'); }); __heure = h; hero(); return r; });
+  await f('autre_ordre', () => { const j = JOURNAL.find(j => j.tf === 'rebond' && j.stop), o = {...j}; Object.assign(j, {tf: '1h', ferme_avant: null, fin: new Date(Date.now() - 20 * 3600000).toISOString()}); hero(); const r = texte('#hero h1'); Object.assign(j, o); hero(); return r; });
   await pousser('#hero [data-sortie-vue]'); await f('fini', () => texte('#hero h1'));
 """
 
@@ -169,7 +171,7 @@ ETAPES_SUITE = r"""
     r.meme_marche = double([pos]); r.autre_indice = double([{...nq, tf: '1h'}]); const risque = v.risque; r.rebond_entier = double([nq]); v.risque = .005; r.rebond_partage = double([nq]); v.risque = risque; DATA.liens = liens; store.set('positions', []); return r; });
   await f('feu', async () => { ouvrirFeu('^GSPC', 'rebond'); await att(500); const r = [texte('#feuilleTete'), texte('.feu h4'), [...document.querySelectorAll('.ctl small')].map(x => [...x.childNodes].length)]; fermerFeuille(); await att(400); return r; });
   await f('guide', async () => { document.querySelector('#hero [data-guide]').click(); await att(300); const r = []; for (let i = 0; i < 6; i++) { r.push(texte('#gCorps')); document.querySelector('#gSuiv').click(); await att(60); }
-    r.push(texte('#gCorps')); document.querySelector('#gSuiv').click(); await att(700); const l = mesPositions().map(p => [p.ticker, p.tf]); store.set('positions', []); return {textes: r, positions: l, onglet: ONGLET}; });
+    r.push(texte('#gCorps')); document.querySelector('#gSuiv').click(); for (let i = 0; i < 80 && ONGLET !== 'positions'; i++) await att(100); const l = mesPositions().map(p => [p.ticker, p.tf]); store.set('positions', []); return {textes: r, positions: l, onglet: ONGLET}; });
   await f('pris', () => { ouvrirOnglet('maintenant', {anim: false}); document.querySelector('#ordres [data-prendre]').click(); return mesPositions().map(p => [p.ticker, p.tf, p.entree, p.stop, p.tp]); });
   await position(); await f('conseils', () => { const d = document.querySelector('#listePasses').closest('details'); if (d) d.open = true; return textes('#listePasses .passe'); });
   await f('film', async () => { ouvrirCine(courbeJournal(EN_COURS.find(j => j.tf === 'rebond'))); await att(100); const r = [CI.a, CI.o.t.length - 1]; CI.p = 1; finCine(); r.push(texte('#ciVerdict')); fermerCine(); await att(300); return r; });
@@ -187,6 +189,7 @@ ETAPES_SUITE = r"""
   await f('recap', () => { const s = perfParSemaine().find(s => s.ordres.some(o => o.tf === 'rebond')), o = s.ordres.find(o => o.tf === 'rebond'), or = {...s.ordres.find(o => o.tf !== 'rebond') || ordresFinis()[0]}, lire = l => scenesRecap({...s, ordres: l}).map(x => { const d = document.createElement('div'); d.innerHTML = typo(x.h); return texte(d); });
     return {gagne: lire([o]), rate: lire([{...o, r: -.4}]), or_sorti: lire([{...or, resultat: 'sorti', r: -.4}]), or_stop: lire([{...or, resultat: 'perdu', r: -1}])}; });
   await f('film_fini', async () => { const j = JOURNAL.find(j => j.tf === 'rebond' && j.stop), r = []; for (const x of [j, {...j, r: -.4}]) { ouvrirCine(courbeJournal(x)); await att(100); CI.p = 1; finCine(); r.push(texte('#ciVerdict')); fermerCine(); await att(300); } return r; });
+  await f('fermee', async () => { ouvrirOnglet('maintenant', {anim: false}); const r = [texte('#hero h1'), texte('#hero .reste')]; ouvrirCloture(0); await att(200); document.querySelector('#cSans').click(); await att(400); return [...r, texte('#hero h1'), mesPositions().length]; });
 """
 
 
@@ -310,7 +313,8 @@ def test_les_etapes_sur_capital(visite, ordre):
     assert e[0] == "Sur Capital.com, cherche « US 500 », puis appuie sur Acheter. À passer avant demain 15 h 30. S'il est écrit « marché fermé », attends la réouverture : l'ordre reste valable."
     assert e[2] == f"Active Stop loss à {fr(ordre['stop'])} Perte maximum 100 €. Il est placé loin exprès : dans les tests, il est touché environ une fois sur dix."
     assert e[3] == f"Active Take profit à {fr(ordre['tp2'])} C'est une sécurité, presque jamais touchée : la vente se fait avant, sur mon message."
-    assert e[4] == "Ensuite, attends mon message « Sors maintenant » : en moyenne au bout de 2 jours, au plus tard mardi 24 novembre vers 22 h."
+    assert e[4] == ("Ensuite, attends mon message « Sors maintenant » : en moyenne au bout de 2 jours, au plus tard mardi 24 novembre vers 22 h. "
+                    "Tu ne le vois pas le soir ? Je te le rappelle vers 9 h, le matin du jour où il faut vendre avant 15 h 30.")
     assert visite["soir"]["carte"]["prix"].startswith(f"Prix de référence {fr(ordre['prix'])} : la clôture de Wall Street.")
 
 
@@ -366,12 +370,29 @@ def test_pourquoi_vendre_maintenant(visite):
 def test_la_vente_reste_affichee_jusqu_au_bout(visite):
     """Catch : le message part à 22 h 08 ; six heures plus tard, au réveil, la carte aurait disparu. Une fois l'heure passée, elle ne donne plus de date dépassée."""
     a = visite["apres"]
-    assert a["accueil"]["titre"] == "Sors du S&P 500" and "appuie sur Clôturer, dès que possible." in a["accueil"]["detail"] and "15 h 30" not in a["accueil"]["detail"]
+    assert a["accueil"]["titre"] == "Sors du S&P 500" and "15 h 30" not in a["accueil"]["detail"]
+    assert "appuie sur Clôturer, dès que possible. L'heure prévue est passée, mais vends quand même : plus tu attends, plus le risque grandit. Si Capital.com" in a["accueil"]["detail"]
+    assert "L'heure prévue" not in visite["vente"]["accueil"]["detail"]
     assert a["fini"] == "Rien à faire"
 
 
+def test_la_vente_attend_que_tu_dises_c_est_fait(visite):
+    """Demandé le 24/12 : le message reste jusqu'à « C'est fait ». Catch : il disparaît le lendemain, ou il traîne encore des semaines plus tard sur un téléphone oublié."""
+    mercredi, vendredi, samedi = visite["apres"]["plus_tard"]
+    assert mercredi == vendredi == "Sors du S&P 500" and not samedi.startswith("Sors")                 # vendu le vendredi soir : sept jours
+    assert visite["apres"]["autre_ordre"] == "Sors du S&P 500"                                         # un ordre des autres méthodes aussi, le lendemain
+    assert visite["vente"]["accueil"]["hero"].endswith("Ce message reste là jusqu'à ce que tu touches « C'est fait ».")
+
+
+def test_fermer_sa_position_termine_la_vente(suite):
+    """Catch : la position est fermée dans l'onglet Positions, et l'accueil dit encore « Sors » pendant une semaine."""
+    avant, reste, apres, n = suite["vente"]["fermee"]
+    assert avant == "Sors du S&P 500" and reste == "Ce message reste là jusqu'à ce que tu touches « J'ai fermé ma position »."
+    assert not apres.startswith("Sors") and n == 0
+
+
 def test_une_vente_de_la_veille_ne_cache_pas_un_nouvel_ordre(visite):
-    assert visite["vente"]["a_cote_d_un_ordre"] == ["Sors du S&P 500", "Achète l'or", "À fermer : S&P 500.", "Sors du S&P 500"]
+    assert visite["vente"]["a_cote_d_un_ordre"] == ["Sors du S&P 500", "Achète l'or", "À fermer : S&P 500.", "Achète l'or", "À fermer aussi : S&P 500.", "Sors du S&P 500"]
 
 
 # ---------- les marchés ----------

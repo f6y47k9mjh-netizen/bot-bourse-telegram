@@ -11,6 +11,7 @@ grandes (−0,57 R), soit +0,05 à +0,08 R par ordre, frais compris. Passer l'or
 reste donc valable jusqu'à l'ouverture suivante. Racheter le soir d'une vente, ou s'arrêter 14 jours après deux pertes, fait moins bien.
 """
 import datetime as dt
+from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
@@ -27,6 +28,7 @@ NUIT = 0.0002                            # frais de nuit d'un CFD, par nuit et e
 DEBUT = 210                              # premières séances de l'historique ignorées : l'ATR et le RSI ne sont pas encore posés
 MIN_TRADES = 100
 CONFIRMATIONS = 2                        # comme les autres ordres : vu à deux analyses de suite, pour l'achat comme pour la vente
+RAPPEL, ECART = 9, dt.timedelta(hours=2)   # une vente décidée le soir est rappelée à 9 h à Paris, jamais moins de deux heures après le premier message
 QUART = pd.Timedelta(minutes=15)
 MARGE = pd.Timedelta(minutes=5)          # après la clôture, le temps que le dernier prix se pose (vu en ligne le 23/12/2026 : il ne bouge plus 2 minutes après, et aucune bougie de plus n'arrive)
 VIDE = {"decision": "NEUTRE", "valide": False, "en_attente": False, "serie": 0, "prix": None, "stop": None, "tp1": None, "tp2": None, "be": False,
@@ -242,3 +244,18 @@ def appliquer(actifs: list[dict], journal: list[dict], precedent: dict | None, c
         j.update(fini)
         j.pop("r_actuel", None)
     return [j for j, _ in sorties]
+
+
+def rappels(journal: list[dict]) -> list[dict]:
+    """Les ventes à rappeler maintenant. Le premier message part vers 22 h, quand le téléphone est souvent en silencieux : un deuxième, un seul, part le
+    matin du jour où il faut vendre avant l'ouverture de Wall Street. L'ordre garde l'heure du rappel : il ne sonne pas deux fois."""
+    instant, out = dt.datetime.now(dt.timezone.utc), []
+    for j in journal:
+        if not j.get("ferme_avant") or j.get("rappel"):           # seule la vente d'un rebond a une heure limite
+            continue
+        limite = dt.datetime.fromisoformat(j["ferme_avant"])
+        matin = limite.astimezone(ZoneInfo("Europe/Paris")).replace(hour=RAPPEL, minute=0)
+        if max(matin, dt.datetime.fromisoformat(j["fin"]) + ECART) <= instant < limite:
+            j["rappel"] = instant.isoformat(timespec="minutes")
+            out.append({"date": j["rappel"], "ticker": j["ticker"], "nom": j.get("nom", j["ticker"]), "tf": TF, "de": j["vers"], "vers": "RAPPEL", "jusqua": j["ferme_avant"]})
+    return out

@@ -81,6 +81,11 @@ class Monde:
         self.avant, self.journal = (json.loads(site._json(x)) for x in ({"actifs": actifs, "etats": etats}, self.journal))
         return nouveaux
 
+    def rappels(self, quand):
+        """Les ventes à rappeler à cet instant, comme le robot les cherche après chaque analyse."""
+        Horloge.ici = Horloge.fromisoformat(quand + "+00:00")
+        return rebond.rappels(self.journal)
+
     def soir(self, jour, heure="21"):
         """Deux analyses de suite après la clôture : la deuxième confirme."""
         assert self.passage(f"{jour} {heure}:06") == []
@@ -161,6 +166,42 @@ def test_le_stop_passe_avant(monde):
     assert (s["vers"], s["joue"]) == ("NEUTRE", "stop touché") and m.journal[0]["r"] == -1
     assert m.soir(VENDREDI) == []                                                                     # forte baisse, mais pas de rachat le soir d'une perte
     assert [x["vers"] for x in m.soir(LUNDI)] == ["ACHAT"]
+
+
+# ---------- le rappel du matin ----------
+def test_un_rappel_le_matin_du_dernier_jour(monde):
+    """La vente est donnée vers 22 h : un seul rappel, à 9 h à Paris, le jour où il faut vendre avant 15 h 30. Catch : le samedi pour le lundi, deux fois, ou une fois l'heure passée."""
+    m = monde(TROIS_BAISSES + [.8, -.3])
+    m.soir(JEUDI)
+    assert m.rappels(f"{VENDREDI} 08:00") == []                                                      # l'ordre est en cours : rien à vendre
+    m.soir(VENDREDI)
+    avant = [m.rappels(q) for q in (f"{VENDREDI} 21:10", "2026-11-21 08:00", "2026-11-22 08:00", f"{LUNDI} 07:58")]
+    assert avant == [[], [], [], []] and "rappel" not in m.journal[0]
+    (r,) = m.rappels(f"{LUNDI} 08:00")
+    assert (r["ticker"], r["nom"], r["tf"], r["vers"], r["jusqua"][:16]) == ("^GSPC", "S&P 500", "rebond", "RAPPEL", f"{LUNDI}T14:30")
+    assert m.rappels(f"{LUNDI} 08:02") == [] and m.journal[0]["rappel"][:16] == f"{LUNDI}T08:00" and len(m.journal) == 2
+    assert m.rappels(f"{LUNDI} 14:28") == []
+    m.journal[0].pop("rappel")                                                                         # le robot est resté en panne toute la matinée
+    assert m.rappels(f"{LUNDI} 14:30") == [] and len(m.rappels(f"{LUNDI} 14:28")) == 1                # à 15 h 30, trop tard ; deux minutes avant, il part encore
+
+
+def test_pas_de_rappel_juste_apres_la_vente(monde):
+    """Catch : le robot revient à 8 h 52, dit de vendre, et répète la même chose à 9 h."""
+    m = monde(TROIS_BAISSES + [.8, -.3])
+    m.soir(JEUDI)
+    m.passage(f"{LUNDI} 07:50")
+    assert len(m.passage(f"{LUNDI} 07:52")) == 1 and m.rappels(f"{LUNDI} 08:00") == m.rappels(f"{LUNDI} 09:50") == [] and len(m.rappels(f"{LUNDI} 09:52")) == 1
+
+
+def test_pas_de_rappel_sans_vente_a_faire(monde):
+    """Catch : un rappel pour un ordre déjà coupé par son stop, ou pour une vente sans heure limite."""
+    m = monde(TROIS_BAISSES + [-5, -.5])
+    m.soir(JEUDI)
+    m.passage(f"{VENDREDI} 19:00")
+    assert m.rappels(f"{LUNDI} 08:00") == []
+    j = {"ticker": "GC=F", "nom": "Or", "tf": "1h", "vers": "ACHAT", "resultat": "sorti", "fin": f"{VENDREDI}T10:00+00:00"}
+    m.journal = [j, {**j, "ticker": "^GSPC", "tf": "rebond", "ferme_avant": None}]
+    assert m.rappels(f"{LUNDI} 08:00") == []
 
 
 # ---------- le robot arrêté, la source en panne ----------
@@ -366,6 +407,15 @@ def test_messages():
     assert "SORS MAINTENANT — S&P 500* (rebond)" in mail and "Le rebond a eu lieu. À faire avant lundi 15 h 30." in mail and "Le signal s'est arrêté" not in mail
 
 
+def test_message_du_rappel():
+    r = {"date": "2026-11-23T08:00+00:00", "ticker": "^GSPC", "nom": "S&P 500", "tf": "rebond", "de": "ACHAT", "vers": "RAPPEL", "jusqua": "2026-11-23T14:30:00+00:00"}
+    titre, texte, etiquette = push.message(r)
+    assert titre == "🟡 RAPPEL · vends ton S&P 500" and texte == "Ferme ton achat au prix du moment, aujourd'hui avant 15 h 30. Déjà fait ? Ignore ce message."
+    assert etiquette not in ("sortie-^GSPC-rebond", "ordre-^GSPC-rebond")                             # il s'ajoute à celui de la veille, il ne le remplace pas en silence
+    mail = site.message_alerte([r], None)
+    assert "🟡 *RAPPEL : vends ton S&P 500*" in mail and "aujourd'hui avant 15 h 30" in mail and "n'est plus proposé" not in mail
+
+
 def test_notification_gardee_toute_la_nuit(monkeypatch):
     """Catch : téléphone éteint pour la nuit : le service d'Apple oubliait la notification au bout de 6 heures, alors que l'ordre vaut jusqu'à 15 h 30."""
     import pywebpush
@@ -378,6 +428,9 @@ def test_notification_gardee_toute_la_nuit(monkeypatch):
     o = {"ticker": "^GSPC", "nom": "S&P 500", "tf": "1h", "de": "NEUTRE", "vers": "ACHAT", "prix": 1.0, "stop": .9, "tp2": 1.2}
     push.notifier([o, {**o, "tf": "rebond", "jusqua": f"{VENDREDI}T14:30:00+00:00"}], None, [{"e": "https://exemple/1", "p": "p", "a": "a", "d": cle}])
     assert durees == [6 * 3600, 17 * 3600 + 22 * 60]
+    Horloge.ici = Horloge.fromisoformat(f"{VENDREDI}T13:00+00:00")      # un rappel n'arrive jamais après l'heure qu'il annonce
+    push.notifier([{**o, "tf": "rebond", "de": "ACHAT", "vers": "RAPPEL", "jusqua": f"{VENDREDI}T14:30:00+00:00"}], None, [{"e": "https://exemple/1", "p": "p", "a": "a", "d": cle}])
+    assert durees[2:] == [90 * 60]
 
 
 # ---------- le robot en entier ----------
@@ -426,3 +479,8 @@ def test_de_la_cloture_au_telephone(robot):
     assert telephone == [] and sp["intraday"]["variation_jour"] == pytest.approx(.008, abs=1e-4)
     assert passer(f"{VENDREDI} 21:08")[1] == ["🟡 SORS MAINTENANT · S&P 500"]
     assert passer(f"{VENDREDI} 21:10")[1:] == ([], [])
+    m.oubliee = None
+    assert passer(f"{LUNDI} 07:58")[1:] == ([], [])
+    lu, telephone, mails = passer(f"{LUNDI} 08:00")                    # le lendemain matin, une deuxième chance de vendre à temps
+    assert telephone == ["🟡 RAPPEL · vends ton S&P 500"] and len(mails) == 1 and "aujourd'hui avant 15 h 30" in mails[0]
+    assert [j["vers"] for j in lu["journal"]] == ["ACHAT", "NEUTRE"] and passer(f"{LUNDI} 08:02")[1:] == ([], [])

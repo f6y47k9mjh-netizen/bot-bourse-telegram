@@ -2492,15 +2492,17 @@ function placerCurseurSeg(){   // la barre n'est là que sur « Maintenant » : 
 /* =====================================================================
    MAINTENANT
    ===================================================================== */
-/* sorties avant l'objectif : à faire dans les 6 heures, tant que tu n'as pas dit « c'est fait ». Celle d'un rebond part tard le soir : elle reste jusqu'à l'heure limite, plus 6 heures */
-const SIX_HEURES = 6 * 3600000;
+/* « sors » reste affiché tant que tu n'as pas dit « c'est fait », sept jours au plus. Passé 6 heures, il ne cache plus un nouvel ordre */
+const SIX_HEURES = 6 * 3600000, SEPT_JOURS = 7 * 86400000;
 const cleOrdre = j => `${j.ticker}|${j.tf}|${j.date}`;
 const deNom = n => /^le /i.test(n) ? "du " + n.slice(3) : /^les /i.test(n) ? "des " + n.slice(4) : "de " + n;
 function sortiesAFaire(){
   const vues = store.get("sortiesVues", []);
-  return JOURNAL.filter(j => j.resultat === "sorti" && j.fin && Date.now() - Math.max(utc(j.fin), j.ferme_avant ? utc(j.ferme_avant) : 0) < SIX_HEURES && !vues.includes(cleOrdre(j)))
+  return JOURNAL.filter(j => j.resultat === "sorti" && j.fin && Date.now() - utc(j.fin) < SEPT_JOURS && !vues.includes(cleOrdre(j)))
     .sort((a, b) => utc(b.fin) - utc(a.fin));
 }
+const sortieDabord = (sorties, ordres) => sorties.length > 0 && !(ordres.length && sorties.every(j => Date.now() - utc(j.fin) > SIX_HEURES));
+function sortieFaite(cle){ const l = store.get("sortiesVues", []); l.push(cle); store.set("sortiesVues", l.slice(-50)); }
 function regleSortie(j){   // sortie anticipée prévue pour cet ordre : "neutre", "inverse" ou null
   if ("sortie" in j) return j.sortie;
   const a = DATA.actifs.find(x => x.ticker === j.ticker), e = a && (a.echelles || {})[j.tf];
@@ -2534,13 +2536,14 @@ function hero(){
   const chiffres = l => `<div class="chiffres">${l.map(([t, v, c = "", odo = "", plus = ""]) => `<div ${plus}><span>${t}</span><b class="num ${c}" ${odo && `data-odo="${odo}"`}>${v}</b></div>`).join("")}</div>`;
   const aussi = (t, l) => l.length ? `<span class="petit muted aussi">${t} : ${l.map(esc).join(", ")}.</span>` : "";
   let cl = "", html, courbe = null;
-  if (sorties.length && !(go.length && sorties.every(j => Date.now() - utc(j.fin) > SIX_HEURES))) {   // une vente de la veille ne cache pas un ordre
-    const j = sorties[0], a = marche(j.ticker) || {}, eur = eurDe(j), cle = cleOrdre(j), iPos = mesPositions().findIndex(x => ordreDePosition(x) === j); cl = "prudence sortie";
+  if (sortieDabord(sorties, go)) {
+    const j = sorties[0], a = marche(j.ticker) || {}, eur = eurDe(j), cle = cleOrdre(j), iPos = mesPositions().findIndex(x => ordreDePosition(x) === j), fait = iPos >= 0 ? "J'ai fermé ma position" : "C'est fait"; cl = "prudence sortie";
     html = `${tete(`À faire maintenant · ${nomTF(j.tf)}`, `Sors ${esc(deNom(NOMS[j.ticker] || nomCourt(j)))}`)}
-      <p class="detail">${estRebond(j) ? `${finDuRebond(j)} Sur Capital.com, ouvre ta position <b>« ${esc(a.capital_com || j.nom)} »</b> et appuie sur <b>Clôturer</b>, ${delaiVente(j)}. Si Capital.com affiche « marché fermé », attends la réouverture.`
+      <p class="detail">${estRebond(j) ? `${finDuRebond(j)} Sur Capital.com, ouvre ta position <b>« ${esc(a.capital_com || j.nom)} »</b> et appuie sur <b>Clôturer</b>, ${delaiVente(j)}.${j.ferme_avant && utc(j.ferme_avant) <= Date.now() ? " L'heure prévue est passée, mais vends quand même : plus tu attends, plus le risque grandit." : ""} Si Capital.com affiche « marché fermé », attends la réouverture.`
         : `L'ordre ${j.vers === "ACHAT" ? "d'achat" : "de vente"} donné ${heureFr(j.date)} à <b>${prix(j.prix)}</b> n'a plus de raison d'être : ${esc(j.motif || "le signal s'est arrêté")}. Sur Capital.com, ouvre ta position <b>« ${esc(a.capital_com || j.nom)} »</b> et appuie sur <b>Clôturer</b>. Sur ce marché, les tests montrent qu'il vaut mieux sortir maintenant qu'attendre l'objectif.`}</p>
       ${chiffres([["Entrée", prix(j.prix)], ["Sortie conseillée", prix(j.sortie_prix)], ["Résultat", eurosS(eur), eur >= 0 ? "gain" : "perte"], ["Prix actuel", prix(prixActuel(j.ticker, j.tf))]])}
-      <div class="actions"><button class="btn plein" data-fermer-pas="${esc(cle)}">Fermer pas à pas</button>${iPos >= 0 ? `<button class="btn" data-cloturer="${iPos}" data-sortie-vue="${esc(cle)}">J'ai fermé ma position</button>` : `<button class="btn" data-sortie-vue="${esc(cle)}">C'est fait</button>`}<button class="btn leger" data-pourquoi-sortie="${j.tf}">${estRebond(j) ? "Pourquoi maintenant ?" : "Pourquoi sortir avant ?"}</button>${aussi("Aussi à fermer", sorties.slice(1).map(nomCourt))}</div>`;
+      <div class="actions"><button class="btn plein" data-fermer-pas="${esc(cle)}">Fermer pas à pas</button><button class="btn" ${iPos >= 0 ? `data-cloturer="${iPos}" ` : ""}data-sortie-vue="${esc(cle)}">${fait}</button><button class="btn leger" data-pourquoi-sortie="${j.tf}">${estRebond(j) ? "Pourquoi maintenant ?" : "Pourquoi sortir avant ?"}</button>${aussi("Aussi à fermer", sorties.slice(1).map(nomCourt))}</div>
+      <p class="petit muted reste">Ce message reste là jusqu'à ce que tu touches « ${fait} ».</p>`;
   } else if (go.length) {
     const a = courbe = go[0], x = plan(a), achat = a.decision === "ACHAT"; cl = achat ? "achat" : "vente";
     html = `${tete(`Maintenant · ${nomTF(a.tf)}`, esc(verbe(a)))}
@@ -2599,7 +2602,7 @@ function ficheOrdre(a, i = 0){
       <li><div>Quantité : <b class="p num">${prix(p.unites)}</b> · levier <b>${p.levier}:1</b><div class="sous-note">Exposition environ ${euros(p.montant)} · marge bloquée environ ${euros(p.marge)}. Levier maximum sur Capital.com pour ce produit : ${a.levier_max || 1}:1 ; vérifie que ton compte utilise le même, sinon la marge sera différente.</div></div></li>
       <li><div>Active <b>Stop loss</b> à <b class="p num perte">${prix(a.stop)}</b><div class="sous-note">Perte maximum ${euros(p.perte)}${a.risque && a.risque < ((DATA && DATA.risque) || 0.01) ? ` · ${r ? demiRebond() : "mise réduite de moitié"}` : ""}${r ? ". Il est placé loin exprès : dans les tests, il est touché environ une fois sur dix" : a.validation && a.validation.regle_texte ? ` · placement retenu après test : ${esc(a.validation.regle_texte)}` : ""}.</div></div></li>
       <li><div>Active <b>Take profit</b> à <b class="p num gain">${prix(a.tp2)}</b><div class="sous-note">${r ? "C'est une sécurité, presque jamais touchée : la vente se fait avant, sur mon message." : `Gain visé ${euros(p.gainTotal)}.`}</div></div></li>
-      <li><div>${r ? `<b>Ensuite, attends mon message</b> « Sors maintenant » : en moyenne au bout de 2 jours, au plus tard <b>${finRebond(a)}</b>.` : beDe(a) ? `<b>Pendant le trade :</b> dès que le prix atteint <b class="num">${prix(a.tp1)}</b>, remonte ton stop loss à ton prix d'entrée. Tu ne pourras plus perdre. Ensuite, ne touche plus à rien.`
+      <li><div>${r ? `<b>Ensuite, attends mon message</b> « Sors maintenant » : en moyenne au bout de 2 jours, au plus tard <b>${finRebond(a)}</b>.<div class="sous-note">Tu ne le vois pas le soir ? Je te le rappelle vers 9 h, le matin du jour où il faut vendre avant ${heureDite(utc(a.jusqua))}.</div>` : beDe(a) ? `<b>Pendant le trade :</b> dès que le prix atteint <b class="num">${prix(a.tp1)}</b>, remonte ton stop loss à ton prix d'entrée. Tu ne pourras plus perdre. Ensuite, ne touche plus à rien.`
         : `<b>Ensuite, ne touche à rien</b> : laisse le stop loss et le take profit faire leur travail. C'est la règle qui a le mieux marché en test.`}</div></li></ol>
     <p class="sous-note" style="margin-top:12px">${r ? `Prix de référence ${prix(a.prix)} : la clôture de Wall Street. Celui de Capital.com peut différer : garde le stop loss et le take profit affichés.` : DATA.source_prix === "capital" ? `Prix Capital.com au moment de l'analyse : ${prix(a.prix)}.` : `Prix de référence ${prix(a.prix)} (source gratuite, environ 10 min de retard pour l'or, le pétrole et les indices). Le prix Capital.com peut différer : garde les mêmes écarts.`}</p>`;
   return `<article class="carte ordre" data-cle="${esc(cle)}" style="--i:${i}">
@@ -2753,7 +2756,7 @@ function htmlEnCours(){
 }
 document.addEventListener("click", e => {
   const v = e.target.closest("[data-sortie-vue]");
-  if (v) { const l = store.get("sortiesVues", []); l.push(v.dataset.sortieVue); store.set("sortiesVues", l.slice(-50)); vibrer(14); setTimeout(() => rendre(), 50); }
+  if (v) { sortieFaite(v.dataset.sortieVue); vibrer(14); setTimeout(() => rendre(), 50); }
   const q = e.target.closest("[data-pourquoi-sortie]"); if (q) (q.dataset.pourquoiSortie === REBOND ? pourquoiVendre : pourquoiSortie)();
 });
 function fermerPasAPas(cle){
@@ -3105,7 +3108,7 @@ function ouvrirCloture(i){
         $("#cRes").textContent = s && q ? eurosS(g) : "–"; $("#cRes").className = "num " + (g >= 0 ? "gain" : "perte");
         $("#cR").textContent = s && R ? rr(p.sens * (s - p.entree) / R) : "–"; };
       $("#cPrix").oninput = $("#cQte").oninput = maj; maj();
-      const retirer = () => { const l = mesPositions(); l.splice(i, 1); store.set("positions", l); };
+      const retirer = () => { const l = mesPositions(), o = ordreDePosition(p); l.splice(i, 1); store.set("positions", l); if (o && o.resultat === "sorti") sortieFaite(cleOrdre(o)); };
       $("#cOk").onclick = () => { const s = +$("#cPrix").value, q = +$("#cQte").value; if (!s || !q) { toast("Indique le prix de sortie et la quantité."); return; }
         const h = historique(); h.push({id: p.id + "|" + Date.now(), ticker: p.ticker, nom: p.nom, tf: p.tf, sens: p.sens, entree: p.entree, sortie: s, qte: q,
           gain: gainEuros({...p, qte: q}, s, euroDe(p)), date: p.date, fin: new Date().toISOString()});
@@ -5074,8 +5077,8 @@ const REPONSES = {
       v: `<h4>Ce qu'il manque le plus souvent</h4>` + dmBarres(Object.entries(bloc).sort((p, q) => q[1] - p[1]).slice(0, 5).map(([t, k]) => ({nom: esc(t), v: k, txt: `${k} sur ${n}`})), n), p: "Attendre fait partie du plan : sans ces conditions, un trade se joue à pile ou face, avec les frais en plus.", k: [versOutil("radar", "Ouvrir le radar", null, true), voirLe(x.a, x.tf)]};
   },
   que_faire(){
-    const so = sortiesAFaire(); if (so.length) return ditSortie(so);
-    const vs = ordresValides(), go = vs.filter(a => a.maintenant && plan(a)), ann = annonceEnCours(); if (go.length) return ditOrdre(go);
+    const vs = ordresValides(), go = vs.filter(a => a.maintenant && plan(a)), ann = annonceEnCours(), so = sortiesAFaire(); if (sortieDabord(so, go)) return ditSortie(so);
+    if (go.length) return {...ditOrdre(go), p: so.length ? `À fermer aussi : ${esc(listeFr(so.map(nomCourt)))}.` : ""};
     if (ann) return {h: "Attends que l'annonce passe", b: `<b>${esc(ann.nom)}</b> à ${hm(utc(ann.date))} : les prix peuvent sauter dans tous les sens. Pas de nouvel ordre 15 min ou 1 h avant ${hm(+utc(ann.date) + 45 * 60000)}.`};
     if (vs.length) return ditOrdre(vs);
     const tr = mesTrades(), n = tr.length, x = plusProches(pourRadar(""))[0];
