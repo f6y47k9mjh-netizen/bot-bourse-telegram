@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from commun import MIN_TF, REGLES, Serie, config, contexte_macro, donnees, score_macro
+from commun import MIN_TF, REGLES, Serie, config, contexte_macro, donnees, ind, score_macro
 
 GIGUE = int(next((x[2:] for x in sys.argv if x.startswith("g=")), 0))        # l'historique commence un peu plus tard : les bougies de 4 h et les réapprentissages tombent ailleurs
 T = Path("/tmp/essai_ordres")
@@ -89,6 +89,7 @@ class Vue(Serie):
                 self.nb[b, 0], self.nb[b, 1] = ((w > 0) & (self.pos[b] > 0)).sum(1), ((w > 0) & (self.pos[b] < 0)).sum(1)
         sc = config.POIDS_TECHNIQUE * self.tech + config.POIDS_INTERMARCHE * inter
         self.dec = np.where(sc >= .30, 1, np.where(sc <= -.30, -1, 0))
+        self.sc, self.inter = sc, inter
         ap = pd.Series(self.A / self.C)
         self.vol = (ap > ap.rolling(252).quantile(.9)).to_numpy()
         self.P = self.P.astype(int)
@@ -97,16 +98,6 @@ class Vue(Serie):
         self.en = {s: self.entrees(self.P, s, 756) for s in (1, -1)}
         self.tr = {s: [self.trades(self.P, self.en[s], s, r)[:2] for r in REGLES] if len(self.en[s]) else None for s in (1, -1)}
         self.ex = {}
-
-    def confirme(self, i, sens, quoi):
-        """La bougie qui vient de finir va-t-elle dans le bon sens ? `quoi` : taille minimale de son corps en ATR, « cassure » (elle finit au-delà de la
-        bougie d'avant) ou « deux » (deux bougies de suite dans le bon sens)."""
-        corps = sens * (self.C[i] - self.O[i]) / self.A[i]
-        if quoi == "cassure":
-            return self.C[i] > self.H[i - 1] if sens > 0 else self.C[i] < self.L[i - 1]
-        if quoi == "deux":
-            return corps > 0 and sens * (self.C[i - 1] - self.O[i - 1]) > 0
-        return corps > 0 and corps >= quoi
 
     def examen(self, i, sens):
         """robustesse.valider avec ce qui était connu : (réglage, nombre, fiabilité, gains/pertes, moyenne récente, fiabilité récente, moyenne)."""
@@ -135,15 +126,74 @@ class Vue(Serie):
         return res
 
 
+DESSUS = {"15m": ("1h", "4h", "1d"), "1h": ("4h", "1d"), "4h": ("1d",)}
+SIGNES = ("une bougie dans le bon sens", "finit au-delà de la bougie d'avant", "RSI du bon côté, qui accélère", "MACD qui accélère", "bon côté de la MM50", "bon côté de la MM200",
+          "4 méthodes d'accord", "l'échelle du dessus d'accord", "dollar et taux d'accord", "les marchés voisins d'accord")          # comptés ensemble : en avoir plusieurs aide-t-il ?
+GROUPE = {"Métaux industriels": "Métaux précieux"}
+_avis = {}
+
+
+def voisins(a, tf, t):
+    """À chaque instant : marchés de la même famille à l'achat, moins ceux à la vente (même échelle, dernière bougie fermée depuis moins de quatre jours)."""
+    if not _avis and (T / "avis.pkl").exists():
+        _avis.update(pickle.loads((T / "avis.pkl").read_bytes()))
+    famille, signe = lambda x: GROUPE.get(x.categorie, x.categorie), lambda x: -1 if x.ticker == "JPY=X" else 1        # dollar/yen monte quand l'euro/dollar baisse
+    out = np.zeros(len(t))
+    for x in config.ACTIFS:
+        if x.ticker != a.ticker and famille(x) == famille(a) and (x.ticker, tf) in _avis:
+            tx, dx = _avis[(x.ticker, tf)]
+            k = np.searchsorted(tx, t, side="right") - 1
+            out += np.where((k >= 0) & (t - tx[np.maximum(k, 0)] < 4 * JOUR), dx[np.maximum(k, 0)] * signe(x) * signe(a), 0)
+    return out
+
+
+def confirmer(S):
+    """Ajoute à chaque série `conf` : nom -> (oui ou non à chaque bougie pour un achat, pour une vente). Tout est connu à la clôture de la bougie."""
+    for tf, longues in DESSUS.items():
+        if tf not in S:
+            continue
+        s = S[tf]
+        d = pd.DataFrame({"O": s.O, "H": s.H, "L": s.L, "C": s.C, "V": np.nan_to_num(s.df["Volume"].to_numpy(float))})
+        A, etendue = np.where(s.A > 0, s.A, np.inf), (d.H - d.L).replace(0, np.nan)
+        ema20, mm50, mm200, volume = d.C.ewm(span=20, adjust=False).mean(), d.C.rolling(50).mean(), d.C.rolling(200).mean(), d.V.rolling(20).mean().shift(1)
+        macd = d.C.ewm(span=12, adjust=False).mean() - d.C.ewm(span=26, adjust=False).mean()
+        autour, force = voisins(s.actif, tf, s.t), ind.adx(d.rename(columns={"O": "Open", "H": "High", "L": "Low", "C": "Close"}), 14)[0]
+        elan, rsi = macd - macd.ewm(span=9, adjust=False).mean(), ind.rsi(d.C, 14)
+        avis = [S[x].dec[np.maximum(np.searchsorted(S[x].t, s.t, side="right") - 1, 0)] for x in longues if x in S]
+        s.conf = {}
+        for q, sens in enumerate((1, -1)):
+            corps, haut = sens * (d.C - d.O) / A, (d.H if sens > 0 else -d.L)                        # à la vente, tout est lu à l'envers
+            bas, ferme, ouvre = (d.L if sens > 0 else -d.H), sens * d.C, sens * d.O
+            x = {"une bougie dans le bon sens": corps > 0, "bougie d'au moins 0,5 ATR": corps >= .5, "bougie d'au moins 1 ATR": corps >= 1, "bougie d'au moins 1,5 ATR": corps >= 1.5,
+                 "le prix a avancé de 1 ATR en 3 bougies": sens * (d.C - d.C.shift(3)) >= A, "tendance forte (ADX 25)": force >= 25,
+                 "finit au-delà de la bougie d'avant": ferme > haut.shift(1), "deux bougies de suite": (corps > 0) & (corps.shift(1) > 0),
+                 "longue mèche de rejet": (np.minimum(ouvre, ferme) - bas >= .5 * etendue) & (ferme - bas >= .6 * etendue),
+                 "avale la bougie d'avant": (corps > 0) & (corps.shift(1) < 0) & (ferme >= ouvre.shift(1)) & (ouvre <= ferme.shift(1)),
+                 "casse les 20 dernières bougies": ferme > haut.rolling(20).max().shift(1),
+                 "repli puis reprise": (bas.rolling(3).min() <= sens * ema20) & (ferme > sens * ema20) & (corps > 0),
+                 "volume fort dans le bon sens": (volume > 0) & (d.V >= 1.5 * volume) & (corps > 0),
+                 "RSI du bon côté, qui accélère": (sens * (rsi - 50) > 0) & (sens * rsi.diff() > 0), "MACD qui accélère": (sens * elan > 0) & (sens * elan.diff() > 0),
+                 "bon côté de la MM50": ferme > sens * mm50, "bon côté de la MM200": ferme > sens * mm200,
+                 **{f"{m} méthodes d'accord": pd.Series(s.nb[:, q] >= m) for m in (3, 4, 5)}, "score d'au moins 0,45": pd.Series(sens * s.sc >= .45), "score d'au moins 0,6": pd.Series(sens * s.sc >= .6),
+                 "l'échelle du dessus d'accord": pd.Series(avis[0] == sens if avis else np.zeros(s.n, bool)),
+                 "toutes les échelles du dessus d'accord": pd.Series(np.all([v == sens for v in avis], axis=0) if avis else np.zeros(s.n, bool)),
+                 "dollar et taux d'accord": pd.Series(sens * s.inter > 0), "les marchés voisins d'accord": pd.Series(sens * autour > 0)}
+            nombre = sum(x[k].fillna(False).astype(int) for k in SIGNES)
+            x.update({"au moins 5 signes sur 10": nombre >= 5, "au moins 7 signes sur 10": nombre >= 7})
+            for nom, v in x.items():
+                s.conf.setdefault(nom, []).append(v.fillna(False).to_numpy(bool))
+    return S
+
+
 def preparer(arg):
     a, macro = arg
     try:
         dfs = pickle.loads((T / f"prix_{a.ticker}.pkl").read_bytes())
         S = {tf: Vue(a, tf, d, macro) for tf, d in dfs.items()}
         (T / f"vue_{a.ticker}.pkl").write_bytes(pickle.dumps(S))
-        return a.ticker, {tf: (s.n, str(s.df.index[0])[:10], str(s.df.index[-1])[:16]) for tf, s in S.items()}
+        return a.ticker, {tf: (s.n, str(s.df.index[0])[:10], str(s.df.index[-1])[:16]) for tf, s in S.items()}, {(a.ticker, tf): (s.t, s.dec) for tf, s in S.items()}
     except Exception as e:
-        return a.ticker, repr(e)
+        return a.ticker, repr(e), {}
 
 
 BASE = dict(mode="appli", tfs=("15m", "1h", "4h"), pro=.95, pf=1.4, n=20, pro15=.97, n15=30, vol=True, contre=True, pause=True, methodes=2, un=True, verrou=True, btc=True, recent=True, retard=0, conf=None)
@@ -182,7 +232,7 @@ def simuler(a, S, cfg, jours):
                 continue
             if c["un"] and occupe > t:
                 continue
-            if c["conf"] is not None and not s.confirme(i, d, c["conf"]):
+            if c["conf"] is not None and not s.conf[c["conf"]][0 if d > 0 else 1][i]:
                 continue
             if s.nb[i, 0 if d > 0 else 1] < c["methodes"] or (c["vol"] and s.vol[i]):
                 continue
@@ -228,7 +278,7 @@ def un_marche(arg):
     f = T / f"vue_{a.ticker}.pkl"
     if not f.exists():
         return {}
-    S = pickle.loads(f.read_bytes())
+    S = confirmer(pickle.loads(f.read_bytes()))
     if a.categorie == "Crypto" and not _btc and (T / "vue_BTC-USD.pkl").exists():
         _btc.update(pickle.loads((T / "vue_BTC-USD.pkl").read_bytes()))
     return {nom: simuler(a, S, cfg, jours) for nom, cfg in variantes.items()}
@@ -257,8 +307,11 @@ if __name__ == "__main__":
             (T / f"prix_{a.ticker}.pkl").write_bytes(pickle.dumps(charger(a)))
     print(f"prix en {time.time() - t0:.0f} s", flush=True)
     with Pool(4) as p:
-        for tk, n in p.imap_unordered(preparer, [(a, macro) for a in sorted(TOUS, key=lambda a: a.categorie != "Crypto")], chunksize=1):
+        avis = {}
+        for tk, n, v in p.imap_unordered(preparer, [(a, macro) for a in sorted(TOUS, key=lambda a: a.categorie != "Crypto")], chunksize=1):
             print("  ", tk, n, flush=True)
+            avis.update(v)
+        (T / "avis.pkl").write_bytes(pickle.dumps(avis))
     print(f"séries prêtes en {time.time() - t0:.0f} s", flush=True)
     import confirmation
     confirmation.lancer(TOUS, t0)

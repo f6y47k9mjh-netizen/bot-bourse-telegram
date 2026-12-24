@@ -1,4 +1,4 @@
-"""Essai provisoire : attendre une confirmation (une grosse bougie dans le bon sens) avant d'entrer, est-ce que ça augmente les chances ?
+"""Essai provisoire : attendre une confirmation dans le sens du trade avant d'entrer, est-ce que ça augmente les chances ?
 Lancé par ordres.py. N'affiche que des résultats, jamais les prix."""
 import pickle
 import time
@@ -10,9 +10,8 @@ import pandas as pd
 import ordres
 from commun import bilan as resume
 
-CONF = {"sans confirmation": None, "une bougie dans le bon sens": 0., "bougie d'au moins 0,5 ATR": .5, "bougie d'au moins 1 ATR": 1., "bougie d'au moins 1,5 ATR": 1.5,
-        "finit au-delà de la bougie d'avant": "cassure", "deux bougies de suite": "deux"}
 STOPS = [("atr", 1.5, 3.0, False, None), ("atr", 2.0, 4.0, False, None), ("creux", 10, 2.0, False, None)]        # les mêmes pour tous : on compare des entrées, pas des réglages
+SANS = "sans confirmation"
 
 
 def signaux(a):
@@ -21,44 +20,64 @@ def signaux(a):
     if not f.exists():
         return []
     out = []
-    for tf, s in pickle.loads(f.read_bytes()).items():
-        if tf not in ("15m", "1h", "4h"):
+    for tf, s in ordres.confirmer(pickle.loads(f.read_bytes())).items():
+        if tf not in ordres.DESSUS:
             continue
-        for sens in (1, -1):
+        for q, sens in enumerate((1, -1)):
             e0 = s.en[sens]
             if not len(e0):
                 continue
-            fins = [next((k for k in range(i + 1, s.n) if s.P[k] != sens), s.n) for i in e0]
-            for nom, quoi in CONF.items():
-                e = [i if quoi is None else next((k for k in range(i, min(q, s.n - 1)) if s.A[k] > 0 and s.confirme(k, sens, quoi)), -1) for i, q in zip(e0, fins)]
-                ok = np.array([k >= 0 for k in e])
+            fin = np.flatnonzero(s.P != sens)
+            fins = np.r_[fin, s.n][np.searchsorted(fin, e0)]
+            nombre = sum(s.conf[nom][q][e0].astype(int) for nom in ordres.SIGNES)
+            for nom in (SANS, *s.conf):
+                if nom == SANS:
+                    e = e0
+                else:
+                    oui = np.flatnonzero(s.conf[nom][q] & (s.A > 0))
+                    e = np.r_[oui, s.n][np.searchsorted(oui, e0)]         # la première bougie qui confirme, à partir du signal
+                ok = e < np.minimum(fins, s.n - 1)
                 for r in STOPS:
-                    if not ok.any():
-                        continue
-                    R0 = s.trades(s.P, e0[ok], sens, r)[0]             # les mêmes signaux, pris tout de suite
-                    R = s.trades(s.P, np.array(e)[ok], sens, r)[0]
-                    out += [(tf, nom, a.ticker, int(s.t[k]), x, y, k - i) for k, i, x, y in zip(np.array(e)[ok], e0[ok], R, R0)]
+                    if ok.any():
+                        R = s.trades(s.P, e[ok], sens, r)[0]
+                        out += list(zip([tf] * len(R), [nom] * len(R), s.t[e[ok]], R, (e - e0)[ok], nombre[ok]))
     return out
 
 
+def mieux(x, base, n=2000):
+    """Probabilité que cette confirmation fasse mieux que d'entrer tout de suite (semaines tirées au hasard : les trades d'une même semaine se ressemblent)."""
+    S = pd.concat({k: d.groupby(d.t // ordres.SEMAINE).R.agg(["sum", "count"]) for k, d in (("x", x), ("b", base))}, axis=1).fillna(0).to_numpy()
+    T = S[np.random.default_rng(1).integers(0, len(S), (n, len(S)))].sum(1)
+    d = T[:, 0] / np.maximum(T[:, 1], 1) - T[:, 2] / np.maximum(T[:, 3], 1)
+    return (d > 0).mean()
+
+
 def lancer(TOUS, t0):
+    jours = 548
     with Pool(4) as p:
-        L = pd.DataFrame([x for l in p.imap_unordered(signaux, TOUS, chunksize=1) for x in l], columns=["tf", "conf", "ticker", "t", "R", "R0", "attente"])
+        L = pd.DataFrame([x for l in p.imap_unordered(signaux, TOUS, chunksize=1) for x in l], columns=["tf", "conf", "t", "R", "attente", "nombre"])
+        noms = list(dict.fromkeys(L.conf))
         print(f"\n===== A. tous les signaux des méthodes, validés ou non ({time.time() - t0:.0f} s)")
-        for tf in ("15m", "1h", "4h", "toutes"):
+        for tf in ("toutes", "15m", "1h", "4h"):
             d = L if tf == "toutes" else L[L.tf == tf]
-            for nom in CONF:
+            base = d[d.conf == SANS]
+            m = base.t.median()
+            print(f"  --- {tf}")
+            for nom in noms:
                 x = d[d.conf == nom]
-                if len(x):
-                    b, m = resume(x.R, x.t), x.t.median()
-                    print(f"  {tf:6s} {nom:36s} n={len(x) // len(STOPS):6d}  gagnants={100 * b['win']:4.1f}%  moyenne={b['moy']:+.3f} R [{x.R[x.t < m].mean():+.3f} | {x.R[x.t >= m].mean():+.3f}]  t={b['t']:+.2f}"
-                          f"  ; les mêmes signaux pris tout de suite : {100 * (x.R0 > 0).mean():4.1f}%  {x.R0.mean():+.3f} R ; attente médiane {x.attente.median():.0f} bougie(s)")
-        jours = 548
+                if len(x) > 60:
+                    print(f"  {nom:40s} n={len(x) // len(STOPS):6d}  gagnants={100 * (x.R > 0).mean():4.1f}%  moyenne={x.R.mean():+.3f} R [{x.R[x.t < m].mean():+.3f} | {x.R[x.t >= m].mean():+.3f}]"
+                          + ("" if nom == SANS else f"  mieux que tout de suite : {100 * mieux(x, base):3.0f} chances sur 100 [{100 * mieux(x[x.t < m], base[base.t < m]):3.0f} | {100 * mieux(x[x.t >= m], base[base.t >= m]):3.0f}]  attente {x.attente.mean():.1f}"))
+            for bas, haut in ((0, 2), (3, 4), (5, 6), (7, 10)):
+                x = base[(base.nombre >= bas) & (base.nombre <= haut)]
+                if len(x) > 60:
+                    print(f"  {bas} à {haut} signes sur 10 au départ {'':17s} n={len(x) // len(STOPS):6d}  gagnants={100 * (x.R > 0).mean():4.1f}%  moyenne={x.R.mean():+.3f} R [{x.R[x.t < m].mean():+.3f} | {x.R[x.t >= m].mean():+.3f}]")
         for titre, regles in (("B. les ordres de l'appli, ses règles exactes", {}),
-                              ("C. des règles plus larges, pour avoir plus d'ordres à comparer", dict(pro=.90, pf=1.2, n=15, pro15=.92, n15=20, methodes=1, vol=False))):
-            res = p.map(ordres.un_marche, [(a, {nom: {**regles, "conf": quoi} for nom, quoi in CONF.items()}, jours) for a in TOUS], chunksize=1)
+                              ("C. des règles plus larges, pour avoir plus d'ordres à comparer", dict(pro=.90, pf=1.2, n=15, pro15=.92, n15=20, methodes=1, vol=False)),
+                              ("D. tous les ordres validés, même à plusieurs sur un marché", dict(un=False, pause=False))):
+            res = p.map(ordres.un_marche, [(a, {nom: {**regles, "conf": None if nom == SANS else nom} for nom in noms}, jours) for a in TOUS], chunksize=1)
             print(f"\n===== {titre}, sur 18 mois ({time.time() - t0:.0f} s)")
-            for nom in CONF:
+            for nom in noms:
                 d = pd.DataFrame([o for r in res for o in r.get(nom, [])], columns=ordres.COL)
                 print("  " + ordres.bilan(d, jours, nom))
     print(f"terminé en {time.time() - t0:.0f} s")
