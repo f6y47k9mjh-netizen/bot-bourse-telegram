@@ -1,5 +1,5 @@
 """Un passage du générateur, à un instant passé (horloge simulée par faketime), sur des prix gelés.
-    faketime '2026-12-18 14:02:00' python rejouer.py <dépôt> <gel.pkl> <mémoire> <dossier du site> [large] [sans_tendance]"""
+    faketime '2026-12-18 14:02:00' python rejouer.py <dépôt> <gel.pkl> <mémoire> <dossier du site> [large] [sans_tendance] [sans_peur]"""
 import copy
 import os
 import pickle
@@ -9,7 +9,7 @@ depot, gel, memoire, dossier, *options = sys.argv[1:]
 os.environ["TRADING_CACHE"] = memoire
 sys.path.insert(0, depot)
 import pandas as pd   # noqa: E402
-from trading import actualites, calendrier, config, donnees, moteur, robustesse, site   # noqa: E402
+from trading import actualites, calendrier, config, donnees, moteur, rebond, robustesse, site   # noqa: E402
 
 G = pickle.load(open(gel, "rb"))
 ICI = pd.Timestamp.now("UTC").tz_localize(None)
@@ -38,4 +38,6 @@ if "large" in options:                 # examen élargi : beaucoup d'ordres, pou
                 setattr(module, nom, v)
 if "sans_tendance" in options:         # pour vérifier que rien d'autre ne change
     site.suivre_tendance = lambda echelles: None
+if "sans_peur" in options:             # la même chose pour les rebonds : toujours confirmés
+    rebond.PEUR_MIN = -1.0
 site.main(["--sortie", dossier, "--precedent", dossier])

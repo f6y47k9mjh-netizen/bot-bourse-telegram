@@ -14,11 +14,11 @@ from trading import config, rebond   # noqa: E402
 PROCHES = (.5, .75, 1.0, 1.5)            # objectifs de la variante sans message, en ATR (celui de la règle est à 2)
 
 
-def etudier(ticker: str, d: pd.DataFrame) -> list[dict]:
+def etudier(ticker: str, d: pd.DataFrame, vix: pd.Series) -> list[dict]:
     """Un dictionnaire par achat : {"soir": date, variante: (résultat en R frais déduits, séances gardées)}."""
-    o, h, b, c, atr = (x.to_numpy(float) for x in (d["Open"], d["High"], d["Low"], d["Close"], rebond.mesures(d)["atr"]))
+    o, h, b, c, atr = (x.to_numpy(float) for x in (d["Open"], d["High"], d["Low"], d["Close"], rebond.mesures(d, vix)["atr"]))
     place, n, out = {j: k for k, j in enumerate(d.index)}, len(d), []
-    for soir, r_regle in rebond.rejouer(ticker, d):
+    for soir, r_regle in rebond.rejouer(ticker, d, vix):
         i = place[soir]
         e, risque = c[i], rebond.K_ATR * atr[i]
         net = lambda k, prix: ((prix - e - (2 * config.cout(ticker) + rebond.NUIT * (d.index[k] - d.index[i]).days) * e) / risque, k - i)
@@ -60,10 +60,11 @@ def montrer(titre: str, L: list[dict]) -> None:
 
 if __name__ == "__main__":
     import yfinance as yf
+    lire = lambda s: yf.download(s, start="1989-01-01", auto_adjust=True, progress=False, multi_level_index=False).dropna().loc[:pd.Timestamp.now().normalize() - pd.Timedelta(days=1)]
+    vix = lire(rebond.PEUR)["Close"]
     for nom, paires in (("indices", {"^GSPC": "^GSPC", "^NDX": "^NDX"}), ("fonds cotés, vrais prix d'ouverture", {"^GSPC": "SPY", "^NDX": "QQQ"})):
         L = []
         for t, source in paires.items():
-            d = yf.download(source, start="1989-01-01", auto_adjust=True, progress=False, multi_level_index=False).dropna()
-            L += etudier(t, d[d.index < pd.Timestamp.now().normalize()])
+            L += etudier(t, lire(source), vix)
         for periode, x in (("1990-2014", [x for x in L if x["soir"].year < 2015]), ("2015-2026", [x for x in L if x["soir"].year >= 2015])):
             montrer(f"{nom}, {periode}", x)

@@ -1,6 +1,7 @@
 """Avant une mise à jour : l'appli en ligne (branche main) et cette version rejouent les mêmes instants, sur les mêmes vrais prix, chacune avec son propre
-journal. Trois passages à chaque instant : l'appli en ligne ; cette version sans la règle de la tendance longue, où tout doit être identique, ordre par
-ordre, chiffre par chiffre ; cette version telle quelle, où la première différence sur un marché doit être un ordre refusé car contre la tendance.
+journal. Trois passages à chaque instant : l'appli en ligne ; cette version sans ses deux nouvelles règles, où tout doit être identique, ordre par ordre,
+chiffre par chiffre ; cette version telle quelle, où la première différence sur un marché doit être un ordre refusé : contre la tendance longue ou, pour un
+rebond, parce que la peur ne monte pas assez.
     python comparer.py <dépôt en ligne> <dossier> <premier jour> <dernier jour> [large]      (heures : voir HEURES, en UTC)
 « large » : examen élargi de la même façon partout, pour comparer sur beaucoup d'ordres et pas seulement sur les rares qui passent."""
 import collections
@@ -15,10 +16,10 @@ from pathlib import Path
 
 import pandas as pd
 
-from gel import geler
+from gel import geler, horloge
 
 ICI, MAIN, T = Path(__file__).resolve().parent, Path(sys.argv[1]), Path(sys.argv[2])
-VERSIONS = {"en_ligne": (MAIN, ()), "sans_regle": (ICI.parent, ("sans_tendance",)), "nouvelle": (ICI.parent, ())}
+VERSIONS = {"en_ligne": (MAIN, ()), "sans_regle": (ICI.parent, ("sans_tendance", "sans_peur")), "nouvelle": (ICI.parent, ())}
 # des clôtures de bougies 15 min, 1 h et 4 h, bourses européennes et américaines ouvertes ou non ; le soir, les deux analyses qui décident des rebonds
 # (heure d'hiver de New York) ; le week-end, seules les cryptos bougent
 HEURES = {True: ("08:02:00", "14:47:00", "16:02:00", "21:07:00", "21:09:00"), False: ("12:02:00",)}
@@ -27,12 +28,13 @@ INSTANTS = [f"{j} {h}" for j in JOURS for h in HEURES[j.weekday() < 5]]
 IGNORES = {"calcule_le", "genere_le"}                                   # les heures de calcul
 AJOUTS = set()                                                          # ce que la nouvelle version publie en plus : montré à la fin, ce n'est pas un écart
 SENS = {"ACHAT": 1, "VENTE": -1}
+TEXTE = (" si la peur (VIX) monte fort ; vente", " vente")             # la règle des rebonds, dite avec sa confirmation : seul texte changé exprès
 
 
 def propre(x):
     if isinstance(x, dict):
         return {k: propre(v) for k, v in x.items() if k not in IGNORES}
-    return [propre(v) for v in x] if isinstance(x, list) else x
+    return [propre(v) for v in x] if isinstance(x, list) else x.replace(*TEXTE) if isinstance(x, str) else x
 
 
 def ecarts(a, b, ou=""):
@@ -65,6 +67,13 @@ def tendance(t, tf, instant):
     return int(c.iloc[-1] > c.mean()) - int(c.iloc[-1] < c.mean())
 
 
+def peur(instant):
+    """Le VIX, refait à part sur les prix gelés : le dernier connu ce jour-là, face à la moyenne des 10 dernières séances (celle-ci comprise)."""
+    jour, quinze = G["jour"]["^VIX"]["Close"], G["15m"]["^VIX"]["Close"].loc[:pd.Timestamp(instant)]
+    c = pd.concat([jour[jour.index < quinze.index[-1].normalize()], quinze.iloc[-1:]]).iloc[-10:]
+    return c.iloc[-1] / c.mean() - 1
+
+
 def ordres(d, instant):
     """Les ordres donnés à cet instant : (marché, échelle, sens)."""
     ici = f"{instant[:10]}T{instant[11:16]}+00:00"
@@ -84,7 +93,7 @@ for d in VERSIONS:
     shutil.rmtree(T / d, ignore_errors=True)
 for instant in INSTANTS:
     t0 = time.time()
-    p = [subprocess.Popen(["faketime", instant, sys.executable, str(ICI / "rejouer.py"), str(depot), str(T / "gel.pkl"), str(T / f"memoire_{d}"), str(T / d), *sys.argv[5:], *options],
+    p = [subprocess.Popen([*horloge(pd.Timestamp(instant)), sys.executable, str(ICI / "rejouer.py"), str(depot), str(T / "gel.pkl"), str(T / f"memoire_{d}"), str(T / d), *sys.argv[5:], *options],
                           stdout=open(T / f"{d}.log", "w"), stderr=subprocess.STDOUT, env={**os.environ, "TZ": "UTC"})
          for d, (depot, options) in VERSIONS.items()]
     codes = [x.wait() for x in p]
@@ -109,9 +118,10 @@ for instant in INSTANTS:
     # 3. avec la règle : aucun ordre contre la tendance, et rien d'autre ne change
     sans, avec = ordres("sans_regle", instant), ordres("nouvelle", instant)
     e += [f"ordre donné contre la tendance : {o}" for o in avec if o[1] != "rebond" and tendance(o[0], o[1], instant) != SENS[o[2]]]
+    e += [f"rebond donné sans la peur ({peur(instant):+.1%}) : {o}" for o in avec if o[1] == "rebond" and peur(instant) <= .15]
     for o in sorted(sans ^ avec):
         # un ordre part quand il est vu à deux analyses de suite : contre la tendance à l'une des deux, il est refusé ou retardé
-        if o in sans and o[1] != "rebond" and any(tendance(o[0], o[1], i) != SENS[o[2]] for i in (instant, avant) if i):
+        if o in sans and (peur(instant) <= .15 if o[1] == "rebond" else any(tendance(o[0], o[1], i) != SENS[o[2]] for i in (instant, avant) if i)):
             refuses.append((*o, instant))
             touches.add(o[0])
         elif o[0] in touches:                                           # la suite d'un refus : ce marché est libre plus tôt, ou plus tard
@@ -120,15 +130,15 @@ for instant in INSTANTS:
             e.append(f"ordre différent sans raison : {o}, donné {'sans' if o in sans else 'avec'} la règle")
     avant, total = instant, total + len(e)
     donnes.update({(j["ticker"], j["tf"], j["date"]): j.get("resultat") for j in ja if j["vers"] in SENS})
-    print(f"{instant} : {time.time() - t0:.0f} s, {len(e)} écart(s) ; ordres {sorted(sans)}, avec la règle {sorted(avec)}")
+    print(f"{instant} : {time.time() - t0:.0f} s, {len(e)} écart(s) ; ordres {sorted(sans)}, avec les deux règles {sorted(avec)}")
     for x in e[:12]:
         print("     ÉCART", x)
 print(f"===== {len(INSTANTS)} instants, {len(donnes)} ordres donnés {dict(collections.Counter(donnes.values()))} : {total} écart(s) ; {relues} tendances relues")
-print(f"===== contre la tendance, refusés ou retardés : {len(refuses)} ; ordres changés ensuite sur ces marchés : {suites}")
+print(f"===== refusés ou retardés : {sum(x[1] != 'rebond' for x in refuses)} contre la tendance, {sum(x[1] == 'rebond' for x in refuses)} rebonds sans la peur ; ordres changés ensuite sur ces marchés : {suites}")
 for x in refuses:
     j = next(j for j in lire("sans_regle", "journal") if (j["ticker"], j["tf"], j["vers"], j["date"][:16]) == (*x[:3], f"{x[3][:10]}T{x[3][11:16]}"))
     print("     refusé", *x, ":", j.get("resultat"), j.get("r") if j.get("r") is None else round(j["r"], 2))
 for d in ("sans_regle", "nouvelle"):
-    print(f"===== {'avec' if d == 'nouvelle' else 'sans'} la règle : {bilan([j for j in lire(d, 'journal') if j['vers'] in SENS])}")
+    print(f"===== {'avec' if d == 'nouvelle' else 'sans'} les deux règles : {bilan([j for j in lire(d, 'journal') if j['vers'] in SENS])}")
 print("===== en plus dans la nouvelle version :", sorted(AJOUTS) or "rien")
 sys.exit(1 if total else 0)
