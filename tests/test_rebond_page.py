@@ -15,8 +15,8 @@ from trading import calendrier
 
 pytestmark = pytest.mark.skipif(not playwright(), reason="Node ou Playwright absent")
 
-EXAMEN = {"nb_trades": 183, "taux_reussite": .79, "gain_moyen": .38, "perte_moyenne": -.66, "esperance": .16, "profit_factor": 2.1, "proba_esperance_pos": .9999,
-          "proba_recente": .99, "annees_testees": 11.1}                 # les vrais chiffres du 24/12/2026, à la place de ceux des faux marchés
+EXAMEN = {"nb_trades": 183, "taux_reussite": .792, "gain_moyen": .379, "perte_moyenne": -.675, "esperance": .16, "profit_factor": 2.14, "proba_esperance_pos": 1.0,
+          "proba_recente": 1.0, "annees_testees": 11.1}                 # les vrais chiffres du 24/12/2026, à la place de ceux des faux marchés
 INDICES = {"^GSPC": ("S&P 500", "US 500"), "^NDX": ("Nasdaq 100", "US Tech 100")}
 VIDE = {"decision": "NEUTRE", "valide": False, "en_attente": False, "presque": False, "stop": None, "tp1": None, "tp2": None, "validation": None}
 DATE = re.compile(r'"(\d{4}-\d\d-\d\d(?:T\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:\+00:00)?)?)"')
@@ -311,7 +311,7 @@ def test_la_carte_dit_vrai(visite, ordre):
     assert c["haut"].startswith("ACHAT S&P 500 · REBOND Achète le S&P 500 prix actuel ") and c["haut"].endswith("clôture de Wall Street 79% GAGNANTS EN TEST")
     assert c["anneau"] == "Part des rebonds gagnants dans les tests"
     assert c["grille"][2:] == ["PERTE MAX 100 € 1 % du capital", "GAIN HABITUEL 38 € 0,4 fois le risque"]
-    assert ("Testé 183 fois sur 11 ans : gagnant 79 fois sur 100. De petits gains : un rebond gagné rapporte en moyenne 38 € pour 100 € risqués, un rebond raté en coûte 66 €. "
+    assert ("Testé 183 fois sur 11 ans : gagnant 79 fois sur 100. De petits gains : un rebond gagné rapporte en moyenne 38 € pour 100 € risqués, un rebond raté en coûte 68 €. "
             "Au total, +16 € par ordre en moyenne, frais compris.") in c["bas"]
 
 
@@ -462,7 +462,7 @@ def test_les_autres_marches_ne_changent_pas(visite):
 def test_dans_la_salle_des_marches(visite, ordre):
     s = visite["soir"]["salle"]
     assert s["premier"] == "^GSPC" and "ACHETER" in s["page"].upper() and s["bouton"] == s["ordre"] == "rebond" and "ACHETER" in s["focus"].upper()
-    assert s["lignes"][:3] == ["Tests 183", "Gagnants 79 %", "Gains / pertes 2,10"] and f"Stop loss {fr(ordre['stop'])}" in s["lignes"] and s["niveaux"] == ["stop", "take profit"]
+    assert s["lignes"][:3] == ["Tests 183", "Gagnants 79 %", "Gains / pertes 2,14"] and f"Stop loss {fr(ordre['stop'])}" in s["lignes"] and s["niveaux"] == ["stop", "take profit"]
     assert "RIEN" in s["calme"][0].upper() and s["calme"][1] is False
 
 
@@ -611,7 +611,7 @@ def test_demande_moi_donne_l_ordre(outils, ordre):
     s, p = outils["soir"], fr(ordre["prix"])
     for q in ("que_faire", "pas_ordre", "rebond"):
         assert s[q]["h"] == "Achète le S&P 500" and s[q]["boutons"] == [["Passer l'ordre pas à pas", "rebond"], ["Puis-je entrer ?", "rebond"]]
-        assert s[q]["txt"] == f"Ordre « rebond », à passer le plus tôt possible, avant demain 15 h 30. Entrée vers {p}. Si le stop est touché, tu perds environ 100 €. Un rebond gagné rapporte en moyenne 38 €, un rebond raté en coûte 66 €."
+        assert s[q]["txt"] == f"Ordre « rebond », à passer le plus tôt possible, avant demain 15 h 30. Entrée vers {p}. Si le stop est touché, tu perds environ 100 €. Un rebond gagné rapporte en moyenne 38 €, un rebond raté en coûte 68 €."
     assert s["acheter"]["h"] == "Oui : achète le S&P 500" and s["acheter"]["txt"] == s["que_faire"]["txt"]
     assert s["vendre"]["h"] == "Non, l'ordre du moment dit d'acheter" and s["vendre"]["txt"] == f"Faire l'inverse, ce serait jouer contre les tests qui l'ont validé. Acheter, ordre « rebond », vers {p}."
     assert s["quantite"]["h"].startswith("Quantité pour le S&P 500 : ") and s["quantite"]["txt"].startswith("Pour l'ordre validé en ce moment (achat, rebond). Si le stop est touché, tu perds environ 100 €.")
