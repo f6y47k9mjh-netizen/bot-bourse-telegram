@@ -5,8 +5,10 @@ import json
 import pytest
 
 from test_page_navigateur import fabriquer, naviguer, playwright
+from trading import calendrier
 
 pytestmark = pytest.mark.skipif(not playwright(), reason="Node ou Playwright absent")
+FERIES = sorted({nom for nom, _ in calendrier.jours_feries(2026).values()})
 
 VISITE = r"""
 const {chromium} = require('playwright');
@@ -36,7 +38,10 @@ const {chromium} = require('playwright');
     for (const e of z.querySelectorAll('.btn')) { const q = e.getBoundingClientRect(); (rangs[Math.round(q.top)] ||= []).push([Math.round(q.width), lignesDe(e)]); }
     return {rangs: Object.values(rangs), large: z.getBoundingClientRect().width}; });
   await f('part_du_capital', () => { const a = marche('GC=F'), e = a.echelles['1h'], g = e.risque, r = [.005, .01, .0075].map(x => { e.risque = x; VUES.delete(a); BLOCS.maintenant(); return [...document.querySelectorAll('#ordres .ordre .grille > div')].find(d => /Perte max/.test(d.textContent)).querySelector('em').textContent.replace(/\s+/g, ' '); }); e.risque = g; VUES.delete(a); BLOCS.maintenant(); return r; });
-  await f('note_fetes', () => { const s = document.querySelector('#notesHero summary'); return s ? lignesDe(s) : null; });
+  await f('note_fetes', () => { const avant = DATA.feries, r = {}, mesurer = (nom, x) => { DATA.feries = {...avant, aujourdhui: null, fetes: false, prochains: [], ...x}; BLOCS.maintenant(); r[nom] = lignesDe(document.querySelector('#notesHero summary')); };
+    document.querySelector('#notesHero').style.width = '343px';            // la place sur un iPhone de 375 points de large
+    for (const nom of /*FERIES*/[]) mesurer(nom, {aujourdhui: {nom, ferme: true}});
+    mesurer('période des fêtes', {fetes: true, fin_fetes: '2027-01-02'}); mesurer('à venir', {prochains: [{date: new Date(Date.parse(avant.date) + 86400000).toISOString().slice(0, 10), nom: 'Noël', ferme: true}]}); document.querySelector('#notesHero').style.width = ''; DATA.feries = avant; BLOCS.maintenant(); return r; });
   await f('noms_alignes', async () => { rendre(); await att(100); const x = z => [...new Set([...document.querySelectorAll(z + ' .ligne .nom')].filter(vu).map(e => Math.round(e.getBoundingClientRect().left)))].length; const r = {apercu: x('#apercu'), presque: x('#presque')};
     ouvrirOnglet('resultats', {anim: false}); ouvrirSous('bilan'); await att(100); r.ordres = x('#perfListe'); ouvrirOnglet('maintenant', {anim: false}); return r; });
   await f('durees_entieres', async () => { ouvrirOnglet('marches', {anim: false}); await att(150); const z = document.querySelector('[data-panneau="marches"]'), l = [...z.querySelectorAll('.ligne .sous')].filter(vu).map(e => e.innerText).filter(x => /\d+ (h|min)\b/.test(x)); ouvrirOnglet('maintenant', {anim: false}); return l; });
@@ -101,7 +106,8 @@ const {chromium} = require('playwright');
 
 @pytest.fixture(scope="module")
 def base(tmp_path_factory):
-    return json.loads(json.dumps(naviguer(VISITE, fabriquer(tmp_path_factory.mktemp("base")))).replace("\\u00a0", " "))   # espaces insécables lues comme des espaces
+    visite = VISITE.replace("/*FERIES*/[]", json.dumps(FERIES))
+    return json.loads(json.dumps(naviguer(visite, fabriquer(tmp_path_factory.mktemp("base")))).replace("\\u00a0", " "))   # espaces insécables lues comme des espaces
 
 
 def test_aucune_erreur(base):
@@ -161,7 +167,9 @@ def test_la_part_du_capital_risquee_est_juste(base):
 
 
 def test_la_note_des_fetes_tient_sur_une_ligne(base):
-    assert base["note_fetes"] in (None, 1)
+    """Catch (24/12/2026) : « Veille de Noël (séances écourtées) : pas de nouvel ordre, sauf cryptos » prenait deux lignes. Cet essai ne regardait que le jour
+    même : il passait toute l'année, sauf les jours fériés."""
+    assert len(base["note_fetes"]) == len(FERIES) + 2 and set(base["note_fetes"].values()) == {1}, base["note_fetes"]
 
 
 def test_les_pages_de_base_sont_claires(base):

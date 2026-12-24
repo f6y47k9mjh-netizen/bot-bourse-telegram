@@ -118,6 +118,31 @@ def charger_intraday(ticker: str, intervalle: str = "15m", jours: int = 30, max_
     return df
 
 
+def lu_le(ticker: str, intervalle: str) -> pd.Timestamp | None:
+    """Quand ces bougies ont été lues à la source (UTC). Une source qui refuse laisse resservir les anciennes : à la clôture, il faut le savoir."""
+    fichier = CACHE / f"{ticker.replace('^', '_').replace('=', '_')}_{intervalle}.csv"
+    return pd.Timestamp(fichier.stat().st_mtime, unit="s") if fichier.exists() else None
+
+
+OUBLI_MAX_J = 7        # un trou plus ancien est un jour férié, pas un oubli
+
+
+def journees(bougies: pd.DataFrame) -> pd.DataFrame:
+    """Une ligne par jour de cotation, refaite avec des bougies plus courtes."""
+    return bougies.groupby(bougies.index.normalize()).agg({"Open": "first", "High": "max", "Low": "min", "Close": "last", "Volume": "sum"})
+
+
+def combler(jour: pd.DataFrame, heures: pd.DataFrame | None, maintenant: dt.datetime | None = None) -> pd.DataFrame:
+    """Yahoo oublie parfois la journée de la veille pendant toute la séance suivante (vu le 23/12/2026 sur les cinq marchés de config.BOURSES) :
+    on la refait avec ses bougies d'une heure. La journée en cours, elle, n'est jamais ajoutée."""
+    if heures is None or heures.empty or jour.empty:
+        return jour
+    auj = pd.Timestamp(maintenant or dt.datetime.now(dt.timezone.utc)).tz_localize(None).normalize()
+    refaites = journees(heures[(heures.index < auj) & (heures.index >= auj - pd.Timedelta(days=OUBLI_MAX_J))])
+    manquent = refaites[~refaites.index.isin(jour.index)]
+    return pd.concat([jour, manquent]).sort_index() if len(manquent) else jour
+
+
 def en_4h(df1h: pd.DataFrame) -> pd.DataFrame:
     """Reconstitue des bougies 4 h à partir des bougies 1 h."""
     if df1h.empty:

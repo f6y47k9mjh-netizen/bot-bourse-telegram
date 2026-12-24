@@ -29,6 +29,7 @@ donnees.charger_intraday = lambda t, intervalle="15m", *a, **k: vu(intervalle, t
 donnees.charger_crypto = lambda t, *a, **k: vu("crypto", t)
 actualites.recuperer = lambda q, *a, **k: copy.deepcopy(G["actus"].get(q, []))
 calendrier.charger = lambda *a, **k: copy.deepcopy(G["calendrier"])
+donnees.lu_le = lambda *a, **k: ICI     # les prix gelés sont « lus » à l'instant même
 moteur.CACHE_LOURD_MIN = 10 ** 7       # le calcul lourd, fait au premier instant par chaque version, sert pour les suivants
 if "large" in options:                 # examen élargi : beaucoup d'ordres, pour éprouver tout leur chemin (donnés, suivis, terminés, mis en pause)
     for module in (robustesse, config, site):

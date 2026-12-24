@@ -39,8 +39,8 @@ def eta_texte(minutes: float) -> str:
     return f"d'ici {round(minutes / 60)} h environ"
 
 
-def niveaux_cles(df1h: pd.DataFrame, jour: pd.DataFrame) -> list[dict]:
-    """Niveaux de prix où le marché a tendance à réagir."""
+def niveaux_cles(df1h: pd.DataFrame, finies: pd.DataFrame) -> list[dict]:
+    """Niveaux de prix où le marché a tendance à réagir. `finies` : les journées terminées, la veille en dernier."""
     out = []
     vue = df1h.iloc[-BOUGIES_SWING:]
     if len(vue) >= 20:
@@ -53,8 +53,8 @@ def niveaux_cles(df1h: pd.DataFrame, jour: pd.DataFrame) -> list[dict]:
             for r in FIBO:
                 p = haut - r * (haut - bas) if montee else bas + r * (haut - bas)
                 out.append({"prix": p, "nom": f"Fibonacci {r * 100:.1f} %".replace(".", ",")})
-    if len(jour) >= 2:
-        h, b, c = (float(jour[k].iloc[-2]) for k in ("High", "Low", "Close"))
+    if len(finies):
+        h, b, c = (float(finies[k].iloc[-1]) for k in ("High", "Low", "Close"))
         pivot = (h + b + c) / 3
         out += [{"prix": pivot, "nom": "pivot du jour"},
                 {"prix": 2 * pivot - b, "nom": "résistance du jour (R1)"},
@@ -70,6 +70,7 @@ def analyser(df15: pd.DataFrame, df1h: pd.DataFrame, jour: pd.DataFrame, decisio
     prix = float(df15["Close"].iloc[-1])
     derniere = df15.index[-1]
     ouvert = (maintenant - derniere).total_seconds() / 60 < MARCHE_FERME_APRES_MIN
+    finies = jour[jour.index < derniere.normalize()]     # l'historique est relu toutes les 6 h : la journée en cours n'y est pas toujours
 
     c1h = df1h["Close"]
     ema20, ema50 = ind.ema(c1h, 20).iloc[-1], ind.ema(c1h, 50).iloc[-1]
@@ -81,7 +82,7 @@ def analyser(df15: pd.DataFrame, df1h: pd.DataFrame, jour: pd.DataFrame, decisio
     sens_jour = {"ACHAT": 1, "VENTE": -1}.get(decision_jour, 0)
     sens = sens_jour or court
 
-    niveaux = [n for n in niveaux_cles(df1h, jour)
+    niveaux = [n for n in niveaux_cles(df1h, finies)
                if DISTANCE_MIN_ATR_1H * atr1h <= abs(n["prix"] - prix) <= DISTANCE_MAX_ATR_1H * atr1h]
     reperages = []
     if sens and ouvert:
@@ -123,4 +124,4 @@ def analyser(df15: pd.DataFrame, df1h: pd.DataFrame, jour: pd.DataFrame, decisio
 
     return {"prix": prix, "heure": derniere.isoformat(), "ouvert": ouvert, "tendance_courte": court,
             "rsi15": rsi15, "timing": timing, "prix_ideal": prix_ideal, "reperages": reperages,
-            "variation_jour": float(prix / jour["Close"].iloc[-2] - 1) if len(jour) >= 2 else None}
+            "variation_jour": float(prix / finies["Close"].iloc[-1] - 1) if len(finies) else None}

@@ -113,6 +113,19 @@ def jours_feries(annee: int) -> dict:
     }
 
 
+def demi_seance(jour: dt.date) -> bool:
+    """Bourse de New York ouverte jusqu'à 13 h seulement (19 h à Paris) : veille de Noël, veille de la fête nationale, lendemain de Thanksgiving."""
+    return (jour.month, jour.day) in ((7, 3), (12, 24)) or jour == _nieme(jour.year, 11, 3, 4) + dt.timedelta(days=1)
+
+
+def wall_street_fermee(jour: dt.date) -> bool:
+    """La Bourse de New York ne cote pas : week-end, ou jour férié américain (tombé un samedi, il est pris le vendredi ; un dimanche, le lundi)."""
+    an = jour.year
+    mobiles = (_nieme(an, 1, 0, 3), _nieme(an, 2, 0, 3), paques(an) - dt.timedelta(days=2), _nieme(an, 5, 0, -1), _nieme(an, 9, 0, 1), _nieme(an, 11, 3, 4))
+    fixes = (dt.date(an, *d) for d in ((1, 1), (6, 19), (7, 4), (12, 25)))
+    return jour.weekday() > 4 or jour in mobiles or any(jour == d + dt.timedelta(days={5: -1, 6: 1}.get(d.weekday(), 0)) for d in fixes)
+
+
 def _paris(maintenant: dt.datetime) -> dt.date:
     try:
         from zoneinfo import ZoneInfo

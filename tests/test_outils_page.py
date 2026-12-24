@@ -158,6 +158,8 @@ QUESTIONS = [
     ("previens moi quand y a un ordre", "notifs", None), ("envoie moi une notif si le gaz passe 5", "alerte", "NG=F"), ("enleve mes alertes", "alertes", None), ("change la couleur", "reglages", None), ("ca bug", "maj", None), ("l'appli est en retard", "maj", None),
     ("salut ca va ?", "salut", None), ("salut l'or est ouvert ?", "ouvert", "GC=F"), ("t'es la ?", "salut", None), ("t'es une ia ?", "qui", None), ("c'est quoi ton avis sur solana", "puis_je", "SOL-USD"), ("tu me conseilles quoi", "que_faire", None),
     ("combien de temps dure un trade", "duree", None), ("comment je passe un ordre sur capital", "passer", None), ("comment on achète", "passer", None), ("y a combien de frais", "mot", None),
+    ("c'est quoi un rebond ?", "mot", None), ("explique moi les rebonds", "mot", None), ("ça veut dire quoi ordre rebond", "mot", None), ("y a un rebond ?", "rebond", None), ("pourquoi pas de rebond sur le nasdaq", "rebond", "^NDX"),
+    ("c'est quand le prochain rebond", "rebond", None), ("combien de temps dure un rebond", "duree", None), ("je sors du rebond ?", "sortir", None), ("le s&p va rebondir ?", "tendance", "^GSPC"),
 ]
 
 

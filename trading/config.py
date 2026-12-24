@@ -130,6 +130,8 @@ ECHELLES = {"15m": ("15m", 60), "1h": ("60m", 730), "4h": ("60m", 730)}
 ECHELLES_ALERTES = ("15m", "1h", "4h")   # 1 jour : sert seulement à confirmer, pas d'ordres
 ECHELLES_ORDRES = ("15m", "1h", "4h")    # l'échelle 1 jour ne sert plus qu'à confirmer la tendance de fond
 
+BOURSES = ("^GSPC", "^NDX", "^FCHI", "^GDAXI", "GDX")   # n'ouvrent que la journée (les autres cotent presque 24 h sur 24)
+
 # Nom de l'instrument sur Capital.com et levier maximum pour un client particulier (règles ESMA).
 CAPITAL_COM = {
     "GC=F": ("Gold", 20), "SI=F": ("Silver", 10), "PL=F": ("Platinum", 10), "GDX": ("VanEck Vectors Gold Miners ETF", 5),
