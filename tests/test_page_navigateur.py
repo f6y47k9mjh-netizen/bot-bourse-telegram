@@ -37,11 +37,13 @@ const {chromium} = require('playwright');
   const f = async (nom, code) => { try { R[nom] = await p.evaluate(code); } catch(e) { R[nom] = 'ERREUR ' + e.message.split('\n')[0]; } };
   await p.evaluate(() => {
     window.att = ms => new Promise(r => setTimeout(r, ms));
+    window.auRepos = async () => { let n = __traits, bon = 0;            // 0 : plus rien ne se dessine depuis 700 ms (le premier dessin arrive tard sur une machine chargée) ; 1 : ça ne s'arrête jamais
+      for (let i = 0; i < 150; i++) { await att(100); if (__traits !== n) { n = __traits; bon = 0; } else if (++bon === 7) return 0; } return 1; };
     window.changements = (el, f) => { const o = new MutationObserver(() => {}); o.observe(el, {childList: true, subtree: true, attributes: true, characterData: true}); f(); const l = o.takeRecords(); o.disconnect(); return l.length; };
     window.bouger = k => { for (const a of DATA.actifs) { a.prix *= k; for (const e of Object.values(a.echelles)) if (e.prix) e.prix *= k; } };
   });
   await f('apercu', () => document.querySelectorAll('#apercu .ligne').length);
-  await f('au_repos', async () => { const n = __traits; await att(700); return __traits - n; });
+  await f('au_repos', () => auRepos());
   await f('rien_de_neuf', () => changements(document.querySelector('main'), () => rendre()));
   await f('details', async () => { const d = document.querySelector('#enCours details'); d.open = true; bouger(1.0004); rendre(); await att(50); return [d.isConnected, d.open, document.querySelectorAll('#enCours details').length]; });
   await f('caches', () => changements(document.querySelector('[data-panneau="marches"]'), () => { bouger(1.0003); rendre(); }));
@@ -64,7 +66,7 @@ const {chromium} = require('playwright');
   await f('retour', async () => { ouvrirOnglet('resultats', {anim: false}); scrollTo(0, 300); await att(60); const y = scrollY; ouvrirOnglet('positions', {anim: false}); await att(60); const ailleurs = scrollY; ouvrirOnglet('resultats', {anim: false, reprendre: true}); const retrouve = Math.round(scrollY);
     scrollTo(0, 300); ouvrirOnglet('maintenant', {anim: false, reprendre: true}); return [y, ailleurs, retrouve, Math.round(scrollY)]; });   // l'accueil, lui, s'ouvre toujours en haut : l'ordre du moment y est
   // la salle des marchés, un marché en grand, une fiche et un ordre en train d'être passé restent en place quand une analyse arrive
-  const redessine = async () => { const n = __traits; Graphe.tous.forEach(g => g.dessiner()); const une = __traits - n; bouger(1.0007); rendre(); await att(1000); return [une, __traits - n - une]; };
+  const redessine = async () => { await auRepos(); const n = __traits; Graphe.tous.forEach(g => g.dessiner()); const une = __traits - n; bouger(1.0007); rendre(); await att(1000); return [une, __traits - n - une]; };
   await p.evaluate(f => { window.redessine = eval(f); }, '(' + redessine + ')');
   await f('salle', async () => { ouvrirSalle('EURUSD=X'); await att(1700); const t = marcheCourantSalle(), page = document.querySelector(`#tPiste [data-t="${t}"]`), cv = page.querySelector('canvas'), [une, apres] = await redessine();
     return {t, garde: page.isConnected && cv.isConnected && [...document.querySelectorAll('#tPiste .t-graphe')].every(z => z.querySelectorAll('canvas').length <= 1), ou: marcheCourantSalle(), prix: page.querySelector('.t-prix b').textContent === prix(marche(t).echelles[SALLE.tf].prix), dessins: apres / une}; });
