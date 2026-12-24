@@ -1,49 +1,5 @@
 [
     {
-        "lien": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPVmt4VDBwMFZ5SVZ5RjJXclRvVk8tRkNFWXFiNVFDTjFUZF9PVklUcmVzY1JPVWcwalk3QUtQM0piUlRsNHFWblhIenIyeVZGWnhJVzlaaGNJYlBXbGU2SklYdGVKa3N0UmlSYklSUVhra0VndDRXS3pYTXU3RHZqdUtEOUlVNXkwYmFrZ2dZV2c?oc=5",
-        "titre": "Cypherpunk Technologies annonce un regroupement inversé d’actions de 1 pour 10 - Securities.io"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMimwFBVV95cUxOWXVRYi1QaXh3NFM4YW1XSFlBcnR1MHI5ZmRnRTFoRkpRbFpMX1NNaEtFMnNMbUptRVNwZWpWRk82Z2cwV1VxTm1VTGpqdFhERjhpdVJESUNIMjBaaW5CekNyUFFxQkdrRTdkaTU0NGRKS2xvRXM1SGNKRkZNUll0eVpjTDNxS0paRmEybDdZdW93bzNPNlpWZGpFYw?oc=5",
-        "titre": "Desjardins bonifie son offre de FNB - Finance et Investissement"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiywFBVV95cUxNZnYtSHFuMjEtazR6aFl3OG5iTTg1U2NsZ1oxd0JMMHlTRmxiU3FpUkVXbWVwUkZ1RkotNUR2cjdsMEcwd2czTGlSMVlOMW9YZmpPZlMxLUR1aXFNNTlPQm9BZ3VlWjlzLWlBdDAyd1pEaWRaWlJTMGtvV3Ftd0ZMdDJRelBYTVMzYXctNUpKajI1bG4tMWppeHl4VFBzM2QwM2k2aVI4NjBiV1Y5SWNtNTlqVHlycVRUQVlWY1BmRy1fVnlOLWl2X1JPUQ?oc=5",
-        "titre": "Pourquoi les actions Samsung et SK Hynix s'envolent malgré la hausse des taux de la Fed - Invezz"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMingFBVV95cUxOZlZ2NFlFa2VLUmVHMThteF9kTWtkbzJtNHBoRXptYWRQYUlvaWV1RXFnSnFlLVdXejB5Mi1YdmF0UXN5LVBTblMwM0k1cU1fNWx3STk2Q1pmMXpJRENWVUdpUWlTZ1hfNlhIZzRBY1h2c2JiZFZBNUhaWU00a3NmYXVoTFh1b3ZBcXJuanREVWNBSkVHWkJxbE1NQlN3UQ?oc=5",
-        "titre": "Les actions devraient bien performer malgré les hausses de taux d'intérêt de la Fed : quelles actions choisir en 2027 ? - Vietnam.vn"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiqgJBVV95cUxPa2MteWhfRFdhUFEtYlh5T002LWt3X1FBY1pxbUUySGItVnh5Q2dkYXQzaG9YN19RRkE0MGhpN3FNNGVqWllrWEdaNUVNcE1TdlFUV0xHTXdaVWxVVUFXZkpoV0NPYU9rbGNBUnRPRG0xendjenFVM1pZMUJIZElsSzVIMFlqOGVSblpiV3ZueVp4RXZXa3B3UmpJYUZ3cEd5TzdleEszNVJmY3Fwc0lGMlFFNVVUVUo3NEUzaXNXZlpTUGV4VmxQMlZrQW9vMEdDSTJiSXVYWWZIbTJ4WHJLVU1JOG9KQ0RRLTFMeEEwUEY1aFU3MXQ3U3hycVNSVTFsUVN3bDdPMHYzTWRXUEIwcUs0T0NEWktQY1dyd29JX0VQMXEtbDU5UHdB?oc=5",
-        "titre": "Sharon Bell (Goldman Sachs): \"Vu leurs plus faibles valorisations, les actions de croissance sont redevenues attrayantes\" - L'Echo"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE1KSmhpWHU2NERMQS1tcnJOWU0zTml3cG1vX0J4d3Z6WU9xLW51a1o2ZTlTeENXYWk0NlBheDZGYmxSNV85LVE1ZEJPenA0cTM3RnpB?oc=5",
-        "titre": "ICADE Cours Action ICAD, Cotation Bourse Euronext Paris - Boursorama"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxONDMxc3NSc21pZ3l1T055Q0JzbDIxek5YN1d5dnk4NEZiZWpqbHZrUkZqeFROVDhUc3pHbVNKdVdURmhhY0gxTWNod1l5Z2NXR3lVMG9ISURKMmxraWZVTVVsT2UxQkNQb1pyTTYxbGxPd2V5cENhQkthSVo4U1VtdHpodngteTZleXJXLVBJYXEwM0hCUHZIQWZ1R2MwSlVWTXpmeE5Xck5NMF9wYk50Sm1EVHFuLTh5LXhxRGJVQmVIQmE3cE41THdKX2t6Y1pzTEp4UXAxLWlHeXpwNDZOOHNWNnMyMnZTVjhHcWtR?oc=5",
-        "titre": "Le cyber-risque est un risque pour l’économie démultiplié par l’IA ! En Bourse, la cybersécurité a du potentiel - Capital.fr"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMie0FVX3lxTFBLeDBkQ1BmXzBGeU1hY3E5RWpDeU10Vk04M1h4VmVvY3hFc0loX1lTV3Q4VXpUZDhzSk96c1JRV0syRzVRLWhOaE9IYWxWQjJPRVFPSjhiUFNiMkZYQUZ5aGhVMjJJdUxJWHY3LXRhTjVIX1NNekktZXU4RQ?oc=5",
-        "titre": "Nos actions préférées pour 2027, n°4 : Xior - Trends-Tendances"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE9mM1h3dEZIU3FGNHgxLWNBckh0cGVoclZFU3RsS3dVOEt3WjcxUDBYNExDcWFid2xsM3R3LXdaSFpZVS1HUDRZRkh4c2ptLWZyM1pEem5B?oc=5",
-        "titre": "Cours de l'action Nordson (NDSN), graphique et analyse - www.debelegger.nl"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFBMZWFRZlhZT0V0LUZnc0FDSTJaRUpNM0xwQUtreDBTeFllWU5TVFNZVm9pSlhIMXBrTGl3Zmp1azRHUHljaG9admlJWElHZ2xIajFqcmpB?oc=5",
-        "titre": "Cours de l'action Amrize (AMRZ), graphique et analyse - www.debelegger.nl"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE4ta1FZdnY5UVUzYUVtX2hTeFJrVEtVcjlFVTl4MVVwQjA0REFoWk9GdjQwQi1vOXRBVTVLSDZXOW12d1RXR0Z3WXNEV0c0WUxO?oc=5",
-        "titre": "PERNOD RICARD Cours Action RI, Cotation Bourse Euronext Paris - Boursorama"
-    },
-    {
         "lien": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE4xVDJBTTgybk1xWnhRcmprRFNsUVJ5emhqaHRoaUhodmlWZEE4MGd2QzZnMFVrMjZycUNWbFVjZERkQmN5dmFibkpUNmJuejd4SUxNTzFhbw?oc=5",
         "titre": "Cours de l'action Realbotix (XBOTF), graphique et analyse - www.debelegger.nl"
     },
@@ -1198,5 +1154,49 @@
     {
         "lien": "https://news.google.com/rss/articles/CBMizwJBVV95cUxOZ2JHXzFTaFNZME1TWlB0SXNiVmtmTHZzMU5PYkJEVU5MVlVrQmJFd0dwOU5PY0hzTktNdzFVa0lPWnVsc1lSVGFzVjVWUUhVczVVLWZDQmd5d09Qd2E4Y2ZXOVJRMmduMUtqS2ZMaHNyS1c5ZkVsTG8zeGYzTkd0djg2QkxYUjQtbmpNd08xajNxcEltSDd3STlLd3pPZjRUMndEOXM0ckViczNnX2xpcWtLRVljbkhMZnVRcm44R3hnWnNabllBdTNoSWhhY3J0UlowdkxsN2FOR1FUOG8xQ1ZUZlNLTWU4OXNZNEVldl9sSFBsTVpVU1NkSFpfZldqM3JlTWI0cWRkQUx5QnRnc1FSUUs2ckxpbGxMWGZaVVNBejJDaTNvLXgtdHBlNFZPcjBVeGNGbGVGbTlPSTNweUlxdWxlai1sRnVaWGFORQ?oc=5",
         "titre": "États-Unis-Chine : le Congrès américain menace la trêve commerciale - Bourse Direct"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxPeEwxRlJoaGxCVkZvaENTbzhhNXRaTmE3WTI0MVJsM0VkUHVEUS1qMlBGdVBVTUc3cG1kVDJkV0V4QXlUeHdTR2pSSGNjckZMV3lRSFQ5NmhhTFJJMUx6bkpiRm0wdjhWaklSTmk3eVNBdktGcnkwVG9pUGhaZVBHQ25RNldhS2tVTXFyZ01nSDFvWUFpYmF4NHNDUjBsTDlBazVIenBld2dIeFZoUjJVNmNUcjFOREVsMEVvZUQ3NndYSXNNaWQ4V3VjOGMtTDlUZVN2U0FvY2Njdw?oc=5",
+        "titre": "Eiffage décroche 40 % d'un contrat de 922,6 M€ pour des infrastructures de l'Otan en Belgique - Idéal Investisseur"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNQWpRTVJMQlBLRHZMX3o5WHNRbUoyRVk4ZzhwT0I0emx5ampnMlE3cDJkYVJRb3R5V0d3OHlkSjZSZkNFZ2FFS0hEakt1WldBOUZQNWhlZFZEYmNPcnVFc1lfcWhUTEFNVDFyd0FoaTNGakZvc0Y0XzByTWE5ZFJMMk13SXk0eXAtb0dWN0RjNEM5Zw?oc=5",
+        "titre": "Avec 9,89 % de flottant, la raffinerie Dangote reste sous le seuil - energynews.pro"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMixwFBVV95cUxQZFRPODNqdXRYdE5IYkxvNXppZjZYT0U1dkxxajM2RlpJblBFamJBbVhYMHlpQUxTOUV3N3liSkQ2bjBYRk9WdS1FYW9UOVBsMTMtSy1ISW1WeENhWmxsamJ3dTZieVJhSnFfRkhJRUpzZnBKTXdZQ0xuc2hSTWpOR0pjOUtVUlZhWmk5bkhVdXE1bS1uOGtOSVlDdnhnLTF6cFdRVEdHN1hab2VfOWFBY3pLTzlhVWp0b1dEQzZQNXAtWWxTbDlV?oc=5",
+        "titre": "Nigeria : les valeurs d’assurance tirent la bourse vers le haut, SUNU Assurances gagne 10 % - Financial Afrik"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMinAFBVV95cUxNaDgzcjJUSndnaGZMMmRRampYcnp6TThyTTVWZmFjUTlFaWMxRHNMdG0zSzNKQTVrZXdGNzluSDBxMzM2SlRhZ3VMZThrUHRpMXZObnlGVEFibGg2ODFqZEFtZXozamNiMGs3NlFzSlRtTjhkdjBOOXplc2FGNWFFSDNfRHVuUGxYSUw1V3RHUk81RUYzdGs0Q0NzWkQ?oc=5",
+        "titre": "Maroc : Watec fait son entrée à la Bourse de Casablanca - Financial Afrik"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMizgFBVV95cUxNRmJEWDhtM0NjUG12SXF4dWJCUGVKdVhJVTAweENUUWowcUtNS0lCNnBSZS1vUHdDZjZFR21MN0h3VFZ1dkhBYmR5RGZsQXZmNjBadExQQjhxQlFKOVE1akpIZ1ZqajdUQU5ocmwtMW9jVk5tVmgtYm9IWWt0elF5bmhqZ2lOY1VlMVh0QXAzZTk5cFdGVW5qZ3NVbi1LbWNIbnlQXzc5Y2cwTW1ySExablhiQTdfUnVpeWlQOXBtNmI3WlNhbi1KUUE4UjRFUQ?oc=5",
+        "titre": "SCBSM : la distribution de 0,19 € payable en actions à 7,74 €, au choix de l'actionnaire - Idéal Investisseur"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMinAFBVV95cUxNYmdGbU9OSEpqX2RWWF9xQmhzV01MNjlXZ3phdTZQOXpCbVJlUWRrUERpZkE1N1RHR25QNUkzX0ZjR01mUHFPSGR5WXdteTdkRU9WNW5vS0J1em9XemFfdlFGYXRLTVNlT3JtaXBVUnBEcWRySHB2N0wtWjZRTmpBQk5MYzRYRGl4eU9wQnRDZ0FrYl9zV2FGcEtFY3A?oc=5",
+        "titre": "EssilorLuxottica va racheter New Look Vision : près de 500 magasins, prix tenu secret (24 décembre 2026) - Admirals"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxNWWdYeU5qZFhvX1J0MkNuYWVRdnU0VkhXUVJGM3AtMk0yTDhfZ0xCS0d2ek1qbjNHbEI5WXBzWXNBUFF1b0VMVGZBNUJlYzhrQ0xuUGtZUXJTTEgwZENSUThka2l3MllCeXNrd0c1d1hCamJBdHZzeTFFR2U3Y3RVWkh5VEF5MFd1MXNLbURtTi1mRHlGUU95OFVmc09UUmZFWENYMVhWRjgxU09DLXNYX09oSzNlNjF4?oc=5",
+        "titre": "Damartex rappelle que ses actions restent éligibles au PEA-PME - Idéal Investisseur"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMixgFBVV95cUxQNEtPWWQ5cHF6VUdDMEVBVTJHeTNLcHlXU0ZUd0V6Tm9jWXZMeEYwV2E5VXZsdXZiSHc5VDluS2RTWktfc25ERjFpbnF2SmJERU5aM25qa0p4cF8wZFllQ25walNsby1mYkNCamRHWHN6cXAzTHY4UWs2LVRIRkZaT29ISHl1RGdZd1d5VkxNY2pJdVdua09lOFpHVUYzYmE4b0ZaRWlweG9UTnEwb0lWbzdfaDVkcWJnaTFCWHpIeG1ZUk90ZFE?oc=5",
+        "titre": "Christian Dior : l’offre publique de retrait fixée à 426 euros par action - Le Revenu"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQVUdQZmI1YjVOcmItX21pdTM0NlZfNERKVEUwZUpaTkV0ejZsbU1tS3FKU1ZVekgtOU5RcjdlV1NMUy01TG9WMHFqYm5PM25jVzFqSVJ4LXpDQllPZmY5WnUyMWxUSGpjTlVieklzby10Qk1rQWIwLXdjQkY4NUl4OWhLck1CaFNMTkhmUTRpWE9VMlE1LUgxTHg1U2w3MG1YZHhDZ2NOVi1BWjVLQ25zUkJ3bTFldw?oc=5",
+        "titre": "Les géants du streaming et les milliardaires bouleversent-ils le sport ? - Invezz"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNZzFZWDY4N2w0aFJQdHl5ZERIN3lrazBHNlBHQmpKRnp2SC1ibC1uNjFDbGZqUFpTeXNsckVCc3RwZ1hMbzE5MzJKZVp1eEcxeUZUamM1Y3pITlRfTFdENDJSWHk1cjFtNWFydk14clYtVmNBTXZWSzVBVUlqR1k0Ty0tMm4xVTlFTkZHcXp4Y0ZYM1BBMFhURnVldTN6T1g3RXE0cEx6dGQ2MC03?oc=5",
+        "titre": "CoreWeave Soars 7% as Altimeter’s Brad Gerstner Buys Back In: “Too Cheap to Ignore” - TIKR.com"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMimwFBVV95cUxQemkwOW9VQWticmxsR3E5NVhGaEl4VVpuMHBMRWxqNTZGNXNnS1RNMXM2UVRFbWo3MVhyZks5aVFEY0tMclN3OC1zRUQ1MVFyQUNMQjVXV0RrUVBaeEZUMzFEWWs4RTBuekdvV2JZMmdyZWtNS2hZWk1OSzVKbmxEUWYyWVJXbFFlT29SeEFtcV9VY21ZVThOQ3hlOA?oc=5",
+        "titre": "Vietcombank prévoit d'allouer plus de 20 500 milliards de VND aux dividendes sur actions. - Vietnam.vn"
     }
 ]
