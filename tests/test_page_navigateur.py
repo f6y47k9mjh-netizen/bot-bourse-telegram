@@ -3,10 +3,12 @@ import functools
 import http.server
 import json
 import os
+import re
 import shutil
 import subprocess
 import threading
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 import pytest
 
@@ -82,6 +84,14 @@ const {chromium} = require('playwright');
 """
 
 
+def en_semaine(dossier):
+    """Le week-end, la page ferme l'or et l'euro : un site fabriqué un samedi ou un dimanche est daté du vendredi, pour que son ordre s'y voie toujours."""
+    recul = timedelta(days=max(0, datetime.now(ZoneInfo("Europe/Paris")).weekday() - 4))
+    for f in dossier.rglob("*.json") if recul else ():
+        t = re.sub(r"\d{4}-\d\d-\d\d", lambda jour: str(date.fromisoformat(jour[0]) - recul), f.read_text(encoding="utf-8"))
+        f.write_text(re.sub(r'("t": ?\[)(\d+)', lambda debut: f"{debut[1]}{int(debut[2]) - recul // timedelta(minutes=1)}", t), encoding="utf-8")   # les courbes comptent en minutes
+
+
 def fabriquer(tmp):
     """Un vrai passage du générateur (trois marchés, un ordre en cours), avec quatorze ordres terminés, un par semaine, et un vieil ordre arrêté sans date de fin."""
     with pytest.MonkeyPatch.context() as m:
@@ -98,6 +108,7 @@ def fabriquer(tmp):
                        "resultat": "gagne" if gagne else "perdu", "r": 1.5 if gagne else -1.0})
     sans_fin = {**ordre, "date": (datetime.now(timezone.utc) - timedelta(days=40)).isoformat(timespec="minutes"), "resultat": "expire", "r": 0.39}   # l'ancienne règle des 48 h
     f.write_text(json.dumps([*passes, {k: v for k, v in sans_fin.items() if k != "fin"}, ordre]), encoding="utf-8")
+    en_semaine(dossier)
     return dossier
 
 

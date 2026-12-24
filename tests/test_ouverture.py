@@ -15,8 +15,10 @@ VISITE = r"""
 const {chromium} = require('playwright');
 (async () => {
   const url = process.argv[1], R = {erreurs: [], ailleurs: []}, b = await chromium.launch(), regler = q => fetch(url + '__?' + q);
+  const recul = 864e5 * Math.round((Date.now() - Date.parse((await (await fetch(url + 'signaux.json')).json()).genere_le)) / 864e5);   // site fabriqué un week-end, daté du vendredi : le téléphone aussi
   const contexte = async (intro = false) => { const c = await b.newContext({viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true});
-    await c.addInitScript(intro => { localStorage.setItem('bienvenue', '1'); localStorage.setItem('installMasque', 'true'); if (!intro) sessionStorage.setItem('intro', '1'); }, intro);
+    await c.addInitScript(([intro, recul]) => { localStorage.setItem('bienvenue', '1'); localStorage.setItem('installMasque', 'true'); if (!intro) sessionStorage.setItem('intro', '1');
+      const Vrai = Date; if (recul) window.Date = class extends Vrai { constructor(...a){ if (a.length) super(...a); else super(Vrai.now() - recul); } static now(){ return Vrai.now() - recul; } }; }, [intro, recul]);
     c.on('request', r => { if (!r.url().startsWith(url) && !r.url().startsWith('data:') && !r.url().startsWith('blob:')) R.ailleurs.push(r.url()); }); return c; };
   const ouvrir = async c => { const p = await c.newPage(); p.chargements = 0; p.on('load', () => p.chargements++); p.on('pageerror', e => R.erreurs.push(e.message)); await p.goto(url, {waitUntil: 'commit'}); return p; };
   const dit = (p, code) => p.evaluate(code).catch(e => 'ERREUR ' + e.message.split('\n')[0]);
