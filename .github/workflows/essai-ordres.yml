@@ -1,0 +1,40 @@
+name: Essai provisoire (tendance longue)
+
+# Ne publie rien et n'envoie rien : rejoue des règles sur de vrais prix et affiche les résultats dans le journal.
+on:
+  push:
+    branches: ['claude/trading-gold-commodities-software-9yhu6l']
+    paths: ['essai/**', '.github/workflows/essai-ordres.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: essai-ordres
+  cancel-in-progress: true
+
+jobs:
+  essai:
+    name: ${{ matrix.quoi }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        quoi: [ordres.py g=0, ordres.py g=60, ordres.py g=120, ordres.py g=200, ordres.py autres g=0, ordres.py autres g=60, ordres.py autres g=120, ordres.py autres g=200]
+    defaults:
+      run:
+        shell: bash
+        working-directory: essai
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/trading_or
+          key: labo-lecture-seule
+          restore-keys: donnees-
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q pandas numpy yfinance requests numba feedparser
+      - run: (python ${{ matrix.quoi }}) 2>&1 | grep -v "Failed download\|possibly delisted\|^$"
