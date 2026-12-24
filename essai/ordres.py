@@ -129,6 +129,8 @@ class Vue(Serie):
 DESSUS = {"15m": ("1h", "4h", "1d"), "1h": ("4h", "1d"), "4h": ("1d",), "1d": ()}
 SIGNES = ("une bougie dans le bon sens", "finit au-delà de la bougie d'avant", "RSI du bon côté, qui accélère", "MACD qui accélère", "bon côté de la MM50", "bon côté de la MM200",
           "4 méthodes d'accord", "l'échelle du dessus d'accord", "dollar et taux d'accord", "les marchés voisins d'accord")          # comptés ensemble : en avoir plusieurs aide-t-il ?
+SUIVIS = ("une bougie dans le bon sens", "bougie d'au moins 1 ATR", "finit au-delà de la bougie d'avant", "volume fort dans le bon sens", "RSI du bon côté, qui accélère", "MACD qui accélère",
+          "bon côté de la MM200", "l'échelle du dessus d'accord", "les marchés voisins d'accord", "dollar et taux d'accord")
 GROUPE = {"Métaux industriels": "Métaux précieux"}
 _avis = {}
 
@@ -263,14 +265,15 @@ def simuler(a, S, cfg, jours):
             R, K, V = s.trades(s.P, [i], d, REGLES[e[0]])
             sortie = int(s.t[K[0]])
             pleine = pro >= .97 and e[5] >= .75 and tf not in ("15m", "30m")
-            ordres.append((a.ticker, a.categorie, tf, d, t, sortie, float(R[0]), bool(V[0]), pro, e[3], e[1], e[5], int(s.age[i]), int(s.P[i] == d), 1. if pleine else .5, bool(s.vol[i])))
+            ordres.append((a.ticker, a.categorie, tf, d, t, sortie, float(R[0]), bool(V[0]), pro, e[3], e[1], e[5], int(s.age[i]), int(s.P[i] == d), 1. if pleine else .5, bool(s.vol[i]), int(s.nb[i, 0 if d > 0 else 1]),
+                           sum(int(s.conf[k][0 if d > 0 else 1][i]) for k in SIGNES), *(bool(s.conf[k][0 if d > 0 else 1][i]) for k in SUIVIS)))
             occupe = max(occupe, sortie)
             verrous[tf] = (d, sortie)
             passe.setdefault((tf, d), []).append((sortie, float(R[0]), t))
     return ordres
 
 
-COL = ["ticker", "cat", "tf", "sens", "t", "sortie", "R", "ouvert", "pro", "pf", "n", "prec", "age", "accord", "mise", "vol"]
+COL = ["ticker", "cat", "tf", "sens", "t", "sortie", "R", "ouvert", "pro", "pf", "n", "prec", "age", "accord", "mise", "vol", "methodes", "signes", *SUIVIS]
 
 
 def un_marche(arg):
@@ -313,5 +316,5 @@ if __name__ == "__main__":
             avis.update(v)
         (T / "avis.pkl").write_bytes(pickle.dumps(avis))
     print(f"séries prêtes en {time.time() - t0:.0f} s", flush=True)
-    import verification
-    verification.lancer(TOUS, t0)
+    import detail
+    detail.lancer(TOUS, t0)

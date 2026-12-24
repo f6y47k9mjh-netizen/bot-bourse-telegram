@@ -40,7 +40,7 @@ def signaux(a):
                 for r in STOPS:
                     if ok.any():
                         R = s.trades(s.P, e[ok], sens, r)[0]
-                        out += list(zip([tf] * len(R), [nom] * len(R), s.t[e[ok]], R, (e - e0)[ok], nombre[ok]))
+                        out += list(zip([tf] * len(R), [nom] * len(R), s.t[e[ok]], R, (e - e0)[ok], nombre[ok], [a.ticker] * len(R)))
     return out
 
 
@@ -55,7 +55,7 @@ def mieux(x, base, n=2000):
 def lancer(TOUS, t0):
     jours = 548
     with Pool(4) as p:
-        L = pd.DataFrame([x for l in p.imap_unordered(signaux, TOUS, chunksize=1) for x in l], columns=["tf", "conf", "t", "R", "attente", "nombre"])
+        L = pd.DataFrame([x for l in p.imap_unordered(signaux, TOUS, chunksize=1) for x in l], columns=["tf", "conf", "t", "R", "attente", "nombre", "ticker"])
         noms = list(dict.fromkeys(L.conf))
         print(f"\n===== A. tous les signaux des méthodes, validés ou non ({time.time() - t0:.0f} s)")
         for tf in ("toutes", "15m", "1h", "4h"):
