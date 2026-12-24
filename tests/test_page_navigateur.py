@@ -3,10 +3,12 @@ import functools
 import http.server
 import json
 import os
+import re
 import shutil
 import subprocess
 import threading
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 import pytest
 
@@ -35,11 +37,13 @@ const {chromium} = require('playwright');
   const f = async (nom, code) => { try { R[nom] = await p.evaluate(code); } catch(e) { R[nom] = 'ERREUR ' + e.message.split('\n')[0]; } };
   await p.evaluate(() => {
     window.att = ms => new Promise(r => setTimeout(r, ms));
+    window.auRepos = async () => { let n = __traits, bon = 0;            // 0 : plus rien ne se dessine depuis 700 ms (le premier dessin arrive tard sur une machine chargée) ; 1 : ça ne s'arrête jamais
+      for (let i = 0; i < 150; i++) { await att(100); if (__traits !== n) { n = __traits; bon = 0; } else if (++bon === 7) return 0; } return 1; };
     window.changements = (el, f) => { const o = new MutationObserver(() => {}); o.observe(el, {childList: true, subtree: true, attributes: true, characterData: true}); f(); const l = o.takeRecords(); o.disconnect(); return l.length; };
     window.bouger = k => { for (const a of DATA.actifs) { a.prix *= k; for (const e of Object.values(a.echelles)) if (e.prix) e.prix *= k; } };
   });
   await f('apercu', () => document.querySelectorAll('#apercu .ligne').length);
-  await f('au_repos', async () => { const n = __traits; await att(700); return __traits - n; });
+  await f('au_repos', () => auRepos());
   await f('rien_de_neuf', () => changements(document.querySelector('main'), () => rendre()));
   await f('details', async () => { const d = document.querySelector('#enCours details'); d.open = true; bouger(1.0004); rendre(); await att(50); return [d.isConnected, d.open, document.querySelectorAll('#enCours details').length]; });
   await f('caches', () => changements(document.querySelector('[data-panneau="marches"]'), () => { bouger(1.0003); rendre(); }));
@@ -62,7 +66,7 @@ const {chromium} = require('playwright');
   await f('retour', async () => { ouvrirOnglet('resultats', {anim: false}); scrollTo(0, 300); await att(60); const y = scrollY; ouvrirOnglet('positions', {anim: false}); await att(60); const ailleurs = scrollY; ouvrirOnglet('resultats', {anim: false, reprendre: true}); const retrouve = Math.round(scrollY);
     scrollTo(0, 300); ouvrirOnglet('maintenant', {anim: false, reprendre: true}); return [y, ailleurs, retrouve, Math.round(scrollY)]; });   // l'accueil, lui, s'ouvre toujours en haut : l'ordre du moment y est
   // la salle des marchés, un marché en grand, une fiche et un ordre en train d'être passé restent en place quand une analyse arrive
-  const redessine = async () => { const n = __traits; Graphe.tous.forEach(g => g.dessiner()); const une = __traits - n; bouger(1.0007); rendre(); await att(1000); return [une, __traits - n - une]; };
+  const redessine = async () => { await auRepos(); const n = __traits; Graphe.tous.forEach(g => g.dessiner()); const une = __traits - n; bouger(1.0007); rendre(); await att(1000); return [une, __traits - n - une]; };
   await p.evaluate(f => { window.redessine = eval(f); }, '(' + redessine + ')');
   await f('salle', async () => { ouvrirSalle('EURUSD=X'); await att(1700); const t = marcheCourantSalle(), page = document.querySelector(`#tPiste [data-t="${t}"]`), cv = page.querySelector('canvas'), [une, apres] = await redessine();
     return {t, garde: page.isConnected && cv.isConnected && [...document.querySelectorAll('#tPiste .t-graphe')].every(z => z.querySelectorAll('canvas').length <= 1), ou: marcheCourantSalle(), prix: page.querySelector('.t-prix b').textContent === prix(marche(t).echelles[SALLE.tf].prix), dessins: apres / une}; });
@@ -82,6 +86,14 @@ const {chromium} = require('playwright');
 """
 
 
+def en_semaine(dossier):
+    """Le week-end, la page ferme l'or et l'euro : un site fabriqué un samedi ou un dimanche est daté du vendredi, pour que son ordre s'y voie toujours."""
+    recul = timedelta(days=max(0, datetime.now(ZoneInfo("Europe/Paris")).weekday() - 4))
+    for f in dossier.rglob("*.json") if recul else ():
+        t = re.sub(r"\d{4}-\d\d-\d\d", lambda jour: str(date.fromisoformat(jour[0]) - recul), f.read_text(encoding="utf-8"))
+        f.write_text(re.sub(r'("t": ?\[)(\d+)', lambda debut: f"{debut[1]}{int(debut[2]) - recul // timedelta(minutes=1)}", t), encoding="utf-8")   # les courbes comptent en minutes
+
+
 def fabriquer(tmp):
     """Un vrai passage du générateur (trois marchés, un ordre en cours), avec quatorze ordres terminés, un par semaine, et un vieil ordre arrêté sans date de fin."""
     with pytest.MonkeyPatch.context() as m:
@@ -98,6 +110,7 @@ def fabriquer(tmp):
                        "resultat": "gagne" if gagne else "perdu", "r": 1.5 if gagne else -1.0})
     sans_fin = {**ordre, "date": (datetime.now(timezone.utc) - timedelta(days=40)).isoformat(timespec="minutes"), "resultat": "expire", "r": 0.39}   # l'ancienne règle des 48 h
     f.write_text(json.dumps([*passes, {k: v for k, v in sans_fin.items() if k != "fin"}, ordre]), encoding="utf-8")
+    en_semaine(dossier)
     return dossier
 
 

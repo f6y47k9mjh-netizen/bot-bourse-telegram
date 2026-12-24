@@ -132,7 +132,7 @@ def message(c: dict) -> tuple[str, str, str] | None:
         verbe = "🟢 ACHETER" if c["vers"] == "ACHAT" else "🔴 VENDRE"
         return (f"{verbe} {c['nom']} · {tf}",
                 f"Prix {_p(c['prix'])} · stop {_p(c['stop'])} · objectif {_p(c['tp2'])}. "
-                + (f"À passer avant {quand(c['jusqua'])}. " if c.get("jusqua") else "") + "Ouvre l'appli pour la quantité.",
+                + (f"À passer le plus tôt possible, avant {quand(c['jusqua'])}. " if c.get("jusqua") else "") + "Ouvre l'appli pour la quantité.",
                 f"ordre-{c['ticker']}-{c['tf']}")
     if c.get("vers") == "RAPPEL":
         return f"🟡 RAPPEL · vends ton {c['nom']}", rappel(c), f"rappel-{c['ticker']}-{c['tf']}"

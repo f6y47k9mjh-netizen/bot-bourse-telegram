@@ -12,7 +12,7 @@ import time
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from gel import ICI, geler
+from gel import ICI, geler, horloge
 
 T = Path(sys.argv[1])
 T.mkdir(parents=True, exist_ok=True)
@@ -21,16 +21,18 @@ G = geler(T / "gel.pkl")
 print(f"prix gelés en {time.time() - t0:.0f} s")
 from trading import calendrier, config, donnees, rebond   # noqa: E402
 
-D = {t: donnees.combler(G["jour"][t], G["60m"][t]) for t in rebond.MARCHES}
+D = {t: donnees.combler(G["jour"][t], G["60m"].get(t, G["15m"][t])) for t in (*rebond.MARCHES, rebond.PEUR)}
 D = {t: d[d.index < (dt.datetime.now() if rebond.fermeture(d.index[-1]) + rebond.MARGE < dt.datetime.now(dt.timezone.utc).replace(tzinfo=None) else d.index[-1])] for t, d in D.items()}
-v = rebond.examen(D)
-print(f"===== examen : {v.nb_trades} rebonds en {v.annees_testees:.1f} ans, {v.taux_reussite:.1%} gagnants, gain moyen {v.gain_moyen:+.3f} R, perte moyenne {v.perte_moyenne:+.3f} R, espérance {v.esperance:+.3f} R, "
-      f"facteur de profit {v.profit_factor:.2f}, solidité {v.proba_esperance_pos:.1%}, récents {v.esperance_recente:+.3f} R, valide : {v.valide} {v.motifs}")
-par_an = {}
-for t, d in D.items():
-    for j, r in rebond.rejouer(t, d):
-        par_an.setdefault(j.year, []).append(r)
-print("par année (nombre, total en R) :", {a: (len(r), round(sum(r), 1)) for a, r in sorted(par_an.items())})
+VIX, SEUIL = D.pop(rebond.PEUR)["Close"], rebond.PEUR_MIN
+for nom, rebond.PEUR_MIN in (("sans la confirmation", -1.0), ("examen", SEUIL)):                       # la vraie règle en dernier : elle sert à toute la suite
+    v = rebond.examen(D, VIX)
+    print(f"===== {nom} : {v.nb_trades} rebonds en {v.annees_testees:.1f} ans, {v.taux_reussite:.1%} gagnants, gain moyen {v.gain_moyen:+.3f} R, perte moyenne {v.perte_moyenne:+.3f} R, espérance {v.esperance:+.3f} R, "
+          f"facteur de profit {v.profit_factor:.2f}, solidité {v.proba_esperance_pos:.2%}, récents {v.esperance_recente:+.3f} R (à {v.proba_recente:.1%}), stop {(v.trades < -.99).mean():.0%}, valide : {v.valide} {v.motifs}")
+    par_an = {}
+    for t, d in D.items():
+        for j, r in rebond.rejouer(t, d, VIX):
+            par_an.setdefault(j.year, []).append(r)
+    print("par année (nombre, total en R) :", {a: (len(r), round(float(sum(r)), 1)) for a, r in sorted(par_an.items())})
 
 debut = max(G["15m"][t].index[0].normalize() for t in rebond.MARCHES) + dt.timedelta(days=11)       # il faut dix jours de bougies derrière soi
 soirs = [j for j in D["^GSPC"].index if j >= debut and not calendrier.wall_street_fermee(j.date())]
@@ -39,7 +41,7 @@ if len(sys.argv) > 2:
     debut = soirs[0]
 def passer(instant):
     """Une analyse complète du robot à cet instant ; rend son journal."""
-    x = subprocess.run(["faketime", f"{instant:%Y-%m-%d %H:%M:%S}", sys.executable, str(ICI / "rejouer.py"), str(ICI.parent), str(T / "gel.pkl"), str(T / "memoire"), str(T / "site")],
+    x = subprocess.run([*horloge(instant), sys.executable, str(ICI / "rejouer.py"), str(ICI.parent), str(T / "gel.pkl"), str(T / "memoire"), str(T / "site")],
                        capture_output=True, text=True, env={**os.environ, "TZ": "UTC"})
     if x.returncode:
         sys.exit(f"ÉCHEC à {instant}\n{(x.stdout + x.stderr)[-1500:]}")
@@ -56,7 +58,10 @@ for soir in soirs:
 print(f"{len(soirs)} soirs rejoués, du {soirs[0]:%d/%m} au {soirs[-1]:%d/%m}, en {time.time() - t0:.0f} s")
 ordres = {(j["ticker"], j["date"][:10]): j for j in journal if j.get("tf") == "rebond" and j["vers"] == "ACHAT"}
 config.cout, rebond.NUIT = (lambda t: 0.0), 0.0                         # le journal compte sans les frais
-prevus = {(t, f"{j:%Y-%m-%d}"): r for t, d in D.items() for j, r in rebond.rejouer(t, d) if j >= debut}
+prevus = {(t, f"{j:%Y-%m-%d}"): r for t, d in D.items() for j, r in rebond.rejouer(t, d, VIX) if j >= debut}
+for t, d in D.items():                                                  # les soirs où il y avait assez de baisse, mais pas assez de peur
+    m = rebond.mesures(d, VIX).loc[debut:]
+    print(f"  {t} : {int(m.signal.sum())} soirs avec une baisse suffisante ; refusés faute de peur :", [f"{j:%d/%m} ({p:+.0%})" for j, p in m.peur[m.signal & ~m.confirme].items()])
 rates = 0
 for cle in sorted({*ordres, *prevus}, key=lambda c: c[::-1]):
     j, r = ordres.get(cle), prevus.get(cle)

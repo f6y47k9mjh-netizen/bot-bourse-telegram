@@ -135,12 +135,16 @@ def sans_risque(calcul, *a):
         return None
 
 
+MOYENNE_LONGUE = 200   # bougies
+
+
 def echelle_vers_dict(s: Signal, df) -> dict:
     """Résumé compact d'un signal à une échelle de temps donnée (site + alertes)."""
     v = s.validation
     debut = df.index[min(len(df) - 1, 756)]
     vue = df.iloc[-120:]
     fiables = [p for p, w in s.votes.values() if w > 0]
+    moyenne = float(df["Close"].iloc[-MOYENNE_LONGUE:].mean())
     return {
         "decision": s.decision, "score": round(float(s.score), 3),   # score : la page montre à quel point un marché est proche d'un signal
         "prix": s.prix, "stop": s.stop, "tp1": s.tp1, "tp2": s.tp2, "atr": s.atr,
@@ -157,6 +161,7 @@ def echelle_vers_dict(s: Signal, df) -> dict:
         "sortie": (v.regle[4] if v and v.regle and len(v.regle) > 4 else None),
         "sorties": {"ACHAT": getattr(s, "sorties", {}).get(1), "VENTE": getattr(s, "sorties", {}).get(-1)},
         "pos_tech": _position(getattr(s, "score_technique", None)),
+        "mm200": _n(moyenne), "tendance": (s.prix > moyenne) - (s.prix < moyenne),   # tendance longue de cette échelle, voir suivre_tendance
         "jours_testes": max(1, (df.index[-1] - debut).days), "alertes": s.alertes,
         "hausse": sum(p > 0 for p in fiables), "baisse": sum(p < 0 for p in fiables), "fiables": len(fiables),
         "heure": df.index[-1].isoformat(),
@@ -635,6 +640,18 @@ def lecons(d: dict, feries: dict | None = None) -> None:
             (e.get("validation") or {}).setdefault("motifs", []).insert(0, motif)
 
 
+def suivre_tendance(echelles: dict) -> None:
+    """Jamais de NOUVEL ordre contre la tendance longue : acheter seulement si le prix est au-dessus de sa moyenne des 200 dernières bougies de
+    l'échelle, vendre seulement s'il est en dessous. Des 28 confirmations essayées sur les vrais prix (24/12/2026), la seule qui ait aidé partout.
+    Un ordre déjà donné n'est pas retiré pour autant (voir stabiliser), et les rebonds ont leur propre règle."""
+    for e in echelles.values():
+        achat = e["decision"] == "ACHAT"
+        if e.get("valide") and e["tendance"] != (1 if achat else -1):
+            e["valide"] = False
+            (e.get("validation") or {}).setdefault("motifs", []).insert(
+                0, f"contre la tendance longue : le prix est {'sous' if achat else 'au-dessus de'} sa moyenne des {MOYENNE_LONGUE} dernières bougies")
+
+
 def appliquer_pauses(ticker: str, echelles: dict, pauses: dict) -> None:
     for tf, e in echelles.items():
         p = pauses.get((ticker, tf, e.get("decision")))
@@ -736,7 +753,8 @@ def message_alerte(changements: list[dict], url_site: str | None) -> str:
                        f"   Capital.com : « {nom_cc} » → {verbe.capitalize()} · prix {_p(c['prix'])}",
                        f"   Stop loss {_p(c['stop'])} · Take profit {_p(c['tp2'])} (levier max {levier}:1)"]
             if c.get("jusqua"):
-                lignes.append(f"   À passer avant {push.quand(c['jusqua'])}. Je te dirai quand revendre : à la première séance de hausse, "
+                lignes.append(f"   À passer le plus tôt possible, avant {push.quand(c['jusqua'])} : plus tu attends, moins il reste à gagner. "
+                              f"Je te dirai quand revendre : à la première séance de hausse, "
                               f"au plus tard après {rebond.SEANCES_MAX} séances.")
         lignes.append("")
     if url_site:
@@ -802,7 +820,7 @@ def precharger(actifs, avec_news: bool = True) -> dict:
                                                  actif.mots_cles_haussiers, actif.mots_cles_baissiers)
 
     with ThreadPoolExecutor(max_workers=8) as ex:
-        attente = [ex.submit(cryptos)] + [ex.submit(prix, x) for x in actifs]
+        attente = [ex.submit(cryptos), ex.submit(donnees.charger_intraday, rebond.PEUR, "15m", 60)] + [ex.submit(prix, x) for x in actifs]
         res_news = list(ex.map(nouvelles, actifs)) if avec_news else []
         for f in attente:
             try:
@@ -811,6 +829,12 @@ def precharger(actifs, avec_news: bool = True) -> dict:
                 print(f"  ⚠️ préchargement : {e}")
     print(f"⚡ Prix et actualités préchargés en {time.time() - t0:.0f} s")
     return dict(res_news)
+
+
+def lire_peur(macro: dict) -> tuple:
+    """L'indice de la peur à Wall Street (le VIX), qui confirme les rebonds : (journées, bougies de 15 minutes, heure de lecture)."""
+    quinze = donnees.charger_intraday(rebond.PEUR, "15m", 60)
+    return donnees.combler(macro["vix"], quinze), quinze, donnees.lu_le(rebond.PEUR, "15m")
 
 
 def decider(actifs: list[dict], journal: list[dict], precedent: dict | None, bougies: dict, cours: dict, tests: list, gelees: tuple = ()) -> tuple[list, list, dict]:
@@ -918,6 +942,7 @@ def main(argv=None):
             confirmer_echelles(d["echelles"])
             appliquer_pauses(actif.ticker, d["echelles"], pauses)
             lecons(d, feries)
+            suivre_tendance(d["echelles"])
             for tf, e in d["echelles"].items():   # 1 jour : sert à confirmer, jamais d'ordre
                 if tf not in config.ECHELLES_ORDRES:
                     e["valide"] = False
@@ -930,6 +955,9 @@ def main(argv=None):
     gelees = ECHELLES_COURTES if cal["blocage"] else ()
     if gelees:
         print(f"📅 Annonce « {cal['blocage']['nom']} » : pas de nouvel ordre court terme")
+    peur = sans_risque(lire_peur, macro)
+    if peur:                                                         # sinon : pas de nouveau rebond, mais tout le reste continue
+        cours[rebond.PEUR] = peur
     journal, changements, etats = decider(actifs, journal, precedent, bougies_15m, cours, tests, gelees)
     rappels = sans_risque(rebond.rappels, journal) or []             # une vente décidée hier soir, à faire avant l'ouverture de Wall Street
     for c in rappels:

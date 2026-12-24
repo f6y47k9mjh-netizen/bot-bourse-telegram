@@ -19,6 +19,7 @@ BON, RATE = [1, 98, 1.93, 60, 1], [0, 63, 1.05, 217, 1]
 def marche(**e):
     """Un marché dont l'échelle 1 h a tout pour donner un ordre d'achat, sauf ce que `e` change."""
     base = {"decision": "ACHAT", "score": 0.5, "valide": False, "hausse": 4, "baisse": 0, "fiables": 5, "examens": {"ACHAT": BON, "VENTE": RATE},
+            "prix": 4310.0, "cloture": 4305.0, "atr": 10.0, "mm200": 4290.0, "tendance": 1,
             "validation": {"sens": 1, "nb_trades": 60, "proba_esperance_pos": 0.98, "profit_factor": 1.93, "esperance_recente": 0.2, "valide": True, "motifs": []}}
     neutre = {"decision": "NEUTRE", "score": 0, "hausse": 0, "baisse": 0}
     return {"ticker": "GC=F", "categorie": "Métaux précieux", "echelles": {"15m": neutre, "1h": {**base, **e}, "4h": neutre, "1d": neutre}}
@@ -48,6 +49,7 @@ def test_il_ne_manque_qu_un_signal():
     ({"validation": {"valide": False, "nb_trades": 12, "proba_esperance_pos": 0.99, "profit_factor": 3, "motifs": ["x"]}}, {}, "examen", "12"),
     ({"hausse": 1}, {}, "methodes", "2"),
     ({"contredit": True}, {}, "tendance", "contraire"),
+    ({"tendance": -1, "mm200": 4320.5}, {}, "longue", "sous sa moyenne des 200 dernières bougies"),
     ({}, {"ouvert": False}, "marche", "réouverture"),
     ({"joue": {"sens": "ACHAT", "fin": "objectif atteint"}}, {}, "feu", "déjà"),
     ({"parti": True}, {}, "feu", "parti"),
@@ -59,6 +61,34 @@ def test_chaque_raison_a_son_explication(change, ctx, attendu, mot):
     c, m = manque(marche(**change), **ctx)
     detail = next(x for x in c["l"] if x["cle"] == attendu)["d"].replace("\u00a0", " ")
     assert m == [attendu] and mot in detail and 0 < c["d"] <= 1
+
+
+def test_une_vente_ne_se_fait_que_sous_la_moyenne():
+    """Le même calcul que le robot, dans les deux sens."""
+    vente = {"decision": "VENTE", "hausse": 0, "baisse": 4, "examens": {"ACHAT": RATE, "VENTE": BON}}
+    c, m = manque(marche(**vente))
+    assert m == ["longue"] and "au-dessus de sa moyenne des 200 dernières bougies" in next(x for x in c["l"] if x["cle"] == "longue")["d"]
+    c, m = manque(marche(**vente, tendance=-1, mm200=4320.0))
+    assert "longue" not in m and "en dessous de sa moyenne" in next(x for x in c["l"] if x["cle"] == "longue")["d"]
+
+
+def test_le_radar_dit_quel_prix_il_faut_repasser():
+    c, _ = manque(marche(tendance=-1, mm200=4320.5))
+    assert "(4 320,5)" in next(x for x in c["l"] if x["cle"] == "longue")["d"].replace("\u202f", " ").replace("\u00a0", " ")
+
+
+def test_plus_le_prix_est_pres_de_sa_moyenne_plus_l_ordre_est_proche():
+    pres, loin = (manque(marche(tendance=-1, mm200=m))[0]["d"] for m in (4306.0, 4400.0))
+    assert 0 < pres < loin <= 1
+
+
+def test_une_analyse_d_avant_la_regle_reste_lisible():
+    """Un appareil peut garder un moment la dernière analyse de l'ancienne version, sans cette moyenne. Catch : « null » à l'écran, ou une condition inventée."""
+    a = marche(valide=True)
+    for k in ("tendance", "mm200"):
+        del a["echelles"]["1h"][k]
+    c, m = manque(a)
+    assert m == [] and "longue" not in [x["cle"] for x in c["l"]]
 
 
 def test_quinze_minutes_plus_exigeant():
@@ -78,6 +108,12 @@ def test_une_autre_echelle_ou_le_bitcoin_dit_le_contraire():
     assert manque(eth, btc={"1h": "VENTE"})[1] == ["tendance"] and manque(eth, btc={"1h": "ACHAT"}, ouvert=False)[1] == ["feu"]    # une crypto n'est jamais fermée
 
 
+def test_chaque_condition_se_lit_apres_il_manque():
+    """Catch (24/12/2026) : « Il manque 1 chose pour une vente : rien ne le bloque. »"""
+    c, _ = manque(marche())
+    assert [x["t"] for x in c["l"]] == ["Un signal net", "Deux méthodes d'accord", "L'examen du passé", "Les échelles d'accord", "La tendance longue", "Le marché ouvert", "La voie libre"]
+
+
 def test_plus_il_manque_de_choses_plus_c_est_loin():
     un = manque(marche(hausse=1))[0]["d"]
     deux = manque(marche(hausse=1, contredit=True))[0]["d"]
@@ -93,7 +129,7 @@ def test_le_radar_dit_la_meme_chose_que_le_robot(tmp_path):
         s = passer()["signaux"]
     r = js("D.a.flatMap(a => ['15m', '1h', '4h'].filter(tf => a.echelles[tf]).map(tf => { const c = conditions(a, tf, {ouvert: a.intraday.ouvert}); return [a.ticker + '|' + tf, c.valide, a.echelles[tf].valide, c.d, c.l.length, c.l.every(x => x.t && x.d && !/undefined|NaN|null/.test(x.d))]; }))", a=s["actifs"])
     assert len(r) == 9 and [x[0] for x in r if x[1]] == [x[0] for x in r if x[2]] == ["GC=F|1h"]
-    assert all((x[3] == 0) == x[2] and x[4] == 6 and x[5] for x in r)
+    assert all((x[3] == 0) == x[2] and x[4] == 7 and x[5] for x in r)
 
 
 # ---------- heures et saisons ----------
@@ -160,6 +196,8 @@ QUESTIONS = [
     ("combien de temps dure un trade", "duree", None), ("comment je passe un ordre sur capital", "passer", None), ("comment on achète", "passer", None), ("y a combien de frais", "mot", None),
     ("c'est quoi un rebond ?", "mot", None), ("explique moi les rebonds", "mot", None), ("ça veut dire quoi ordre rebond", "mot", None), ("y a un rebond ?", "rebond", None), ("pourquoi pas de rebond sur le nasdaq", "rebond", "^NDX"),
     ("c'est quand le prochain rebond", "rebond", None), ("combien de temps dure un rebond", "duree", None), ("je sors du rebond ?", "sortir", None), ("le s&p va rebondir ?", "tendance", "^GSPC"),
+    ("c'est quoi le vix ?", "mot", None), ("explique moi le vix", "mot", None), ("c'est quoi l'indice de la peur", "mot", None), ("c'est quoi une confirmation ?", "mot", None), ("c'est quoi la confirmation d'un rebond", "mot", None),
+    ("le vix est à combien ?", "rebond", None), ("y a une confirmation ?", "rebond", None), ("pourquoi le rebond est pas confirmé", "rebond", None), ("j'ai peur de tout perdre", "perdu", None),
 ]
 
 
@@ -303,4 +341,4 @@ def test_les_noms_du_radar_ne_se_chevauchent_jamais():
 
 def test_la_seance_et_le_jour_ferie_bloquent_aussi():
     c, absents = manque(marche(), attente="Jour férié : pas de nouvel ordre.")
-    assert absents == ["feu"] and c["l"][5]["d"] == "Jour férié : pas de nouvel ordre."
+    assert absents == ["feu"] and c["l"][-1]["d"] == "Jour férié : pas de nouvel ordre."

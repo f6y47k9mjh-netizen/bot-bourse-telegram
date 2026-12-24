@@ -1,14 +1,19 @@
-"""Les rebonds : acheter le S&P 500 ou le Nasdaq 100 après quelques jours de baisse, revendre à la première séance de hausse.
+"""Les rebonds : acheter le S&P 500 ou le Nasdaq 100 après quelques jours de baisse, si la peur monte fort, et revendre à la première séance de hausse.
 
 Une méthode à part, ajoutée à la demande de l'utilisateur (23/12/2026 : « un tout petit peu plus de trades »). Elle ne passe pas par les douze autres et
 ne change rien à leurs ordres. Tout se décide une fois par jour, à la clôture de Wall Street :
 - achat après 3 séances de baisse de suite, ou quand le RSI sur 2 jours passe sous 10 ;
+- confirmation obligatoire : ce soir-là, le VIX (l'indice de la peur) dépasse de plus de 15 % la moyenne de ses 10 dernières séances ; sinon, pas d'ordre ;
 - stop à 2 ATR sous le prix, objectif à 2 ATR au-dessus ;
 - vente à la première clôture plus haute que la veille, au plus tard à la 3e séance.
 
-Règle choisie sur 1990-2014, puis regardée une seule fois sur 2015-2026 : environ 7 gagnants sur 10, mais de petits gains (+0,35 R) et des pertes plus
-grandes (−0,57 R), soit +0,05 à +0,08 R par ordre, frais compris. Passer l'ordre le soir même ou le lendemain matin donne d'aussi bons résultats : il
-reste donc valable jusqu'à l'ouverture suivante. Racheter le soir d'une vente, ou s'arrêter 14 jours après deux pertes, fait moins bien.
+L'achat et la vente ont été choisis sur 1990-2014, puis regardés une seule fois sur 2015-2026. La confirmation a été demandée par l'utilisateur
+(24/12/2026 : « on gagne peut-être un peu moins, mais c'est un peu moins risqué ») et choisie parmi 24 sur ces mêmes 36 ans. Avec elle, sur 2015-2026 :
+79 gagnants sur 100 au lieu de 70, +0,16 R par ordre au lieu de +0,07, pire baisse du capital 2 % au lieu de 5 %, mais deux fois moins d'ordres (16 par
+an) et 1,5 % gagné par an au lieu de 1,9 %. Mieux aussi sur SPY, QQQ, le Dow Jones et le Russell 2000, qui n'ont pas servi à la choisir.
+Un gain moyen (+0,38 R) reste plus petit qu'une perte moyenne (−0,66 R). L'ordre reste valable jusqu'à l'ouverture suivante, mais le plus tôt est le
+mieux : le soir même ou vers 9 h, presque tout le gain est encore là ; à l'ouverture de Wall Street, il en reste la moitié. Racheter le soir d'une
+vente, ou s'arrêter 14 jours après deux pertes, fait moins bien.
 """
 import datetime as dt
 from zoneinfo import ZoneInfo
@@ -22,6 +27,7 @@ from . import indicateurs as ind
 TF = "rebond"
 MARCHES = ("^GSPC", "^NDX")
 BAISSES, RSI_BAS = 3, 10                 # ce qui déclenche l'achat
+PEUR, PEUR_MIN, PEUR_SEANCES = "^VIX", 0.15, 10      # ce qui le confirme : le VIX, au moins 15 % au-dessus de sa moyenne de 10 séances
 K_ATR = 2.0                              # distance du stop, et de l'objectif
 SEANCES_MAX = 3
 NUIT = 0.0002                            # frais de nuit d'un CFD, par nuit et en fraction de la position
@@ -77,16 +83,19 @@ def seances(jour: pd.DataFrame, quinze: pd.DataFrame, lu: pd.Timestamp | None) -
 
 
 # ---------- la règle ----------
-def mesures(d: pd.DataFrame) -> pd.DataFrame:
+def mesures(d: pd.DataFrame, vix: pd.Series) -> pd.DataFrame:
+    """Soir par soir. `vix` : les clôtures de l'indice de la peur ; un soir où il manque n'est pas confirmé."""
     c = d["Close"]
     baisse, rsi2 = c < c.shift(1), ind.rsi(c, 2)
     suite = baisse.groupby((~baisse).cumsum()).cumsum()
-    return pd.DataFrame({"suite": suite, "rsi2": rsi2, "atr": ind.atr(d), "achat": (suite >= BAISSES) | (rsi2 < RSI_BAS), "hausse": c > c.shift(1)})
+    signal, peur = (suite >= BAISSES) | (rsi2 < RSI_BAS), (vix / vix.rolling(PEUR_SEANCES).mean() - 1).reindex(d.index)
+    return pd.DataFrame({"suite": suite, "rsi2": rsi2, "atr": ind.atr(d), "signal": signal, "peur": peur, "confirme": peur > PEUR_MIN, "achat": signal & (peur > PEUR_MIN),
+                         "hausse": c > c.shift(1)})
 
 
-def rejouer(ticker: str, d: pd.DataFrame) -> list[tuple]:
+def rejouer(ticker: str, d: pd.DataFrame, vix: pd.Series) -> list[tuple]:
     """Tous les rebonds passés, avec la règle exacte des ordres : (soir de l'achat, résultat en R, frais déduits)."""
-    m = mesures(d)
+    m = mesures(d, vix)
     ouverture, haut, bas, cloture, atr = (x.to_numpy(float) for x in (d["Open"], d["High"], d["Low"], d["Close"], m["atr"]))
     feries = {pd.Timestamp(j) for an in d.index.year.unique() for j in calendrier.jours_feries(an)}
     achat = m["achat"].to_numpy(bool) & ~d.index.isin(list(feries)) & (atr > 0)
@@ -113,10 +122,10 @@ def rejouer(ticker: str, d: pd.DataFrame) -> list[tuple]:
     return out
 
 
-def examen(cours: dict[str, pd.DataFrame]) -> robustesse.Validation:
+def examen(cours: dict[str, pd.DataFrame], vix: pd.Series) -> robustesse.Validation:
     """La règle gagne-t-elle toujours ? Refait à chaque passage sur tout l'historique des deux indices. Pas le seuil de 1,4 fois plus de gains que de
     pertes des autres méthodes : rejoué depuis 2002, il aurait refusé des rebonds aussi bons que les autres."""
-    trades = sorted((x for t, d in cours.items() for x in rejouer(t, d)), key=lambda x: x[0])
+    trades = sorted((x for t, d in cours.items() for x in rejouer(t, d, vix)), key=lambda x: x[0])
     r = np.array([x[1] for x in trades])
     gains, pertes = r[r > 0], r[r <= 0]
     recents = r[-max(5, int(len(r) * robustesse.PART_RECENTE)):]
@@ -132,7 +141,7 @@ def examen(cours: dict[str, pd.DataFrame]) -> robustesse.Validation:
         sens=1, nb_trades=len(r), taux_reussite=moyenne(r > 0), gain_moyen=moyenne(gains), perte_moyenne=moyenne(pertes), esperance=moyenne(r),
         profit_factor=float(min(gains.sum() / -pertes.sum(), 99)) if pertes.sum() else 99.0 if len(gains) else 0.0, esperance_recente=moyenne(recents),
         proba_esperance_pos=proba, annees_testees=max(0.0, (max(map(len, cours.values())) - DEBUT) / 252), valide=not motifs, motifs=motifs,
-        regle_texte=f"achat après {BAISSES} séances de baisse ou une forte chute, vente à la première clôture en hausse, au plus tard après {SEANCES_MAX} séances",
+        regle_texte=f"achat après {BAISSES} séances de baisse ou une forte chute, si la peur (VIX) monte fort ; vente à la première clôture en hausse, au plus tard après {SEANCES_MAX} séances",
         k_sl=K_ATR, k_tp=K_ATR, trades=r, proba_recente=robustesse.bootstrap_proba(recents, graine=1))
 
 
@@ -180,7 +189,8 @@ def _deja_pris(actif: dict, journal: list[dict], maintenant: pd.Timestamp) -> st
 def appliquer(actifs: list[dict], journal: list[dict], precedent: dict | None, cours: dict[str, tuple], tests: list) -> list[dict]:
     """Ajoute aux deux indices l'échelle « rebond » : l'ordre du soir, ou celui qui est en cours. Rend les ordres à fermer maintenant.
 
-    `cours` : marché -> (journées, bougies de 15 minutes, heure de lecture). Les prix de Yahoo, ceux des tests.
+    `cours` : marché, ou VIX -> (journées, bougies de 15 minutes, heure de lecture). Les prix de Yahoo, ceux des tests. Sans le VIX, aucun nouvel ordre ;
+    les ordres en cours, eux, sont suivis et vendus normalement.
     `tests` : le rapport de l'appli ; une ligne s'y ajoute quand il y a un signal, comme pour les autres méthodes."""
     instant = dt.datetime.now(dt.timezone.utc)
     maintenant = pd.Timestamp(instant).tz_localize(None)
@@ -193,12 +203,14 @@ def appliquer(actifs: list[dict], journal: list[dict], precedent: dict | None, c
 
     D = {t: seances(*cours[t]) for t in indices if t in cours}
     D = {t: d for t, d in D.items() if d is not None}
-    complet = len(D) == len(MARCHES)                                   # l'examen et la mise se décident avec les deux indices
+    vix = seances(*cours[PEUR]) if PEUR in cours else None
+    vix = pd.Series(dtype=float, index=pd.DatetimeIndex([])) if vix is None else vix["Close"]
+    complet = len(D) == len(MARCHES) and len(vix) > 0                  # l'examen et la mise se décident avec les deux indices et le VIX
     ensemble = complet and len({d.index[-1] for d in D.values()}) == 1                                  # et à la même séance
-    v = examen(D) if complet else None
+    v = examen(D, vix) if complet else None
     E, vues, sorties, candidats = {}, [], [], []
     for t, d in D.items():
-        m, soir, j = mesures(d), d.index[-1], ordres.get(t)
+        m, soir, j = mesures(d, vix), d.index[-1], ordres.get(t)
         x, prix, limite = m.iloc[-1], float(cours[t][1]["Close"].iloc[-1]), ouverture_suivante(soir)
         jusqua = f"{limite.isoformat()}+00:00" if maintenant < limite else None
         if _ouvert(j):                                                 # la vente, comme l'achat, doit être vue à deux analyses de suite
@@ -211,7 +223,8 @@ def appliquer(actifs: list[dict], journal: list[dict], precedent: dict | None, c
                 sorties.append((ordres[t], j))
         validation = {**v.to_dict(), "motifs": list(v.motifs)} if v else avant.get(t, {}).get("validation")
         e = E[t] = {**VIDE, "prix": prix, "atr": float(x.atr), "seance": f"{soir:%Y-%m-%d}", "heure": fermeture(soir).isoformat(), "suite": int(x.suite),
-                    "rsi2": round(float(x.rsi2), 1), "validation": validation, **_suivi(j, prix, maintenant)}
+                    "rsi2": round(float(x.rsi2), 1), "signal": bool(x.signal), "peur": None if pd.isna(x.peur) else round(float(x.peur), 4), "confirme": bool(x.confirme),
+                    "validation": validation, **_suivi(j, prix, maintenant)}
         vient_de_finir = j and not _ouvert(j) and soir <= _utc(e["joue"]["fin"]).normalize()            # pas de rachat le soir d'une vente ou d'un stop
         if e["valide"] or vient_de_finir or not x.achat or not jusqua:
             continue

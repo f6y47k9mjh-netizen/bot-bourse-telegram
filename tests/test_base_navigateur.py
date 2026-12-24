@@ -75,6 +75,13 @@ const {chromium} = require('playwright');
   await f('sans_ordre', async () => { sansOrdre(); rendre(); ouvrirOnglet('maintenant', {anim: false}); await att(300);
     return {canvas: document.querySelectorAll('[data-panneau="maintenant"] canvas').length, h1: document.querySelector('#hero h1').textContent, titres: titres('[data-panneau="maintenant"]'), chiffres: [...document.querySelectorAll('#hero .chiffres span')].map(e => e.textContent), vide: document.querySelector('#ordres').textContent.trim(),
       bandeau: vu('#defilant'), detail: document.querySelector('#hero p').textContent, rep: [...document.querySelectorAll('#bientot > .rep')].length}; });
+  await f('a_surveiller', () => { const r = {}, garde = [DATA.feries, ...DATA.actifs.map(a => [a, a.intraday, a.echelles['1h'].tendance])], normal = {...DATA.feries, aujourdhui: null}, noel = {...normal, aujourdhui: {nom: 'Noël', ferme: true}};
+    const dit = (nom, feries, l) => { DATA.feries = feries; for (const [t, sens, min, longue] of l) { const a = marche(t); a.echelles['1h'].tendance = longue; a.intraday = {...a.intraday, reperages: [{type: 'cassure', sens, prix: a.prix, niveau: 'Pivot', distance_pct: .001, eta_min: min, eta: `d'ici ${min} min environ`}]}; }
+      rendre(); const p = [...document.querySelectorAll('#hero p')].find(p => /surveiller en premier/.test(p.textContent)), n = [...document.querySelectorAll('#hero .chiffres > div')].find(d => /À surveiller/.test(d.textContent));
+      r[nom] = [p ? p.querySelector('b').textContent : null, n.querySelector('b').textContent, [...document.querySelectorAll('#bientot .rep .t b')].map(b => b.firstChild.data.trim())]; };
+    dit('jour normal', normal, [['GC=F', 1, 15, 1], ['EURUSD=X', -1, 30, 1], ['BTC-USD', -1, 60, -1]]); dit('jour férié', noel, []); dit('jour férié, Bitcoin contre la tendance', noel, [['BTC-USD', -1, 60, 1]]);
+    dit('données d’avant la règle', normal, [['GC=F', 1, 15], ['EURUSD=X', -1, 30], ['BTC-USD', -1, 60]]);
+    DATA.feries = garde[0]; for (const [a, i, t] of garde.slice(1)) { a.intraday = i; a.echelles['1h'].tendance = t; } rendre(); return r; });
   await f('ordre_4h', async () => { const e = marche('GC=F').echelles['4h'], v = {proba_esperance_pos: .98, nb_trades: 60, taux_reussite: .55, profit_factor: 2, annees_testees: 2, valide: true, motifs: []};
     Object.assign(e, {decision: 'VENTE', valide: true, stop: e.prix * 1.01, tp1: e.prix * .99, tp2: e.prix * .98, risque: .01, alertes: [], validation: v}); marche('GC=F').intraday.ouvert = true; VUES.delete(marche('GC=F')); rendre(); await att(400);
     const vu1 = {h1: document.querySelector('#hero h1').textContent, sur: document.querySelector('#hero .eyebrow').textContent, cartes: [...document.querySelectorAll('#ordres .ordre')].map(x => x.dataset.cle), badge: document.querySelector('#nOrdres').textContent};
@@ -218,6 +225,15 @@ def test_l_echelle_ne_se_choisit_que_la_ou_elle_sert(base):
 def test_toutes_les_echelles_ensemble_au_depart(base):
     """Rien à choisir pour voir ses ordres, même si une échelle était restée choisie avant."""
     assert base["choix_depart"] == ["Tout", ["Tout", "15 min", "1 h", "4 h"]]
+
+
+def test_a_surveiller_suit_les_memes_regles_que_les_ordres(base):
+    """Catch (24/12/2026) : « Veille de Noël : cryptos seulement », puis « À surveiller en premier : Pétrole WTI » ; et des achats proposés sous la moyenne des 200 bougies."""
+    s = base["a_surveiller"]
+    assert s["jour normal"] == ["Or", "2", ["Or", "Bitcoin"]]                          # l'euro baisserait contre une tendance longue à la hausse
+    assert s["jour férié"] == ["Bitcoin", "1", ["Bitcoin"]]
+    assert s["jour férié, Bitcoin contre la tendance"] == [None, "0", []]
+    assert s["données d’avant la règle"] == ["Or", "3", ["Or", "EUR/USD", "Bitcoin"]]
 
 
 def test_un_ordre_4h_se_voit_sans_rien_choisir(base):
