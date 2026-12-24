@@ -594,7 +594,7 @@ visiter(async ({p, c, R, f, att, url, pret}) => {
     for (const x of DATA.actifs) { for (const e of Object.values(x.echelles)) Object.assign(e, {valide: false, presque: false, en_attente: false, trop_tard: false}); VUES.delete(x); } JOURNAL = JOURNAL.filter(j => j.resultat !== 'en_cours'); RADAR.cle = ''; rendre();
     r.pas_ordre = poserQ("pourquoi j'ai pas d'ordre ?"); { const x = plusProches(pourRadar(''))[0]; r.proche = [nomCourt(x.a), DATA.actifs.length, nbChoses(x.manque)]; } r.calme = poserQ('je fais quoi ?'); r.suites_calme = ENTREE.flatMap(suites); r.rien = poserQ('où en est mon trade ?'); r.sortir_rien = poserQ('je sors ou pas ?');
     Object.assign(a.echelles['4h'], {decision: 'VENTE', valide: true, tendance: -1, mm200: a.echelles['4h'].prix * 1.02, stop: a.echelles['4h'].prix * 1.01, tp1: a.echelles['4h'].prix * .99, tp2: a.echelles['4h'].prix * .98, risque: .01, alertes: [], validation: v}); a.intraday.ouvert = true; VUES.delete(a); RADAR.cle = ''; rendre();
-    BLOCS.maintenant(); r.accueil = [texte('#hero h1')]; r.raisons = pourquoi(vueActif(a, '4h')).join(' '); for (const q of ['je fais quoi ?', "pourquoi j'ai pas d'ordre ?", "je peux vendre de l'or ?", "je peux acheter de l'or ?", "quelle quantité pour l'or ?"]) r[q] = poserQ(q);
+    BLOCS.maintenant(); r.accueil = [texte('#hero h1')]; r.raisons = pourquoi(vueActif(a, '4h')).join(' '); { const e = a.echelles['4h'], ligne = () => verifications('GC=F', '4h').map(x => [x.e, x.t, x.d])[1]; r.confirme = ligne(); Object.assign(e, {tendance: 1, mm200: e.prix * .98}); VUES.delete(a); r.retourne = ligne(); Object.assign(e, {tendance: -1, mm200: e.prix * 1.02}); VUES.delete(a); } for (const q of ['je fais quoi ?', "pourquoi j'ai pas d'ordre ?", "je peux vendre de l'or ?", "je peux acheter de l'or ?", "quelle quantité pour l'or ?"]) r[q] = poserQ(q);
     store.set('positions', [{id: 'x', ticker: 'BTC-USD', nom: 'Bitcoin', tf: '1h', sens: 1, entree: prixActuel('BTC-USD') * .99, stop: prixActuel('BTC-USD') * .98, tp: prixActuel('BTC-USD') * 1.03, qte: .001, date: DATA.genere_le}]); rendre(); r.note = poserQ('où en est mon trade ?'); store.set('positions', []);
     JOURNAL.push({...JOURNAL[JOURNAL.length - 1], ticker: 'GC=F', nom: 'Or (Gold)', tf: '1h', vers: 'ACHAT', resultat: 'sorti', r: .4, fin: DATA.genere_le, sortie_prix: a.prix, motif: 'le signal s’est arrêté'}); rendre(); r.sortie = [poserQ('je fais quoi ?'), poserQ('je sors ou pas ?')];
     DATA = JSON.parse(g[0]); JOURNAL = JSON.parse(g[1]); RADAR.cle = ''; rendre(); return r; });
@@ -634,6 +634,13 @@ def test_pourquoi_j_ai_pas_d_ordre(demande):
 def test_un_ordre_dit_ou_va_la_tendance_longue(demande):
     """« Pourquoi ce conseil » : la règle ajoutée le 24/12/2026 se lit sur chaque ordre."""
     assert "en dessous de sa moyenne des 200 dernières bougies</b> : la tendance longue est à la baisse." in demande["moments"]["raisons"]
+
+
+def test_puis_je_entrer_dit_la_confirmation(demande):
+    """Demandé le 24/12 : « des confirmations dans le sens du trade ». Catch : la tendance s'est retournée depuis l'ordre, et la liste dit encore « Feu vert » sans un mot."""
+    m = demande["moments"]
+    assert m["confirme"] == ["ok", "La confirmation est là", "Le prix est en dessous de sa moyenne des 200 dernières bougies : la tendance longue va dans le sens de l'ordre."]
+    assert m["retourne"] == ["bof", "La confirmation n'est plus là", "Depuis l'ordre, le prix est passé au-dessus de sa moyenne des 200 dernières bougies : la tendance longue ne va plus dans le sens de l'ordre."]
 
 
 def test_l_or_est_ouvert(demande):

@@ -46,12 +46,24 @@ def marche(suite, debut, cycle, depart):
     return quotidien, pd.concat([seance(j, x, y) for j, x, y in zip(jours[k:], o[k:], c[k:])])
 
 
+def indice_de_la_peur(*indices, vix=None):
+    """Le VIX : 15 d'habitude, 30 les soirs où l'un des deux indices vient de beaucoup baisser. `vix` : ses clôtures à d'autres dates, ou à une autre valeur."""
+    baisse = [(d.Close.diff() < 0).rolling(3).sum().eq(3) | (d.Close.pct_change() < -.02) for d in indices]
+    c = pd.Series(np.where(baisse[0] | baisse[-1], 30., 15.), indices[0].index)
+    for jour, x in (vix or {}).items():
+        c[jour] = x
+    o = c.shift(1, fill_value=15.)
+    return (pd.DataFrame({"Open": o, "High": np.maximum(o, c), "Low": np.minimum(o, c), "Close": c, "Volume": 0.0}),
+            pd.concat([seance(j, x, y) for j, x, y in list(zip(c.index, o, c))[-22:]]))
+
+
 class Monde:
-    def __init__(self, monkeypatch, sp, nq=(), debut="2026-11-16", cycle=CYCLE):
+    def __init__(self, monkeypatch, sp, nq=(), debut="2026-11-16", cycle=CYCLE, vix=None):
         monkeypatch.setattr(dt, "datetime", Horloge)
         plein = lambda v: list(v) + CALME[:12 - len(v)]
         self.prix = {"^GSPC": marche(plein(sp), debut, cycle, 5000), "^NDX": marche(plein(nq), debut, cycle, 20000)}
-        self.journal, self.avant, self.autres, self.lu, self.absents = [], None, {}, None, ()
+        self.prix["^VIX"] = indice_de_la_peur(*(p[0] for p in self.prix.values()), vix=vix)
+        self.journal, self.avant, self.autres, self.lu, self.absents, self.retard = [], None, {}, None, (), {}
 
     def cloture(self, jour, t="^GSPC"):
         return self.prix[t][0].Close[jour]
@@ -64,10 +76,11 @@ class Monde:
 
     def vu(self, t, q):
         """Les prix connus à cet instant, et l'heure où ils ont été lus. La bougie du jour, gardée en mémoire par le robot, date d'avant la clôture."""
-        if self.lu == "panne":
+        lu = self.retard.get(t, self.lu)                               # la source répond en retard, pour tous ou pour un seul
+        if lu == "panne":
             return donnees._normaliser(None), donnees._normaliser(None), None
         jour, quinze = self.prix[t]
-        lu = pd.Timestamp(self.lu or q)
+        lu = pd.Timestamp(lu or q)
         quinze = quinze[quinze.index <= lu]
         vieille = quinze[(quinze.index >= q.normalize()) & (quinze.index < q - pd.Timedelta(hours=3))]
         return pd.concat([jour[jour.index < q.normalize()], donnees.journees(vieille)]), quinze, lu
@@ -76,8 +89,8 @@ class Monde:
         """Une analyse du robot. Rend ce qui est nouveau : ordres donnés, ordres à fermer."""
         Horloge.ici, q = Horloge.fromisoformat(quand + "+00:00"), pd.Timestamp(quand)
         cours = {t: self.vu(t, q) for t in self.prix if t not in self.absents}
-        actifs = [{"ticker": t, "nom": NOMS[t], "categorie": "Indices actions", "echelles": json.loads(json.dumps(self.autres.get(t, {})))} for t in cours]
-        self.journal, nouveaux, etats = site.decider(actifs, self.journal, self.avant, {t: c[1] for t, c in cours.items()}, cours, [])
+        actifs = [{"ticker": t, "nom": NOMS[t], "categorie": "Indices actions", "echelles": json.loads(json.dumps(self.autres.get(t, {})))} for t in cours if t in NOMS]
+        self.journal, nouveaux, etats = site.decider(actifs, self.journal, self.avant, {t: c[1] for t, c in cours.items() if t in NOMS}, cours, [])
         self.avant, self.journal = (json.loads(site._json(x)) for x in ({"actifs": actifs, "etats": etats}, self.journal))
         return nouveaux
 
@@ -140,6 +153,54 @@ def test_une_grosse_chute_suffit(monde):
     m = monde([.2, .1, .1, -3, .5])
     (o,) = m.soir(JEUDI)
     assert o["vers"] == "ACHAT" and m.e()["suite"] == 1 and m.e()["rsi2"] < 10
+
+
+# ---------- la confirmation : la peur monte fort à Wall Street ----------
+def test_pas_de_rebond_sans_confirmation(monde):
+    """Demandé par l'utilisateur (24/12/2026) : sans elle, pas d'ordre. Chaque soir se juge à part : refusé le jeudi, donné le vendredi si la peur est là."""
+    m = monde(TROIS_BAISSES + [-.1, .8], vix={JEUDI: 15})
+    assert m.soir(JEUDI) == [] and (m.e()["decision"], m.e()["valide"], m.e()["en_attente"]) == ("NEUTRE", False, False)
+    assert (m.e()["suite"], m.e()["signal"], m.e()["confirme"], m.e()["peur"]) == (3, True, False, 0)
+    (o,) = m.soir(VENDREDI)
+    assert o["prix"] == pytest.approx(m.cloture(VENDREDI), rel=1e-5) and (m.e()["signal"], m.e()["confirme"]) == (True, True)
+    assert m.e()["peur"] == pytest.approx(30 / 16.5 - 1, abs=1e-3)                                    # 30, contre 16,5 en moyenne sur dix séances
+
+
+@pytest.mark.parametrize("vix, confirme", [(17.54, False), (17.55, True)])
+def test_la_peur_doit_depasser_sa_moyenne_de_15_pour_cent(monde, vix, confirme):
+    """Neuf séances à 15, puis ce soir-là. Catch : la moyenne calculée sans la séance du soir (17,5 suffirait), un autre seuil que celui des tests, ou un
+    chiffre trop arrondi pour l'appli (14,99 % publié « 15 % » : refusé, et pourtant à la hauteur)."""
+    m = monde(TROIS_BAISSES + [.8], vix={JEUDI: vix})
+    assert len(m.soir(JEUDI)) == confirme == m.e()["confirme"] == (m.e()["peur"] >= .15) and m.e()["peur"] == pytest.approx(vix / (13.5 + vix / 10) - 1, abs=6e-5)
+
+
+def test_la_peur_seule_ne_suffit_pas(monde):
+    m = monde(CALME, CALME, vix={JEUDI: 40})
+    assert m.soir(JEUDI) == [] and (m.e()["signal"], m.e()["confirme"], m.e()["decision"]) == (False, True, "NEUTRE")
+
+
+def test_sans_le_vix_pas_d_achat(monde):
+    """Catch : la source ne donne pas le VIX, ou s'arrête à celui de l'après-midi ou de la veille, et l'ordre part sans confirmation."""
+    for panne in ("panne", f"{JEUDI} 20:58", f"{JEUDI} 10:00"):
+        m = monde(TROIS_BAISSES + [.8])
+        m.retard = {"^VIX": panne}
+        assert m.soir(JEUDI) == [] and not m.e()["en_attente"] and (m.e()["signal"], m.e()["confirme"], m.e()["peur"]) == (True, False, None)
+        m.retard = {}
+        assert m.passage(f"{JEUDI} 21:20") == [] and [o["risque"] for o in m.passage(f"{JEUDI} 21:22")] == [.01]      # dès qu'il est là, l'ordre peut partir
+    m = monde(TROIS_BAISSES + [.8])
+    m.absents = ("^VIX",)
+    assert m.soir(JEUDI) == [] and m.e()["signal"]
+
+
+def test_sans_le_vix_la_vente_part_quand_meme(monde):
+    """Catch : la peur ne sert qu'à acheter ; sans elle, un ordre en cours ne doit ni disparaître, ni rester ouvert."""
+    m = monde(TROIS_BAISSES + [.8, -.3])
+    m.soir(JEUDI)
+    tests = m.e()["validation"]["nb_trades"]
+    m.retard = {"^VIX": "panne"}
+    assert m.passage(f"{JEUDI} 21:10") == [] and m.e()["valide"] and m.e()["validation"]["nb_trades"] == tests > 100
+    (s,) = m.soir(VENDREDI)
+    assert s["motif"] == "le rebond a eu lieu" and len(m.rappels(f"{LUNDI} 08:00")) == 1
 
 
 def test_rien_quand_le_marche_est_calme(monde):
@@ -356,32 +417,40 @@ def test_seuls_les_rebonds_se_donnent_marche_ferme():
 def test_trades_rejoues_comme_l_ordre():
     """Catch : l'examen rejoue une autre règle que celle des ordres (prix, stop, sortie, frais, rachat le soir même)."""
     jour, _ = marche(TROIS_BAISSES + [-.1, .8, .1, .1], "2026-11-16", CYCLE, 5000)
-    t = dict(rebond.rejouer("^GSPC", jour))
+    vix = lambda d, **k: indice_de_la_peur(d, **k)[0].Close
+    t = dict(rebond.rejouer("^GSPC", jour, vix(jour)))
     entree, risque = jour.Close[JEUDI], 2 * ind.atr(jour)[JEUDI]
     frais = lambda nuits: (2 * config.cout("^GSPC") + nuits * rebond.NUIT) * entree / risque
     assert t[pd.Timestamp(JEUDI)] == pytest.approx((jour.Close[LUNDI] - entree) / risque - frais(4))      # du jeudi au lundi : quatre nuits
     assert pd.Timestamp(VENDREDI) not in t and pd.Timestamp(LUNDI) not in t
     jour.loc[VENDREDI, ["Open", "High", "Low", "Close"]] = [entree - 3 * risque, entree - 2 * risque, entree - 4 * risque, entree - 3 * risque]
-    assert dict(rebond.rejouer("^GSPC", jour))[pd.Timestamp(JEUDI)] == pytest.approx(-3 - frais(1))    # ouverture sous le stop : la perte dépasse 1 R
+    assert dict(rebond.rejouer("^GSPC", jour, vix(jour)))[pd.Timestamp(JEUDI)] == pytest.approx(-3 - frais(1))      # ouverture sous le stop : la perte dépasse 1 R
 
     # trois séances sans rebond : vendu le mardi, pas de rachat le soir même ; et pas d'achat un jour férié (le 24 décembre)
-    t = dict(rebond.rejouer("^GSPC", marche(TROIS_BAISSES + [-.1] * 5 + [.8], "2026-11-16", CYCLE, 5000)[0]))
-    assert [j for j in t if j >= pd.Timestamp(JEUDI)] == [pd.Timestamp(JEUDI), pd.Timestamp(MERCREDI)]
-    t = dict(rebond.rejouer("^GSPC", marche(TROIS_BAISSES + [.8, .1], "2026-12-21", CYCLE, 5000)[0]))
-    assert max(t) < pd.Timestamp("2026-12-20")
+    jour = marche(TROIS_BAISSES + [-.1] * 5 + [.8], "2026-11-16", CYCLE, 5000)[0]
+    depuis = lambda **k: [str(j)[:10] for j in dict(rebond.rejouer("^GSPC", jour, vix(jour, **k))) if j >= pd.Timestamp(JEUDI)]
+    assert depuis() == [JEUDI, MERCREDI]
+    assert depuis(vix={JEUDI: 15}) == [VENDREDI] and depuis(vix={JEUDI: 15, VENDREDI: 15, LUNDI: 15}) == [MARDI]      # sans la peur, pas d'achat ce soir-là
+    noel = marche(TROIS_BAISSES + [.8, .1], "2026-12-21", CYCLE, 5000)[0]
+    assert max(dict(rebond.rejouer("^GSPC", noel, vix(noel)))) < pd.Timestamp("2026-12-20")
 
 
 @pytest.mark.parametrize("trades, mot", [([-.1] * 40 + [.5, -.5] * 20 + [.1] * 40, "probabilité"), ([1.] * 80 + [-.1] * 40, "plus récents"), ([.5] * 99, "seulement 99")])
 def test_examen_severe(monkeypatch, trades, mot):
     """Catch : une règle qui gagne par chance, qui a cessé de marcher, ou qui n'a pas assez d'exemples, est quand même gardée."""
-    monkeypatch.setattr(rebond, "rejouer", lambda t, d: [(pd.Timestamp("2020-01-01") + pd.Timedelta(days=i), r) for i, r in enumerate(trades)])
-    v = rebond.examen({"^GSPC": pd.DataFrame(index=range(500))})
+    monkeypatch.setattr(rebond, "rejouer", lambda t, d, vix: [(pd.Timestamp("2020-01-01") + pd.Timedelta(days=i), r) for i, r in enumerate(trades)])
+    v = rebond.examen({"^GSPC": pd.DataFrame(index=range(500))}, None)
     assert not v.valide and len(v.motifs) == 1 and mot in v.motifs[0]
 
 
 def test_examen_sans_aucun_rebond():
-    v = rebond.examen({"^GSPC": marche(CALME, "2026-11-16", CALME, 5000)[0]})
+    calme, agite = (marche(CALME, "2026-11-16", c, 5000)[0] for c in (CALME, CYCLE))
+    v = rebond.examen({"^GSPC": calme}, indice_de_la_peur(calme)[0].Close)
     assert not v.valide and v.nb_trades == 0 and "seulement 0" in v.motifs[0]
+    v = rebond.examen({"^GSPC": agite, "^NDX": agite}, indice_de_la_peur(agite)[0].Close * 0 + 15)     # des baisses, mais jamais de peur : aucun achat, donc aucune preuve
+    assert not v.valide and v.nb_trades == 0
+    v = rebond.examen({"^GSPC": agite, "^NDX": agite}, indice_de_la_peur(agite)[0].Close)
+    assert v.valide and v.nb_trades > 100 and "peur" in v.regle_texte
 
 
 # ---------- ce que tu reçois ----------
@@ -398,12 +467,12 @@ def test_messages():
          "tp2": 7584.07, "jusqua": "2026-11-20T14:30:00+00:00"}
     titre, texte, _ = push.message(o)
     assert titre == "🟢 ACHETER S&P 500 · rebond"
-    assert texte == "Prix 7 335,15 · stop 7 086,23 · objectif 7 584,07. À passer avant vendredi 15 h 30. Ouvre l'appli pour la quantité."
+    assert texte == "Prix 7 335,15 · stop 7 086,23 · objectif 7 584,07. À passer le plus tôt possible, avant vendredi 15 h 30. Ouvre l'appli pour la quantité."
     s = {**o, "de": "ACHAT", "vers": "NEUTRE", "sortie": 7412.3, "r": .31, "joue": site.ISSUES["sorti"], "motif": "le rebond a eu lieu", "jusqua": "2026-11-23T14:30:00+00:00"}
     titre, texte, _ = push.message(s)
     assert titre == "🟡 SORS MAINTENANT · S&P 500" and texte == "Le rebond a eu lieu : ferme ton achat au prix du moment (≈ 7 412,30) avant lundi 15 h 30."
     mail = site.message_alerte([o, s], None)
-    assert "ACHETER S&P 500* — rebond" in mail and "À passer avant vendredi 15 h 30" in mail and "3 séances" in mail
+    assert "ACHETER S&P 500* — rebond" in mail and "À passer le plus tôt possible, avant vendredi 15 h 30 : plus tu attends, moins il reste à gagner." in mail and "3 séances" in mail
     assert "SORS MAINTENANT — S&P 500* (rebond)" in mail and "Le rebond a eu lieu. À faire avant lundi 15 h 30." in mail and "Le signal s'est arrêté" not in mail
 
 
@@ -468,7 +537,7 @@ def test_de_la_cloture_au_telephone(robot):
     m.lu = None
     assert passer(f"{JEUDI} 21:07")[1:] == ([], [])
     lu, telephone, mails = passer(f"{JEUDI} 21:08")
-    assert telephone == ["🟢 ACHETER S&P 500 · rebond"] and len(mails) == 1 and "À passer avant vendredi 15 h 30" in mails[0]
+    assert telephone == ["🟢 ACHETER S&P 500 · rebond"] and len(mails) == 1 and "À passer le plus tôt possible, avant vendredi 15 h 30" in mails[0]
     assert [(j["ticker"], j["tf"], j["vers"]) for j in lu["journal"]] == [("^GSPC", "rebond", "ACHAT")]
     (ligne,) = [x for x in lu["rapport"]["lignes"] if x["tf"] == "rebond"]
     assert ligne["valide"] and ligne["n"] > 100 and lu["rapport"]["valides"]["n"] == ligne["n"]
@@ -477,6 +546,7 @@ def test_de_la_cloture_au_telephone(robot):
     lu, telephone, _ = passer(f"{VENDREDI} 21:06")
     sp = next(a for a in lu["signaux"]["actifs"] if a["ticker"] == "^GSPC")
     assert telephone == [] and sp["intraday"]["variation_jour"] == pytest.approx(.008, abs=1e-4)
+    assert sp["echelles"]["rebond"]["peur"] == pytest.approx(15 / 16.5 - 1, abs=1e-3)                  # le VIX aussi a perdu sa veille : 30, refait avec ses bougies de 15 minutes
     assert passer(f"{VENDREDI} 21:08")[1] == ["🟡 SORS MAINTENANT · S&P 500"]
     assert passer(f"{VENDREDI} 21:10")[1:] == ([], [])
     m.oubliee = None
@@ -484,3 +554,20 @@ def test_de_la_cloture_au_telephone(robot):
     lu, telephone, mails = passer(f"{LUNDI} 08:00")                    # le lendemain matin, une deuxième chance de vendre à temps
     assert telephone == ["🟡 RAPPEL · vends ton S&P 500"] and len(mails) == 1 and "aujourd'hui avant 15 h 30" in mails[0]
     assert [j["vers"] for j in lu["journal"]] == ["ACHAT", "NEUTRE"] and passer(f"{LUNDI} 08:02")[1:] == ([], [])
+
+
+def test_le_vix_en_panne_n_arrete_pas_le_robot(robot, monkeypatch, capsys):
+    """Catch : la lecture du VIX échoue, et tout le passage avec elle : plus aucun ordre, sur aucun marché."""
+    m, passer = robot
+    lire = donnees.charger_intraday
+
+    def refuser(t, *a, **k):
+        if t == "^VIX":
+            raise ConnectionError("refusé")
+        return lire(t, *a, **k)
+    monkeypatch.setattr(donnees, "charger_intraday", refuser)
+    assert passer(f"{JEUDI} 21:06")[1:] == passer(f"{JEUDI} 21:08")[1:] == ([], [])
+    sp = next(a for a in passer(f"{JEUDI} 21:10")[0]["signaux"]["actifs"] if a["ticker"] == "^GSPC")["echelles"]["rebond"]
+    assert (sp["signal"], sp["peur"], sp["valide"]) == (True, None, False) and "refusé" in capsys.readouterr().out
+    monkeypatch.setattr(donnees, "charger_intraday", lire)
+    assert passer(f"{JEUDI} 21:12")[1] == [] and passer(f"{JEUDI} 21:14")[1] == ["🟢 ACHETER S&P 500 · rebond"]

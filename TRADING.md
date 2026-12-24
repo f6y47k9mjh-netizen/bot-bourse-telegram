@@ -251,7 +251,7 @@ Filtres supplémentaires :
 - **Crypto en 15 min : 1 an d'historique en temps réel** (API publique Coinbase, sans compte) au lieu de 60 jours : environ 6 fois plus de trades pour tester chaque ordre. Historique gardé en cache, seules les nouvelles bougies sont redemandées.
 - **Échelle 15 min plus exigeante** : historique gratuit limité à ~60 jours (hors crypto), donc au moins 30 trades et 97 % de probabilité, et toujours une mise réduite (0,5 %).
 - **Rentable récemment** : le dernier tiers des trades testés doit lui aussi être gagnant en moyenne. Une méthode qui marchait il y a des années mais plus aujourd'hui est rejetée.
-- **Jamais contre la tendance longue** : l'appli dit d'acheter seulement si le prix (dernière bougie fermée) est au-dessus de sa moyenne des 200 dernières bougies, sur l'échelle de l'ordre, et de vendre seulement s'il est en dessous. C'est la seule des 28 confirmations essayées sur les vrais prix (grosse bougie, volume, RSI, MACD, marchés voisins…) qui ait aidé à la fois sur les 20 marchés de l'appli et sur 32 autres. Sur 18 mois rejoués : 73 ordres au lieu de 78, 36 % gagnants au lieu de 34 %, +6,6 R au lieu de +1,6 R ; sur les 32 autres marchés, −5,5 R au lieu de −8,5 R. Un petit plus, pas une garantie. Un ordre déjà donné n'est pas retiré quand la tendance change. Les rebonds ont leur propre règle : ce filtre ne leur apportait rien. Les prix « À surveiller » suivent la même règle (tendance de l'échelle 1 h, d'où viennent leurs stops) et, un jour férié, ne montrent que les cryptos.
+- **Jamais contre la tendance longue** : l'appli dit d'acheter seulement si le prix (dernière bougie fermée) est au-dessus de sa moyenne des 200 dernières bougies, sur l'échelle de l'ordre, et de vendre seulement s'il est en dessous. C'est la seule des 28 confirmations essayées sur les vrais prix (grosse bougie, volume, RSI, MACD, marchés voisins…) qui ait aidé à la fois sur les 20 marchés de l'appli et sur 32 autres. Sur 18 mois rejoués : 73 ordres au lieu de 78, 36 % gagnants au lieu de 34 %, +6,6 R au lieu de +1,6 R ; sur les 32 autres marchés, −5,5 R au lieu de −8,5 R. Un petit plus, pas une garantie. Un ordre déjà donné n'est pas retiré quand la tendance change. Les rebonds ont leur propre confirmation (la peur, voir plus bas) : ce filtre-là ne leur apportait rien. Les prix « À surveiller » suivent la même règle (tendance de l'échelle 1 h, d'où viennent leurs stops) et, un jour férié, ne montrent que les cryptos.
 - **Confirmation multi-échelles** : aucune échelle plus longue ne doit aller en sens inverse (celles qui vont dans le même sens sont affichées).
 - **Annonces économiques** : pas de nouvel ordre en 15 min et 1 h dans la fenêtre de 30 min avant à 45 min après une annonce à fort impact USD ou EUR (inflation, emploi, Fed, BCE…). Le calendrier est lu une fois par heure et gardé entre deux analyses : la source bloque 5 minutes ceux qui la relisent trop souvent, et la pause sautait pendant ce temps.
 - **L'ordre exact est testé** : le test sur le passé rejoue l'ordre tel que l'appli te le donne (entrée, stop loss, take profit). Neuf façons de placer le stop sont essayées pour chaque marché et chaque échelle : à distance fixe (1 à 3 ATR) ou **juste derrière le dernier creux (achat) ou sommet (vente)** avec une marge de 0,25 ATR, là où les mèches viennent chercher les stops trop serrés. Le choix se fait sur les deux premiers tiers des trades ; le dernier tiers, jamais vu, doit rester gagnant. Les résultats sont mesurés en « R » (1 R = la perte au stop), comme la mise réelle.
@@ -273,8 +273,12 @@ Le score d'actualités et le contexte macro ne sont pas inclus dans ce test hist
 Une méthode à part, en plus des autres, qui ne change rien à leurs ordres (`trading/rebond.py`). Tout se décide une fois par
 jour, cinq minutes après la clôture de Wall Street (vers 22 h 05, heure de Paris) :
 
-- **Achat** après 3 séances de baisse de suite, ou après une très forte chute (RSI sur 2 jours sous 10). L'ordre reste valable
-  jusqu'à l'ouverture suivante (15 h 30) : le passer le soir même ou le lendemain matin donne d'aussi bons résultats.
+- **Achat** après 3 séances de baisse de suite, ou après une très forte chute (RSI sur 2 jours sous 10).
+- **Confirmation obligatoire : la peur monte fort à Wall Street.** Ce soir-là, le VIX (l'indice de la peur) doit dépasser de plus
+  de 15 % la moyenne de ses 10 dernières séances. Sinon, pas d'ordre ; le lendemain soir, tout est regardé à nouveau. Tant que
+  le VIX du soir n'est pas arrivé, l'achat attend (la vente et les rappels, eux, n'en ont pas besoin).
+- **Quand le passer** : le plus tôt possible. L'ordre reste valable jusqu'à l'ouverture suivante (15 h 30), mais en moyenne il
+  reste presque tout le gain le soir même ou vers 9 h, et environ la moitié seulement à 15 h 30.
 - **Vente** au premier soir où l'indice finit en hausse, au plus tard au bout de 3 séances (week-ends et jours fériés ne
   comptent pas). L'appli dit « Sors maintenant ». Stop à 2 ATR sous le prix, objectif à 2 ATR au-dessus, rarement touchés.
 - **Rappel** : ce message part vers 22 h, et il faut vendre avant l'ouverture suivante (15 h 30). Un deuxième, un seul, part donc
@@ -286,8 +290,19 @@ jour, cinq minutes après la clôture de Wall Street (vers 22 h 05, heure de Par
 - **Examen** refait à chaque analyse sur tout l'historique des deux indices, frais compris : au moins 100 rebonds, probabilité
   ≥ 95 % que le gain moyen soit réel, dernier tiers gagnant. S'il échoue, les rebonds s'arrêtent d'eux-mêmes.
 
-Règle choisie sur 1990-2014, puis vérifiée une seule fois sur 2015-2026 : environ 35 ordres par an, 7 gagnants sur 10, mais de
-petits gains (+0,34 R en moyenne) et des pertes plus grandes (−0,57 R), soit +0,08 R par ordre ; jusqu'à 7 ratés de suite en 36 ans.
+L'achat et la vente ont été choisis sur 1990-2014, puis vérifiés une seule fois sur 2015-2026. La confirmation a été choisie parmi
+24 sur ces mêmes 36 ans, puis essayée sur deux autres indices et deux fonds cotés, où elle aide aussi. Sur 2015-2026 :
+
+| | sans confirmation | avec |
+|---|---|---|
+| ordres par an | 35 | 16 |
+| gagnants | 70 % | 79 % |
+| résultat moyen par ordre, frais compris | +0,07 R | +0,16 R |
+| gain par an, en risquant 1 % par ordre | 1,9 % | 1,5 % |
+| pire baisse du capital | 4,9 % | 1,9 % |
+
+Moins de risque, donc, mais un peu moins de gain au total. Les gains restent petits (+0,38 R en moyenne) et les pertes plus grandes
+(−0,66 R). La peur n'évite pas toutes les pertes : en novembre 2026, deux rebonds confirmés ont été perdus.
 
 ## Lire un signal
 

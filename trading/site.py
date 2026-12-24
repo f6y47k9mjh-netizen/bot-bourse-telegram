@@ -753,7 +753,8 @@ def message_alerte(changements: list[dict], url_site: str | None) -> str:
                        f"   Capital.com : « {nom_cc} » → {verbe.capitalize()} · prix {_p(c['prix'])}",
                        f"   Stop loss {_p(c['stop'])} · Take profit {_p(c['tp2'])} (levier max {levier}:1)"]
             if c.get("jusqua"):
-                lignes.append(f"   À passer avant {push.quand(c['jusqua'])}. Je te dirai quand revendre : à la première séance de hausse, "
+                lignes.append(f"   À passer le plus tôt possible, avant {push.quand(c['jusqua'])} : plus tu attends, moins il reste à gagner. "
+                              f"Je te dirai quand revendre : à la première séance de hausse, "
                               f"au plus tard après {rebond.SEANCES_MAX} séances.")
         lignes.append("")
     if url_site:
@@ -819,7 +820,7 @@ def precharger(actifs, avec_news: bool = True) -> dict:
                                                  actif.mots_cles_haussiers, actif.mots_cles_baissiers)
 
     with ThreadPoolExecutor(max_workers=8) as ex:
-        attente = [ex.submit(cryptos)] + [ex.submit(prix, x) for x in actifs]
+        attente = [ex.submit(cryptos), ex.submit(donnees.charger_intraday, rebond.PEUR, "15m", 60)] + [ex.submit(prix, x) for x in actifs]
         res_news = list(ex.map(nouvelles, actifs)) if avec_news else []
         for f in attente:
             try:
@@ -828,6 +829,12 @@ def precharger(actifs, avec_news: bool = True) -> dict:
                 print(f"  ⚠️ préchargement : {e}")
     print(f"⚡ Prix et actualités préchargés en {time.time() - t0:.0f} s")
     return dict(res_news)
+
+
+def lire_peur(macro: dict) -> tuple:
+    """L'indice de la peur à Wall Street (le VIX), qui confirme les rebonds : (journées, bougies de 15 minutes, heure de lecture)."""
+    quinze = donnees.charger_intraday(rebond.PEUR, "15m", 60)
+    return donnees.combler(macro["vix"], quinze), quinze, donnees.lu_le(rebond.PEUR, "15m")
 
 
 def decider(actifs: list[dict], journal: list[dict], precedent: dict | None, bougies: dict, cours: dict, tests: list, gelees: tuple = ()) -> tuple[list, list, dict]:
@@ -948,6 +955,9 @@ def main(argv=None):
     gelees = ECHELLES_COURTES if cal["blocage"] else ()
     if gelees:
         print(f"📅 Annonce « {cal['blocage']['nom']} » : pas de nouvel ordre court terme")
+    peur = sans_risque(lire_peur, macro)
+    if peur:                                                         # sinon : pas de nouveau rebond, mais tout le reste continue
+        cours[rebond.PEUR] = peur
     journal, changements, etats = decider(actifs, journal, precedent, bougies_15m, cours, tests, gelees)
     rappels = sans_risque(rebond.rappels, journal) or []             # une vente décidée hier soir, à faire avant l'ouverture de Wall Street
     for c in rappels:

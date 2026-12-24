@@ -50,7 +50,7 @@ def installer(monkeypatch, tmp_path):
     monkeypatch.setattr(config, "ACTIFS", [a for a in config.ACTIFS if a.ticker in MARCHES])
     monkeypatch.setattr(donnees, "CACHE", tmp_path / "cache")          # celui du moteur (conftest.py) sert à tous les tests : ses calculs sont longs
     monkeypatch.setattr(donnees, "charger", lambda t, *a, **k: quotidien.get(t, pd.DataFrame(columns=donnees.COLONNES)))
-    monkeypatch.setattr(donnees, "charger_intraday", lambda t, intervalle="15m", *a, **k: rapide(t, 60, 4300) if intervalle == "60m" else rapide(t, 15, 1300))
+    monkeypatch.setattr(donnees, "charger_intraday", lambda t, intervalle="15m", *a, **k: donnees._normaliser(None) if t not in fins else rapide(t, 60, 4300) if intervalle == "60m" else rapide(t, 15, 1300))
     monkeypatch.setattr(donnees, "charger_crypto", lambda t, *a, **k: rapide(t, 15, 1300))
     monkeypatch.setattr(actualites, "recuperer", lambda *a, **k: [])
     monkeypatch.setattr(calendrier, "charger", lambda *a, **k: {"ok": True, "prochaines": [], "blocage": None})

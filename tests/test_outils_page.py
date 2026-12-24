@@ -196,6 +196,8 @@ QUESTIONS = [
     ("combien de temps dure un trade", "duree", None), ("comment je passe un ordre sur capital", "passer", None), ("comment on achète", "passer", None), ("y a combien de frais", "mot", None),
     ("c'est quoi un rebond ?", "mot", None), ("explique moi les rebonds", "mot", None), ("ça veut dire quoi ordre rebond", "mot", None), ("y a un rebond ?", "rebond", None), ("pourquoi pas de rebond sur le nasdaq", "rebond", "^NDX"),
     ("c'est quand le prochain rebond", "rebond", None), ("combien de temps dure un rebond", "duree", None), ("je sors du rebond ?", "sortir", None), ("le s&p va rebondir ?", "tendance", "^GSPC"),
+    ("c'est quoi le vix ?", "mot", None), ("explique moi le vix", "mot", None), ("c'est quoi l'indice de la peur", "mot", None), ("c'est quoi une confirmation ?", "mot", None), ("c'est quoi la confirmation d'un rebond", "mot", None),
+    ("le vix est à combien ?", "rebond", None), ("y a une confirmation ?", "rebond", None), ("pourquoi le rebond est pas confirmé", "rebond", None), ("j'ai peur de tout perdre", "perdu", None),
 ]
 
 
