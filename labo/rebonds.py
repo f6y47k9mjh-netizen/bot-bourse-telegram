@@ -1,5 +1,6 @@
 """Les ordres « rebond » sur de vrais prix : l'examen du robot, puis les deux derniers mois rejoués soir par soir avec le vrai générateur (horloge
-simulée, prix gelés, deux analyses après chaque clôture de Wall Street), comparés à la même règle rejouée d'un coup sur l'historique.
+simulée, prix gelés, deux analyses après chaque clôture de Wall Street, une troisième à 9 h le matin d'une vente à faire), comparés à la même règle
+rejouée d'un coup sur l'historique.
 N'affiche que des résultats, jamais les prix.
     python rebonds.py <dossier> [nombre de soirs, les derniers]"""
 import datetime as dt
@@ -9,6 +10,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from gel import ICI, geler
 
@@ -35,15 +37,23 @@ soirs = [j for j in D["^GSPC"].index if j >= debut and not calendrier.wall_stree
 if len(sys.argv) > 2:
     soirs = soirs[-int(sys.argv[2]):]
     debut = soirs[0]
+def passer(instant):
+    """Une analyse complète du robot à cet instant ; rend son journal."""
+    x = subprocess.run(["faketime", f"{instant:%Y-%m-%d %H:%M:%S}", sys.executable, str(ICI / "rejouer.py"), str(ICI.parent), str(T / "gel.pkl"), str(T / "memoire"), str(T / "site")],
+                       capture_output=True, text=True, env={**os.environ, "TZ": "UTC"})
+    if x.returncode:
+        sys.exit(f"ÉCHEC à {instant}\n{(x.stdout + x.stderr)[-1500:]}")
+    return json.loads((T / "site" / "journal.json").read_text())
+
+
+neuf_heures = lambda j: dt.datetime.fromisoformat(j["ferme_avant"]).astimezone(ZoneInfo("Europe/Paris")).replace(hour=9, minute=0).astimezone(dt.timezone.utc)
 for soir in soirs:
     for minutes in (7, 9):
-        instant = rebond.fermeture(soir) + dt.timedelta(minutes=minutes)
-        x = subprocess.run(["faketime", f"{instant:%Y-%m-%d %H:%M:%S}", sys.executable, str(ICI / "rejouer.py"), str(ICI.parent), str(T / "gel.pkl"), str(T / "memoire"), str(T / "site")],
-                           capture_output=True, text=True, env={**os.environ, "TZ": "UTC"})
-        if x.returncode:
-            sys.exit(f"ÉCHEC à {instant}\n{(x.stdout + x.stderr)[-1500:]}")
+        journal = passer(rebond.fermeture(soir) + dt.timedelta(minutes=minutes))
+    for matin in sorted({neuf_heures(j) for j in journal if j.get("ferme_avant") and not j.get("rappel")}):      # une vente à faire : le rappel du matin
+        if matin < dt.datetime.now(dt.timezone.utc):
+            journal = passer(matin)
 print(f"{len(soirs)} soirs rejoués, du {soirs[0]:%d/%m} au {soirs[-1]:%d/%m}, en {time.time() - t0:.0f} s")
-journal = json.loads((T / "site" / "journal.json").read_text())
 ordres = {(j["ticker"], j["date"][:10]): j for j in journal if j.get("tf") == "rebond" and j["vers"] == "ACHAT"}
 config.cout, rebond.NUIT = (lambda t: 0.0), 0.0                         # le journal compte sans les frais
 prevus = {(t, f"{j:%Y-%m-%d}"): r for t, d in D.items() for j, r in rebond.rejouer(t, d) if j >= debut}
@@ -56,6 +66,10 @@ for cle in sorted({*ordres, *prevus}, key=lambda c: c[::-1]):
     rates += not ok
     print("  " if ok else "ÉCART", *cle, "robot :", j and (j["resultat"], j.get("r"), j.get("motif"), f"mise {j['risque']:.1%}", "donné", j["date"][11:16], "vendu", (j.get("fin") or "")[:16], "limite", (j.get("jusqua") or "")[:16]),
           "; règle d'un coup :", r and round(r, 3))
+ventes = [j for j in journal if j.get("ferme_avant") and neuf_heures(j) < dt.datetime.now(dt.timezone.utc)]
+oublies = [(j["ticker"], j["fin"], j.get("rappel")) for j in ventes if (j.get("rappel") or "")[:16] != f"{neuf_heures(j):%Y-%m-%dT%H:%M}"]
+print(f"===== {len(ventes)} ventes, {len(ventes) - len(oublies)} rappelées à 9 h le matin du dernier jour {oublies or ''}")
+rates += len(oublies)
 finis = [j for j in ordres.values() if j.get("r") is not None]
 print(f"===== sur ces {len(soirs)} soirs : {sum(j['r'] > 0 for j in finis)} gagnants sur {len(finis)}, {sum(j['r'] for j in finis):+.2f} R, {sum(j['r'] * j['risque'] for j in finis):+.2%} du capital, sans les frais")
 print(f"===== {len(ordres)} ordres donnés par le robot, {len(prevus)} prévus par la règle, {rates} écart(s)")

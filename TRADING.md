@@ -196,7 +196,7 @@ changent) : les tests que le robot exige avant de démarrer ; un passage complet
 ouvert page par page dans WebKit, le moteur de Safari sur iPhone (`iphone.py`) ; toutes les visites des tests dans ce même
 moteur ; les alertes de bout en bout sur les vrais relais (`relais.py`) ; `comparer.py`, qui rejoue les mêmes instants
 passés avec la version en ligne et avec la nouvelle, et vérifie que chaque ordre est identique, chiffre par chiffre ; et
-`rebonds.py`, qui refait l'examen des rebonds puis rejoue les derniers mois soir par soir avec le vrai générateur. Ces journaux
+`rebonds.py`, qui refait l'examen des rebonds puis rejoue les derniers mois soir par soir avec le vrai générateur, rappels du matin compris. Ces journaux
 sont publics : ils ne contiennent que des résultats, jamais de copie des prix.
 
 Données : Yahoo Finance, avec Stooq en secours, mises en cache dans `~/.cache/trading_or`. Ce sont des cours **quotidiens** :
