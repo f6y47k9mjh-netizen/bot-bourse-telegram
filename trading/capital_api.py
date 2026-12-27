@@ -23,7 +23,7 @@ RESOLUTIONS = {"5m": "MINUTE_5", "15m": "MINUTE_15", "1h": "HOUR", "1d": "DAY"}
 # Codes (« epics ») probables sur Capital.com ; vérifiés et corrigés par recherche si besoin.
 EPICS = {"GC=F": "GOLD", "SI=F": "SILVER", "PL=F": "PLATINUM", "HG=F": "COPPER", "CL=F": "OIL_CRUDE",
          "BZ=F": "OIL_BRENT", "NG=F": "NATURALGAS", "ZW=F": "WHEAT", "ZC=F": "CORN", "^GSPC": "US500",
-         "^NDX": "US100", "^FCHI": "FR40", "^GDAXI": "DE40", "EURUSD=X": "EURUSD", "JPY=X": "USDJPY",
+         "^NDX": "US100", "^DJI": "US30", "^RUT": "RTY", "^FCHI": "FR40", "^GDAXI": "DE40", "EURUSD=X": "EURUSD", "JPY=X": "USDJPY",
          "BTC-USD": "BTCUSD", "ETH-USD": "ETHUSD", "GDX": "GDX",
          "SOL-USD": "SOLUSD", "DOGE-USD": "DOGEUSD"}
 

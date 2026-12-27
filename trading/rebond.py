@@ -1,4 +1,4 @@
-"""Les rebonds : acheter le S&P 500 ou le Nasdaq 100 après quelques jours de baisse, si la peur monte fort, et revendre à la première séance de hausse.
+"""Les rebonds : acheter un indice américain (S&P 500, Nasdaq 100, Dow Jones, Russell 2000) après quelques jours de baisse, si la peur monte fort, et revendre à la première séance de hausse.
 
 Une méthode à part, ajoutée à la demande de l'utilisateur (23/12/2026 : « un tout petit peu plus de trades »). Elle ne passe pas par les douze autres et
 ne change rien à leurs ordres. Tout se décide une fois par jour, à la clôture de Wall Street :
@@ -14,6 +14,10 @@ an) et 1,5 % gagné par an au lieu de 1,9 %. Mieux aussi sur SPY, QQQ, le Dow Jo
 Un gain moyen (+0,38 R) reste plus petit qu'une perte moyenne (−0,66 R). L'ordre reste valable jusqu'à l'ouverture suivante, mais le plus tôt est le
 mieux : le soir même ou vers 9 h, presque tout le gain est encore là ; à l'ouverture de Wall Street, il en reste la moitié. Racheter le soir d'une
 vente, ou s'arrêter 14 jours après deux pertes, fait moins bien.
+
+Le Dow Jones et le Russell 2000 ont été ajoutés le 27/12/2026 pour avoir plus d'ordres (« entre 8 et 10 par mois »). Même règle, et le même 1 % de
+risque à partager, y compris avec les rebonds des soirs d'avant qui courent encore. Sur 2015-2026 : deux fois plus d'ordres (33 par an), 76 gagnants
+sur 100, mais pas plus de gain (1,3 % par an au lieu de 1,5 %) et une pire baisse de 2,8 % au lieu de 1,8 %. Les indices européens et asiatiques, essayés aussi, perdent ou n'apportent rien.
 """
 import datetime as dt
 from zoneinfo import ZoneInfo
@@ -25,7 +29,8 @@ from . import calendrier, config, donnees, robustesse
 from . import indicateurs as ind
 
 TF = "rebond"
-MARCHES = ("^GSPC", "^NDX")
+MARCHES = ("^GSPC", "^NDX", "^DJI", "^RUT")
+RISQUE_SOIR = config.RISQUE_PAR_TRADE     # à partager entre tous les indices : ils montent et baissent ensemble
 BAISSES, RSI_BAS = 3, 10                 # ce qui déclenche l'achat
 PEUR, PEUR_MIN, PEUR_SEANCES = "^VIX", 0.15, 10      # ce qui le confirme : le VIX, au moins 15 % au-dessus de sa moyenne de 10 séances
 K_ATR = 2.0                              # distance du stop, et de l'objectif
@@ -123,7 +128,7 @@ def rejouer(ticker: str, d: pd.DataFrame, vix: pd.Series) -> list[tuple]:
 
 
 def examen(cours: dict[str, pd.DataFrame], vix: pd.Series) -> robustesse.Validation:
-    """La règle gagne-t-elle toujours ? Refait à chaque passage sur tout l'historique des deux indices. Pas le seuil de 1,4 fois plus de gains que de
+    """La règle gagne-t-elle toujours ? Refait à chaque passage sur tout l'historique des indices. Pas le seuil de 1,4 fois plus de gains que de
     pertes des autres méthodes : rejoué depuis 2002, il aurait refusé des rebonds aussi bons que les autres."""
     trades = sorted((x for t, d in cours.items() for x in rejouer(t, d, vix)), key=lambda x: x[0])
     r = np.array([x[1] for x in trades])
@@ -187,7 +192,7 @@ def _deja_pris(actif: dict, journal: list[dict], maintenant: pd.Timestamp) -> st
 
 
 def appliquer(actifs: list[dict], journal: list[dict], precedent: dict | None, cours: dict[str, tuple], tests: list) -> list[dict]:
-    """Ajoute aux deux indices l'échelle « rebond » : l'ordre du soir, ou celui qui est en cours. Rend les ordres à fermer maintenant.
+    """Ajoute aux indices l'échelle « rebond » : l'ordre du soir, ou celui qui est en cours. Rend les ordres à fermer maintenant.
 
     `cours` : marché, ou VIX -> (journées, bougies de 15 minutes, heure de lecture). Les prix de Yahoo, ceux des tests. Sans le VIX, aucun nouvel ordre ;
     les ordres en cours, eux, sont suivis et vendus normalement.
@@ -205,7 +210,7 @@ def appliquer(actifs: list[dict], journal: list[dict], precedent: dict | None, c
     D = {t: d for t, d in D.items() if d is not None}
     vix = seances(*cours[PEUR]) if PEUR in cours else None
     vix = pd.Series(dtype=float, index=pd.DatetimeIndex([])) if vix is None else vix["Close"]
-    complet = len(D) == len(MARCHES) and len(vix) > 0                  # l'examen et la mise se décident avec les deux indices et le VIX
+    complet = len(D) == len(MARCHES) and len(vix) > 0                  # l'examen et la mise se décident avec tous les indices et le VIX
     ensemble = complet and len({d.index[-1] for d in D.values()}) == 1                                  # et à la même séance
     v = examen(D, vix) if complet else None
     E, vues, sorties, candidats = {}, [], [], []
@@ -239,18 +244,19 @@ def appliquer(actifs: list[dict], journal: list[dict], precedent: dict | None, c
             validation["motifs"].insert(0, f"un ordre est déjà en cours sur ce marché ({autre}) : on ne double pas le risque")
         elif v.valide:
             candidats.append(t)
+    en_cours = sum(x["valide"] for x in E.values())
     for t in candidats:
         e, p = E[t], avant.get(t, {})
         e["serie"] = p.get("serie", 0) + 1 if p.get("seance") == e["seance"] else 1
         e["valide"], e["en_attente"] = e["serie"] >= CONFIRMATIONS, e["serie"] < CONFIRMATIONS
-        # 1 % seul, 0,5 % chacun à deux : les deux indices montent et baissent ensemble ; fêtes de fin d'année : demi-mise, comme les autres ordres
-        seul = len(candidats) == 1 and not any(x["valide"] for u, x in E.items() if u != t)
-        e["risque"] = config.RISQUE_PAR_TRADE if seul and not calendrier.en_fetes(dt.date.fromisoformat(e["seance"])) else config.RISQUE_REDUIT
+        # partagé entre les ordres de ce soir et ceux qui courent encore, arrondi vers le bas ; fêtes de fin d'année : la moitié, comme les autres ordres
+        fetes = calendrier.en_fetes(dt.date.fromisoformat(e["seance"]))
+        e["risque"] = int(RISQUE_SOIR / (2 if fetes else 1) / (len(candidats) + en_cours) * 1e4 + 1e-6) / 1e4
 
     for t, e in E.items():                                             # tout est calculé : une erreur plus haut n'aura rien laissé à moitié fait
         indices[t]["echelles"][TF] = e
     if v and any(e["decision"] == "ACHAT" for e in E.values()):
-        tests.append((" et ".join(a["nom"] for a in indices.values()), TF, v, any(e["valide"] for e in E.values())))
+        tests.append(("Rebonds : " + ", ".join(a["nom"] for a in indices.values()), TF, v, any(e["valide"] for e in E.values())))
     for j, n in vues:
         j["sortie_vue"] = n
     for j, fini in sorties:

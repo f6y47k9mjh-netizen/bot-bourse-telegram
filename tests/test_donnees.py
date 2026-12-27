@@ -53,7 +53,7 @@ def test_la_veille_aussi_quand_la_seance_du_jour_n_a_pas_commence():
 
 def test_seulement_les_marches_qui_ferment_le_soir():
     """Catch : l'or ou l'euro cotent presque 24 h sur 24 ; leur journée ne se refait pas à partir de minuit."""
-    assert set(config.BOURSES) == {"^GSPC", "^NDX", "^FCHI", "^GDAXI", "GDX"}
+    assert set(config.BOURSES) == {"^GSPC", "^NDX", "^DJI", "^RUT", "^FCHI", "^GDAXI", "GDX"}
 
 
 def test_variation_du_jour_juste():

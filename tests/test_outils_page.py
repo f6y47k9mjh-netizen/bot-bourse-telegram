@@ -46,9 +46,8 @@ def test_il_ne_manque_qu_un_signal():
 
 @pytest.mark.parametrize("change,ctx,attendu,mot", [
     ({"validation": {"valide": False, "nb_trades": 217, "proba_esperance_pos": 0.6326, "profit_factor": 1.05, "motifs": ["x"]}}, {}, "examen", "63 %"),
-    ({"validation": {"valide": False, "nb_trades": 12, "proba_esperance_pos": 0.99, "profit_factor": 3, "motifs": ["x"]}}, {}, "examen", "12"),
+    ({"validation": {"valide": False, "nb_trades": 7, "proba_esperance_pos": 0.99, "profit_factor": 3, "motifs": ["x"]}}, {}, "examen", "7 trades, il en faut 10"),
     ({"hausse": 1}, {}, "methodes", "2"),
-    ({"contredit": True}, {}, "tendance", "contraire"),
     ({"tendance": -1, "mm200": 4320.5}, {}, "longue", "sous sa moyenne des 200 dernières bougies"),
     ({}, {"ouvert": False}, "marche", "réouverture"),
     ({"joue": {"sens": "ACHAT", "fin": "objectif atteint"}}, {}, "feu", "déjà"),
@@ -98,12 +97,12 @@ def test_quinze_minutes_plus_exigeant():
     assert m == ["examen"] and "97 %" in next(x for x in c["l"] if x["cle"] == "examen")["d"].replace("\u00a0", " ")
 
 
-def test_une_autre_echelle_ou_le_bitcoin_dit_le_contraire():
-    """Ces règles sont appliquées par le robot seulement quand tout le reste est bon : le radar doit les voir avant."""
+def test_seul_le_bitcoin_peut_dire_non():
+    """Depuis le 27/12/2026, une échelle plus longue qui dit le contraire ne bloque plus un ordre : le radar ne doit plus la compter. Le Bitcoin, si,
+    pour les autres cryptos : le robot ne le regarde que quand tout le reste est bon, le radar doit le voir avant."""
     a = marche(decision="NEUTRE", score=0.2, validation=None)
     a["echelles"]["4h"] = {"decision": "VENTE", "score": -0.5}
-    c, m = manque(a)
-    assert m == ["signal", "tendance"] and "4 h" in next(x for x in c["l"] if x["cle"] == "tendance")["d"].replace("\u00a0", " ")
+    assert manque(a)[1] == ["signal"] and manque(marche(contredit=True, hausse=1))[1] == ["methodes"]
     eth = {**marche(), "ticker": "ETH-USD", "categorie": "Crypto"}
     assert manque(eth, btc={"1h": "VENTE"})[1] == ["tendance"] and manque(eth, btc={"1h": "ACHAT"}, ouvert=False)[1] == ["feu"]    # une crypto n'est jamais fermée
 
@@ -111,13 +110,13 @@ def test_une_autre_echelle_ou_le_bitcoin_dit_le_contraire():
 def test_chaque_condition_se_lit_apres_il_manque():
     """Catch (24/12/2026) : « Il manque 1 chose pour une vente : rien ne le bloque. »"""
     c, _ = manque(marche())
-    assert [x["t"] for x in c["l"]] == ["Un signal net", "Deux méthodes d'accord", "L'examen du passé", "Les échelles d'accord", "La tendance longue", "Le marché ouvert", "La voie libre"]
+    assert [x["t"] for x in c["l"]] == ["Un signal net", "Deux méthodes d'accord", "L'examen du passé", "La tendance longue", "Le marché ouvert", "La voie libre"]
 
 
 def test_plus_il_manque_de_choses_plus_c_est_loin():
     un = manque(marche(hausse=1))[0]["d"]
-    deux = manque(marche(hausse=1, contredit=True))[0]["d"]
-    trois = manque(marche(hausse=0, decision="NEUTRE", score=-0.02, contredit=True, validation=None))[0]["d"]
+    deux = manque(marche(hausse=1, tendance=-1))[0]["d"]
+    trois = manque(marche(hausse=0, decision="NEUTRE", score=0.02, tendance=-1, validation=None))[0]["d"]
     assert un <= 1 < deux <= 2 < trois
 
 
@@ -129,7 +128,7 @@ def test_le_radar_dit_la_meme_chose_que_le_robot(tmp_path):
         s = passer()["signaux"]
     r = js("D.a.flatMap(a => ['15m', '1h', '4h'].filter(tf => a.echelles[tf]).map(tf => { const c = conditions(a, tf, {ouvert: a.intraday.ouvert}); return [a.ticker + '|' + tf, c.valide, a.echelles[tf].valide, c.d, c.l.length, c.l.every(x => x.t && x.d && !/undefined|NaN|null/.test(x.d))]; }))", a=s["actifs"])
     assert len(r) == 9 and [x[0] for x in r if x[1]] == [x[0] for x in r if x[2]] == ["GC=F|1h"]
-    assert all((x[3] == 0) == x[2] and x[4] == 7 and x[5] for x in r)
+    assert all((x[3] == 0) == x[2] and x[4] == 6 and x[5] for x in r)
 
 
 # ---------- heures et saisons ----------
@@ -281,10 +280,16 @@ def test_les_questions_que_l_appli_propose_sont_comprises():
     import re
     page = (config.RACINE / "trading" / "modele_site.html").read_text(encoding="utf-8") if hasattr(config, "RACINE") else open("trading/modele_site.html", encoding="utf-8").read()
     noms = dict(re.findall(r'"([^"]+)":"([^"]+)"', re.search(r"const NOMS = \{(.*?)\};", page, re.S).group(1)))
-    r = js("""Object.entries(D.noms).flatMap(([t, nom]) => { nom = nom.replace(' (métal)', ''); return suitesMarche(nom).map(([i, q]) => { const c = comprendre(q, D.t); return [q, i, t, c.i, c.t]; }); })""", noms=noms, t=[a.ticker for a in config.ACTIFS])
-    assert len(noms) == 20 and len(r) >= 20 * 5
+    r = js("""Object.entries(D.noms).flatMap(([t, nom]) => { nom = nom.replace(' (métal)', ''); return suitesMarche(nom).map(([i, q]) => { const c = comprendre(q, D.t); return [q, i, t, c.i, c.t]; }); })""", noms=noms, t=[a.ticker for a in config.ACTIFS + config.A_REBOND])
+    assert len(noms) == 22 and len(r) >= 22 * 5
     rates = [f"{q!r} : {i2, t2} au lieu de {i, t}" for q, i, t, i2, t2 in r if (i, t) != (i2, t2)]
     assert not rates, "\n".join(rates)
+
+
+@pytest.mark.parametrize("dit,t", [("le dow jones il monte ?", "^DJI"), ("prix du dow", "^DJI"), ("us30", "^DJI"), ("wall street 30", "^DJI"), ("russell 2000", "^RUT"), ("le russel ça vaut combien", "^RUT"),
+                                   ("us 2000", "^RUT"), ("wall street", "^GSPC"), ("prix du s&p 500", "^GSPC"), ("us500", "^GSPC")])
+def test_les_quatre_indices_americains(dit, t):
+    assert js("comprendre(D.q, D.t)", q=dit, t=["^GSPC", "^NDX", "^DJI", "^RUT"])["t"] == t
 
 
 def test_un_marche_absent_de_l_appli_n_est_pas_invente():

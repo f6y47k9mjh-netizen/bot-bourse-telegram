@@ -1,4 +1,4 @@
-"""Les ordres « rebond » : S&P 500 et Nasdaq 100, décidés à la clôture de Wall Street. Deux faux marchés dont on connaît la suite, et le robot qui
+"""Les ordres « rebond » : S&P 500, Nasdaq 100, Dow Jones et Russell 2000, décidés à la clôture de Wall Street. De faux marchés dont on connaît la suite, et le robot qui
 passe à l'heure qu'on veut : à chaque passage, il ne voit que le passé. Heures UTC ; en novembre, Wall Street ferme à 21 h (22 h à Paris)."""
 import datetime as dt
 import json
@@ -11,7 +11,7 @@ from test_passage import installer
 from trading import config, donnees, push, rebond, site
 from trading import indicateurs as ind
 
-NOMS = {"^GSPC": "S&P 500", "^NDX": "Nasdaq 100"}
+NOMS = {"^GSPC": "S&P 500", "^NDX": "Nasdaq 100", "^DJI": "Dow Jones", "^RUT": "Russell 2000"}
 CYCLE = [-.6, -.5, -.7, 1.6, .4, -.3, .5, .2, -.4, .3]                 # variations en % : après chaque baisse de plusieurs jours, le prix rebondit
 CALME = [.1, -.05, .1, -.05, .1, -.05, .1, -.05, .1, -.05]
 TROIS_BAISSES = [.2, -.1, -.1, -.1]                                     # du lundi 16 au jeudi 19 novembre 2026 : le signal tombe le jeudi soir
@@ -47,9 +47,9 @@ def marche(suite, debut, cycle, depart):
 
 
 def indice_de_la_peur(*indices, vix=None):
-    """Le VIX : 15 d'habitude, 30 les soirs où l'un des deux indices vient de beaucoup baisser. `vix` : ses clôtures à d'autres dates, ou à une autre valeur."""
+    """Le VIX : 15 d'habitude, 30 les soirs où l'un des indices vient de beaucoup baisser. `vix` : ses clôtures à d'autres dates, ou à une autre valeur."""
     baisse = [(d.Close.diff() < 0).rolling(3).sum().eq(3) | (d.Close.pct_change() < -.02) for d in indices]
-    c = pd.Series(np.where(baisse[0] | baisse[-1], 30., 15.), indices[0].index)
+    c = pd.Series(np.where(np.any(baisse, axis=0), 30., 15.), indices[0].index)
     for jour, x in (vix or {}).items():
         c[jour] = x
     o = c.shift(1, fill_value=15.)
@@ -58,10 +58,11 @@ def indice_de_la_peur(*indices, vix=None):
 
 
 class Monde:
-    def __init__(self, monkeypatch, sp, nq=(), debut="2026-11-16", cycle=CYCLE, vix=None):
+    def __init__(self, monkeypatch, sp, nq=(), debut="2026-11-16", cycle=CYCLE, vix=None, dow=(), russell=()):
         monkeypatch.setattr(dt, "datetime", Horloge)
-        plein = lambda v: list(v) + CALME[:12 - len(v)]
-        self.prix = {"^GSPC": marche(plein(sp), debut, cycle, 5000), "^NDX": marche(plein(nq), debut, cycle, 20000)}
+        plein = lambda v: list(v) + (CALME * 2)[:12 - len(v)]
+        self.prix = {"^GSPC": marche(plein(sp), debut, cycle, 5000), "^NDX": marche(plein(nq), debut, cycle, 20000),
+                     "^DJI": marche(plein(dow), debut, cycle, 45000), "^RUT": marche(plein(russell), debut, cycle, 2400)}
         self.prix["^VIX"] = indice_de_la_peur(*(p[0] for p in self.prix.values()), vix=vix)
         self.journal, self.avant, self.autres, self.lu, self.absents, self.retard = [], None, {}, None, (), {}
 
@@ -363,6 +364,31 @@ def test_mise(monde):
     assert [(o["ticker"], o["risque"]) for o in m.soir(VENDREDI)] == [("^NDX", .005)]                 # le S&P 500 est encore ouvert
 
 
+def test_un_pour_cent_par_soir_a_partager(monde):
+    """Catch : quatre indices qui montent et baissent ensemble, et 0,5 % chacun : 2 % risqués sur un seul pari."""
+    bas = TROIS_BAISSES + [-.1, .8]
+    m = monde(bas, bas, dow=bas, russell=bas)
+    ordres = m.soir(JEUDI)
+    assert [o["ticker"] for o in ordres] == ["^GSPC", "^NDX", "^DJI", "^RUT"] and [o["risque"] for o in ordres] == [.0025] * 4
+    m = monde(bas, bas, dow=bas)
+    assert [o["risque"] for o in m.soir(JEUDI)] == [.0033] * 3                                       # arrondi vers le bas : jamais plus de 1 %
+    m = monde(bas, bas, dow=[.2, .2, -.1, -.1, -.1, .8])
+    m.soir(JEUDI)
+    assert [(o["ticker"], o["risque"]) for o in m.soir(VENDREDI)] == [("^DJI", .0033)]                 # les deux de la veille courent encore
+    m = monde([-.1, -.1, -.1, .8], [-.1, -.1, -.1, .8], debut="2026-12-21")
+    assert [o["risque"] for o in m.soir("2026-12-23")] == [.0025] * 2                                  # pendant les fêtes : la moitié
+
+
+def test_un_rebond_sur_le_dow_jones_ou_le_russell(monde):
+    """Mêmes règles, même suivi que pour le S&P 500 : l'ordre du soir, puis la vente le lendemain."""
+    m = monde([], dow=TROIS_BAISSES + [.8])
+    (o,) = m.soir(JEUDI)
+    assert (o["ticker"], o["nom"], o["vers"], o["risque"]) == ("^DJI", "Dow Jones", "ACHAT", .01)
+    (s,) = m.soir(VENDREDI)
+    assert (s["ticker"], s["motif"]) == ("^DJI", "le rebond a eu lieu")
+    assert [x["ticker"] for x in monde([], russell=TROIS_BAISSES + [.8]).soir(JEUDI)] == ["^RUT"]
+
+
 def test_fetes_de_fin_d_annee(monde):
     """Mise réduite de moitié du 20 décembre au 2 janvier, pas de nouvel ordre un jour férié ; mais la sortie, elle, est donnée, même la veille de Noël
     où Wall Street ferme à 19 h (heure de Paris)."""
@@ -505,12 +531,12 @@ def test_notification_gardee_toute_la_nuit(monkeypatch):
 # ---------- le robot en entier ----------
 @pytest.fixture
 def robot(monkeypatch, tmp_path):
-    """Le vrai passage du robot, de la lecture des prix à la notification, sur nos deux faux indices et à l'heure qu'on veut."""
+    """Le vrai passage du robot, de la lecture des prix à la notification, sur nos faux indices et à l'heure qu'on veut."""
     indices = [a for a in config.ACTIFS if a.ticker in NOMS]
     _, recus, dossier = installer(monkeypatch, tmp_path)
     m = Monde(monkeypatch, TROIS_BAISSES + [.8])
-    m.oubliee = None                                                   # une journée que la source ne donne pas
-    vu = lambda t: m.vu(t, pd.Timestamp(Horloge.ici).tz_localize(None)) if t in m.prix else (donnees._normaliser(None),) * 2 + (None,)
+    m.oubliee, m.dow = None, m.prix["^DJI"]                            # une journée que la source ne donne pas
+    vu = lambda t: m.vu(t, pd.Timestamp(Horloge.ici).tz_localize(None)) if t in m.prix and t != getattr(m, "absent", None) else (donnees._normaliser(None),) * 2 + (None,)
     lire = lambda t, i="15m", *a, **k: vu(t)[1] if i == "15m" else vu(t)[1].resample("60min", offset="30min").agg(
         {"Open": "first", "High": "max", "Low": "min", "Close": "last", "Volume": "sum"}).dropna()
     monkeypatch.setattr(config, "ACTIFS", indices)
@@ -554,6 +580,43 @@ def test_de_la_cloture_au_telephone(robot):
     lu, telephone, mails = passer(f"{LUNDI} 08:00")                    # le lendemain matin, une deuxième chance de vendre à temps
     assert telephone == ["🟡 RAPPEL · vends ton S&P 500"] and len(mails) == 1 and "aujourd'hui avant 15 h 30" in mails[0]
     assert [j["vers"] for j in lu["journal"]] == ["ACHAT", "NEUTRE"] and passer(f"{LUNDI} 08:02")[1:] == ([], [])
+
+
+def test_le_dow_jones_et_le_russell_sont_a_part(robot, tmp_path):
+    """Catch : deux marchés de plus dans la liste, le radar ou les ordres des autres méthodes, alors qu'ils n'ont été testés que pour les rebonds ;
+    ou un rebond du Dow Jones que l'appli ne sait ni dessiner, ni suivre, ni vendre."""
+    m, passer = robot
+    m.prix["^DJI"], m.prix["^GSPC"] = m.prix["^GSPC"], m.dow           # trois baisses pour le Dow Jones, le calme pour le S&P 500
+    passer(f"{JEUDI} 21:06")
+    lu, telephone, mails = passer(f"{JEUDI} 21:08")
+    s = lu["signaux"]
+    assert telephone == ["🟢 ACHETER Dow Jones · rebond"] and "« US Wall Street 30 »" in mails[0]
+    assert [a["ticker"] for a in s["actifs"]] == ["^GSPC", "^NDX"] and s["liens"]["t"][:2] == ["^GSPC", "^NDX"]
+    dow, russell = s["rebonds"]
+    assert (dow["ticker"], dow["nom"], dow["levier_max"], russell["ticker"], russell["capital_com"], russell["levier_max"]) == ("^DJI", "Dow Jones", 20, "^RUT", "US Russell 2000", 10)
+    assert list(dow["echelles"]) == list(russell["echelles"]) == ["rebond"] and dow["echelles"]["rebond"]["valide"] and not russell["echelles"]["rebond"]["valide"]
+    assert dow["prix"] == pytest.approx(m.cloture(JEUDI, "^DJI"), rel=1e-4) and not dow["intraday"]["ouvert"] and "graphique" not in str(dow)
+    g = json.loads((tmp_path / "site" / "graphes" / "_DJI.json").read_text(encoding="utf-8"))
+    assert set(g) == {"1h", "1d"} and len(g["1h"]["cours"]) > 60
+    (ligne,) = [x for x in lu["rapport"]["lignes"] if x["tf"] == "rebond"]
+    assert ligne["nom"] == "Rebonds : S&P 500, Nasdaq 100, Dow Jones, Russell 2000"
+    assert passer(f"{JEUDI} 21:10")[1:] == ([], []) and passer(f"{VENDREDI} 21:06")[1] == []          # la mémoire d'un passage à l'autre
+    assert passer(f"{VENDREDI} 21:08")[1] == ["🟡 SORS MAINTENANT · Dow Jones"]
+    assert passer(f"{LUNDI} 08:00")[1] == ["🟡 RAPPEL · vends ton Dow Jones"]
+
+
+def test_un_dow_jones_illisible_n_arrete_pas_le_robot(robot):
+    """Catch : le Dow Jones manque, et tout le passage avec lui ; ou un rebond en cours oublié, puis annoncé une deuxième fois."""
+    m, passer = robot
+    m.prix["^DJI"], m.prix["^GSPC"] = m.prix["^GSPC"], m.dow
+    passer(f"{JEUDI} 21:06")
+    passer(f"{JEUDI} 21:08")
+    m.absent = "^DJI"
+    lu, telephone, _ = passer(f"{JEUDI} 21:10")
+    assert telephone == [] and [a["ticker"] for a in lu["signaux"]["rebonds"]] == ["^RUT"] and len(lu["signaux"]["actifs"]) == 2
+    m.absent = None
+    lu, telephone, _ = passer(f"{JEUDI} 21:12")
+    assert telephone == [] and lu["signaux"]["rebonds"][0]["echelles"]["rebond"]["valide"]
 
 
 def test_le_vix_en_panne_n_arrete_pas_le_robot(robot, monkeypatch, capsys):

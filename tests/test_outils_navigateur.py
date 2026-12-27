@@ -157,7 +157,7 @@ visiter(async ({p, R, f, att, url, pret}) => {
   await f('fiche', async () => { document.querySelector('#raDetail [data-marche]').click(); await att(500); const a = [feuille.open, texte('#feuilleTete h3').startsWith('EUR/USD')]; history.back(); await att(500); return [...a, feuille.open, OUTIL]; });
   await f('echelle', async () => { document.querySelector('#oRadar [data-radar-tf="4h"]').click(); await att(200); return [RADAR.tf, document.querySelector('#oRadar [data-radar-tf].on').dataset.radarTf, pourRadar().every(x => x.tf === '4h')]; });
   await f('echelle_du_haut', async () => { choisirTF('15m'); await att(200); const a = RADAR.tf; document.querySelector('#oRadar [data-radar-tf=""]').click(); await att(100); choisirTF(''); return [a, RADAR.tf]; });
-  await f('liste', async () => { const l = [...document.querySelectorAll('#raListe [data-radar]')]; l[l.length - 1].click(); await att(700); return [l.length === Math.min(5, DATA.actifs.length), RADAR.sel === l[l.length - 1].dataset.radar, document.querySelectorAll('#raListe .seg6 i').length === 7 * l.length]; });
+  await f('liste', async () => { const l = [...document.querySelectorAll('#raListe [data-radar]')]; l[l.length - 1].click(); await att(700); return [l.length === Math.min(5, DATA.actifs.length), RADAR.sel === l[l.length - 1].dataset.radar, document.querySelectorAll('#raListe .seg6 i').length === 6 * l.length]; });
   await f('ferie', () => { const g = DATA.feries; DATA.feries = {...g, aujourdhui: {nom: 'veille de Noël (séances écourtées)'}}; RADAR.cle = ''; const d = etatsRadar().find(x => x.a.categorie !== 'Crypto').l[0].l.find(x => x.cle === 'feu').d; DATA.feries = g; RADAR.cle = ''; return d; });
   await f('identique', () => { rendre(); return changements(document.querySelector('#oRadar'), () => rendre()); });
   const marche = () => p.evaluate(() => getComputedStyle(document.querySelector('#oRadar .balai')).animationPlayState);
@@ -178,7 +178,7 @@ def test_radar_un_point_par_marche(radar):
 
 
 def test_radar_le_plus_proche_est_explique_d_abord(radar):
-    assert radar["choisi"] == [True, 7, True]
+    assert radar["choisi"] == [True, 6, True]
 
 
 def test_radar_un_ordre_valide_est_au_centre(radar):

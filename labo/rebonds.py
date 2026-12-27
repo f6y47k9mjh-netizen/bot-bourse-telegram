@@ -12,6 +12,9 @@ import time
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import numpy as np
+import pandas as pd
+
 from gel import ICI, geler, horloge
 
 T = Path(sys.argv[1])
@@ -33,6 +36,34 @@ for nom, rebond.PEUR_MIN in (("sans la confirmation", -1.0), ("examen", SEUIL)):
         for j, r in rebond.rejouer(t, d, VIX):
             par_an.setdefault(j.year, []).append(r)
     print("par année (nombre, total en R) :", {a: (len(r), round(float(sum(r)), 1)) for a, r in sorted(par_an.items())})
+
+L = []                                                                  # le capital, avec la vraie mise : 1 % à partager entre les rebonds du soir et ceux qui courent encore
+for t, d in D.items():
+    monte = (d["Close"].diff() > 0).to_numpy()
+    for j, r in rebond.rejouer(t, d, VIX):
+        i = d.index.get_loc(j)
+        k = next((k for k in range(i + 1, min(i + rebond.SEANCES_MAX, len(d))) if monte[k]), min(i + rebond.SEANCES_MAX, len(d) - 1))
+        L.append((j, t, r, d.index[k]))
+for nom, marches in (("S&P 500 et Nasdaq 100", rebond.MARCHES[:2]), ("les quatre indices", rebond.MARCHES)):
+    for mise in ("par soir", "avec ceux qui courent encore"):
+        x, points = [o for o in L if o[1] in marches], []
+        for j, t, r, fin in x:
+            n = sum(o[0] == j or mise != "par soir" and o[0] < j < o[3] for o in x)
+            points.append((fin, r / n))
+        s = pd.Series([p[1] for p in points], [p[0] for p in points]).sort_index()
+        c, an = s.cumsum(), s.groupby(s.index.year).sum()
+        print(f"===== mise partagée {mise}, {nom} : {len(x) / v.annees_testees / 12:.2f} rebonds par mois, {np.mean([o[2] > 0 for o in x]):.1%} gagnants, {np.mean([o[2] for o in x]):+.3f} R, "
+              f"{s.sum() / v.annees_testees:+.2f} % du capital par an, pire baisse {(c.cummax().clip(lower=0) - c).max():.1f} %, pire année {an.min():+.1f} %")
+
+for t, d in D.items():                                                  # le plus haut et le plus bas publiés de chaque journée ont-ils vraiment été vus dans les bougies d'une heure ?
+    h = G["60m"][t]
+    h, atr = h.groupby(h.index.normalize()).agg({"High": "max", "Low": "min", "Close": "size"}), rebond.mesures(d, VIX)["atr"]
+    j = d.index.intersection(h.index[h.Close >= 7])
+    haut, bas = (d.High[j] - h.High[j]) / atr[j], (h.Low[j] - d.Low[j]) / atr[j]
+    fin = d.assign(High=d["Close"], Low=d["Close"], Open=d["Close"])
+    r, c = (np.array([x[1] for x in rebond.rejouer(t, x, VIX)]) for x in (d, fin))
+    print(f"===== {t} : sur {len(j)} journées, plus haut publié au-dessus des bougies de {haut.mean():.2f} ATR en moyenne (de plus de 0,2 ATR : {(haut > .2).mean():.0%}), plus bas en dessous de {bas.mean():.2f} ({(bas > .2).mean():.0%}) ; "
+          f"rebonds : {r.mean():+.3f} R (objectif {(r > .95).mean():.0%}, stop {(r < -.95).mean():.0%}), en ne regardant que les clôtures {c.mean():+.3f} R")
 
 debut = max(G["15m"][t].index[0].normalize() for t in rebond.MARCHES) + dt.timedelta(days=11)       # il faut dix jours de bougies derrière soi
 soirs = [j for j in D["^GSPC"].index if j >= debut and not calendrier.wall_street_fermee(j.date())]
@@ -67,9 +98,16 @@ for cle in sorted({*ordres, *prevus}, key=lambda c: c[::-1]):
     j, r = ordres.get(cle), prevus.get(cle)
     if j and r is not None and j["resultat"] in ("gagne", "perdu"):     # le marché a sauté par-dessus l'objectif ou le stop : la règle compte le prix d'ouverture, le journal le niveau de l'ordre
         r = max(-1.0, min(1.0, r))
+    vus = G["15m"][cle[0]].loc[j["date"][:16].replace("T", " "):(j.get("fin") or "2100")[:16].replace("T", " ")] if j else None
+    if j and r is not None and abs(r) > .999999 and j["resultat"] == "sorti":
+        risque, officiel = j["prix"] - j["stop"], D[cle[0]].Close[cle[1]]
+        print("  ", *cle, f": prix de l'ordre à {(j['prix'] - officiel) / risque:+.3f} R de la clôture officielle ; au plus haut, {(vus.High.max() - j['prix']) / risque:+.3f} R dans les bougies de 15 minutes")
+    if j and r is not None and abs(r) > .999999 and j["resultat"] == "sorti" and vus.High.max() < j["tp2"] and vus.Low.min() > j["stop"]:
+        print("  ", *cle, f": niveau touché dans la journée publiée ({r:+.0f} R), jamais dans les bougies de 15 minutes ; le robot a vendu à la clôture ({j['r']:+.2f} R)")
+        r = j["r"]
     ok = bool(j) and (j["resultat"] == "en_cours" if r is None else abs((j.get("r") or 0) - r) < .03)
     rates += not ok
-    print("  " if ok else "ÉCART", *cle, "robot :", j and (j["resultat"], j.get("r"), j.get("motif"), f"mise {j['risque']:.1%}", "donné", j["date"][11:16], "vendu", (j.get("fin") or "")[:16], "limite", (j.get("jusqua") or "")[:16]),
+    print("  " if ok else "ÉCART", *cle, "robot :", j and (j["resultat"], j.get("r"), j.get("motif"), f"mise {j['risque']:.2%}", "donné", j["date"][11:16], "vendu", (j.get("fin") or "")[:16], "limite", (j.get("jusqua") or "")[:16]),
           "; règle d'un coup :", r and round(r, 3))
 ventes = [j for j in journal if j.get("ferme_avant") and neuf_heures(j) < dt.datetime.now(dt.timezone.utc)]
 oublies = [(j["ticker"], j["fin"], j.get("rappel")) for j in ventes if (j.get("rappel") or "")[:16] != f"{neuf_heures(j):%Y-%m-%dT%H:%M}"]

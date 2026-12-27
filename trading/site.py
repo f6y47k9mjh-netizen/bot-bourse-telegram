@@ -180,8 +180,9 @@ ORDRE_TF = ["15m", "1h", "4h", "1d"]
 
 
 def confirmer_echelles(echelles: dict) -> None:
-    """Filtre de précision : un ordre validé n'est gardé que si aucune échelle plus longue ne va dans le sens
-    opposé. Les échelles qui vont dans le même sens sont affichées (« confirmé par… »)."""
+    """Ce que disent les échelles plus longues : dans le même sens (« confirmé par… ») ou dans le sens opposé (« contredit »). Montré, jamais
+    refusé : depuis le 27/12/2026, une échelle plus longue qui dit le contraire n'arrête plus un ordre (plus d'ordres, même gain moyen dans les
+    tests). La tendance longue, elle, reste obligatoire (voir suivre_tendance)."""
     for i, tf in enumerate(ORDRE_TF):
         e = echelles.get(tf)
         if not e:
@@ -192,12 +193,10 @@ def confirmer_echelles(echelles: dict) -> None:
         avis = [{"ACHAT": 1, "VENTE": -1}.get(x["decision"], 0) for x in plus_longues]
         e["contredit"] = any(a == -sens for a in avis) if sens else False
         e["confirme_par"] = [t for t, a in zip([t for t in ORDRE_TF[i + 1:] if t in echelles], avis) if sens and a == sens]
-        if e["valide"] and e["contredit"]:   # refusé seulement si une échelle plus longue va dans l'autre sens
-            e["valide"] = False
 
 
 PROBA_MAINTIEN, PF_MAINTIEN = 0.90, 1.2      # un ordre affiché reste tant qu'il ne tombe pas sous ces seuils
-PROBA_PRESQUE, TRADES_PRESQUE = 0.85, 15     # « presque validés » : à surveiller, pas à trader
+PROBA_PRESQUE, TRADES_PRESQUE = 0.85, 8     # « presque validés » : à surveiller, pas à trader
 
 
 def stabiliser(actifs: list[dict], precedent: dict | None) -> None:
@@ -228,7 +227,7 @@ def stabiliser(actifs: list[dict], precedent: dict | None) -> None:
 
 
 def durcir_15m(v) -> None:
-    """15 min : historique court, donc examen plus strict (≥ 30 trades, probabilité ≥ 97 %)."""
+    """15 min : historique court, donc examen plus strict (≥ 15 trades, probabilité ≥ 97 %)."""
     if v is None or not v.valide:
         return
     if v.nb_trades < config.MIN_TRADES_15M or v.proba_esperance_pos < config.PROBA_MIN_15M:
@@ -799,7 +798,7 @@ def appliquer_intraday(d: dict, intra: dict | None) -> dict:
 JOURS_CRYPTO_15M = 3 * 365   # 3 ans d'historique 15 min pour les cryptos (Coinbase), gardé en cache
 
 
-def precharger(actifs, avec_news: bool = True) -> dict:
+def precharger(actifs, avec_news: bool = True, en_plus=()) -> dict:
     """Télécharge tous les prix (et les actualités) EN PARALLÈLE avant l'analyse : quelques secondes au lieu
     d'une à deux minutes. Les cryptos passent par Coinbase une par une (limite de requêtes)."""
     from concurrent.futures import ThreadPoolExecutor
@@ -820,7 +819,7 @@ def precharger(actifs, avec_news: bool = True) -> dict:
                                                  actif.mots_cles_haussiers, actif.mots_cles_baissiers)
 
     with ThreadPoolExecutor(max_workers=8) as ex:
-        attente = [ex.submit(cryptos), ex.submit(donnees.charger_intraday, rebond.PEUR, "15m", 60)] + [ex.submit(prix, x) for x in actifs]
+        attente = [ex.submit(cryptos), ex.submit(donnees.charger_intraday, rebond.PEUR, "15m", 60)] + [ex.submit(prix, x) for x in [*actifs, *en_plus]]
         res_news = list(ex.map(nouvelles, actifs)) if avec_news else []
         for f in attente:
             try:
@@ -829,6 +828,18 @@ def precharger(actifs, avec_news: bool = True) -> dict:
                 print(f"  ⚠️ préchargement : {e}")
     print(f"⚡ Prix et actualités préchargés en {time.time() - t0:.0f} s")
     return dict(res_news)
+
+
+def indice_a_rebond(actif, jour: pd.DataFrame, d15: pd.DataFrame, d1h: pd.DataFrame) -> dict | None:
+    """Le Dow Jones et le Russell 2000 : ce que l'appli montre d'un marché suivi seulement pour les rebonds. Ni score, ni ordre des autres méthodes."""
+    i = intraday.analyser(d15, d1h, jour, "NEUTRE")
+    if not i or len(jour) < MOYENNE_LONGUE:
+        return None
+    nom, levier = config.CAPITAL_COM[actif.ticker]
+    return {"ticker": actif.ticker, "nom": actif.nom, "categorie": actif.categorie, "comment": actif.comment_trader, "capital_com": nom, "levier_max": levier,
+            "decision": "NEUTRE", "prix": i["prix"], "atr": float(ind.atr(jour).iloc[-1]), "intraday": {**i, "reperages": []}, "echelles": {},
+            "raisons": [], "alertes": [], "votes": [], "actus": [], "validation": None, "v1h": sans_risque(page.agitation, bougies_fermees(d1h, 60)),
+            "graphique": bougies_page(jour.iloc[-180:]), "graphique_1h": bougies_page(bougies_fermees(d1h, 60).iloc[-120:])}
 
 
 def lire_peur(macro: dict) -> tuple:
@@ -874,6 +885,8 @@ def main(argv=None):
 
     url_site = a.url_site or os.environ.get("URL_SITE")
     precedent, journal = charger_precedent(a.precedent)
+    if precedent:                                    # le robot suit tous les marchés ensemble ; l'appli reçoit à part ceux des rebonds
+        precedent["actifs"] = precedent.get("actifs", []) + precedent.get("rebonds", [])
 
     macro = charger_macro()
     ctx = intermarche.contexte(macro)
@@ -897,7 +910,7 @@ def main(argv=None):
             print(f"  ⚠️ Capital.com {ticker} {echelle} : {e}")
             return historique
 
-    news_pre = precharger(config.ACTIFS, avec_news=not a.sans_news)
+    news_pre = precharger(config.ACTIFS, avec_news=not a.sans_news, en_plus=config.A_REBOND)
     for actif in config.ACTIFS:
         print(f"⏳ {actif.nom}")
         jour = donnees.charger(actif.ticker, actif.stooq, config.HISTORIQUE_ANNEES)
@@ -952,13 +965,28 @@ def main(argv=None):
     if not actifs:
         raise SystemExit("Aucune donnée de marché : le site n'est pas mis à jour.")
 
+    a_rebond = []
+    for actif in config.A_REBOND:
+        t = actif.ticker
+        try:
+            d1h, d15 = donnees.charger_intraday(t, "60m", 730), donnees.charger_intraday(t, "15m", 60)
+            jour = donnees.combler(donnees.charger(t, actif.stooq, config.HISTORIQUE_ANNEES), d1h)
+            d = indice_a_rebond(actif, jour, d15, d1h)
+        except Exception as e:                       # jamais au prix des autres marchés
+            print(f"  ⚠️ {actif.nom} : {e!r}")
+            continue
+        if d:
+            a_rebond.append(d)
+            quotidien[t], bougies_15m[t], cours[t] = jour, d15, (jour, d15, donnees.lu_le(t, "15m"))
+    tous = actifs + a_rebond
+
     gelees = ECHELLES_COURTES if cal["blocage"] else ()
     if gelees:
         print(f"📅 Annonce « {cal['blocage']['nom']} » : pas de nouvel ordre court terme")
     peur = sans_risque(lire_peur, macro)
     if peur:                                                         # sinon : pas de nouveau rebond, mais tout le reste continue
         cours[rebond.PEUR] = peur
-    journal, changements, etats = decider(actifs, journal, precedent, bougies_15m, cours, tests, gelees)
+    journal, changements, etats = decider(tous, journal, precedent, bougies_15m, cours, tests, gelees)
     rappels = sans_risque(rebond.rappels, journal) or []             # une vente décidée hier soir, à faire avant l'ouverture de Wall Street
     for c in rappels:
         print(f"🔔 Rappel : vendre {c['ticker']} avant {c['jusqua']}")
@@ -972,13 +1000,13 @@ def main(argv=None):
         if push.essai_demande(abos, url_site):
             print("📱 Notification d'essai demandée : envoyée")
     connus = {x["ticker"]: x.get("euro") for x in (precedent or {}).get("actifs", [])}
-    for d in actifs:                                 # cours absent pendant un passage : le dernier connu
+    for d in tous:                                   # cours absent pendant un passage : le dernier connu
         d["euro"] = page.euro(d["ticker"], quotidien) or connus.get(d["ticker"])
     expires = [x for x in ((precedent or {}).get("push") or {}).get("expires", []) if x in appareils]
     choisies = alertes.charger(a.precedent)          # alertes de prix et trades que l'appli demande de surveiller
     try:
         choisies = alertes.surveiller([x for x in abos if push.empreinte(x["e"]) not in expires], choisies,
-                                      {d["ticker"]: d["prix"] for d in actifs}, bougies_15m, url_site, int(time.time()))
+                                      {d["ticker"]: d["prix"] for d in tous}, bougies_15m, url_site, int(time.time()))
     except Exception as e:                           # jamais au prix d'un ordre
         print(f"  ⚠️ alertes de l'appli : {e!r}")
     accueil, version = page_accueil()
@@ -988,8 +1016,8 @@ def main(argv=None):
                                                   **push.JOURNAL}.items() if k in appareils}},
             "etats": etats, "calendrier": cal, "feries": feries, "source_prix": "capital" if capital else "yahoo",
             "contexte": ctx, "capital_defaut": config.CAPITAL_DEFAUT, "risque": config.RISQUE_PAR_TRADE,
-            "actifs": actifs, "liens": page.liens(quotidien), "pendant": page.pendant(journal, quotidien)}
-    graphes = {page.nom_fichier(t): g for t, g in page.separer_graphes(actifs).items()}
+            "actifs": actifs, "rebonds": a_rebond, "liens": page.liens(quotidien), "pendant": page.pendant(journal, quotidien)}
+    graphes = {page.nom_fichier(t): g for t, g in page.separer_graphes(tous).items()}
 
     sortie = Path(a.sortie)
     sortie.mkdir(parents=True, exist_ok=True)
