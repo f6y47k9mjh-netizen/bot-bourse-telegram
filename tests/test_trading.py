@@ -180,13 +180,37 @@ def test_confirmation_multi_echelles():
     e = lambda d, v=True: {"decision": d, "valide": v}
     ech = {"15m": e("ACHAT"), "1h": e("ACHAT", False), "4h": e("NEUTRE"), "1d": e("VENTE", False)}
     confirmer_echelles(ech)
-    assert ech["15m"]["valide"] is False and ech["15m"]["contredit"]  # le 1 jour dit l'inverse
+    assert ech["15m"]["valide"] and ech["15m"]["contredit"]           # le 1 jour dit l'inverse : montré, mais plus refusé (demandé le 27/12/2026)
     ech = {"15m": e("ACHAT"), "1h": e("ACHAT", False), "4h": e("NEUTRE"), "1d": e("NEUTRE")}
     confirmer_echelles(ech)
     assert ech["15m"]["valide"] and ech["15m"]["confirme_par"] == ["1h"]
     ech = {"15m": e("ACHAT"), "1h": e("NEUTRE"), "1d": e("NEUTRE")}
     confirmer_echelles(ech)
     assert ech["15m"]["valide"] and ech["15m"]["confirme_par"] == []  # personne ne contredit : gardé
+
+
+@pytest.mark.parametrize("n,bon", [(9, False), (10, True), (19, True)])
+def test_dix_trades_suffisent_a_l_examen(monkeypatch, n, bon):
+    """Assoupli le 27/12/2026, à la demande de l'utilisateur. Le reste de l'examen ne bouge pas : 95 % de fiabilité, 1,4 fois plus de gains que de pertes."""
+    from trading import robustesse
+    monkeypatch.setattr(robustesse, "choisir_regle", lambda *a: ("atr", 1.0, 2.0, False))
+    df = pd.DataFrame({"Close": 1.0}, index=pd.date_range("2024-01-01", periods=300))
+    rejoue = lambda trades: monkeypatch.setattr(robustesse, "trades_sl_tp", lambda *a: np.array(trades[:n]))
+    rejoue([1.5, 1.5, -1.0] * 7)
+    v = robustesse.valider(df, df["Close"], 1, [])
+    assert v.valide is bon and (bon or "minimum 10" in v.motifs[0])
+    rejoue([1.0, -1.0] * 10)
+    assert not robustesse.valider(df, df["Close"], 1, []).valide
+
+
+def test_quinze_trades_en_15_minutes():
+    from types import SimpleNamespace
+    from trading.site import durcir_15m
+    def reste(n, proba):
+        v = SimpleNamespace(valide=True, nb_trades=n, proba_esperance_pos=proba, motifs=[])
+        durcir_15m(v)
+        return v.valide
+    assert [reste(15, .97), reste(14, .99), reste(60, .96)] == [True, False, False]
 
 
 def test_cout_par_produit():
@@ -383,10 +407,10 @@ def test_examen_plus_strict_en_15m():
     from trading.robustesse import Validation
     base = dict(sens=-1, taux_reussite=.5, gain_moyen=2, perte_moyenne=-1, esperance=.3, profit_factor=1.8,
                 proba_esperance_pos=.98, esperance_recente=.2, annees_testees=.2, valide=True)
-    v = Validation(nb_trades=22, motifs=[], **base)
+    v = Validation(nb_trades=12, motifs=[], **base)
     durcir_15m(v)
     assert not v.valide and "15 min" in v.motifs[-1]
-    v2 = Validation(nb_trades=35, motifs=[], **base)
+    v2 = Validation(nb_trades=18, motifs=[], **base)
     durcir_15m(v2)
     assert v2.valide
 

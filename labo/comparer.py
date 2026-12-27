@@ -1,7 +1,7 @@
 """Avant une mise à jour : l'appli en ligne (branche main) et cette version rejouent les mêmes instants, sur les mêmes vrais prix, chacune avec son propre
-journal. Trois passages à chaque instant : l'appli en ligne ; cette version sans ses deux nouvelles règles, où tout doit être identique, ordre par ordre,
-chiffre par chiffre ; cette version telle quelle, où la première différence sur un marché doit être un ordre refusé : contre la tendance longue ou, pour un
-rebond, parce que la peur ne monte pas assez.
+journal. Trois passages à chaque instant : l'appli en ligne ; cette version avec les règles d'avant, où tout doit être identique, ordre par ordre, chiffre
+par chiffre ; cette version telle quelle, où chaque ordre en plus doit avoir une raison : moins de trades testés qu'il n'en fallait avant, une échelle
+plus longue qui dit le contraire, ou un rebond sur le Dow Jones ou le Russell 2000.
     python comparer.py <dépôt en ligne> <dossier> <premier jour> <dernier jour> [large]      (heures : voir HEURES, en UTC)
 « large » : examen élargi de la même façon partout, pour comparer sur beaucoup d'ordres et pas seulement sur les rares qui passent."""
 import collections
@@ -19,7 +19,7 @@ import pandas as pd
 from gel import geler, horloge
 
 ICI, MAIN, T = Path(__file__).resolve().parent, Path(sys.argv[1]), Path(sys.argv[2])
-VERSIONS = {"en_ligne": (MAIN, ()), "sans_regle": (ICI.parent, ("sans_tendance", "sans_peur")), "nouvelle": (ICI.parent, ())}
+VERSIONS = {"en_ligne": (MAIN, ()), "sans_regle": (ICI.parent, ("avant",)), "nouvelle": (ICI.parent, ())}
 # des clôtures de bougies 15 min, 1 h et 4 h, bourses européennes et américaines ouvertes ou non ; le soir, les deux analyses qui décident des rebonds
 # (heure d'hiver de New York) ; le week-end, seules les cryptos bougent
 HEURES = {True: ("08:02:00", "14:47:00", "16:02:00", "21:07:00", "21:09:00"), False: ("12:02:00",)}
@@ -28,7 +28,7 @@ INSTANTS = [f"{j} {h}" for j in JOURS for h in HEURES[j.weekday() < 5]]
 IGNORES = {"calcule_le", "genere_le"}                                   # les heures de calcul
 AJOUTS = set()                                                          # ce que la nouvelle version publie en plus : montré à la fin, ce n'est pas un écart
 SENS = {"ACHAT": 1, "VENTE": -1}
-TEXTE = (" si la peur (VIX) monte fort ; vente", " vente")             # la règle des rebonds, dite avec sa confirmation : seul texte changé exprès
+TEXTE = ("Rebonds : S&P 500, Nasdaq 100", "S&P 500 et Nasdaq 100")           # la ligne des rebonds dans le rapport : seul texte changé exprès
 
 
 def propre(x):
@@ -88,7 +88,8 @@ def bilan(l):
 t0 = time.time()
 G = geler(T / "gel.pkl")
 print(f"prix gelés en {time.time() - t0:.0f} s")
-total, donnes, relues, refuses, suites, touches, avant = 0, {}, 0, [], 0, set(), None
+total, donnes, relues, raisons, suites, touches, partage = 0, {}, 0, [], 0, set(), 0
+A_PART = {"^DJI", "^RUT"}
 for d in VERSIONS:
     shutil.rmtree(T / d, ignore_errors=True)
 for instant in INSTANTS:
@@ -100,7 +101,7 @@ for instant in INSTANTS:
     if any(codes):
         print("ÉCHEC", codes, *[(T / f"{d}.log").read_text()[-1500:] for d in VERSIONS])
         sys.exit(1)
-    # 1. sans la règle : la même chose que l'appli en ligne
+    # 1. avec les règles d'avant : la même chose que l'appli en ligne
     a, b, ja = lire("en_ligne", "signaux"), lire("sans_regle", "signaux"), lire("en_ligne", "journal")
     e = ecarts(a["etats"], b["etats"], "états") + ecarts(propre(ja), propre(lire("sans_regle", "journal")), "journal") + ecarts(propre(lire("en_ligne", "rapport")), propre(lire("sans_regle", "rapport")), "rapport")
     e += ecarts(sorted(x["ticker"] for x in a["actifs"]), sorted(x["ticker"] for x in b["actifs"]), "marchés")
@@ -115,30 +116,39 @@ for instant in INSTANTS:
                 relues += 1
                 if x["echelles"][tf]["tendance"] != tendance(x["ticker"], tf, instant):
                     e.append(f"tendance de {x['ticker']} {tf} : {x['echelles'][tf]['tendance']} publié")
-    # 3. avec la règle : aucun ordre contre la tendance, et rien d'autre ne change
+    # 3. telle quelle : les règles gardées tiennent, et chaque ordre en plus a sa raison
     sans, avec = ordres("sans_regle", instant), ordres("nouvelle", instant)
     e += [f"ordre donné contre la tendance : {o}" for o in avec if o[1] != "rebond" and tendance(o[0], o[1], instant) != SENS[o[2]]]
     e += [f"rebond donné sans la peur ({peur(instant):+.1%}) : {o}" for o in avec if o[1] == "rebond" and peur(instant) <= .15]
+    e += [f"autre ordre qu'un rebond : {o}" for o in avec if o[0] in A_PART and o[1] != "rebond"]
+    if len(c["rebonds"]) != 2 or any(list(x["echelles"]) != ["rebond"] for x in c["rebonds"]) or A_PART & {x["ticker"] for x in c["actifs"]}:
+        e.append(f"Dow Jones et Russell 2000 mal rangés : {[(x['ticker'], list(x['echelles'])) for x in c['rebonds']]}")
+    ouverts = [j for j in lire("nouvelle", "journal") if j["tf"] == "rebond" and j["vers"] == "ACHAT" and j.get("resultat") == "en_cours"]
+    partage = max(partage, sum(j["risque"] for j in ouverts))
+    vues = {(x["ticker"], tf): y for x in c["actifs"] for tf, y in x["echelles"].items()}
     for o in sorted(sans ^ avec):
-        # un ordre part quand il est vu à deux analyses de suite : contre la tendance à l'une des deux, il est refusé ou retardé
-        if o in sans and (peur(instant) <= .15 if o[1] == "rebond" else any(tendance(o[0], o[1], i) != SENS[o[2]] for i in (instant, avant) if i)):
-            refuses.append((*o, instant))
+        v = vues.get(o[:2], {})
+        n = (v.get("validation") or {}).get("nb_trades", 99)
+        minimum = 20 if o[1] != "15m" or "large" in sys.argv else 30
+        raison = "" if o in sans else "rebond sur un indice de plus" if o[0] in A_PART else f"{n} trades testés" if n < minimum else "échelle plus longue contraire" if v.get("contredit") else ""
+        if raison:
+            raisons.append((*o, instant, raison))
             touches.add(o[0])
-        elif o[0] in touches:                                           # la suite d'un refus : ce marché est libre plus tôt, ou plus tard
+        elif o[0] in touches:                                           # la suite d'un ordre en plus : ce marché était pris, ou en pause
             suites += 1
         else:
-            e.append(f"ordre différent sans raison : {o}, donné {'sans' if o in sans else 'avec'} la règle")
-    avant, total = instant, total + len(e)
+            e.append(f"ordre différent sans raison : {o}, donné {'avant seulement' if o in sans else 'maintenant seulement'}")
+    total += len(e)
     donnes.update({(j["ticker"], j["tf"], j["date"]): j.get("resultat") for j in ja if j["vers"] in SENS})
-    print(f"{instant} : {time.time() - t0:.0f} s, {len(e)} écart(s) ; ordres {sorted(sans)}, avec les deux règles {sorted(avec)}")
+    print(f"{instant} : {time.time() - t0:.0f} s, {len(e)} écart(s) ; ordres {sorted(sans)}, maintenant {sorted(avec)}")
     for x in e[:12]:
         print("     ÉCART", x)
 print(f"===== {len(INSTANTS)} instants, {len(donnes)} ordres donnés {dict(collections.Counter(donnes.values()))} : {total} écart(s) ; {relues} tendances relues")
-print(f"===== refusés ou retardés : {sum(x[1] != 'rebond' for x in refuses)} contre la tendance, {sum(x[1] == 'rebond' for x in refuses)} rebonds sans la peur ; ordres changés ensuite sur ces marchés : {suites}")
-for x in refuses:
-    j = next(j for j in lire("sans_regle", "journal") if (j["ticker"], j["tf"], j["vers"], j["date"][:16]) == (*x[:3], f"{x[3][:10]}T{x[3][11:16]}"))
-    print("     refusé", *x, ":", j.get("resultat"), j.get("r") if j.get("r") is None else round(j["r"], 2))
+print(f"===== ordres en plus : {len(raisons)} ; ordres changés ensuite sur ces marchés : {suites} ; risque des rebonds ouverts en même temps, au plus : {partage:.2%}")
+for x in raisons:
+    j = next(j for j in lire("nouvelle", "journal") if (j["ticker"], j["tf"], j["vers"], j["date"][:16]) == (*x[:3], f"{x[3][:10]}T{x[3][11:16]}"))
+    print("     en plus", *x, ":", j.get("resultat"), j.get("r") if j.get("r") is None else round(j["r"], 2))
 for d in ("sans_regle", "nouvelle"):
-    print(f"===== {'avec' if d == 'nouvelle' else 'sans'} les deux règles : {bilan([j for j in lire(d, 'journal') if j['vers'] in SENS])}")
+    print(f"===== {'maintenant' if d == 'nouvelle' else 'avant'} : {bilan([j for j in lire(d, 'journal') if j['vers'] in SENS])}")
 print("===== en plus dans la nouvelle version :", sorted(AJOUTS) or "rien")
 sys.exit(1 if total else 0)

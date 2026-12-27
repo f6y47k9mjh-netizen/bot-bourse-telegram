@@ -206,13 +206,27 @@ l'outil vise le swing trading (quelques jours à quelques semaines), pas le scal
 
 ## Les ordres validés (examen statistique)
 
+**Assoupli le 27/12/2026**, à la demande de l'utilisateur (« entre 8 et 10 ordres par mois »). Rejoué sur 18 mois de vrais prix :
+
+| | avant | après |
+|---|---|---|
+| ordres ordinaires par mois | environ 5 | environ 6 |
+| rebonds par mois (2015-2026) | 1,4 | 2,7 |
+| gain moyen d'un ordre ordinaire | +0,10 à +0,12 R | +0,11 R |
+| rebonds : gain par an, 1 % de risque par soir | 1,4 % | 1,4 % |
+| rebonds : pire baisse du capital | 2,5 % | 4,8 % |
+
+Ce qui change : 10 trades rejoués suffisent au lieu de 20 (15 au lieu de 30 en 15 min) ; une échelle plus longue qui dit le contraire n'arrête plus
+un ordre ; les rebonds regardent aussi le Dow Jones et le Russell 2000, qui ne reçoivent aucun autre ordre. Le reste n'a pas bougé. Ce sont des
+moyennes : il restera des semaines calmes. Sur ces 18 mois, le gain des ordres ordinaires vient surtout des neuf premiers mois.
+
 Un signal ACHAT ou VENTE ne devient un **✅ ordre validé** que s'il passe un examen sévère :
 
 1. **Test sans regarder le futur (walk-forward)** : depuis 9 ans, chaque année la méthode apprend uniquement
    sur les années précédentes, puis trade l'année suivante. On récupère ainsi des dizaines de vrais trades « à l'aveugle ».
 2. **10 000 simulations (bootstrap)** sur ces trades pour mesurer la probabilité que le gain moyen soit
    réellement positif et non dû à la chance.
-3. Conditions : au moins 20 trades dans le même sens, probabilité ≥ 95 %, gains au moins 1,4 fois supérieurs aux pertes,
+3. Conditions : au moins 10 trades (20 avant le 27/12/2026) dans le même sens, probabilité ≥ 95 %, gains au moins 1,4 fois supérieurs aux pertes,
    pas de volatilité extrême.
 
 L'ordre est alors donné prêt à saisir : sens, ordre à cours limité, montant, stop, prise de 50 % du gain
@@ -250,10 +264,10 @@ Filtres supplémentaires :
 - **Mise selon la sûreté** : 1 % du capital risqué si la probabilité est ≥ 97 %, 0,5 % entre 95 et 97 %.
 - **Performances réelles de l'appli** : chaque ordre validé conseillé est rejoué sur les bougies 15 min réelles qui ont suivi (take profit ou stop loss touché en premier, égalité = perte, stop remonté si l'ordre le prévoyait). Résultat en R et en % du capital, section « 📊 Performances réelles de l'appli ». Ce ne sont pas les trades de l'utilisateur.
 - **Crypto en 15 min : 1 an d'historique en temps réel** (API publique Coinbase, sans compte) au lieu de 60 jours : environ 6 fois plus de trades pour tester chaque ordre. Historique gardé en cache, seules les nouvelles bougies sont redemandées.
-- **Échelle 15 min plus exigeante** : historique gratuit limité à ~60 jours (hors crypto), donc au moins 30 trades et 97 % de probabilité, et toujours une mise réduite (0,5 %).
+- **Échelle 15 min plus exigeante** : historique gratuit limité à ~60 jours (hors crypto), donc au moins 15 trades (30 avant le 27/12/2026) et 97 % de probabilité, et toujours une mise réduite (0,5 %).
 - **Rentable récemment** : le dernier tiers des trades testés doit lui aussi être gagnant en moyenne. Une méthode qui marchait il y a des années mais plus aujourd'hui est rejetée.
 - **Jamais contre la tendance longue** : l'appli dit d'acheter seulement si le prix (dernière bougie fermée) est au-dessus de sa moyenne des 200 dernières bougies, sur l'échelle de l'ordre, et de vendre seulement s'il est en dessous. C'est la seule des 28 confirmations essayées sur les vrais prix (grosse bougie, volume, RSI, MACD, marchés voisins…) qui ait aidé à la fois sur les 20 marchés de l'appli et sur 32 autres. Sur 18 mois rejoués : 73 ordres au lieu de 78, 36 % gagnants au lieu de 34 %, +6,6 R au lieu de +1,6 R ; sur les 32 autres marchés, −5,5 R au lieu de −8,5 R. Un petit plus, pas une garantie. Un ordre déjà donné n'est pas retiré quand la tendance change. Les rebonds ont leur propre confirmation (la peur, voir plus bas) : ce filtre-là ne leur apportait rien. Les prix « À surveiller » suivent la même règle (tendance de l'échelle 1 h, d'où viennent leurs stops) et, un jour férié, ne montrent que les cryptos.
-- **Confirmation multi-échelles** : aucune échelle plus longue ne doit aller en sens inverse (celles qui vont dans le même sens sont affichées).
+- **Échelles plus longues** : depuis le 27/12/2026, une échelle plus longue qui dit le contraire est signalée, mais n'arrête plus un ordre. Seule la tendance longue reste obligatoire.
 - **Annonces économiques** : pas de nouvel ordre en 15 min et 1 h dans la fenêtre de 30 min avant à 45 min après une annonce à fort impact USD ou EUR (inflation, emploi, Fed, BCE…). Le calendrier est lu une fois par heure et gardé entre deux analyses : la source bloque 5 minutes ceux qui la relisent trop souvent, et la pause sautait pendant ce temps.
 - **L'ordre exact est testé** : le test sur le passé rejoue l'ordre tel que l'appli te le donne (entrée, stop loss, take profit). Neuf façons de placer le stop sont essayées pour chaque marché et chaque échelle : à distance fixe (1 à 3 ATR) ou **juste derrière le dernier creux (achat) ou sommet (vente)** avec une marge de 0,25 ATR, là où les mèches viennent chercher les stops trop serrés. Le choix se fait sur les deux premiers tiers des trades ; le dernier tiers, jamais vu, doit rester gagnant. Les résultats sont mesurés en « R » (1 R = la perte au stop), comme la mise réelle.
 
@@ -269,7 +283,7 @@ puis 10 000 simulations de 20 et 100 ordres validés (1 % risqué par ordre) : p
 perd souvent un trade sur deux : elle gagne parce que ses gains sont plus gros que ses pertes. D'où le stop obligatoire.
 Le score d'actualités et le contexte macro ne sont pas inclus dans ce test historique, faute d'archives.
 
-## Les rebonds (S&P 500 et Nasdaq 100)
+## Les rebonds (S&P 500, Nasdaq 100, Dow Jones et Russell 2000)
 
 Une méthode à part, en plus des autres, qui ne change rien à leurs ordres (`trading/rebond.py`). Tout se décide une fois par
 jour, cinq minutes après la clôture de Wall Street (vers 22 h 05, heure de Paris) :
@@ -284,15 +298,15 @@ jour, cinq minutes après la clôture de Wall Street (vers 22 h 05, heure de Par
   comptent pas). L'appli dit « Sors maintenant ». Stop à 2 ATR sous le prix, objectif à 2 ATR au-dessus, rarement touchés.
 - **Rappel** : ce message part vers 22 h, et il faut vendre avant l'ouverture suivante (15 h 30). Un deuxième, un seul, part donc
   vers 9 h le matin du jour où il faut vendre. Le robot ne sait pas si la position est déjà fermée : dans ce cas, l'ignorer.
-- **Mise** : 1 % du capital, 0,5 % chacun quand les deux indices donnent un ordre (ils montent et baissent ensemble), et moitié
+- **Mise** : 1 % du capital, à partager entre tous les rebonds donnés ou encore ouverts ce soir-là (ces indices montent et baissent ensemble), et moitié
   du 20 décembre au 2 janvier.
 - **Un seul ordre par marché** : pas de rebond si un autre ordre est en cours sur cet indice, et inversement. Pas de nouveau
   rebond un jour férié, ni le soir d'une vente.
-- **Examen** refait à chaque analyse sur tout l'historique des deux indices, frais compris : au moins 100 rebonds, probabilité
+- **Examen** refait à chaque analyse sur tout l'historique des quatre indices, frais compris : au moins 100 rebonds, probabilité
   ≥ 95 % que le gain moyen soit réel, dernier tiers gagnant. S'il échoue, les rebonds s'arrêtent d'eux-mêmes.
 
 L'achat et la vente ont été choisis sur 1990-2014, puis vérifiés une seule fois sur 2015-2026. La confirmation a été choisie parmi
-24 sur ces mêmes 36 ans, puis essayée sur deux autres indices et deux fonds cotés, où elle aide aussi. Sur 2015-2026 :
+24 sur ces mêmes 36 ans, puis essayée sur deux autres indices et deux fonds cotés, où elle aide aussi. Sur 2015-2026, S&P 500 et Nasdaq 100 seulement :
 
 | | sans confirmation | avec |
 |---|---|---|

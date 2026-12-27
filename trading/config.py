@@ -79,6 +79,12 @@ ACTIFS = [
           ("etf inflows", "adoption", "partnership", "upgrade"), ("hack", "exploit", "outflows", "lawsuit", "delisting")),
 ]
 
+# Suivis seulement pour les rebonds (trading/rebond.py), à part des autres marchés : aucun ordre des autres méthodes, qui n'y ont pas été testées.
+A_REBOND: list[Actif] = [
+    Actif("^DJI", "Dow Jones", "Indices actions", "Dow Jones stocks", "ETF Dow Jones Industrial Average", "^dji"),
+    Actif("^RUT", "Russell 2000", "Indices actions", "Russell 2000 stocks", "ETF Russell 2000", "^rut"),
+]
+
 # Séries macro utilisées pour le contexte intermarché (pas tradées directement).
 MACRO = {
     "dollar": ("DX-Y.NYB", "usd_i"),   # indice dollar
@@ -93,7 +99,7 @@ RISQUE_REDUIT = 0.005       # 0,5 % pour les ordres « sûrs » (probabilité en
 PROBA_TRES_SUR = 0.97
 # L'échelle 15 min ne dispose que de ~60 jours d'historique gratuit : on y exige plus de preuves,
 # et la mise y est toujours réduite.
-MIN_TRADES_15M = 30
+MIN_TRADES_15M = 15
 PROBA_MIN_15M = 0.97
 MULT_ATR_STOP = 2.0         # stop = 2 × ATR
 MULT_ATR_TP1 = 2.0          # objectif 1 (R:R 1:1, on sécurise la moitié)
@@ -106,7 +112,7 @@ GLISSEMENT = 0.0002         # 2 pb : écart de prix dû au retard des données g
 COUTS = {
     "GC=F": 0.0001, "SI=F": 0.0005, "PL=F": 0.0010, "GDX": 0.0010, "HG=F": 0.0005,
     "CL=F": 0.0004, "BZ=F": 0.0004, "NG=F": 0.0015, "ZW=F": 0.0010, "ZC=F": 0.0010,
-    "^GSPC": 0.0001, "^NDX": 0.0001, "^FCHI": 0.0002, "^GDAXI": 0.0001,
+    "^GSPC": 0.0001, "^NDX": 0.0001, "^FCHI": 0.0002, "^GDAXI": 0.0001, "^DJI": 0.0001, "^RUT": 0.0002,
     "EURUSD=X": 0.0001, "JPY=X": 0.0001, "BTC-USD": 0.0010, "ETH-USD": 0.0012,
     "SOL-USD": 0.0015, "DOGE-USD": 0.0020,
 }
@@ -130,14 +136,14 @@ ECHELLES = {"15m": ("15m", 60), "1h": ("60m", 730), "4h": ("60m", 730)}
 ECHELLES_ALERTES = ("15m", "1h", "4h")   # 1 jour : sert seulement à confirmer, pas d'ordres
 ECHELLES_ORDRES = ("15m", "1h", "4h")    # l'échelle 1 jour ne sert plus qu'à confirmer la tendance de fond
 
-BOURSES = ("^GSPC", "^NDX", "^FCHI", "^GDAXI", "GDX")   # n'ouvrent que la journée (les autres cotent presque 24 h sur 24)
+BOURSES = ("^GSPC", "^NDX", "^DJI", "^RUT", "^FCHI", "^GDAXI", "GDX")   # n'ouvrent que la journée (les autres cotent presque 24 h sur 24)
 
 # Nom de l'instrument sur Capital.com et levier maximum pour un client particulier (règles ESMA).
 CAPITAL_COM = {
     "GC=F": ("Gold", 20), "SI=F": ("Silver", 10), "PL=F": ("Platinum", 10), "GDX": ("VanEck Vectors Gold Miners ETF", 5),
     "HG=F": ("Copper", 10), "CL=F": ("Oil - Crude", 10), "BZ=F": ("Oil - Brent", 10),
     "NG=F": ("Natural Gas", 10), "ZW=F": ("Wheat", 10), "ZC=F": ("Corn", 10),
-    "^GSPC": ("US 500", 20), "^NDX": ("US Tech 100", 20), "^FCHI": ("France 40", 20), "^GDAXI": ("Germany 40", 20),
+    "^GSPC": ("US 500", 20), "^NDX": ("US Tech 100", 20), "^DJI": ("US Wall Street 30", 20), "^RUT": ("US Russell 2000", 10), "^FCHI": ("France 40", 20), "^GDAXI": ("Germany 40", 20),
     "EURUSD=X": ("EUR/USD", 30), "JPY=X": ("USD/JPY", 30), "BTC-USD": ("Bitcoin", 2), "ETH-USD": ("Ethereum", 2),
     "SOL-USD": ("Solana", 2), "DOGE-USD": ("Dogecoin", 2),
 }

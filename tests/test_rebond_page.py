@@ -17,16 +17,17 @@ pytestmark = pytest.mark.skipif(not playwright(), reason="Node ou Playwright abs
 
 EXAMEN = {"nb_trades": 183, "taux_reussite": .792, "gain_moyen": .379, "perte_moyenne": -.675, "esperance": .16, "profit_factor": 2.14, "proba_esperance_pos": 1.0,
           "proba_recente": 1.0, "annees_testees": 11.1}                 # les vrais chiffres du 24/12/2026, à la place de ceux des faux marchés
-INDICES = {"^GSPC": ("S&P 500", "US 500"), "^NDX": ("Nasdaq 100", "US Tech 100")}
+INDICES = {"^GSPC": ("S&P 500", "US 500"), "^NDX": ("Nasdaq 100", "US Tech 100"), "^DJI": ("Dow Jones", "US Wall Street 30"), "^RUT": ("Russell 2000", "US Russell 2000")}
+A_PART = ("^DJI", "^RUT")                                               # suivis seulement pour les rebonds
 VIDE = {"decision": "NEUTRE", "valide": False, "en_attente": False, "presque": False, "stop": None, "tp1": None, "tp2": None, "validation": None}
 DATE = re.compile(r'"(\d{4}-\d\d-\d\d(?:T\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:\+00:00)?)?)"')
 
 
-def raconter(suite, passages, nq=(), vix=None):
-    """Le robot, passage après passage : ce qu'il publie sur les deux indices, et son journal."""
+def raconter(suite, passages, nq=(), vix=None, **autres):
+    """Le robot, passage après passage : ce qu'il publie sur les indices, et son journal."""
     out = {}
     with pytest.MonkeyPatch.context() as m:
-        monde = Monde(m, suite, nq, vix=vix)
+        monde = Monde(m, suite, nq, vix=vix, **autres)
         for quand, nom in passages:
             monde.passage(quand)
             if nom:
@@ -50,6 +51,8 @@ def indice(modele, ticker, e, ouvert):
              raisons=[], alertes=[], decision="NEUTRE", stop=None, tp1=None, tp2=None, validation=None, euro=1.0)
     a["intraday"].update(prix=e["prix"], ouvert=ouvert, heure=e["heure"], prix_ideal=None, reperages=[], timing=None)
     a["echelles"] = {tf: {**x, **VIDE, "prix": e["prix"], "atr": x["atr"] * k} for tf, x in a["echelles"].items()}
+    if ticker in A_PART:                                               # ce que rend site.indice_a_rebond : ni échelles, ni score, ni votes
+        a = {k: a[k] for k in ("ticker", "nom", "categorie", "capital_com", "levier_max", "prix", "atr", "decision", "intraday", "euro", "raisons", "alertes", "actus", "validation", "v1h")} | {"echelles": {}, "votes": [], "comment": ""}
     a["echelles"]["rebond"] = {**e, "validation": {**e["validation"], **EXAMEN} if e["validation"] else None}
     return a
 
@@ -67,9 +70,10 @@ def ecrire(site, nom, s, garder=()):
         J = [j for j in J if j["resultat"] != "en_cours"]
         for e in modele["echelles"].values():                          # calme sur toutes ses échelles : ses faux signaux changent avec l'heure à laquelle l'essai tourne
             e.update(VIDE)
-    D["actifs"] += nouveaux
+    D["actifs"] += [a for a in nouveaux if a["ticker"] not in A_PART]
+    D["rebonds"] = [a for a in nouveaux if a["ticker"] in A_PART]
     D.update(feries=calendrier.feries(quand.replace(tzinfo=dt.timezone.utc)), calendrier={"ok": True, "prochaines": [], "blocage": None})
-    R["lignes"] = [*R["lignes"], {"nom": "S&P 500 et Nasdaq 100", "tf": "rebond", "sens": 1, "valide": True, "regle": "achat après 3 séances de baisse", "sortie": "", "gain_sortie": 0.0, "n": EXAMEN["nb_trades"],
+    R["lignes"] = [*R["lignes"], {"nom": "Rebonds : S&P 500, Nasdaq 100, Dow Jones, Russell 2000", "tf": "rebond", "sens": 1, "valide": True, "regle": "achat après 3 séances de baisse", "sortie": "", "gain_sortie": 0.0, "n": EXAMEN["nb_trades"],
                                   "reussite": EXAMEN["taux_reussite"], "esperance_r": EXAMEN["esperance"], "profit_factor": EXAMEN["profit_factor"]}]
     d = site / "scenes" / nom
     (d / "graphes").mkdir(parents=True)
@@ -96,6 +100,7 @@ def histoire(tmp_path_factory):
     H["avec_l_or"] = H["soir"]
     H["sans_peur"] = raconter(TROIS_BAISSES + [.8], [("2026-11-19 21:10", None), ("2026-11-19 21:12", "sans_peur")], vix={"2026-11-19": 16})["sans_peur"]      # trois baisses, mais le VIX reste calme
     H["deux"] = raconter(TROIS_BAISSES + [.8], [("2026-11-19 21:06", None), ("2026-11-19 21:08", "deux")], TROIS_BAISSES + [.8])["deux"]
+    H["dow"] = raconter([], [("2026-11-19 21:08", None), ("2026-11-19 21:10", "dow")], dow=TROIS_BAISSES + [.8])["dow"]                              # seul le Dow Jones baisse
     return site, {nom: ecrire(site, nom, s, ("GC=F",) if nom == "avec_l_or" else ()) for nom, s in H.items()}
 
 
@@ -204,7 +209,7 @@ ETAPES_OUTILS = r"""
   await demande('vix', "c'est quoi le vix ?"); await demande('confirmation', "c'est quoi une confirmation ?");
   await scene('sans_peur');
   await demande('rebond', 'y a un rebond ?'); await demande('pas_ordre', "pourquoi pas d'ordre sur le s&p ?"); await demande('vix', "c'est quoi le vix ?"); await outil('radar'); await rebonds();
-  await p.evaluate(() => { for (const t of ['^GSPC', '^NDX']) { const a = marche(t); Object.assign(a.echelles.rebond, {peur: null, confirme: false}); VUES.delete(a); } }); await outil('demande'); await demande('inconnue', 'y a un rebond ?'); await demande('vix_inconnu', "c'est quoi le vix ?");
+  await p.evaluate(() => { for (const t of ['^GSPC', '^NDX', '^DJI', '^RUT']) { const a = marche(t); Object.assign(a.echelles.rebond, {peur: null, confirme: false}); VUES.delete(a); } }); await outil('demande'); await demande('inconnue', 'y a un rebond ?'); await demande('vix_inconnu', "c'est quoi le vix ?");
   await f('radar_inconnu', () => { const d = document.createElement('div'); d.innerHTML = htmlRebonds(); return d.querySelector('.sous-note').textContent; });
   await scene('soir');
   await demande('que_faire', 'je fais quoi ?'); await demande('pas_ordre', "pourquoi j'ai pas d'ordre ?"); await demande('rebond', 'y a un rebond ?'); await demande('acheter', 'je peux acheter le s&p ?'); await demande('vendre', 'je peux vendre le s&p ?');
@@ -223,6 +228,16 @@ ETAPES_OUTILS = r"""
   await scene('deux'); await p.evaluate(() => ouvrirOnglet('maintenant', {anim: false}));
   await f('accueil', () => ({titre: texte('#hero h1'), hero: texte('#hero'), ordres: [...document.querySelectorAll('#ordres .carte.ordre')].map(c => { c.querySelectorAll('details').forEach(d => d.open = true); return [c.dataset.cle, texte(c.querySelector('.grille')), texte(c.querySelector('.etapes'))]; })}));
   await outil('demande'); await demande('que_faire', 'je fais quoi ?');
+  await scene('dow'); await p.evaluate(() => ouvrirOnglet('maintenant', {anim: false}));
+  await f('accueil', () => ({titre: texte('#hero h1'), hero: texte('#hero'), ordres: [...document.querySelectorAll('#ordres .carte.ordre')].map(c => { c.querySelectorAll('details').forEach(d => d.open = true); return [c.dataset.cle, texte(c)]; }), en_cours: textes('#enCours .cockpit')}));
+  for (const [nom, t] of [['fiche_dow', '^DJI'], ['fiche_russell', '^RUT']]) await f(nom, async t => { ouvrirMarche(t); await att(700); const r = {tout: texte('#feuilleTete') + ' ' + texte('#feuilleCorps'), cartes: [...document.querySelectorAll('#feuilleCorps .carte.ordre')].map(c => c.dataset.cle), echelles: textes('#tfsFiche button'),
+    entrer: document.querySelector('#feuilleCorps [data-feu]').dataset.tf, bougies: ((GRAPHES_OUTILS.fiche.d || {}).c || []).length, lignes: textes('#feuilleCorps .defile table.t tr').slice(1)}; ouvrirMarche(t, '1d'); await att(400); r.jour = ((GRAPHES_OUTILS.fiche.d || {}).c || []).length; fermerFeuille(); await att(400);
+    ouvrirFeu(t, 'rebond'); await att(400); r.feu = texte('.feu h4'); fermerFeuille(); await att(400); return r; }, t);
+  await f('a_part', () => { ouvrirOnglet('marches', {anim: false}); const d = document.querySelector('#marches'), r = {marches: [...d.querySelectorAll('[data-marche]')].map(b => b.dataset.marche), radar: pourRadar('').map(x => x.a.ticker), pris: verifications('^DJI', 'rebond').map(x => x.t)};
+    ouvrirRecherche(); document.querySelector('#paletteTexte').value = 'dow'; filtrerPalette(); r.recherche = [...document.querySelectorAll('#paletteRes [data-pal]')].map(b => b.dataset.pal); document.querySelector('#palette').close(); return r; });
+  await outil('demande'); await demande('que_faire', 'je fais quoi ?'); await demande('acheter_dow', 'je peux acheter le dow jones ?');
+  for (const [i, q] of ['pourquoi pas d\'ordre sur le russell ?', 'le russell 2000 monte ?', 'quand est-ce que le russell 2000 bouge le plus ?', 'quel mois le russell 2000 monte le plus ?', 'quelles actus sur le russell 2000 ?', 'le russell 2000 ça vaut combien ?', 'le russell 2000 c\'est ouvert ?', 'qui bouge avec le russell 2000 ?', 'quelle quantité pour le russell 2000 ?'].entries()) await demande('russell_' + i, q);
+  await f('suites', () => textes('#dmR [data-demande]'));
 """
 
 
@@ -501,7 +516,7 @@ def test_dans_les_semaines_et_l_analyse(suite, vendu):
     assert [l for l in suite["vente"]["semaine"] if "endu" in l or "ebond" in l] == ["Rebond · vendu à 22:08 · entré 19 nov., 22:08"], suite["vente"]["semaine"]
     barres, sorties = suite["vente"]["analyse"]
     assert "Rebond · 1 ordre, 100 % gagnés" in barres and barres.index("Rebond · 1 ordre, 100 % gagnés") == len(barres) - 2 and sorties.startswith("SORTIES ANTICIPÉES 0 ")
-    assert suite["vente"]["rapport"] == ["S&P 500 et Nasdaq 100 Rebond Achat 183 79 % +0,16 R Oui"]
+    assert suite["vente"]["rapport"] == ["Rebonds : S&P 500, Nasdaq 100, Dow Jones, Russell 2000 Rebond Achat 183 79 % +0,16 R Oui"]
 
 
 def test_les_semaines_sont_lisibles_et_a_jour(suite):
@@ -602,7 +617,7 @@ def test_les_deux_indices_ne_doublent_pas_la_mise(suite):
     """Le S&P 500 et le Nasdaq bougent ensemble : deux rebonds ne sont acceptés que si la mise a été partagée."""
     c = suite["soir"]["controles"]
     assert [c[k][:2] for k in ("meme_marche", "autre_indice", "rebond_entier")] == [["non", "Tu as déjà ce pari"]] * 3
-    assert c["rebond_partage"] == ["ok", "Mise déjà réduite", "Ta position sur Nasdaq 100 suit presque ce marché : la mise de cet ordre a été réduite de moitié pour ça."]
+    assert c["rebond_partage"] == ["ok", "Mise déjà réduite", "Ta position sur Nasdaq 100 suit presque ce marché : la mise de cet ordre a été réduite pour ça."]
 
 
 # ---------- les outils : Demande-moi, le radar ----------
@@ -629,16 +644,16 @@ def test_demande_moi_explique_le_rebond(outils):
     for scene in ("avant", "soir"):
         r = outils[scene]["mot"]
         assert r["h"] == "Un rebond, c'est acheter après trois jours de baisse"
-        assert r["txt"].startswith("Quand le S&P 500 ou le Nasdaq finit trois séances de suite en baisse, il remonte souvent un peu juste après. Si la peur monte fort à Wall Street, c'est confirmé : l'appli te dit d'acheter, "
+        assert r["txt"].startswith("Quand un grand indice américain (S&P 500, Nasdaq, Dow Jones ou Russell 2000) finit trois séances de suite en baisse, il remonte souvent un peu juste après. Si la peur monte fort à Wall Street, c'est confirmé : l'appli te dit d'acheter, "
                                    "puis de vendre 1 à 3 jours plus tard.")
         assert "gagnant 79 fois sur 100" in r["txt"] and "une perte est plus grosse qu'un gain" in r["txt"]
 
 
 def test_demande_moi_dit_ou_en_sont_les_rebonds(outils, ordre):
     r = outils["avant"]["rebond"]
-    assert r["h"] == "Pas de rebond en ce moment" and r["txt"] == ("Il faut deux choses : trois séances de baisse de suite sur le S&P 500 ou le Nasdaq, puis la confirmation, la peur qui monte fort à Wall Street. "
+    assert r["h"] == "Pas de rebond en ce moment" and r["txt"] == ("Il faut deux choses : trois séances de baisse de suite sur le S&P 500, le Nasdaq, le Dow Jones ou le Russell 2000, puis la confirmation, la peur qui monte fort à Wall Street. "
                                                                    "L'appli regarde chaque soir à la clôture, vers 22 h, et te prévient.")
-    assert r["v"] == "S&P 500 2 baisses sur 3 Nasdaq 100 rien de clair Peur (VIX) à sa moyenne"
+    assert r["v"] == "S&P 500 2 baisses sur 3 Nasdaq 100 rien de clair Dow Jones rien de clair Russell 2000 rien de clair Peur (VIX) à sa moyenne"
     r = outils["seance"]["rebond"]
     assert r["h"] == "Un rebond est en cours sur le S&P 500" and f"achat à {fr(ordre['prix'])}" in r["v"]
     assert "2 baisses sur 3" in outils["avant"]["pas_ordre"]["note"] and "rebond" not in (outils["avant"]["or"]["note"] or "")
@@ -677,14 +692,14 @@ def test_je_sors_ou_pas_regarde_aussi_ma_position(outils, vendu):
 def test_le_radar_montre_les_rebonds(outils):
     """Une autre règle que les conditions du radar : à part, en bas de l'outil."""
     lignes, faits, note = outils["avant"]["radar"]
-    assert lignes == ["S&P 500achat · rebond 2 baisses sur 3", "Nasdaq 100achat · rebond rien de clair"] and faits == [2, 0]
+    assert lignes == ["S&P 500achat · rebond 2 baisses sur 3", "Nasdaq 100achat · rebond rien de clair", "Dow Jonesachat · rebond rien de clair", "Russell 2000achat · rebond rien de clair"] and faits == [2, 0, 0, 0]
     regle = ("Trois séances de baisse de suite, puis la confirmation : la peur (le VIX) au moins 15 % au-dessus de sa moyenne des 10 derniers jours. Là, l'appli dit d'acheter, puis de vendre 1 à 3 jours plus tard. "
              "Décidé chaque soir à la clôture de Wall Street, vers 22 h. ")
     assert note == regle + "À la dernière clôture, la peur était à sa moyenne."
     lignes, faits, note = outils["sans_peur"]["radar"]
-    assert lignes == ["S&P 500achat · rebond pas confirmé", "Nasdaq 100achat · rebond 1 baisse sur 3"] and faits == [3, 1] and note == regle + "À la dernière clôture, la peur était 5 % au-dessus de sa moyenne."
+    assert lignes == ["S&P 500achat · rebond pas confirmé", "Nasdaq 100achat · rebond 1 baisse sur 3", "Dow Jonesachat · rebond 1 baisse sur 3", "Russell 2000achat · rebond 1 baisse sur 3"] and faits == [3, 1, 1, 1] and note == regle + "À la dernière clôture, la peur était 5 % au-dessus de sa moyenne."
     lignes, faits, _ = outils["soir"]["radar"]
-    assert lignes[0] == "S&P 500achat · rebond ordre validé" and faits == [4, 1]                       # le quatrième trait, la confirmation, ne s'allume qu'après les trois baisses
+    assert lignes[0] == "S&P 500achat · rebond ordre validé" and faits == [4, 1, 1, 1]                       # le quatrième trait, la confirmation, ne s'allume qu'après les trois baisses
 
 
 def test_les_deux_rebonds_le_meme_soir(outils):
@@ -692,6 +707,39 @@ def test_les_deux_rebonds_le_meme_soir(outils):
     a = outils["deux"]["accueil"]
     assert [c for c, *_ in a["ordres"]] == ["^GSPC|rebond", "^NDX|rebond"] and a["titre"] == "Achète le S&P 500" and "Achète le Nasdaq" in a["hero"]
     for _, grille, etapes in a["ordres"]:
-        assert "PERTE MAX 50 € 0,5 % du capital" in grille and "Perte maximum 50 € · mise partagée entre les deux indices." in etapes
+        assert "PERTE MAX 50 € 0,5 % du capital" in grille and "Perte maximum 50 € · mise partagée entre les indices, qui bougent ensemble." in etapes
     r = outils["deux"]["que_faire"]
     assert "tu perds environ 50 €" in r["txt"] and r["txt"].endswith("Il y a aussi : Achète le Nasdaq.")
+
+
+# ---------- le Dow Jones et le Russell 2000 : seulement les rebonds ----------
+def test_un_rebond_sur_le_dow_jones(outils):
+    """Catch : un marché sans échelle 15 min, 1 h ni 4 h, et une page qui les cherche partout."""
+    d = outils["dow"]
+    a, f = d["accueil"], d["fiche_dow"]
+    assert a["titre"] == "Achète le Dow Jones" and [c for c, _ in a["ordres"]] == ["^DJI|rebond"] and "« US Wall Street 30 »" in a["ordres"][0][1] and len(a["en_cours"]) == 1
+    assert "1 % du capital" in a["ordres"][0][1] and "partagée" not in a["ordres"][0][1]                 # seul ce soir-là : la mise entière
+    assert f["cartes"] == ["^DJI|rebond"] and f["echelles"] == ["1 H", "1 JOUR"] and f["entrer"] == "rebond" and f["bougies"] > 20 and f["jour"] > 20
+    assert [x.split(" ")[0] for x in f["lignes"]] == ["Rebond"] and "Achète le Dow Jones" in d["que_faire"]["h"] and "Achète le Dow Jones" in d["acheter_dow"]["h"]
+
+
+def test_sans_rebond_un_indice_a_part_le_dit(outils):
+    f = outils["dow"]["fiche_russell"]
+    assert "L'appli suit cet indice seulement pour les rebonds : 1 baisse sur 3 en ce moment." in f["tout"] and f["cartes"] == [] and "favoris" not in f["tout"]
+    for i in range(5):
+        r = outils["dow"][f"russell_{i}"]
+        assert r["h"] == "Le Russell 2000 ne sert qu'aux rebonds" and "1 baisse sur 3 en ce moment" in r["txt"], (i, r)
+    for i in (5, 6, 8):                                                # 7, « qui bouge avec » : pas de liens entre marchés sur ce faux site
+        r = outils["dow"][f"russell_{i}"]
+        assert "Je n'arrive pas" not in r["h"] and "Russell 2000" in r["h"] + r["txt"] + str(r["v"]), (i, r)
+    assert not [q for q in outils["dow"]["suites"] if re.search("mois|bouge le plus|actus", q)]
+
+
+def test_les_deux_indices_restent_a_part(outils):
+    """Catch : deux marchés de plus dans la liste et le radar, où l'appli ne sait rien en dire."""
+    a = outils["dow"]["a_part"]
+    assert not {"^DJI", "^RUT"} & {*a["marches"], *a["radar"]} and "^GSPC" in a["marches"] and a["recherche"] == ["^DJI"]
+
+
+def test_aucun_texte_abime(outils):
+    assert not re.search(r"undefined|NaN|null|ERREUR|Je n'arrive pas", str(outils["dow"]))

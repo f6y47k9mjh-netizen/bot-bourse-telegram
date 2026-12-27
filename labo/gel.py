@@ -24,6 +24,9 @@ def geler(fichier: Path) -> dict:
             if a.ticker in donnees.PRODUITS_COINBASE:
                 g["crypto"][a.ticker] = donnees.charger_crypto(a.ticker, 15, 3 * 365)
             g["actus"][a.requete_news] = actualites.recuperer(a.requete_news)
+        for a in config.A_REBOND:
+            g["jour"][a.ticker] = donnees.charger(a.ticker, a.stooq, config.HISTORIQUE_ANNEES)
+            g["15m"][a.ticker], g["60m"][a.ticker] = donnees.charger_intraday(a.ticker, "15m", 60), donnees.charger_intraday(a.ticker, "60m", 730)
         g["15m"][rebond.PEUR] = donnees.charger_intraday(rebond.PEUR, "15m", 60)
         for t, s in config.MACRO.values():
             g["jour"][t] = donnees.charger(t, s, config.HISTORIQUE_ANNEES)

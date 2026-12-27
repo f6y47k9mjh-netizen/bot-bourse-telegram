@@ -1495,7 +1495,9 @@ dialog.cine::backdrop{background:#000}
         <li><div><b>Un ordre, un seul trade.</b> Après un stop, le même ordre était reproposé avec de nouveaux niveaux (Brent, 16/12).</div></li>
         <li><div><b>Au moins deux méthodes d'accord.</b> Les ventes Brent perdantes ne reposaient que sur une seule méthode d'analyse.</div></li>
         <li><div><b>Jamais contre la tendance longue.</b> L'appli n'achète que si le prix est au-dessus de sa moyenne des 200 dernières bougies, et ne vend que s'il est en dessous. Des 28 confirmations essayées sur les vrais prix, c'est la seule qui ait aidé partout. Les rebonds ont la leur.</div></li>
-        <li><div><b>Pas de rebond sans confirmation.</b> Après trois baisses, il faut aussi que la peur monte fort à Wall Street&nbsp;: son indice, le VIX, au moins 15&nbsp;% au-dessus de sa moyenne des 10 derniers jours. Sur les 12 dernières années&nbsp;: 79 rebonds gagnants sur 100 au lieu de 70, et une pire baisse du capital de 2&nbsp;% au lieu de 5&nbsp;%. En échange, deux fois moins de rebonds, et un gain de 1,5&nbsp;% par an au lieu de 1,9&nbsp;%.</div></li>
+        <li><div><b>Un peu plus d'ordres (27/12).</b> Il faut 10 trades rejoués pour réussir l'examen, au lieu de 20 (15 au lieu de 30 sur 15&nbsp;min), et une échelle plus longue qui dit le contraire n'arrête plus un ordre. Les autres conditions n'ont pas bougé. Rejoué sur 18 mois&nbsp;: 6 ordres par mois au lieu de 5, avec le même gain moyen.</div></li>
+        <li><div><b>Pas de rebond sans confirmation.</b> Après trois baisses, il faut aussi que la peur monte fort à Wall Street&nbsp;: son indice, le VIX, au moins 15&nbsp;% au-dessus de sa moyenne des 10 derniers jours. Sur le S&amp;P 500 et le Nasdaq, ces 12 dernières années&nbsp;: 79 rebonds gagnants sur 100 au lieu de 70, et une pire baisse du capital de 2&nbsp;% au lieu de 5&nbsp;%. En échange, deux fois moins de rebonds, et un gain de 1,5&nbsp;% par an au lieu de 1,9&nbsp;%.</div></li>
+        <li><div><b>Des rebonds sur deux indices de plus (27/12).</b> Le Dow Jones et le Russell 2000 suivent la même règle, et tous se partagent 1&nbsp;% de risque, parce qu'ils montent et baissent ensemble. Rejoué&nbsp;: environ 3 rebonds par mois au lieu de 1 ou 2, à peu près le même gain par an, mais une pire baisse d'environ 5&nbsp;% au lieu de 2,5&nbsp;%.</div></li>
         <li><div><b>Coupe-circuit.</b> Deux pertes réelles de suite sur un même marché et un même sens&nbsp;: pause de 14 jours.</div></li>
         <li><div><b>Jamais d'ordre marché fermé.</b> Une vente d'or donnée un dimanche, au prix du vendredi, a été annulée (20/12).</div></li>
         <li><div><b>Mise réduite de moitié</b> quand une grosse actualité touche le marché (géopolitique, OPEP, banques centrales).</div></li>
@@ -1765,7 +1767,7 @@ const euro2 = x => (+x).toFixed(2).replace(".", ",") + "\u00a0€";
 function motif(m){ for (const [quoi, dire] of MOTIFS) { const x = quoi.exec(m); if (x) return dire(...x.slice(1)); } return m; }
 
 /* ---------- radar : ce qu'il faut pour qu'un ordre sorte, et ce qu'il manque ---------- */
-const SUITE_TF = {"15m": "15 min", "1h": "1 h", "4h": "4 h", "1d": "1 jour"}, borner = (x, a, b) => Math.min(b, Math.max(a, x));
+const borner = (x, a, b) => Math.min(b, Math.max(a, x));
 /* Les mêmes règles que le robot (trading/site.py), mais vues avant que tout soit réuni. btc : ce que dit le Bitcoin, échelle par échelle ;
    blocage : annonce en cours ; attente : ce qui empêche tout nouvel ordre ici (séance, jour férié) ; occupe : un ordre court déjà sur ce marché. d : 0 = ordre validé, 1 = il manque une chose… et un peu moins quand elle est presque là. */
 function conditions(a, tf, {btc = {}, ouvert = true, blocage = "", attente = "", occupe = false} = {}){
@@ -1776,13 +1778,12 @@ function conditions(a, tf, {btc = {}, ouvert = true, blocage = "", attente = "",
   dire("signal", "Un signal net", !neutre, `Les méthodes disent ${achat ? "d'acheter" : "de vendre"}.`, `À ${pc(force)} du chemin vers ${achat ? "un achat" : "une vente"}.`, force);
   const m = (achat ? e.hausse : e.baisse) || 0;
   dire("methodes", "Deux méthodes d'accord", m >= 2, `${m} méthodes d'analyse vont dans ce sens.`, m ? "Une seule méthode va dans ce sens, il en faut 2." : "Aucune méthode fiable ne va encore dans ce sens, il en faut 2.", m / 2);
-  const min = tf === "15m" ? 97 : 95, nMin = tf === "15m" ? 30 : 20;
+  const min = tf === "15m" ? 97 : 95, nMin = tf === "15m" ? 15 : 10;
   const [bon, proba, gp, n, recents] = v ? [v.valide, Math.floor(100 * v.proba_esperance_pos + 1e-6), v.profit_factor, v.nb_trades, !(v.esperance_recente <= 0)] : ex[sens] || [0, 0, 0, 0, 0];
   const [rate, pres] = n < nMin ? [`Trop peu d'exemples dans le passé : ${n} trade${n > 1 ? "s" : ""}, il en faut ${nMin}.`, n / nMin / 2] : proba < min ? [`Fiable à ${proba} % dans les tests, il faut ${min} %.`, borner((proba - 50) / (min - 50), 0, .95)]
     : gp < 1.4 ? [`Dans les tests, ${euro2(gp)} gagné pour 1 € perdu, il faut ${euro2(1.4)}.`, .8] : !recents ? ["Elle a perdu sur ses trades les plus récents.", .6] : ["Le marché bouge trop fort en ce moment.", .7];
   dire("examen", "L'examen du passé", bon, `Réussi : fiable à ${proba} % sur ${n} trades rejoués.`, rate, pres);
-  const suite = Object.keys(SUITE_TF), autre = suite.slice(suite.indexOf(tf) + 1).find(k => a.echelles[k] && a.echelles[k].decision === inverse), bitcoin = crypto && a.ticker !== "BTC-USD" && btc[tf] === inverse;
-  dire("tendance", "Les échelles d'accord", !autre && !bitcoin && !e.contredit, "Aucune échelle plus longue ne dit le contraire.", bitcoin && !autre ? "Le Bitcoin va dans l'autre sens." : autre ? `L'échelle ${SUITE_TF[autre]} dit le contraire.` : "Une échelle plus longue dit le contraire.", .3);
+  if (crypto && a.ticker !== "BTC-USD") dire("tendance", "Le Bitcoin d'accord", btc[tf] !== inverse, "Il ne dit pas le contraire.", "Le Bitcoin va dans l'autre sens.", .3);
   if (e.tendance != null) dire("longue", "La tendance longue", e.tendance === (achat ? 1 : -1), `Le prix est ${achat ? "au-dessus" : "en dessous"} de sa moyenne des 200 dernières bougies.`,
     `Le prix est ${achat ? "sous" : "au-dessus de"} sa moyenne des 200 dernières bougies (${prix(e.mm200)}) : pas ${achat ? "d'achat" : "de vente"} contre la tendance.`, e.atr > 0 ? borner(1 - Math.abs((e.cloture ?? e.prix) - e.mm200) / (5 * e.atr), 0, .95) : .3);
   dire("marche", "Le marché ouvert", crypto || ouvert, crypto ? "Ouvert jour et nuit." : "Ouvert en ce moment.", "Fermé : pas de nouvel ordre avant la réouverture.", .5);
@@ -1851,7 +1852,7 @@ const ABREGES = [[/\b(pk|pq|pkoi|prkoi|pourkoi|pr ?quoi)\b/g, "pourquoi"], [/\bp
 /* le plus précis d'abord : « mines d'or » n'est pas l'or, « j'ai perdu de l'argent » ne parle pas du métal */
 const QUI = [["GDX", /\b(gdx|mines?( d'or)?)\b/], ["GC=F", /\b(or|gold|xau(usd)?)\b/], ["SI=F", /\b(silver|xag(usd)?)\b|\b(achete[rz]?|achat|vend(re|s)?|prix|cours)( de| du)? l'argent\b|\bl'argent\b(?! que)|^argent$/], ["PL=F", /\b(platine|platinum|xpt)\b/], ["HG=F", /\b(cuivre|copper)\b/],
   ["BZ=F", /\b(petrole? )?brent\b/], ["CL=F", /\b(petrole?( wti)?|wti|crude|oil)\b/], ["NG=F", /\b(gaz|gas|natgas)( naturel)?\b/], ["ZW=F", /\b(ble|wheat)\b/], ["ZC=F", /\b(corn|m_ais)\b|\b(le|du|prix|cours) mais\b/],
-  ["^GSPC", /\bs ?& ?p( ?500)?\b|\b(sp ?500|spx|us ?500|wall street)\b/], ["^NDX", /\b(nasdaq( ?100)?|nas ?100|ndx|us ?(tech ?)?100)\b/], ["^FCHI", /\b(cac( ?40)?|france ?40|fra ?40)\b/], ["^GDAXI", /\b(dax( ?40)?|germany ?40|ger ?40|de ?40)\b/],
+  ["^DJI", /\b(dow( ?jones)?|djia?|us ?30|wall street 30)\b/], ["^RUT", /\b(russell?s?( ?2000)?|rut|rty|us ?2000)\b/], ["^GSPC", /\bs ?& ?p( ?500)?\b|\b(sp ?500|spx|us ?500|wall street)\b/], ["^NDX", /\b(nasdaq( ?100)?|nas ?100|ndx|us ?(tech ?)?100)\b/], ["^FCHI", /\b(cac( ?40)?|france ?40|fra ?40)\b/], ["^GDAXI", /\b(dax( ?40)?|germany ?40|ger ?40|de ?40)\b/],
   ["EURUSD=X", /\beuros?( (en|contre|vs))?( le)? ?\/? ?(usd|dollars?)\b|\beur ?\/? ?usd\b|\bl'euro\b/], ["JPY=X", /\b(usd ?\/? ?jpy|jpy|(dollar[ /]?)?yen)\b/], ["BTC-USD", /\b(bitcoins?|btc)\b/], ["ETH-USD", /\b(ethereum|ether|eth)\b/], ["SOL-USD", /\b(solana|sol)\b/], ["DOGE-USD", /\b(dogecoins?|doge)\b/]];
 const PROCHES = [["bitcoin", "BTC-USD"], ["ethereum", "ETH-USD"], ["solana", "SOL-USD"], ["dogecoin", "DOGE-USD"], ["petrole", "CL=F"], ["nasdaq", "^NDX"], ["platine", "PL=F"]];   // fautes de frappe
 function ecartMots(a, b){   // nombre de lettres à changer pour passer d'un mot à l'autre
@@ -1929,7 +1930,9 @@ function suitesMarche(nom){   // ce qu'on peut encore demander sur ce marché : 
 /* =====================================================================
    Marchés et graphiques : un fichier de bougies par marché, ouvert seulement quand on en a besoin
    ===================================================================== */
-const marche = t => DATA && DATA.actifs.find(a => a.ticker === t) || null;
+const tousMarches = () => DATA ? [...DATA.actifs, ...(DATA.rebonds || [])] : [];   // les marchés de l'appli, puis les indices suivis seulement pour les rebonds (Dow Jones, Russell 2000)
+const marche = t => tousMarches().find(a => a.ticker === t) || null;
+const seulRebond = a => !!a && !(a.echelles || {})["1h"] && !!(a.echelles || {})[REBOND];
 const BOUGIES = new Map();   // marché -> {v: analyse lue, d: {échelle: bougies}, attente: lecture en cours}
 const dessinDe = tf => tf === "rebond" ? "1h" : tf;   // un rebond dure quelques jours : il se regarde en bougies d'une heure
 const grapheDe = (a, tf) => { const b = a && BOUGIES.get(a.ticker); return b && b.d && b.d[dessinDe(tf)] || null; };
@@ -1959,7 +1962,7 @@ function quandGraphe(zone, ticker, fn){   // la zone respire pendant la lecture,
    ===================================================================== */
 const NOMS = {"GC=F":"l'or","SI=F":"l'argent (métal)","PL=F":"le platine","GDX":"les mines d'or","HG=F":"le cuivre",
   "CL=F":"le pétrole (WTI)","BZ=F":"le pétrole (Brent)","NG=F":"le gaz naturel","ZW=F":"le blé","ZC=F":"le maïs",
-  "^GSPC":"le S&P 500","^NDX":"le Nasdaq","^FCHI":"le CAC 40","^GDAXI":"le DAX","EURUSD=X":"l'euro contre le dollar",
+  "^GSPC":"le S&P 500","^NDX":"le Nasdaq","^DJI":"le Dow Jones","^RUT":"le Russell 2000","^FCHI":"le CAC 40","^GDAXI":"le DAX","EURUSD=X":"l'euro contre le dollar",
   "JPY=X":"le dollar contre le yen","BTC-USD":"le Bitcoin","ETH-USD":"l'Ethereum","SOL-USD":"le Solana","DOGE-USD":"le Dogecoin"};
 const le = a => NOMS[a.ticker] || a.nom;
 const nomCourt = a => net(a.nom).replace(/ \(.*\)/, "");
@@ -1991,7 +1994,7 @@ const euroDe = p => (marche(p.ticker) || {}).euro;
 const phraseEuro = a => !a.euro || a.euro === 1 ? "" : `Ce marché est en ${a.ticker === "JPY=X" ? "yens" : "dollars"} et ton compte en euros : calculé avec 1 € = ${prix(a.euro)} ${a.ticker === "JPY=X" ? "yens" : "$"}.`;
 const risqueDe = p => p.qte ? Math.max(0, -gainEuros(p, p.stop, euroDe(p))) : 0;   // ce que cette position peut encore perdre, en euros
 const ECHELLES = [["15m", "15 min"], ["1h", "1 h"], ["4h", "4 h"]];
-const REBOND = "rebond", estRebond = v => v.tf === REBOND;   // les ordres « rebond » (S&P 500 et Nasdaq), à part : décidés une fois par jour, à la clôture de Wall Street, et jamais mêlés au choix de l'échelle
+const REBOND = "rebond", estRebond = v => v.tf === REBOND;   // les ordres « rebond » (S&P 500, Nasdaq, Dow Jones, Russell 2000), à part : décidés une fois par jour, à la clôture de Wall Street, et jamais mêlés au choix de l'échelle
 const NOMS_TF = {"5m": "5 min", "15m": "15 min", "1h": "1 h", "4h": "4 h", "1d": "1 jour", [REBOND]: "rebond"};
 const MIN_TF = {"15m": 15, "1h": 60, "4h": 240, "1d": 1440};
 const nomTF = tf => NOMS_TF[tf] || tf;
@@ -2002,7 +2005,7 @@ const prochaineCloture = tf => { const m = MIN_TF[tf || "15m"] * 60000; return M
 
 /* séances des produits cotés en bourse : pas d'ordre hors séance ni dans les 30 dernières minutes */
 const SEANCES = {"GDX": ["America/New_York", 570, 960, true], "^GSPC": ["America/New_York", 570, 960, false],
-  "^NDX": ["America/New_York", 570, 960, false], "^FCHI": ["Europe/Paris", 540, 1050, false], "^GDAXI": ["Europe/Berlin", 540, 1050, false]};
+  "^NDX": ["America/New_York", 570, 960, false], "^DJI": ["America/New_York", 570, 960, false], "^RUT": ["America/New_York", 570, 960, false], "^FCHI": ["Europe/Paris", 540, 1050, false], "^GDAXI": ["Europe/Berlin", 540, 1050, false]};
 function seance(a){
   if (a.categorie === "Crypto") return {bloque: false, msg: ""};
   const {jour, min} = heureLocale((SEANCES[a.ticker] || ["Europe/Paris"])[0], Date.now());
@@ -2050,7 +2053,7 @@ function calculerVue(a, tf){
     maintenant: ok && (!i || i.ouvert), intraday: i ? {...i, timing: ok ? (i.ouvert ? "maintenant" : "ferme") : null} : null};
 }
 const vueAvecRebond = (a, tf) => { const v = vueActif(a, tf), r = vueActif(a, REBOND); return r && r.ok ? r : v; };   // un rebond n'est sur aucune échelle : il se voit de partout (le robot ne donne jamais deux ordres sur le même marché)
-const vues = (tf = TF) => DATA ? DATA.actifs.flatMap(a => [...(tf ? [tf] : ECHELLES.map(([k]) => k)), REBOND].map(k => vueActif(a, k))).filter(Boolean) : [];   // une par marché et par échelle montrée ; les rebonds, toujours
+const vues = (tf = TF) => DATA ? tousMarches().flatMap(a => [...(tf ? [tf] : ECHELLES.map(([k]) => k)), REBOND].map(k => vueActif(a, k))).filter(Boolean) : [];   // une par marché et par échelle montrée ; les rebonds, toujours
 const valides = tf => vues(tf).filter(a => a.ok).sort(parPriorite);
 
 /* =====================================================================
@@ -2100,7 +2103,7 @@ const delaiRebond = v => `À passer le plus tôt possible, avant <b>${avantLe(ut
 const pauseLongue = v => Date.parse(jourParis(utc(v.jusqua))) - Date.parse(jourParis(Date.now())) > 86400000;   // un week-end ou un jour férié avant l'heure limite
 const pauseRebond = v => pauseLongue(v) ? "normal le week-end et les jours fériés" : "petite pause le soir";
 const sansGras = t => t.replace(/<[^>]+>/g, "");   // pour les messages du téléphone et les listes où le gras prendrait sa propre ligne
-const surCent = x => Math.round(x * 100), demiRebond = () => enFetes() ? "mise réduite de moitié pendant les fêtes" : "mise partagée entre les deux indices";
+const surCent = x => Math.round(x * 100), demiRebond = () => enFetes() ? "mise réduite de moitié pendant les fêtes" : "mise partagée entre les indices, qui bougent ensemble";
 const bilanRebond = (v, perte) => `Testé ${v.nb_trades} fois sur ${Math.round(v.annees_testees)} ans : gagnant ${surCent(v.taux_reussite)} fois sur 100. De petits gains : un rebond gagné rapporte en moyenne ${euros(v.gain_moyen * perte)} pour ${euros(perte)} risqués, un rebond raté en coûte ${euros(-v.perte_moyenne * perte)}. Au total, ${eurosS(v.esperance * perte)} par ordre en moyenne, frais compris.`;
 const finDuRebond = j => `<b>${majuscule(esc(j.motif))}</b>${/^\d/.test(j.motif) ? ", on n'insiste pas" : ""} : l'achat donné ${heureFr(j.date)} à <b>${prix(j.prix)}</b> se termine maintenant.`;
 const delaiVente = j => j.ferme_avant && utc(j.ferme_avant) > Date.now() ? `avant <b>${avantLe(utc(j.ferme_avant), Date.now())}</b>` : "<b>dès que possible</b>";
@@ -2512,7 +2515,7 @@ const sortieDabord = (sorties, ordres) => sorties.length > 0 && !(ordres.length 
 function sortieFaite(cle){ const l = store.get("sortiesVues", []); l.push(cle); store.set("sortiesVues", l.slice(-50)); }
 function regleSortie(j){   // sortie anticipée prévue pour cet ordre : "neutre", "inverse" ou null
   if ("sortie" in j) return j.sortie;
-  const a = DATA.actifs.find(x => x.ticker === j.ticker), e = a && (a.echelles || {})[j.tf];
+  const a = marche(j.ticker), e = a && (a.echelles || {})[j.tf];
   return e && e.sorties ? e.sorties[j.vers] || null : null;
 }
 function ordreDePosition(p){   // l'ordre de l'appli qui correspond à une position suivie
@@ -2688,7 +2691,7 @@ function rendreMaintenant(anim){
   poser("#presque", pr.length ? `<div class="titre"><h2>Presque validés</h2><span class="aside">ne les prends pas</span></div>
     <p class="chapo">Ces signaux ont raté l'examen de peu, ou attendent une confirmation. Ils passeront dans les ordres validés s'ils se confirment.</p>
     <div class="liste">${pr.map(a => { const v = a.validation || {};
-      return ligne(a, `<span class="tag wait">${a.decision === "ACHAT" ? "Achat ?" : "Vente ?"}</span>`, a.en_attente ? "validé une fois : confirmation à la prochaine analyse" : motif(net((v.motifs && v.motifs[0]) || "contredit par une échelle plus longue")),
+      return ligne(a, `<span class="tag wait">${a.decision === "ACHAT" ? "Achat ?" : "Vente ?"}</span>`, a.en_attente ? "validé une fois : confirmation à la prochaine analyse" : motif(net((v.motifs && v.motifs[0]) || "pas encore assez sûr")),
         `${prix(a.prix)}<small class="muted">${estRebond(a) ? `${surCent(v.taux_reussite)} % gagnants` : v.proba_esperance_pos ? "tests " + pc(v.proba_esperance_pos) : ""}</small>`); }).join("")}</div>` : "");
   const jo = vues().filter(a => a.decision !== "NEUTRE" && ((a.joue && a.joue.sens === a.decision) || (a.trop_tard && a.valide)));
   poser("#joues", jo.length ? `<div class="titre"><h2>Déjà donnés</h2><span class="aside">ne les reprends pas</span></div>
@@ -2710,7 +2713,7 @@ function entrer(s){
 }
 /* état en direct d'un ordre de l'appli : résultat, distance, marché ouvert ou fermé */
 function etatTrade(j){
-  const a = DATA.actifs.find(x => x.ticker === j.ticker) || {}, s = j.vers === "ACHAT" ? 1 : -1;
+  const a = marche(j.ticker) || {}, s = j.vers === "ACHAT" ? 1 : -1;
   const cur = prixActuel(j.ticker, j.tf) ?? j.prix, R = Math.abs(j.prix - j.stop) || 1;
   const r = s * (cur - j.prix) / R, eur = r * (j.risque || (DATA && DATA.risque) || 0.01) * capital();
   const ferme = a.categorie !== "Crypto" && a.intraday && !a.intraday.ouvert;
@@ -2729,7 +2732,7 @@ function noteSortie(j){
   return `<p class="sous-note" style="margin-top:10px"><b>Sortie anticipée prévue</b> : si le signal ${regle === "inverse" ? "se retourne" : "retombe"}, l'appli te dira de fermer avant l'objectif (sur ce marché, ça a mieux marché que d'attendre).</p>`;
 }
 function noteFerie(j){
-  const a = DATA.actifs.find(x => x.ticker === j.ticker) || {};
+  const a = marche(j.ticker) || {};
   if (a.categorie === "Crypto") return "";
   const f = feriesProches(2).filter(x => x.ferme || x.date !== DATA.feries.date);
   if (!f.length) return "";
@@ -2758,7 +2761,7 @@ function htmlEnCours(){
           <p class="sous-note">Chances d'être touché en premier si le prix bouge au hasard${c.h ? `. Dénouement probable : ${dureeH(c.h)} de cotation` : ""}.</p></div>` : ""}
         ${j.sortie_vue ? noteSortie(j) : ""}${noteFerie(j)}
         <details><summary>Comprendre ce trade</summary><p class="sous-note" style="margin-top:12px;font-size:13px">${msg}</p>${j.sortie_vue ? "" : noteSortie(j)}
-          <p class="sous-note" style="margin-top:10px">Montants pour ton capital de ${euros(capital())}, avec la mise conseillée (${pc2 != null ? ((j.risque || .01) * 100).toFixed(1).replace(".", ",") : 1} % risqué).</p></details>
+          <p class="sous-note" style="margin-top:10px">Montants pour ton capital de ${euros(capital())}, avec la mise conseillée (${partDe(j.risque || .01)} risqué).</p></details>
         <div class="boutons"><button class="btn plein" data-revivre="${i}">Revivre</button><button class="btn leger" data-en-cours-courbe="${i}">Courbe</button></div>
       </article>`; }).join("")}` : "";
 }
@@ -2769,7 +2772,7 @@ document.addEventListener("click", e => {
 });
 function fermerPasAPas(cle){
   const j = JOURNAL.find(x => cleOrdre(x) === cle); if (!j) return;
-  const a = DATA.actifs.find(x => x.ticker === j.ticker) || {}, achat = j.vers === "ACHAT", cur = prixActuel(j.ticker, j.tf);
+  const a = marche(j.ticker) || {}, achat = j.vers === "ACHAT", cur = prixActuel(j.ticker, j.tf);
   const R = Math.abs(j.prix - j.stop) || 1, rCur = (achat ? 1 : -1) * ((cur ?? j.sortie_prix) - j.prix) / R, eur = rCur * (j.risque || DATA.risque || 0.01) * capital();
   const iPos = mesPositions().findIndex(p => ordreDePosition(p) === j);
   ouvrirFeuille(`<div class="eyebrow">${estRebond(j) ? "Vente prévue" : "Sortie avant l'objectif"} · ${nomTF(j.tf)}</div><h3>Fermer ta position : ${esc(nomCourt(j))}</h3>`,
@@ -2785,7 +2788,7 @@ function fermerPasAPas(cle){
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-fermer-pas]"); if (b) { vibrer(); fermerPasAPas(b.dataset.fermerPas); } });
 function pourquoiVendre(){   // la vente d'un rebond est prévue dès l'achat
-  const v = DATA.actifs.map(a => ((a.echelles || {})[REBOND] || {}).validation).find(Boolean);
+  const v = tousMarches().map(a => ((a.echelles || {})[REBOND] || {}).validation).find(Boolean);
   ouvrirFeuille(`<div class="eyebrow">Vente d'un rebond</div><h3>Pourquoi vendre maintenant ?</h3>`,
     `<p class="g-texte" style="margin-top:14px">Un rebond, c'est court : on achète après quelques jours de baisse, on vend dès que Wall Street finit une séance en hausse, ou au bout de 3 séances. C'était prévu dès l'achat.</p>
      ${v ? `<p class="g-texte">Dans les tests, cette règle a gagné <b>${surCent(v.taux_reussite)} fois sur 100</b> : un rebond gagné rapporte en moyenne ${enFois(v.gain_moyen)} fois le risque, un rebond raté en coûte ${enFois(-v.perte_moyenne)}. Garder plus longtemps, ce serait faire un autre pari, que ces chiffres ne couvrent plus.</p>` : ""}
@@ -2864,8 +2867,9 @@ document.addEventListener("click", e => {
 $("#filtreTexte").addEventListener("input", () => rendreMarches(false));
 
 /* fiche d'un marché */
+const sansOrdreRebond = a => { const v = vueActif(a, REBOND) || {}; return `L'appli suit cet indice <b>seulement pour les rebonds</b> : ${etatRebond(v).toLowerCase()} en ce moment.`; };
 function ouvrirMarche(ticker, tf){
-  const a = DATA.actifs.find(x => x.ticker === ticker); if (!a) return;
+  const a = marche(ticker); if (!a) return;
   tf = dessinDe(tf || echelleDe(a)); G_FICHE = ticker;
   const fav = favoris().has(ticker), v = a.intraday && a.intraday.variation_jour, vu = vueAvecRebond(a, tf) || {}, e = (a.echelles || {})[tf] || {}, o = vu.ok ? vu : e;
   const tete = `<div class="eyebrow">${esc(cat(a))} · « ${esc(a.capital_com || a.nom)} » · levier max ${a.levier_max || 1}:1</div>
@@ -2874,24 +2878,24 @@ function ouvrirMarche(ticker, tf){
     const val = x.validation || {}, etat = x.ok ? "Ordre validé" : estRebond(x) ? etatRebond(x) : x.decision === "NEUTRE" ? "Rien de clair" : x.joue && x.joue.sens === x.decision ? "Déjà joué" : x.presque ? "Presque" : t === "1d" ? "Sert à confirmer" : "Pas assez sûr";
     return `<tr><td>${majuscule(nomTF(t))}</td><td><span class="tag ${x.decision === "ACHAT" ? "up" : x.decision === "VENTE" ? "down" : "neutre"} ${x.ok ? "plein" : ""}">${x.decision === "ACHAT" ? "Hausse" : x.decision === "VENTE" ? "Baisse" : "Neutre"}</span></td>
       <td>${etat}</td><td class="n num">${val.proba_esperance_pos ? pc(estRebond(x) ? Math.min(.99, val.proba_esperance_pos) : val.proba_esperance_pos) : "–"}</td><td class="n num">${val.nb_trades || "–"}</td></tr>`; };
-  const motifs = (e.validation && e.validation.motifs || []).map(m => motif(net(m)));
+  const seul = seulRebond(a), motifs = (e.validation && e.validation.motifs || []).map(m => motif(net(m)));
   const votes = (a.votes || []).filter(x => x.poids > 0).sort((x, y) => y.poids - x.poids), maxP = Math.max(...votes.map(x => x.poids), .0001);
   const corps = `
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-      <div class="tfs" id="tfsFiche">${["15m", "1h", "4h", "1d"].map(t => `<button data-tf-fiche="${t}" class="${t === tf ? "on" : ""}">${nomTF(t)}</button>`).join("")}</div>
-      <button class="btn leger" id="btnFav" style="min-height:36px;margin-top:16px">${fav ? "Retirer des favoris" : "Ajouter aux favoris"}</button>
+      <div class="tfs" id="tfsFiche">${(seul ? ["1h", "1d"] : ["15m", "1h", "4h", "1d"]).map(t => `<button data-tf-fiche="${t}" class="${t === tf ? "on" : ""}">${nomTF(t)}</button>`).join("")}</div>
+      ${seul ? "" : `<button class="btn leger" id="btnFav" style="min-height:36px;margin-top:16px">${fav ? "Retirer des favoris" : "Ajouter aux favoris"}</button>`}
     </div>
     ${outilsGraphe("fiche")}
     <div class="zone-graphe" id="zgM" style="height:min(50vh,400px)"></div><div class="info-graphe" id="infoM"></div>
-    ${vu.ok ? `<div class="section-f">${ficheOrdre(vu)}</div>` : `<div class="note ${vu.decision === "NEUTRE" ? "" : "alerte"}" style="margin-top:18px">${vu.decision === "NEUTRE" ? `Rien de clair sur l'échelle ${nomTF(tf)} pour l'instant.`
+    ${vu.ok ? `<div class="section-f">${ficheOrdre(vu)}</div>` : seul ? `<div class="note" style="margin-top:18px">${sansOrdreRebond(a)}</div>` : `<div class="note ${vu.decision === "NEUTRE" ? "" : "alerte"}" style="margin-top:18px">${vu.decision === "NEUTRE" ? `Rien de clair sur l'échelle ${nomTF(tf)} pour l'instant.`
       : `Le marché penche à la <b>${vu.decision === "ACHAT" ? "hausse" : "baisse"}</b> sur ${nomTF(tf)}, mais ce n'est pas un ordre : ${esc(motifs[0] || "pas assez sûr")}.`}</div>`}
-    <button class="btn plein large" style="margin-top:16px" data-feu="${esc(ticker)}" data-tf="${vu.ok ? vu.tf : tf === "1d" ? echelleDe(a) : tf}">Puis-je entrer maintenant ?</button>
+    <button class="btn plein large" style="margin-top:16px" data-feu="${esc(ticker)}" data-tf="${vu.ok ? vu.tf : seul ? REBOND : tf === "1d" ? echelleDe(a) : tf}">Puis-je entrer maintenant ?</button>
     <div id="energieM">${htmlEnergie(a)}</div>
     ${(() => { const l = liensDe(ticker).filter(x => Math.abs(x.v) >= .5).slice(0, 4); return l.length ? `<div class="section-f"><span class="eyebrow">Bouge avec</span><p style="margin:10px 0 0;font-size:14.5px;line-height:1.6">${l.map(x => `<b>${esc(nomDe(x.ticker))}</b> à ${Math.round(Math.abs(x.v) * 100)} %${x.v < 0 ? " (à l'opposé)" : ""}`).join(", ")}. Prendre deux de ces marchés en même temps, c'est doubler le même pari.</p></div>` : ""; })()}
     <div class="section-f"><span class="eyebrow">Lecture par échelle</span><div class="defile"><table class="t"><tr><th>Échelle</th><th>Direction</th><th>État</th><th class="n">Sûr à</th><th class="n">Tests</th></tr>
       ${["15m", "1h", "4h", "1d", REBOND].map(ligneTF).join("")}</table></div></div>
-    <div class="section-f"><span class="eyebrow">Pourquoi</span><ul class="pourquoi">${pourquoi({...a, ...e, votes: a.votes}).map(x => `<li>${x}</li>`).join("")}</ul>
-      ${alertesClaires({alertes: e.alertes || a.alertes}).map(x => `<div class="note alerte">${esc(x)}</div>`).join("")}</div>
+    ${seul ? "" : `<div class="section-f"><span class="eyebrow">Pourquoi</span><ul class="pourquoi">${pourquoi({...a, ...e, votes: a.votes}).map(x => `<li>${x}</li>`).join("")}</ul>
+      ${alertesClaires({alertes: e.alertes || a.alertes}).map(x => `<div class="note alerte">${esc(x)}</div>`).join("")}</div>`}
     ${votes.length ? `<div class="section-f"><span class="eyebrow">Les méthodes d'analyse (1 jour)</span>${votes.map(x => `<div class="vote"><span>${esc(x.strategie)}</span>
       <span class="bar"><i style="width:${Math.round(x.poids / maxP * 100)}%"></i></span><span class="tag ${x.position > 0 ? "up" : x.position < 0 ? "down" : "neutre"}" style="justify-self:end">${x.position > 0 ? "Hausse" : x.position < 0 ? "Baisse" : "Neutre"}</span></div>`).join("")}</div>` : ""}
     ${a.actus && a.actus.length ? `<div class="section-f"><span class="eyebrow">Actualités (${a.nb_actus || a.actus.length} lues)</span><ul class="pourquoi">${a.actus.slice(0, 6).map(n => `<li><span class="${n.note > 0 ? "gain" : n.note < 0 ? "perte" : "muted"}">●</span> <a href="${esc(n.lien)}" target="_blank" rel="noopener">${esc(net(n.titre))}</a></li>`).join("")}</ul></div>` : ""}
@@ -2915,7 +2919,7 @@ function ouvrirMarche(ticker, tf){
     });
     $$("[data-tf-fiche]").forEach(b => b.onclick = () => { vibrer(); ouvrirMarche(ticker, b.dataset.tfFiche); });
     $("#alCreer").onclick = () => creerAlerte(ticker, +$("#alPrix").value);
-    $("#btnFav").onclick = () => { const f = favoris(); f.has(ticker) ? f.delete(ticker) : f.add(ticker); store.set("favoris", [...f]); vibrer(12);
+    if (!seul) $("#btnFav").onclick = () => { const f = favoris(); f.has(ticker) ? f.delete(ticker) : f.add(ticker); store.set("favoris", [...f]); vibrer(12);
       toast(f.has(ticker) ? `${esc(nomCourt(a))} ajouté aux favoris` : `${esc(nomCourt(a))} retiré des favoris`); ouvrirMarche(ticker, tf); rendreMarches(false); };
   };
   if (feuille.open && FICHE && FICHE.ticker === ticker) { poser("#feuilleTete", teteFeuille(tete)); poser("#feuilleCorps", corps); brancher(); }   // même marché : mis à jour sur place
@@ -2951,7 +2955,7 @@ const ACTIONS = () => [
 let ACT_PAL = [];
 function filtrerPalette(){
   const q = $("#paletteTexte").value.trim().toLowerCase();
-  const l = DATA.actifs.filter(a => !q || (a.nom + " " + a.ticker + " " + (a.capital_com || "") + " " + cat(a)).toLowerCase().includes(q)).slice(0, 12);
+  const l = tousMarches().filter(a => !q || (a.nom + " " + a.ticker + " " + (a.capital_com || "") + " " + cat(a)).toLowerCase().includes(q)).slice(0, 12);
   SEL = Math.min(SEL, Math.max(0, l.length - 1));
   ACT_PAL = ACTIONS().filter(x => !q || (x.t + " " + x.s).toLowerCase().includes(q)).slice(0, q ? 5 : 3);
   const nA = ACT_PAL.length;
@@ -2979,7 +2983,7 @@ $("#btnRecherche2").onclick = () => { ouvrirOnglet("marches"); setTimeout(() => 
    POSITIONS
    ===================================================================== */
 const mesPositions = () => store.get("positions", []);
-const ordreDe = el => vueActif(DATA.actifs.find(x => x.ticker === (el.dataset.prendre || el.dataset.copier || el.dataset.grapheOrdre || el.dataset.guide)), el.dataset.tf || TF);
+const ordreDe = el => vueActif(marche((el.dataset.prendre || el.dataset.copier || el.dataset.grapheOrdre || el.dataset.guide)), el.dataset.tf || TF);
 const historique = () => store.get("historique", []);
 function ajouterPosition(p){
   const l = mesPositions();
@@ -2993,13 +2997,13 @@ function depuisOrdre(a){
     sens: a.decision === "ACHAT" ? 1 : -1, entree: a.prix, stop: a.stop, tp: a.tp2, qte: p ? p.unites : null, be: beDe(a), date: new Date().toISOString()};
 }
 function depuisJournal(j){
-  const a = DATA.actifs.find(x => x.ticker === j.ticker) || {};
+  const a = marche(j.ticker) || {};
   const p = plan({prix: j.prix, stop: j.stop, levier_max: a.levier_max, risque: j.risque, euro: a.euro});
   return {id: `${j.ticker}|${j.tf}|${j.prix}`, ticker: j.ticker, nom: nomCourt(j), cc: a.capital_com || j.nom, tf: j.tf || "1d",
     sens: j.vers === "ACHAT" ? 1 : -1, entree: j.prix, stop: j.stop, tp: j.tp2, qte: p ? p.unites : null, date: j.date, be: !!j.be};
 }
 function prixActuel(t, tf){
-  const a = DATA.actifs.find(x => x.ticker === t); if (!a) return null;
+  const a = marche(t); if (!a) return null;
   const e = (a.echelles || {})["15m"] || (a.echelles || {})[tf] || {};
   return e.prix ?? a.prix;
 }
@@ -3016,7 +3020,7 @@ function etatPosition(p){
   const cur = prixActuel(p.ticker, p.tf), x = extremesDepuis(p), y = p.stopDate ? extremesDepuis({...p, date: p.stopDate}) : x;   // stop remonté : seuls les prix d'après comptent
   const tpTouche = x && (p.sens > 0 ? x.haut >= p.tp : x.bas <= p.tp) || cur != null && (p.sens > 0 ? cur >= p.tp : cur <= p.tp);
   const slTouche = y && (p.sens > 0 ? y.bas <= p.stop : y.haut >= p.stop) || cur != null && (p.sens > 0 ? cur <= p.stop : cur >= p.stop);
-  const a = DATA.actifs.find(y => y.ticker === p.ticker), e = a && (a.echelles || {})[p.tf];
+  const a = marche(p.ticker), e = a && (a.echelles || {})[p.tf];
   const retourne = e && e.decision === (p.sens > 0 ? "VENTE" : "ACHAT"), o = ordreDePosition(p);
   const R = Math.abs(p.entree - p.stop) || Math.abs(p.entree - p.tp) / 2;
   if (tpTouche) return {cur, cls: "gain", msg: "Le take profit a sans doute été touché : vérifie sur Capital.com, la position devrait être clôturée en gain.", fini: "tp"};
@@ -3163,10 +3167,10 @@ function ouvrirCalculatrice(){
       const seg = $("#kS"), cur = seg.querySelector(".curseur");
       const place = () => { const b = seg.querySelector(".on"); cur.style.width = b.offsetWidth + "px"; cur.style.transform = `translateX(${b.offsetLeft}px)`;
         seg.querySelectorAll("button").forEach(x => x.style.color = x.classList.contains("on") ? "var(--bg)" : ""); };
-      const remplir = () => { const a = DATA.actifs.find(x => x.ticker === $("#kM").value); const pa = ((a.echelles || {})["15m"] || {}).prix ?? a.prix;
+      const remplir = () => { const a = marche($("#kM").value); const pa = ((a.echelles || {})["15m"] || {}).prix ?? a.prix;
         const atr = ((a.echelles || {})["1h"] || {}).atr || a.atr || pa * .01;
         $("#kE").value = +(+pa).toPrecision(6); $("#kL").value = +(pa - s * 2 * atr).toPrecision(6); $("#kT").value = +(pa + s * 4 * atr).toPrecision(6); calc(); };
-      const calc = () => { const a = DATA.actifs.find(x => x.ticker === $("#kM").value), e = +$("#kE").value, st = +$("#kL").value, tp = +$("#kT").value || null;
+      const calc = () => { const a = marche($("#kM").value), e = +$("#kE").value, st = +$("#kL").value, tp = +$("#kT").value || null;
         const p = plan({prix: e, stop: st, tp1: tp, tp2: tp, levier_max: a.levier_max, euro: a.euro}, +$("#kR").value);
         const mauvais = e && st && s * (e - st) <= 0;
         $("#kOut").style.gridTemplateColumns = "1fr 1fr";
@@ -3622,14 +3626,14 @@ function surveillerNouveaux(){
   const vus = store.get("vus3", null);
   if (vus) {
     const nouveaux = cles.filter(k => !vus.includes(k));
-    nouveaux.slice(0, 3).forEach(k => { const [t, tf] = k.split("|"), a = vueActif(DATA.actifs.find(x => x.ticker === t), tf);
+    nouveaux.slice(0, 3).forEach(k => { const [t, tf] = k.split("|"), a = vueActif(marche(t), tf);
       toast(`Nouvel ordre : <b>${esc(verbe(a))}</b> (${nomTF(tf)})`, {type: a.decision === "ACHAT" ? "up" : "down", duree: 9000,
         action: {texte: "Voir", fn: () => { ouvrirOnglet("maintenant"); if (TF && TF !== tf && tf !== REBOND) choisirTF(""); }}});
       if ("Notification" in window && Notification.permission === "granted" && document.hidden)
         try { new Notification(`${verbe(a)} (${nomTF(tf)})`, {body: `${estRebond(a) ? sansGras(delaiRebond(a)) + " " : ""}Prix ${prix(a.prix)} · stop ${prix(a.stop)} · ${but(a)} ${prix(a.tp2)}`, icon: "icone-192.png", tag: k}); } catch(e){}
     });
     if (nouveaux.length) { carillon(); vibrer([12, 60, 12]);
-      if (veille.open) { const [t, tf] = nouveaux[0].split("|"), a = vueActif(DATA.actifs.find(x => x.ticker === t), tf);
+      if (veille.open) { const [t, tf] = nouveaux[0].split("|"), a = vueActif(marche(t), tf);
         alerteVeille(a.decision === "ACHAT" ? "up" : "down", `Nouvel ordre · ${nomTF(tf)}`, verbe(a), () => { fermerVeille(); setTimeout(() => ouvrirGuide(a), 350); }); } }
   }
   store.set("vus3", cles);
@@ -3991,7 +3995,7 @@ function marcheCourantSalle(){
 }
 /* marché en grand, sans quitter la salle */
 function ouvrirFocus(ticker, silencieux){
-  const a = DATA.actifs.find(x => x.ticker === ticker); if (!a) return;
+  const a = marche(ticker); if (!a) return;
   SALLE.focus = ticker;
   const tf = SALLE.tf, e = (a.echelles || {})[tf] || {}, v = (a.intraday && a.intraday.variation_jour) || 0, vu2 = vueAvecRebond(a, tf) || {}, o = vu2.ok ? vu2 : e, val = o.validation || {};
   const idx = LISTE_SALLE.findIndex(x => x.ticker === ticker);
@@ -4449,7 +4453,7 @@ document.addEventListener("click", e => { const g = e.target.closest("[data-nd]"
    FEU VERT : les vérifications d'un pro avant d'entrer, faites en une seconde
    ===================================================================== */
 function verifications(ticker, tf){
-  const a = DATA.actifs.find(x => x.ticker === ticker), v = vueActif(a, tf) || {}, l = [], add = (e, t, d) => l.push({e, t, d});
+  const a = marche(ticker), v = vueActif(a, tf) || {}, l = [], add = (e, t, d) => l.push({e, t, d});
   const e = (a.echelles || {})[tf] || {}, val = e.validation || {}, crypto = a.categorie === "Crypto";
   const autre = [...ECHELLES.map(([k]) => k), REBOND].map(k => vueActif(a, k)).find(x => x && x.ok), reb = v.ok && estRebond(v);   // un rebond se passe du soir au lendemain 15 h 30 : ni la séance, ni l'écart de prix, ni une annonce ne l'annulent
   if (reb) add("ok", "L'appli a donné un ordre", `${verbe(v)}, un rebond : gagnant ${surCent(val.taux_reussite)} fois sur 100 dans les tests.`);
@@ -4472,7 +4476,7 @@ function verifications(ticker, tf){
   const f = DATA.feries || {}; if (f.aujourdhui && !crypto) add(reb ? "bof" : "non", "Jour férié", `${f.aujourdhui.nom} : ${reb ? "si Capital.com affiche « marché fermé », attends la réouverture, l'ordre reste valable" : "pas de nouvel ordre aujourd'hui"}.`); else if (f.fetes) add("bof", "Période des fêtes", "Marchés au ralenti : la mise est déjà réduite de moitié.");
   const s = v.decision === "ACHAT" ? 1 : v.decision === "VENTE" ? -1 : 0, pos = mesPositions();
   const double = pos.map(p => ({p, l: p.ticker === ticker ? 1 : lienEntre(ticker, p.ticker)})).filter(x => x.l != null && Math.abs(x.l) >= .7 && (!s || Math.sign(x.l) * x.p.sens === s));
-  if (reb && double.length && v.risque < DATA.risque && double.every(({p}) => p.tf === REBOND && p.ticker !== ticker)) add("ok", "Mise déjà réduite", `Ta position sur ${esc(double[0].p.nom)} suit presque ce marché : la mise de cet ordre a été réduite de moitié pour ça.`);
+  if (reb && double.length && v.risque < DATA.risque && double.every(({p}) => p.tf === REBOND && p.ticker !== ticker)) add("ok", "Mise déjà réduite", `Ta position sur ${esc(double[0].p.nom)} suit presque ce marché : la mise de cet ordre a été réduite pour ça.`);
   else if (double.length) add("non", "Tu as déjà ce pari", `${double[0].p.ticker === ticker ? "Une position est déjà ouverte sur ce marché" : `Ta position sur ${esc(double[0].p.nom)} bouge à ${Math.round(Math.abs(double[0].l) * 100)} % avec ce marché`} : tu doublerais le risque.`);
   else add("ok", "Pas de doublon", pos.length ? "Tes autres positions sont différentes de celle-ci." : "Aucune autre position enregistrée dans l'appli.");
   const pl = v.ok ? plan(v) : null, deja = pos.reduce((t, p) => t + risqueDe(p), 0), tot = (deja + (pl ? pl.perte : 0)) / capital();
@@ -4481,7 +4485,7 @@ function verifications(ticker, tf){
   return l;
 }
 function ouvrirFeu(ticker, tf){
-  const a = DATA.actifs.find(x => x.ticker === ticker); if (!a) return; vibrer(); tf = tf || echelleDe(a);
+  const a = marche(ticker); if (!a) return; vibrer(); tf = tf || echelleDe(a);
   const l = verifications(ticker, tf), ok = l.filter(x => x.e === "ok").length, non = l.some(x => x.e === "non"), bof = l.some(x => x.e === "bof");
   const mot = non ? "Attends" : bof ? "Prudence" : "Feu vert", coul = non ? "var(--down)" : bof ? "var(--wait)" : "var(--up)", v = vueActif(a, tf);
   const phrase = non ? `${l.filter(x => x.e === "non").length > 1 ? "Plusieurs points bloquent" : "Un point bloque"} : ce n'est pas le bon moment.` : bof ? "Tu peux y aller, en gardant ça en tête." : "Tout est réuni. Mets bien le stop loss.";
@@ -4674,7 +4678,7 @@ function donneesOutils(){
   OUTILS.p = lire("outils.json").then(d => { Object.assign(OUTILS, {d, quand: Date.now(), rate: false}); ["galerie", "heures", "saisons", "demande"].forEach(n => A_DESSINER.add("out-" + n)); OUTILS.p = null; dessiner(affiche()); enAvance(); }).catch(() => { Object.assign(OUTILS, {p: null, rate: true, essai: Date.now()}); if (!OUTILS.d) { ["heures", "saisons", "demande"].forEach(n => A_DESSINER.add("out-" + n)); dessiner(affiche()); } });
 }
 const MOIS_FR = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"], moisParis = () => +jourParis(Date.now()).slice(5, 7) - 1;
-const marcheOutil = () => { const t = store.get("marcheOutil", "GC=F"); return marche(t) ? t : DATA.actifs[0].ticker; };
+const marcheOutil = () => { const t = store.get("marcheOutil", "GC=F"); return DATA.actifs.some(a => a.ticker === t) ? t : DATA.actifs[0].ticker; };
 const nbChoses = n => `il manque ${n} chose${n > 1 ? "s" : ""}`, FLECHE = `<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>`;
 const sesNoms = a => /^les /.test(le(a)), accord = (a, un, plusieurs) => sesNoms(a) ? plusieurs : un;   // « les mines d'or montent »
 
@@ -4716,7 +4720,7 @@ function animerOutils(){
 document.addEventListener("visibilitychange", () => animerOutils());
 function duoFort(){   // les deux marchés les plus liés
   const l = liens(); let m = null;
-  l.t.forEach((t, i) => l.t.forEach((u, k) => { const v = k > i && marche(t) && marche(u) && l.c[i][k] != null ? l.c[i][k] / 100 : 0; if (v && (!m || Math.abs(v) > Math.abs(m.v))) m = {v, noms: `${nomDe(t)} et ${nomDe(u)}`}; }));
+  l.t.forEach((t, i) => l.t.forEach((u, k) => { const v = k > i && k < DATA.actifs.length && marche(t) && marche(u) && l.c[i][k] != null ? l.c[i][k] / 100 : 0; if (v && (!m || Math.abs(v) > Math.abs(m.v))) m = {v, noms: `${nomDe(t)} et ${nomDe(u)}`}; }));
   return m;
 }
 
@@ -4764,8 +4768,8 @@ function htmlConditions(x){
   const ic = {ok: `<path d="M5 12.5l4.5 4.5L19 7.5"/>`, non: `<path d="M7 7l10 10M17 7L7 17"/>`};
   return `<ul class="ctl">${x.l.map((c, k) => `<li class="${c.ok ? "ok" : "non"}" style="--k:${k * .6}"><svg viewBox="0 0 24 24">${ic[c.ok ? "ok" : "non"]}</svg><div><b>${c.t}</b><small>${esc(c.d)}</small></div></li>`).join("")}</ul>`;
 }
-function htmlRebonds(){   // une autre règle que les conditions du radar, sur deux marchés seulement : à part, sous le radar
-  const l = DATA.actifs.map(a => vueActif(a, REBOND)).filter(Boolean); if (!l.length) return "";
+function htmlRebonds(){   // une autre règle que les conditions du radar, sur quatre indices seulement : à part, sous le radar
+  const l = tousMarches().map(a => vueActif(a, REBOND)).filter(Boolean); if (!l.length) return "";
   return `<div class="titre"><h2>Rebonds</h2><span class="aside">une autre règle</span></div>${l.map(v => `<button class="ra-lg" data-marche="${esc(v.ticker)}"><b>${esc(nomCourt(v))}<small>achat · rebond</small></b><em>${v.ok ? "ordre validé" : etatRebond(v).toLowerCase()}</em><span class="seg6">${[v.signal || v.suite >= 1, v.signal || v.suite >= 2, v.signal, v.signal && v.confirme].map(x => `<i class="${v.ok || x ? "ok" : ""}"></i>`).join("")}</span></button>`).join("")}
     <p class="sous-note" style="margin-top:14px">Trois séances de baisse de suite, puis la confirmation : la peur (le VIX) au moins 15 % au-dessus de sa moyenne des 10 derniers jours. Là, l'appli dit d'acheter, puis de vendre 1 à 3 jours plus tard. Décidé chaque soir à la clôture de Wall Street, vers 22 h.${l[0].peur == null ? "" : ` À la dernière clôture, la peur était ${peurDite(l[0])}.`}</p>`;
 }
@@ -4996,7 +5000,7 @@ const quandFr = t => {   // « à 22:00 », « demain à 09:00 », « dimanche �
   const h = hmParis(t), nuit = h === "00:00", x = nuit ? +t - 60000 : +t, j = jourParis(x), n = Date.now();
   return (j === jourParis(n) ? "" : (j === jourParis(n + 86400000) ? "demain" : new Date(x).toLocaleDateString("fr-FR", {weekday: "long", timeZone: "Europe/Paris"})) + " ") + (nuit ? "à minuit" : "à " + h);
 };
-const BOURSE_DE = {"^FCHI": "Europe", "^GDAXI": "Europe", "^GSPC": "Wall Street", "^NDX": "Wall Street", GDX: "Wall Street", "ZW=F": "", "ZC=F": ""};
+const BOURSE_DE = {"^FCHI": "Europe", "^GDAXI": "Europe", "^GSPC": "Wall Street", "^NDX": "Wall Street", "^DJI": "Wall Street", "^RUT": "Wall Street", GDX: "Wall Street", "ZW=F": "", "ZC=F": ""};
 const seanceDe = a => horlogeEtat().find(s => s.nom === (a.categorie === "Crypto" ? "Crypto" : BOURSE_DE[a.ticker] ?? "Or, pétrole, devises"));
 /* les morceaux d'une réponse : barres, lignes, petits chiffres, trades, courbe */
 const dmBarres = (l, plein) => { const m = plein || Math.max(...l.map(x => Math.abs(x.v)), 1e-9); return `<div class="dm-b">${l.map((x, k) => { const b = x.t ? "button" : "div"; return `<${b} ${x.t ? `data-marche="${esc(x.t)}" ` : ""}style="--k:${k}"><span>${x.nom}</span><em class="${x.cl || ""}">${x.txt}</em><s><i class="${x.cl || ""}" style="--w:${(Math.abs(x.v) / m).toFixed(3)}"></i></s></${b}>`; }).join("")}</div>`; };
@@ -5072,9 +5076,9 @@ const MOTS = {
   sortie: () => ["La sortie anticipée, c'est partir avant l'objectif", "Quand la raison du trade a disparu, l'appli te dit « Sors » sans attendre le take profit. Seulement sur les marchés où les tests montrent que c'est mieux que d'attendre.", croquis(crNiveau(14, "up", "objectif") + crNiveau(112, "down", "stop") + crTrait([84, 74, 80, 60, 66, 44, 50, 36, 42, 54, 48, 62]) + crPoint(246, 62) + crTexte(258, 67, "sors ici", "fort"))],
   barometre(){ const s = DATA.actifs.map(sensDe), h = s.filter(x => x > 0).length, b = s.filter(x => x < 0).length, n = s.length || 1; return ["Le baromètre compte les marchés qui penchent", `Pour chaque marché, il regarde les trois échelles et dit s'il va plutôt vers la hausse ou la baisse. En ce moment : <b>${h} à la hausse</b>, <b>${b} à la baisse</b>.`, croquis(crBloc(0, 10, +(h / n * 340).toFixed(1), 24, "up") + crBloc(+(h / n * 340).toFixed(1), 10, +((n - h - b) / n * 340).toFixed(1), 24, "pale") + crBloc(+((n - b) / n * 340).toFixed(1), 10, +(b / n * 340).toFixed(1), 24, "down"), 44)]; },
   quantite: () => ["La quantité, c'est combien tu achètes ou tu vends", `L'appli la calcule pour qu'un stop touché te coûte toujours la même chose, <b>${euros(mise())}</b> avec ton capital. Stop loin : petite quantité. Stop proche : quantité plus grande. Recopie-la telle quelle.`, croquis(crTexte(0, 14, "stop loin") + crBloc(0, 28, 200, 3, "down") + crBloc(218, 19, 20, 20) + crTexte(0, 76, "stop proche") + crBloc(0, 100, 70, 3, "down") + crBloc(88, 74, 56, 56), 134)],
-  rebond(){ const v = DATA.actifs.map(a => vueActif(a, REBOND)).find(x => x && x.validation), t = v && v.validation; return ["Un rebond, c'est acheter après trois jours de baisse", `Quand le S&P 500 ou le Nasdaq finit trois séances de suite en baisse, il remonte souvent un peu juste après. Si la peur monte fort à Wall Street, c'est confirmé : l'appli te dit d'acheter, puis de vendre 1 à 3 jours plus tard.${t ? ` Dans les tests, c'est gagnant <b>${surCent(t.taux_reussite)} fois sur 100</b>, mais les gains sont petits et une perte est plus grosse qu'un gain.` : ""}`,
+  rebond(){ const v = tousMarches().map(a => vueActif(a, REBOND)).find(x => x && x.validation), t = v && v.validation; return ["Un rebond, c'est acheter après trois jours de baisse", `Quand un grand indice américain (S&P 500, Nasdaq, Dow Jones ou Russell 2000) finit trois séances de suite en baisse, il remonte souvent un peu juste après. Si la peur monte fort à Wall Street, c'est confirmé : l'appli te dit d'acheter, puis de vendre 1 à 3 jours plus tard.${t ? ` Dans les tests, c'est gagnant <b>${surCent(t.taux_reussite)} fois sur 100</b>, mais les gains sont petits et une perte est plus grosse qu'un gain.` : ""}`,
     croquis(crBloc(0, 12, 34, 26, "down") + crBloc(46, 36, 34, 26, "down") + crBloc(92, 60, 34, 30, "down") + crBloc(160, 48, 34, 42, "up") + crTexte(0, 116, "3 baisses, tu achètes") + crTexte(206, 74, "hausse, tu vends", "fort"), 126)]; },
-  vix(){ const v = DATA.actifs.map(a => vueActif(a, REBOND)).find(x => x && x.peur != null); return ["Le VIX, c'est le thermomètre de la peur", `Il monte quand Wall Street a peur, et redescend quand elle se calme.${v ? ` À la dernière clôture, il était <b>${peurDite(v)}</b> des 10 derniers jours.` : ""} L'appli s'en sert pour confirmer les rebonds : il doit dépasser cette moyenne d'au moins 15 %.`,
+  vix(){ const v = tousMarches().map(a => vueActif(a, REBOND)).find(x => x && x.peur != null); return ["Le VIX, c'est le thermomètre de la peur", `Il monte quand Wall Street a peur, et redescend quand elle se calme.${v ? ` À la dernière clôture, il était <b>${peurDite(v)}</b> des 10 derniers jours.` : ""} L'appli s'en sert pour confirmer les rebonds : il doit dépasser cette moyenne d'au moins 15 %.`,
     croquis(crTrait([30, 26, 34, 28, 36, 32, 58, 82, 104]) + crTrait([104, 108, 100, 106, 98, 102, 70, 40, 14], "gros") + crTexte(256, 108, "Bourse") + crTexte(256, 18, "VIX", "fort"))]; },
   confirmation: () => ["Une confirmation, c'est une deuxième preuve", "Un premier signe ne suffit pas : l'appli en attend un autre, dans le même sens. Pour un rebond, la peur doit monter fort à Wall Street. Pour les autres ordres, le prix doit être du bon côté de sa moyenne des 200 dernières bougies. Sans confirmation, pas d'ordre.",
     croquis(crTexte(0, 14, "un signe") + crBloc(0, 24, 160, 24, "pale") + crTexte(180, 41, "l'appli attend") + crTexte(0, 76, "un signe, et sa confirmation") + crBloc(0, 86, 160, 24, "pale") + crBloc(164, 86, 176, 24, "up"), 116)],
@@ -5082,7 +5086,12 @@ const MOTS = {
 };
 
 /* ---------- une réponse par sorte de question : h la réponse, b le détail, v le dessin, p la petite note, k les boutons, s la suite ---------- */
+const SANS_REBOND = new Set(["pas_ordre", "puis_je", "tendance", "heures", "saison", "actus"]);   // ce que l'appli ne sait pas d'un indice suivi seulement pour les rebonds
 const REPONSES = {
+  indice_a_rebond(c){
+    const a = marche(c.t), v = vueActif(a, REBOND); if (v.ok) return ditOrdre([v]);
+    return {h: `${leGrand(a)} ne sert qu'aux rebonds`, b: `L'appli n'y donne pas d'autres ordres, parce que ses autres méthodes n'y ont pas été testées. Il faut trois séances de baisse de suite, puis la peur qui monte fort à Wall Street : <b>${etatRebond(v).toLowerCase()}</b> en ce moment.`, k: [voirLe(a)]};
+  },
   pas_ordre(c){
     const a = marche(c.t), vs = ordresValides().filter(v => !a || v.ticker === a.ticker); if (vs.length) return ditOrdre(vs);
     const l = pourRadar(""), x = a ? l.find(y => y.a === a) : plusProches(l)[0]; if (!x) return {h: "L'analyse n'est pas encore prête", b: "Ce marché n'a pas encore assez de prix. Elle revient dans quelques minutes."};
@@ -5181,11 +5190,11 @@ const REPONSES = {
     return {h: `Un trade dure ${dureeH(milieu(t))}`, b: "La moitié des ordres terminés a duré moins longtemps, l'autre moitié plus. Un trade s'arrête au stop, à l'objectif, ou quand l'appli te dit de sortir.", v: l.length > 1 ? dmBarres(l.map(x => ({nom: x.nom, v: milieu(x.l), txt: dureeH(milieu(x.l))}))) : ""};
   },
   rebond(){
-    const v = ordresValides().filter(estRebond), j = EN_COURS.find(estRebond), o = j && mesTrades().find(x => estRebond(x) && x.a && x.a.ticker === j.ticker), l = DATA.actifs.map(a => vueActif(a, REBOND)).filter(Boolean); if (v.length) return ditOrdre(v);
+    const v = ordresValides().filter(estRebond), j = EN_COURS.find(estRebond), o = j && mesTrades().find(x => estRebond(x) && x.a && x.a.ticker === j.ticker), l = tousMarches().map(a => vueActif(a, REBOND)).filter(Boolean); if (v.length) return ditOrdre(v);
     if (o) return {h: `Un rebond est en cours sur ${lePetit(o.a)}`, b: o.msg, v: dmTrade(o), s: ["Je sors ou pas ?", ...SUITES.rebond]};
     const x = l.find(y => y.signal && !y.confirme), p = l.find(y => y.peur != null);   // assez de baisse, mais pas de confirmation
     return {h: "Pas de rebond en ce moment", b: x ? `${leGrand(x)} a assez baissé, mais la peur (le VIX) ${x.peur == null ? "n'est pas encore connue" : `est ${peurDite(x)} des 10 derniers jours : il faut au moins 15 %`}. Sans cette confirmation, pas d'ordre. L'appli regarde chaque soir à la clôture de Wall Street, vers 22 h, et te prévient.`
-      : "Il faut deux choses : trois séances de baisse de suite sur le S&P 500 ou le Nasdaq, puis la confirmation, la peur qui monte fort à Wall Street. L'appli regarde chaque soir à la clôture, vers 22 h, et te prévient.", v: l.length ? dmLignes([...l.map(y => [esc(nomCourt(y)), etatRebond(y).toLowerCase()]), ...(p ? [["Peur (VIX)", peurDite(p)]] : [])]) : ""};
+      : "Il faut deux choses : trois séances de baisse de suite sur le S&P 500, le Nasdaq, le Dow Jones ou le Russell 2000, puis la confirmation, la peur qui monte fort à Wall Street. L'appli regarde chaque soir à la clôture, vers 22 h, et te prévient.", v: l.length ? dmLignes([...l.map(y => [esc(nomCourt(y)), etatRebond(y).toLowerCase()]), ...(p ? [["Peur (VIX)", peurDite(p)]] : [])]) : ""};
   },
   passer(){
     const go = ordresValides().filter(a => a.maintenant && plan(a)), a = go[0];
@@ -5276,14 +5285,14 @@ const SUITES = {pas_ordre: ["Quel marché est le plus proche d'un ordre ?", "Que
   ouvert: ["C'est ouvert demain ?", "Les jours fériés ?", "Quand est-ce que ça bouge le plus ?"], podium: ["Et la plus grosse baisse ?", "Y a des annonces aujourd'hui ?", "Quels marchés sont ouverts ?"], resultats: ["Pourquoi j'ai perdu ?", "C'est fiable ?", "Combien de temps dure un trade ?"], perte: ["Je mets combien ?", "C'est fiable ?", "C'est quoi un stop loss ?"], risque: ["C'est quoi la quantité ?", "Quel levier mettre ?", "C'est quoi 1 R ?"], fiable: ["J'ai gagné combien ?", "C'est quoi la fiabilité ?", "Pourquoi j'ai perdu ?"],
   duree: ["Je sors ou pas ?", "C'est quoi l'échelle ?", "J'ai gagné combien ?"], passer: ["Je fais quoi maintenant ?", "Je mets combien ?", "C'est quoi un stop loss ?"], feries: ["C'est ouvert demain ?", "Quels marchés sont ouverts ?", "Est-ce que les prix vont baisser après Noël ?"], annonces: ["Les jours fériés ?", "Quelles actus aujourd'hui ?", "Je fais quoi maintenant ?"], alerte: ["Mes alertes", "Je reçois pas les notifications"], alertes: ["Je reçois pas les notifications", "Je fais quoi maintenant ?"], notifs: ["Mes alertes", "L'appli est à jour ?"],
   mot: ["C'est quoi un stop loss ?", "C'est quoi le take profit ?", "C'est quoi 1 R ?", "C'est quoi le levier ?", "C'est quoi la marge ?", "C'est quoi le spread ?", "C'est quoi un CFD ?", "C'est quoi vendre à découvert ?", "C'est quoi une bougie ?", "C'est quoi l'échelle ?", "Explique-moi la MM50", "C'est quoi le RSI ?", "C'est quoi un support ?", "C'est quoi la volatilité ?", "C'est quoi la fiabilité ?", "C'est quoi la quantité ?", "C'est quoi un rebond ?", "C'est quoi une confirmation ?", "C'est quoi le VIX ?"], rebond: ["C'est quoi un rebond ?", "C'est quoi une confirmation ?", "Combien de temps dure un rebond ?", "Je mets combien ?"], maj: ["Je reçois pas les notifications", "Je fais quoi maintenant ?"], aussi: ["Je fais quoi maintenant ?", "Quels marchés sont ouverts ?", "J'ai gagné combien ?", "Tu sais faire quoi ?"]};
-function suitesDe(c){ const a = marche(c.t); return a && c.i !== "alerte" ? suitesMarche(leCourt(a)).map(([, q]) => q) : [...(c.i === "mot" ? motsSuivants(c) : SUITES[c.i] || []), ...SUITES.aussi]; }
+function suitesDe(c){ const a = marche(c.t); return a && c.i !== "alerte" ? suitesMarche(leCourt(a)).filter(([i]) => !seulRebond(a) || i === "pas_ordre" || !SANS_REBOND.has(i)).map(([, q]) => q) : [...(c.i === "mot" ? motsSuivants(c) : SUITES[c.i] || []), ...SUITES.aussi]; }
 const motsSuivants = c => { const l = SUITES.mot, k = l.findIndex(q => comprendre(q, []).mot === c.mot) + 1; return [...l.slice(k), ...l.slice(0, k)]; };
 function bonnesSuites(l, c){   // jamais la même question, jamais « pourquoi pas d'ordre ? » quand il y en a un, ni « mon trade ? » quand il n'y en a pas
-  const tk = DATA.actifs.map(a => a.ticker), ordres = ordresValides(), rien = !mesTrades().length && !sortiesAFaire().length, deja = new Set([plat(DM.q)]);
+  const tk = tousMarches().map(a => a.ticker), ordres = ordresValides(), rien = !mesTrades().length && !sortiesAFaire().length, deja = new Set([plat(DM.q)]);
   return l.filter(q => { const d = suiteDe(q, tk, c), x = plat(q); return !deja.has(x) && deja.add(x) && ["i", "t", "mot", "demain", "jour", "sens"].some(k => (d[k] ?? null) !== (c[k] ?? null)) && !(d.i === "pas_ordre" && ordres.some(v => !d.t || v.ticker === d.t)) && !(rien && /mes_trades|sortir/.test(d.i)); }).slice(0, 4);
 }
 function htmlReponse(){
-  let r; try { r = (REPONSES[DM.c.i] || REPONSES.perdu)(DM.c); } catch (e) { console.error(e); r = {h: "Je n'arrive pas à répondre", b: "Il me manque des chiffres pour cette question. Réessaie après la prochaine analyse, dans deux minutes."}; }
+  let r; try { r = (SANS_REBOND.has(DM.c.i) && seulRebond(marche(DM.c.t)) ? REPONSES.indice_a_rebond : REPONSES[DM.c.i] || REPONSES.perdu)(DM.c); } catch (e) { console.error(e); r = {h: "Je n'arrive pas à répondre", b: "Il me manque des chiffres pour cette question. Réessaie après la prochaine analyse, dans deux minutes."}; }
   const suite = bonnesSuites(r.s || suitesDe(DM.c), DM.c);
   return `<article class="dm-rep" data-cle="r${DM.n}"><p id="dmDit">${esc(DM.q)}</p><h3>${typo(r.h).split(" ").map((m, k) => `<span style="--k:${k}">${m}</span>`).join(" ")}</h3>${r.b ? `<p class="dm-txt">${r.b}</p>` : ""}${r.v ? `<div class="dm-v">${r.v}</div>` : ""}${r.p ? `<p class="dm-n">${r.p}</p>` : ""}${r.k && r.k.length ? `<div class="actions">${r.k.join("")}</div>` : ""}${suite.length ? `<div class="dm-s">${suite.map(uneDemande).join("")}</div>` : ""}</article>`;
 }
@@ -5299,7 +5308,7 @@ function rendreDemande(){
 const creerDite = (t, v) => creerAlerte(t, v) ? alertesPrix().slice(-1)[0].id : null;   // l'alerte d'abord, la réponse ensuite : une seule écriture à l'écran
 function demander(q){
   q = String(q || "").replace(/\s+/g, " ").trim().slice(0, 160); const z = $("#dmQ"); if (!DATA) return; if (!q) { z && z.focus(); return; }
-  const c = suiteDe(q, DATA.actifs.map(a => a.ticker), DM.c), a = c.i === "alerte" && c.n != null && marche(c.t); let id = null;
+  const c = suiteDe(q, tousMarches().map(a => a.ticker), DM.c), a = c.i === "alerte" && c.n != null && marche(c.t); let id = null;
   if (a) {   // une phrase claire crée l'alerte tout de suite ; un doute, et elle demande d'abord
     const cur = prixActuel(a.ticker, "15m"), v = c.v = c.pc ? +prixDit(c, cur).toPrecision(5) : prixDit(c, cur);
     c.pb = !(v > 0) || v === cur ? "rien" : c.sens && Math.sign(v - cur) !== c.sens ? "deja" : alertesPrix().some(x => x.ticker === a.ticker && x.prix === v) ? "double" : Math.abs(Math.log(v / cur)) > .4 ? "loin" : "";

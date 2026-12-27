@@ -20,6 +20,8 @@ def separer_graphes(actifs: list[dict]) -> dict[str, dict]:
     out = {}
     for a in actifs:
         out[a["ticker"]] = {"1d": a.pop("graphique")}
+        if "graphique_1h" in a:                                        # un indice suivi seulement pour les rebonds n'a pas d'échelle 1 h
+            out[a["ticker"]]["1h"] = a.pop("graphique_1h")
         for tf, e in a["echelles"].items():
             g = e.pop("graphique", None)
             if g and tf != "1d":
