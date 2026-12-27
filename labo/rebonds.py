@@ -99,7 +99,10 @@ for cle in sorted({*ordres, *prevus}, key=lambda c: c[::-1]):
     if j and r is not None and j["resultat"] in ("gagne", "perdu"):     # le marché a sauté par-dessus l'objectif ou le stop : la règle compte le prix d'ouverture, le journal le niveau de l'ordre
         r = max(-1.0, min(1.0, r))
     vus = G["15m"][cle[0]].loc[j["date"][:16].replace("T", " "):(j.get("fin") or "2100")[:16].replace("T", " ")] if j else None
-    if j and r is not None and abs(r) == 1 and j["resultat"] == "sorti" and vus.High.max() < j["tp2"] and vus.Low.min() > j["stop"]:
+    if j and r is not None and abs(r) > .999999 and j["resultat"] == "sorti":
+        risque, officiel = j["prix"] - j["stop"], D[cle[0]].Close[cle[1]]
+        print("  ", *cle, f": prix de l'ordre à {(j['prix'] - officiel) / risque:+.3f} R de la clôture officielle ; au plus haut, {(vus.High.max() - j['prix']) / risque:+.3f} R dans les bougies de 15 minutes")
+    if j and r is not None and abs(r) > .999999 and j["resultat"] == "sorti" and vus.High.max() < j["tp2"] and vus.Low.min() > j["stop"]:
         print("  ", *cle, f": niveau touché dans la journée publiée ({r:+.0f} R), jamais dans les bougies de 15 minutes ; le robot a vendu à la clôture ({j['r']:+.2f} R)")
         r = j["r"]
     ok = bool(j) and (j["resultat"] == "en_cours" if r is None else abs((j.get("r") or 0) - r) < .03)
