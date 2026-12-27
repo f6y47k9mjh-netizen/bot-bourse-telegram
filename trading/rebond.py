@@ -16,8 +16,8 @@ mieux : le soir même ou vers 9 h, presque tout le gain est encore là ; à l'ou
 vente, ou s'arrêter 14 jours après deux pertes, fait moins bien.
 
 Le Dow Jones et le Russell 2000 ont été ajoutés le 27/12/2026 pour avoir plus d'ordres (« entre 8 et 10 par mois »). Même règle, et le même 1 % de
-risque à partager : deux fois plus d'ordres et à peu près le même gain par an, mais une pire baisse plus grande (5 % au lieu de 2,5 %). Les indices
-européens et asiatiques, essayés aussi, perdent ou n'apportent rien.
+risque à partager, y compris avec les rebonds des soirs d'avant qui courent encore. Sur 2015-2026 : deux fois plus d'ordres (33 par an), 76 gagnants
+sur 100, mais pas plus de gain (1,3 % par an au lieu de 1,5 %) et une pire baisse de 2,8 % au lieu de 1,8 %. Les indices européens et asiatiques, essayés aussi, perdent ou n'apportent rien.
 """
 import datetime as dt
 from zoneinfo import ZoneInfo

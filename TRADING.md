@@ -213,8 +213,9 @@ l'outil vise le swing trading (quelques jours à quelques semaines), pas le scal
 | ordres ordinaires par mois | environ 5 | environ 6 |
 | rebonds par mois (2015-2026) | 1,4 | 2,7 |
 | gain moyen d'un ordre ordinaire | +0,10 à +0,12 R | +0,11 R |
-| rebonds : gain par an, 1 % de risque par soir | 1,4 % | 1,4 % |
-| rebonds : pire baisse du capital | 2,5 % | 4,8 % |
+| rebonds : gagnants | 79 % | 76 % |
+| rebonds : gain par an, 1 % de risque à partager | 1,5 % | 1,3 % |
+| rebonds : pire baisse du capital | 1,8 % | 2,8 % |
 
 Ce qui change : 10 trades rejoués suffisent au lieu de 20 (15 au lieu de 30 en 15 min) ; une échelle plus longue qui dit le contraire n'arrête plus
 un ordre ; les rebonds regardent aussi le Dow Jones et le Russell 2000, qui ne reçoivent aucun autre ordre. Le reste n'a pas bougé. Ce sont des

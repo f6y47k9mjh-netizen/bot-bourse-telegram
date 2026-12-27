@@ -6,7 +6,6 @@ import base64
 import http.server
 import json
 import os
-import subprocess
 import sys
 import tempfile
 import threading
