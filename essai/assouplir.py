@@ -10,17 +10,13 @@ import ordres
 
 JOURS, T200 = 548, "bon côté de la MM200"
 ex = lambda pro, pf, n, pro15, n15, **k: dict(pro=pro, pf=pf, n=n, pro15=pro15, n15=n15, **k)
-V = {"actuel": {},
-     # tout l'examen, de plus en plus souple
-     "examen 93": ex(.93, 1.3, 18, .95, 25), "examen 90": ex(.90, 1.2, 15, .92, 20), "examen 87": ex(.87, 1.2, 15, .90, 20), "examen 85": ex(.85, 1.15, 15, .88, 20), "examen 80": ex(.80, 1.1, 15, .85, 20),
-     # une seule règle à la fois
-     "fiabilite 90": dict(pro=.90, pro15=.92), "fiabilite 85": dict(pro=.85, pro15=.88), "gains/pertes 1,2": dict(pf=1.2), "15 essais": dict(n=15, n15=20), "10 essais": dict(n=10, n15=15),
-     "une seule methode": dict(methodes=1), "echelle longue contraire permise": dict(contre=False), "sans pause": dict(pause=False), "volatilite permise": dict(vol=False), "recent perdant permis": dict(recent=False),
-     "plusieurs ordres par marche": dict(un=False), "meme sens repris": dict(verrou=False), "sans filtre bitcoin": dict(btc=False),
-     # examen souple, mais plus exigeant ailleurs
-     "examen 90, 3 methodes": ex(.90, 1.2, 15, .92, 20, methodes=3), "examen 85, 3 methodes": ex(.85, 1.15, 15, .88, 20, methodes=3), "examen 80, 4 methodes": ex(.80, 1.1, 15, .85, 20, methodes=4),
-     "examen 90, sans 15 min": ex(.90, 1.2, 15, .92, 20, tfs=("1h", "4h")), "examen 85, sans 15 min": ex(.85, 1.15, 15, .88, 20, tfs=("1h", "4h")),
-     "examen 90, plusieurs ordres": ex(.90, 1.2, 15, .92, 20, un=False), "examen 90, volatilite permise": ex(.90, 1.2, 15, .92, 20, vol=False)}
+N = lambda n, m: dict(n=n, n15=m)
+V = {"actuel": {}, "8 essais": N(8, 12), "10 essais": N(10, 15), "12 essais": N(12, 18), "15 essais": N(15, 20), "contraire permise": dict(contre=False),
+     "8 essais + contraire": dict(**N(8, 12), contre=False), "10 essais + contraire": dict(**N(10, 15), contre=False), "12 essais + contraire": dict(**N(12, 18), contre=False), "15 essais + contraire": dict(**N(15, 20), contre=False),
+     "10 essais + plusieurs": dict(**N(10, 15), un=False), "10 essais + contraire + plusieurs": dict(**N(10, 15), contre=False, un=False),
+     "10 essais + fiabilite 93": dict(**N(10, 15), pro=.93, pro15=.95), "10 essais + fiabilite 90": dict(**N(10, 15), pro=.90, pro15=.92), "10 essais + fiabilite 85": dict(**N(10, 15), pro=.85, pro15=.88),
+     "10 essais + 3 methodes": dict(**N(10, 15), methodes=3), "10 essais + contraire + fiab 90": dict(**N(10, 15), contre=False, pro=.90, pro15=.92),
+     "10 essais + contraire + fiab 85": dict(**N(10, 15), contre=False, pro=.85, pro15=.88)}
 
 
 def lancer(TOUS, t0):

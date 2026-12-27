@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        quoi: [ordres.py g=0, ordres.py g=60, ordres.py g=120, ordres.py g=200, ordres.py autres g=0, ordres.py autres g=60, ordres.py autres g=120, ordres.py autres g=200]
+        quoi: [rebonds_indices.py, ordres.py g=0, ordres.py g=60, ordres.py g=120, ordres.py g=200, ordres.py autres g=0, ordres.py autres g=60, ordres.py autres g=120, ordres.py autres g=200]
     defaults:
       run:
         shell: bash
