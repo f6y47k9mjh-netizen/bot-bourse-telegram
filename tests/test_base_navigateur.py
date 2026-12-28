@@ -37,7 +37,7 @@ const {chromium} = require('playwright');
   await f('boutons_carte', async () => { await att(200); const z = document.querySelector('#ordres .ordre .actions-ordre'), rangs = {};
     for (const e of z.querySelectorAll('.btn')) { const q = e.getBoundingClientRect(); (rangs[Math.round(q.top)] ||= []).push([Math.round(q.width), lignesDe(e)]); }
     return {rangs: Object.values(rangs), large: z.getBoundingClientRect().width}; });
-  await f('part_du_capital', () => { const a = marche('GC=F'), e = a.echelles['1h'], g = e.risque, r = [.005, .01, .0075].map(x => { e.risque = x; VUES.delete(a); BLOCS.maintenant(); return [...document.querySelectorAll('#ordres .ordre .grille > div')].find(d => /Perte max/.test(d.textContent)).querySelector('em').textContent.replace(/\s+/g, ' '); }); e.risque = g; VUES.delete(a); BLOCS.maintenant(); return r; });
+  await f('ma_mise', () => { store.set('mise', 100); const a = marche('GC=F'), e = a.echelles['1h'], g = e.risque, r = [.005, .01].map(x => { e.risque = x; VUES.delete(a); BLOCS.maintenant(); return [...document.querySelectorAll('#ordres .ordre .grille > *')].map(d => d.querySelector('b').textContent.replace(/\s+/g, ' ')); }); e.risque = g; store.set('mise', 0); VUES.delete(a); BLOCS.maintenant(); return r; });
   await f('note_fetes', () => { const avant = DATA.feries, r = {}, mesurer = (nom, x) => { DATA.feries = {...avant, aujourdhui: null, fetes: false, prochains: [], ...x}; BLOCS.maintenant(); r[nom] = lignesDe(document.querySelector('#notesHero summary')); };
     document.querySelector('#notesHero').style.width = '343px';            // la place sur un iPhone de 375 points de large
     for (const nom of /*FERIES*/[]) mesurer(nom, {aujourdhui: {nom, ferme: true}});
@@ -168,9 +168,10 @@ def test_les_boutons_de_la_carte_se_rangent_bien(base):
         assert max(x[1] for x in rang) == 1, b                                             # avec au moins un bouton écrit, et sur une seule ligne
 
 
-def test_la_part_du_capital_risquee_est_juste(base):
-    """Catch : pendant les fêtes la mise est de 0,5 %, et l'ordre affichait « 1 % du capital »."""
-    assert base["part_du_capital"] == ["0,5 % du capital", "1 % du capital", "0,75 % du capital"]
+def test_la_mise_est_celle_que_l_on_tape(base):
+    """Demandé le 28/12/2026 : plus de conseil de taille. Le dosage du robot (0,5 % pendant les fêtes) ne change rien à ce que la page affiche."""
+    fetes, normal = base["ma_mise"]
+    assert fetes == normal and normal[0] == "100 €"
 
 
 def test_la_note_des_fetes_tient_sur_une_ligne(base):
@@ -270,7 +271,7 @@ def test_l_accueil_du_21_decembre(base):
 
 def test_les_resultats_du_21_decembre(base):
     titres, cases, tailles, detail = base["bilan"]
-    assert titres[-2:] == ["Performances réelles de l'appli", "Tous les ordres"] and len(cases) == 4 and max(tailles) <= 28 and len(set(tailles)) == 1
+    assert titres[-2:] == ["Les ordres de l'appli", "Tous les ordres"] and len(cases) == 4 and max(tailles) <= 28 and len(set(tailles)) == 1
     assert cases[:3] == ["Ordres conseillés", "Réussite", "Résultat total"] and " à " in detail
 
 

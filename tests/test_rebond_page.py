@@ -129,7 +129,7 @@ ETAPES = r"""
     boutons: [...document.querySelectorAll('#hero .actions [data-tf]')].map(b => [b.textContent, b.dataset.tf]), ordres: [...document.querySelectorAll('#ordres .carte.ordre')].map(c => c.dataset.cle), nombre: document.querySelector('#nOrdres').textContent}));
   await accueil();
   await scene('soir'); await accueil();
-  await f('carte', () => { const c = document.querySelector('#ordres .carte.ordre'); c.querySelectorAll('details').forEach(d => d.open = true); return {haut: texte(c.querySelector('.haut')), anneau: c.querySelector('.anneau').title, grille: [...c.querySelectorAll('.grille > div')].map(texte),
+  await f('carte', () => { const c = document.querySelector('#ordres .carte.ordre'); c.querySelectorAll('details').forEach(d => d.open = true); return {haut: texte(c.querySelector('.haut')), anneau: c.querySelector('.anneau').title, grille: [...c.querySelectorAll('.grille > *')].map(texte),
     bas: texte(c.querySelector('.bas')), etapes: [...c.querySelectorAll('.etapes li')].map(texte), prix: texte(c.querySelector('.etapes + .sous-note')), pourquoi: [...c.querySelectorAll('.pourquoi li')].map(texte)}; });
   await f('echelle', () => { choisirTF('4h'); const r = [texte('#asideOrdres'), [...document.querySelectorAll('#ordres .carte.ordre')].map(c => c.dataset.cle)]; choisirTF(''); return [...r, texte('#asideOrdres')]; });
   const enCours = () => f('en_cours', () => { const c = document.querySelector('#enCours .cockpit'); if (!c) return null; c.querySelector('details').open = true; return {tout: texte(c), chances: !!c.querySelector('.ck-c')}; });
@@ -196,7 +196,7 @@ ETAPES_SUITE = r"""
   await f('recap', () => { const s = perfParSemaine().find(s => s.ordres.some(o => o.tf === 'rebond')), o = s.ordres.find(o => o.tf === 'rebond'), or = {...s.ordres.find(o => o.tf !== 'rebond') || ordresFinis()[0]}, lire = l => scenesRecap({...s, ordres: l}).map(x => { const d = document.createElement('div'); d.innerHTML = typo(x.h); return texte(d); });
     return {gagne: lire([o]), rate: lire([{...o, r: -.4}]), or_sorti: lire([{...or, resultat: 'sorti', r: -.4}]), or_stop: lire([{...or, resultat: 'perdu', r: -1}])}; });
   await f('film_fini', async () => { const j = JOURNAL.find(j => j.tf === 'rebond' && j.stop), r = []; for (const x of [j, {...j, r: -.4}]) { ouvrirCine(courbeJournal(x)); await att(100); CI.p = 1; finCine(); r.push(texte('#ciVerdict')); fermerCine(); await att(300); } return r; });
-  await f('fermee', async () => { ouvrirOnglet('maintenant', {anim: false}); const r = [texte('#hero h1'), texte('#hero .reste')]; ouvrirCloture(0); await att(200); document.querySelector('#cSans').click(); await att(400); return [...r, texte('#hero h1'), mesPositions().length]; });
+  await f('fermee', async () => { ouvrirOnglet('maintenant', {anim: false}); const r = [texte('#hero h1'), texte('#hero .reste')]; ouvrirCloture(0); await att(200); document.querySelector('#sTard').click(); await att(400); return [...r, texte('#hero h1'), mesPositions().length]; });
 """
 
 
@@ -239,6 +239,12 @@ ETAPES_OUTILS = r"""
   for (const [i, q] of ['pourquoi pas d\'ordre sur le russell ?', 'le russell 2000 monte ?', 'quand est-ce que le russell 2000 bouge le plus ?', 'quel mois le russell 2000 monte le plus ?', 'quelles actus sur le russell 2000 ?', 'le russell 2000 ça vaut combien ?', 'le russell 2000 c\'est ouvert ?', 'qui bouge avec le russell 2000 ?', 'quelle quantité pour le russell 2000 ?'].entries()) await demande('russell_' + i, q);
   await f('suites', () => textes('#dmR [data-demande]'));
 """
+
+
+def si_stop(o, mise=100, levier=20):
+    """Ce que perd une mise de 100 € si le stop est touché, sans les frais ; et ce que rapporte d'habitude un rebond gagné."""
+    perte = mise * levier * (o["prix"] - o["stop"]) / o["prix"]
+    return f"{round(perte)} €", f"{round(perte * .38)} €"
 
 
 def fr(x, decimales=2):
@@ -302,9 +308,9 @@ def test_le_soir_l_ordre_est_en_haut_de_l_ecran(visite, ordre):
     """Catch : Wall Street est fermée à 22 h, l'appli aurait dit « Marché fermé, prépare un ordre en attente » : il se passe tout de suite."""
     a = visite["soir"]["accueil"]
     assert (a["sur"], a["titre"], a["nombre"]) == ("MAINTENANT · REBOND", "Achète le S&P 500", "1")
-    assert a["detail"].startswith("Sur Capital.com : « US 500 », puis Acheter. Quantité ")
+    assert a["detail"].startswith("Sur Capital.com : « US 500 », puis Acheter. Exemple avec une mise de 100 €. Écrire ma mise")
     assert "À passer le plus tôt possible, avant demain 15 h 30. Si Capital.com affiche « marché fermé » (petite pause le soir), attends la réouverture : l'ordre reste valable." in a["hero"]
-    assert a["chiffres"][:3] == [f"PRIX {fr(ordre['prix'])}", f"STOP LOSS {fr(ordre['stop'])}", f"TAKE PROFIT {fr(ordre['tp2'])}"] and a["chiffres"][3] == "PERTE MAX 100 €"
+    assert a["chiffres"][:3] == [f"PRIX {fr(ordre['prix'])}", f"STOP LOSS {fr(ordre['stop'])}", f"TAKE PROFIT {fr(ordre['tp2'])}"] and a["chiffres"][3] == f"SI STOP TOUCHÉ ≈ −{si_stop(ordre)[0]}"
     assert a["boutons"] == [["Passer l'ordre pas à pas", "rebond"], ["Voir le plan complet", "rebond"]] and a["ordres"] == ["^GSPC|rebond"]
 
 
@@ -325,9 +331,10 @@ def test_la_carte_dit_vrai(visite, ordre):
     c = visite["soir"]["carte"]
     assert c["haut"].startswith("ACHAT S&P 500 · REBOND Achète le S&P 500 prix actuel ") and c["haut"].endswith("clôture de Wall Street 79% GAGNANTS EN TEST")
     assert c["anneau"] == "Part des rebonds gagnants dans les tests"
-    assert c["grille"][2:] == ["PERTE MAX 100 € 1 % du capital", "GAIN HABITUEL 38 € 0,4 fois le risque"]
-    assert ("Testé 183 fois sur 11 ans : gagnant 79 fois sur 100. De petits gains : un rebond gagné rapporte en moyenne 38 € pour 100 € risqués, un rebond raté en coûte 68 €. "
-            "Au total, +16 € par ordre en moyenne, frais compris.") in c["bas"]
+    assert c["grille"][0] == "MISE (EXEMPLE) 100 € changer" and c["grille"][2] == f"SI STOP TOUCHÉ ≈ −{si_stop(ordre)[0]} sans les frais"
+    assert re.fullmatch(r"GAIN HABITUEL ≈ \+\d+(,\d+)? € 0,4 fois le risque", c["grille"][3]), c["grille"]
+    assert ("Testé 183 fois sur 11 ans : gagnant 79 fois sur 100. De petits gains : un rebond gagné rapporte en moyenne 0,4 fois ce que tu perds quand le stop est touché, un rebond raté en coûte 0,7. "
+            "Au total, +0,16 R par ordre en moyenne, frais compris.") in c["bas"]
 
 
 def test_les_etapes_sur_capital(visite, ordre):
@@ -335,7 +342,7 @@ def test_les_etapes_sur_capital(visite, ordre):
     e = visite["soir"]["carte"]["etapes"]
     assert e[0] == ("Sur Capital.com, cherche « US 500 », puis appuie sur Acheter. À passer le plus tôt possible, avant demain 15 h 30. S'il est écrit « marché fermé », attends la réouverture : l'ordre reste valable. "
                     "Le soir même ou vers 9 h, presque tout le gain est encore là ; à 15 h 30, il n'en reste qu'environ la moitié.")
-    assert e[2] == f"Active Stop loss à {fr(ordre['stop'])} Perte maximum 100 €. Il est placé loin exprès : dans les tests, il est touché environ une fois sur dix."
+    assert e[2] == f"Active Stop loss à {fr(ordre['stop'])} S'il est touché, tu perds environ {si_stop(ordre)[0]}, sans les frais. Il est placé loin exprès : dans les tests, il est touché environ une fois sur dix."
     assert e[3] == f"Active Take profit à {fr(ordre['tp2'])} C'est une sécurité, presque jamais touchée : la vente se fait avant, sur mon message."
     assert e[4] == ("Ensuite, attends mon message « Sors maintenant » : en moyenne au bout de 2 jours, au plus tard mardi 24 novembre vers 22 h. "
                     "Tu ne le vois pas le soir ? Je te le rappelle vers 9 h, le matin du jour où il faut vendre avant 15 h 30.")
@@ -347,7 +354,7 @@ def test_pourquoi_ce_conseil(visite):
         "Le S&P 500 vient de baisser 3 séances de suite.",
         "La confirmation est là : la peur monte fort à Wall Street. Son indice, le VIX, est 81 % au-dessus de sa moyenne des 10 derniers jours.",
         "Dans les tests, acheter à ce moment-là a été gagnant 79 fois sur 100.",
-        "Environ 2 fois sur 10, ça ne marche pas, et une perte est plus grosse qu'un gain : garde la quantité indiquée.",
+        "Environ 2 fois sur 10, ça ne marche pas, et une perte est plus grosse qu'un gain : c'est déjà compté dans le résultat des tests.",
         "La vente se fait au premier soir où Wall Street finit en hausse, ou au bout de 3 séances. L'appli te prévient."]
 
 
@@ -505,7 +512,7 @@ def test_dans_les_conseils_passes(suite, ordre):
 def test_un_rebond_vendu_est_gagne_ou_perdu(suite, vendu, histoire):
     """Catch : « Sorti avant » et « sorti avant l'objectif », alors que la vente est la fin prévue ; les sorties anticipées ne le comptent pas."""
     b = suite["vente"]["bilan"]
-    assert b["ligne"] == f"ACHAT S&P 500 Rebond · 19 nov., 22:08 à {fr(vendu['prix'])} GAGNÉ +{round(vendu['r'] * 100)} €" and b["etat"] == "res gagne"
+    assert b["ligne"] == f"ACHAT S&P 500 Rebond · 19 nov., 22:08 à {fr(vendu['prix'])} GAGNÉ +{fr(vendu['r'])} R" and b["etat"] == "res gagne"
     finis = [j for j in histoire[1]["vente"]["J"] if j.get("resultat") in ("gagne", "perdu", "expire", "sorti")]
     assert next(c for c in b["chiffres"] if c.startswith("RÉUSSITE")).endswith(f"{sum(j['r'] > 0 for j in finis)} gagnés, {sum(j['r'] < 0 for j in finis)} perdus")
     tete, niveaux, chiffres = suite["vente"]["courbe"]
@@ -532,10 +539,10 @@ def test_une_semaine_choisie_reste_affichee(suite):
 def test_dans_le_recap_de_la_semaine(suite):
     """Catch : « Le stop loss a limité la perte à la mise prévue » pour un trade fermé avant le stop, avec une perte plus petite."""
     r = suite["vente"]["recap"]
-    assert any("Achat · rebond · vendu · +" in s and "Le rebond a eu lieu, et l'appli a dit de vendre." in s for s in r["gagne"])
+    assert any("Achat · rebond · vendu. Le rebond a eu lieu, et l'appli a dit de vendre." in s for s in r["gagne"])
     for s in (r["rate"], r["or_sorti"]):
-        assert any(x.startswith("Le trade le plus dur") and "Fermé avant le stop loss : la perte est plus petite que la mise prévue." in x for x in s)
-    assert any("Le stop loss a limité la perte à la mise prévue" in x for x in r["or_stop"])
+        assert any(x.startswith("Le trade le plus dur") and "Fermé avant le stop loss : la perte est plus petite que prévu." in x for x in s)
+    assert any("Le stop loss a limité la perte à ce qui était prévu" in x for x in r["or_stop"])
     assert not any(x.startswith("Sorties avant l'objectif") for x in r["gagne"] + r["rate"]) and any(x.startswith("Sorties avant l'objectif") for x in r["or_sorti"])
 
 
@@ -544,7 +551,7 @@ def test_le_film_d_un_rebond(suite, vendu):
     a, derniere, verdict = suite["soir"]["film"]
     assert a == derniere and verdict.startswith("Toujours en cours : ")
     gagne, rate = suite["vente"]["film_fini"]
-    assert gagne.startswith(f"Vendu : +{round(vendu['r'] * 100)} €.") and rate.startswith("Vendu : −40 €.") and rate.endswith("Le rebond n'est pas venu.")
+    assert gagne.startswith(f"Vendu : +{fr(vendu['r'])} R.") and rate.startswith("Vendu : −0,40 R.") and rate.endswith("Le rebond n'est pas venu.")
 
 
 # ---------- les messages dans l'appli ----------
@@ -617,7 +624,7 @@ def test_les_deux_indices_ne_doublent_pas_la_mise(suite):
     """Le S&P 500 et le Nasdaq bougent ensemble : deux rebonds ne sont acceptés que si la mise a été partagée."""
     c = suite["soir"]["controles"]
     assert [c[k][:2] for k in ("meme_marche", "autre_indice", "rebond_entier")] == [["non", "Tu as déjà ce pari"]] * 3
-    assert c["rebond_partage"] == ["ok", "Mise déjà réduite", "Ta position sur Nasdaq 100 suit presque ce marché : la mise de cet ordre a été réduite pour ça."]
+    assert c["rebond_partage"] == ["bof", "Même pari que ton autre rebond", "Ta position sur Nasdaq 100 suit presque ce marché : ils gagnent ou perdent ensemble. Partage ta mise entre les deux."]
 
 
 # ---------- les outils : Demande-moi, le radar ----------
@@ -626,10 +633,10 @@ def test_demande_moi_donne_l_ordre(outils, ordre):
     s, p = outils["soir"], fr(ordre["prix"])
     for q in ("que_faire", "pas_ordre", "rebond"):
         assert s[q]["h"] == "Achète le S&P 500" and s[q]["boutons"] == [["Passer l'ordre pas à pas", "rebond"], ["Puis-je entrer ?", "rebond"]]
-        assert s[q]["txt"] == f"Ordre « rebond », à passer le plus tôt possible, avant demain 15 h 30. Entrée vers {p}. Si le stop est touché, tu perds environ 100 €. Un rebond gagné rapporte en moyenne 38 €, un rebond raté en coûte 68 €."
+        assert s[q]["txt"] == f"Ordre « rebond », à passer le plus tôt possible, avant demain 15 h 30. Entrée vers {p}. Un rebond gagné rapporte en moyenne 0,4 fois ce que coûte un stop touché, un rebond raté en coûte 0,7."
     assert s["acheter"]["h"] == "Oui : achète le S&P 500" and s["acheter"]["txt"] == s["que_faire"]["txt"]
     assert s["vendre"]["h"] == "Non, l'ordre du moment dit d'acheter" and s["vendre"]["txt"] == f"Faire l'inverse, ce serait jouer contre les tests qui l'ont validé. Acheter, ordre « rebond », vers {p}."
-    assert s["quantite"]["h"].startswith("Quantité pour le S&P 500 : ") and s["quantite"]["txt"].startswith("Pour l'ordre validé en ce moment (achat, rebond). Si le stop est touché, tu perds environ 100 €.")
+    assert s["quantite"]["h"] == "C'est toi qui choisis ta mise" and s["quantite"]["txt"].startswith("Il y a un ordre sur le S&P 500 en ce moment. Écris combien tu mets")
 
 
 def test_wall_street_fermee_n_empeche_pas_le_rebond(outils):
@@ -675,9 +682,9 @@ def test_demande_moi_dit_de_vendre(outils, ordre, vendu):
     for q in ("que_faire", "sortir"):
         r = outils["vente"][q]
         assert r["h"] == "Sors du S&P 500" and r["boutons"] == [["Fermer pas à pas", None]]
-        assert r["txt"] == (f"Le rebond a eu lieu : l'achat donné jeudi à 22:08 à {fr(ordre['prix'])} se termine maintenant. Ferme ta position sur Capital.com avant lundi 15 h 30 : environ +{round(100 * vendu['r'])} €.")
+        assert r["txt"] == (f"Le rebond a eu lieu : l'achat donné jeudi à 22:08 à {fr(ordre['prix'])} se termine maintenant. Ferme ta position sur Capital.com avant lundi 15 h 30 : +{fr(vendu['r'])} R.")
     a = outils["apres"]
-    assert a["mon_trade"]["h"] == "Aucun trade en cours" and a["mon_trade"]["txt"] == f"Le dernier terminé : S&P 500, vendu, +{round(100 * vendu['r'])} €."
+    assert a["mon_trade"]["h"] == "Aucun trade en cours" and a["mon_trade"]["txt"] == f"Le dernier terminé : S&P 500, vendu, +{fr(vendu['r'])} R."
     assert a["duree"]["v"].endswith("Rebond environ 1 jour") and a["duree"]["v"].startswith("Échelle ")
 
 
@@ -707,9 +714,9 @@ def test_les_deux_rebonds_le_meme_soir(outils):
     a = outils["deux"]["accueil"]
     assert [c for c, *_ in a["ordres"]] == ["^GSPC|rebond", "^NDX|rebond"] and a["titre"] == "Achète le S&P 500" and "Achète le Nasdaq" in a["hero"]
     for _, grille, etapes in a["ordres"]:
-        assert "PERTE MAX 50 € 0,5 % du capital" in grille and "Perte maximum 50 € · mise partagée entre les indices, qui bougent ensemble." in etapes
+        assert "MISE (EXEMPLE) 100 €" in grille and "Les deux rebonds de ce soir montent et baissent ensemble : si tu prends les deux, partage ta mise." in etapes
     r = outils["deux"]["que_faire"]
-    assert "tu perds environ 50 €" in r["txt"] and r["txt"].endswith("Il y a aussi : Achète le Nasdaq.")
+    assert "€" not in r["txt"] and r["txt"].endswith("Il y a aussi : Achète le Nasdaq.")
 
 
 # ---------- le Dow Jones et le Russell 2000 : seulement les rebonds ----------
@@ -718,7 +725,7 @@ def test_un_rebond_sur_le_dow_jones(outils):
     d = outils["dow"]
     a, f = d["accueil"], d["fiche_dow"]
     assert a["titre"] == "Achète le Dow Jones" and [c for c, _ in a["ordres"]] == ["^DJI|rebond"] and "« US Wall Street 30 »" in a["ordres"][0][1] and len(a["en_cours"]) == 1
-    assert "1 % du capital" in a["ordres"][0][1] and "partagée" not in a["ordres"][0][1]                 # seul ce soir-là : la mise entière
+    assert "partage ta mise" not in a["ordres"][0][1]                                                    # seul ce soir-là
     assert f["cartes"] == ["^DJI|rebond"] and f["echelles"] == ["1 H", "1 JOUR"] and f["entrer"] == "rebond" and f["bougies"] > 20 and f["jour"] > 20
     assert [x.split(" ")[0] for x in f["lignes"]] == ["Rebond"] and "Achète le Dow Jones" in d["que_faire"]["h"] and "Achète le Dow Jones" in d["acheter_dow"]["h"]
 

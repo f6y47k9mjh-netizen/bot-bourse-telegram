@@ -52,7 +52,6 @@ def test_centimes_pour_les_petites_sommes():
     v = [0.913, -0.5, 4.288, 9.994, 9.996, 0.996, 5, -6, 0.004, -0.004, 0]
     assert js("D.v.map(x => eurosS(x).replace('\\u00a0', ' '))", v=v) == ["+0,91 €", "−0,50 €", "+4,29 €", "+9,99 €", "+10 €", "+1 €", "+5 €", "−6 €", "0 €", "0 €", "0 €"]
     assert js("D.v.map(x => euros(x).replace('\\u00a0', ' '))", v=[0.5, 1.5, 4.35, 12.35, 100, 0.001]) == ["0,50 €", "1,50 €", "4,35 €", "12 €", "100 €", "0 €"]
-    assert js("D.v.map(x => eurCourt(x).replace('\\u00a0', ' '))", v=[0.913, -0.5, 0.004, 53.4, -1234.5, 23456]) == ["+0,91 €", "−0,50 €", "0 €", "+53 €", "−1,2 k €", "+23 k €"]
 
 
 BOURSES = ["Europe/Paris", "America/New_York", "Asia/Tokyo", "Europe/Berlin"]
@@ -69,29 +68,56 @@ def test_heure_des_bourses():
     assert js("D.t.map(jourParis)", t=ms) == [t.astimezone(ZoneInfo("Europe/Paris")).date().isoformat() for t in t0]
 
 
-# ---------------------------------------------------------------- quantités : le compte est en euros, les marchés en dollars ou en yens
+# ---------------------------------------------------------------- la mise tapée : le compte est en euros, les marchés en dollars ou en yens
 
-@pytest.mark.parametrize("prix, stop, euro, unites", [(8000.0, 7920.0, 1.0, 1.25),           # CAC 40, en euros
-                                                      (4000.0, 3960.0, 1.25, 3.125),         # or : 3,125 onces × 40 $ = 125 $ = 100 €
-                                                      (160.0, 161.6, 200.0, 12500.0)])       # dollar contre yen : 12 500 $ × 1,60 yen = 20 000 yens = 100 €
-def test_la_perte_au_stop_est_exactement_la_mise(prix, stop, euro, unites):
-    """Catch : l'appli affiche 100 € de perte et Capital.com en retire 80, ou 0,50 sur le yen (erreur trouvée le 22/12/2026)."""
+@pytest.mark.parametrize("prix, stop, euro, levier, unites, perte", [(8000.0, 7920.0, 1.0, 20, .25, 20),             # CAC 40, en euros : 100 € × 20 = 2 000 €, un stop à 1 %
+                                                                     (4000.0, 3960.0, 1.25, 20, .625, 20),          # or, en dollars : 2 500 $
+                                                                     (160.0, 161.6, 200.0, 30, 3750, 30),           # dollar contre yen : 600 000 yens
+                                                                     (27774.39, 27208.31, 1.17, 20, .08425, 40.76)])  # le trade du 28/12 sur le Nasdaq
+def test_ce_que_la_mise_peut_perdre_ou_gagner(prix, stop, euro, levier, unites, perte):
+    """Catch : l'appli annonce 20 € de perte et Capital.com en retire 16, ou 0,10 sur le yen (erreur trouvée le 22/12/2026)."""
     a = {"prix": prix, "stop": stop, "tp1": 2 * prix - stop, "tp2": 3 * prix - 2 * stop, "euro": euro}
-    p = js("calculerPlan(D.a, {capital: 10000, risque: 0.01, levier: 20})", a=a)
-    assert p["unites"] == pytest.approx(unites) and p["perte"] == pytest.approx(100) and p["gainTotal"] == pytest.approx(200)
-    assert p["montant"] == pytest.approx(unites * prix / euro) and p["marge"] == pytest.approx(p["montant"] / 20)
-
-
-def test_la_marge_ne_depasse_jamais_le_capital():
-    """Stop tout près du prix : la quantité est limitée par l'argent du compte, et la perte affichée est la vraie."""
-    p = js("calculerPlan(D.a, {capital: 10000, risque: 0.01, levier: 1})", a={"prix": 4000.0, "stop": 3999.0, "tp1": None, "tp2": None, "euro": 1.25})
-    assert p["marge"] == pytest.approx(10000) and p["unites"] == pytest.approx(3.125) and p["perte"] == pytest.approx(2.5) and p["gainTotal"] is None
+    p = js(f"calculerPlan(D.a, {{mise: 100, levier: {levier}}})", a=a)
+    assert p["unites"] == pytest.approx(unites, rel=1e-3) and p["perte"] == pytest.approx(perte, rel=1e-3) and p["gain"] == pytest.approx(2 * perte, rel=1e-3)
+    assert p["mise"] == 100 and p["unites"] * prix / euro == pytest.approx(100 * levier)
 
 
 def test_plan_impossible():
-    calcul = "calculerPlan(D.a, {capital: 10000, risque: 0.01, levier: 20})"
+    calcul = "calculerPlan(D.a, {mise: 100, levier: 20})"
     assert js(calcul, a={"prix": 100.0, "stop": 100.0}) is None and js(calcul, a={"prix": 100.0, "stop": None}) is None
-    assert js(calcul, a={"prix": 100.0, "stop": 99.0})["perte"] == pytest.approx(100)          # anciennes données sans le cours de l'euro : comme avant
+    p = js(calcul, a={"prix": 100.0, "stop": 99.0})                                            # anciennes données sans le cours de l'euro, ni objectif
+    assert p["perte"] == pytest.approx(20) and p["gain"] is None
+
+
+def test_quantite_approchee():
+    """Catch : « 0,0758 » à recopier au dix-millième (« je suis jamais ce détail-là », 28/12/2026)."""
+    assert js("D.v.map(environ)", v=[0.0758, 0.0842, 0.625, 3.14, 12.7, 3750, 0.00123]) == ["0,076", "0,084", "0,63", "3,1", "13", "3\u202f800", "0,0012"]
+
+
+# ---------------------------------------------------------------- le solde de Capital.com : le seul vrai résultat
+
+def test_montant_tape_comme_on_veut():
+    v = ["112,40", "112.4", " 1 250,5 € ", "1\u202f250", "0", "", "abc", "-5", "12,3,4", None, 87]
+    assert js("D.v.map(lireEuros)", v=v) == [112.4, 112.4, 1250.5, 1250, 0, None, None, None, None, None, 87]
+
+
+def test_gain_du_solde_sans_compter_les_depots():
+    """Catch : 50 € ajoutés sur le compte affichés comme un gain."""
+    l = [{"t": 1, "v": 100, "m": 0}, {"t": 5, "v": 112.4, "m": 0}, {"t": 9, "v": 150, "m": 50}, {"t": 20, "v": 120, "m": -20}]
+    assert js("gainSoldes(D.l)", l=l) == pytest.approx(-10)                                    # 100 + 50 − 20 = 130 € mis, 120 € restants
+    assert js("gainSoldes(D.l, 5)", l=l) == pytest.approx(-22.4) and js("gainSoldes(D.l, 2, 6)", l=l) == pytest.approx(12.4)
+    assert js("[gainSoldes([]), gainSoldes(D.l.slice(0, 1)), gainSoldes(D.l, 20), gainSoldes(D.l, 6, 8)]", l=l) == [None] * 4        # rien de noté à ce moment-là : pas de « 0 € » inventé
+
+
+def test_un_solde_s_ecrit_au_centime():
+    """Catch : un compte à 112,40 € affiché 112 € (« pas assez pointilleux »)."""
+    v = [112.4, 100, 1250.55, 0.1 + 0.2, -12.4, 99.999]
+    assert js("D.v.map(x => eurosC(x).replace(/\\s/g, ' '))", v=v) == ["112,40 €", "100 €", "1 250,55 €", "0,30 €", "−12,40 €", "100 €"]
+    assert js("D.v.map(x => eurosCS(x).replace(/\\s/g, ' '))", v=[12.4, -12.4, 0, 0.001, 30]) == ["+12,40 €", "−12,40 €", "0 €", "0 €", "+30 €"]
+
+
+def test_un_r_nul_n_est_pas_negatif():
+    assert js("[rr(-0.001), rr(0), rr(-1), rrCourt(-0.96), rrCourt(1.5), rrCourt(-0.01)].map(x => x.replace(/\\s/g, ' '))") == ["0,00 R", "0,00 R", "−1,00 R", "−1,0 R", "+1,5 R", "0 R"]
 
 
 def test_resultat_d_une_position_en_euros():

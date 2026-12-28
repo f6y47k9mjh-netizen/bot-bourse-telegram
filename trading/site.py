@@ -624,8 +624,8 @@ def lecons(d: dict, feries: dict | None = None) -> None:
         if feries.get("fetes") or ferie:
             e["risque"] = min(e.get("risque") or config.RISQUE_REDUIT, config.RISQUE_REDUIT)
             e.setdefault("alertes", []).append(
-                "Fêtes de fin d'année : marchés au ralenti, mise réduite de moitié" if feries.get("fetes")
-                else f"Jour férié ({ferie['nom']}) : marchés au ralenti, mise réduite de moitié")
+                "Fêtes de fin d'année : marchés au ralenti, les prix peuvent sauter" if feries.get("fetes")
+                else f"Jour férié ({ferie['nom']}) : marchés au ralenti, les prix peuvent sauter")
         if not e.get("valide"):
             continue
         dans_le_sens = e.get("hausse", 0) if e["decision"] == "ACHAT" else e.get("baisse", 0)
@@ -757,7 +757,7 @@ def message_alerte(changements: list[dict], url_site: str | None) -> str:
                               f"au plus tard après {rebond.SEANCES_MAX} séances.")
         lignes.append("")
     if url_site:
-        lignes.append(f"👉 Quantité et marge calculées pour ton capital : {url_site}")
+        lignes.append(f"👉 Le plan complet, étape par étape : {url_site}")
     lignes.append("_Aide à la décision, pas un conseil en investissement. Garde toujours ton stop loss._")
     return "\n".join(lignes)
 
