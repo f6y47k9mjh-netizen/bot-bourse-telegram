@@ -564,8 +564,8 @@ visiter(async ({p, c, R, f, att, url, pret}) => {
   await f('clavier', () => [document.activeElement.id, document.querySelector('#dmQ').value, texte('#dmDit')]);
   await f('en_direct', async () => { const a = texte('#dmR h3'); marche('BTC-USD').echelles['15m'].prix *= 1.01; DATA.genere_le = new Date(Date.parse(DATA.genere_le) + 1000).toISOString(); rendre(); const b = texte('#dmR h3'); marche('BTC-USD').echelles['15m'].prix /= 1.01; rendre(); return [a !== b, texte('#dmR h3') === a]; });
   await f('identique', () => { rendre(); return changements(document.querySelector('#oDemande'), () => rendre()); });
-  await dire('je mets combien ?'); R.mise = [...await rep(), await p.evaluate(() => euros(capital() * DATA.risque / (DATA.feries.fetes ? 2 : 1)).replace(/\s+/g, ' '))];
-  await f('mises', () => [true, false].map(fetes => { const g = DATA.feries; DATA.feries = {...g, fetes, fin_fetes: '2027-01-02'}; demander('je mets combien ?'); const t = texte('#dmR'); demander('si je mets 500 euros je gagne combien'); const u = texte('#dmR'); DATA.feries = g; return [t, u]; }));
+  await dire('je mets combien ?'); R.mise = [...await rep(), await p.evaluate(() => ordresValides().length)];
+  await f('mises', () => [true, false].map(fetes => { const g = DATA.feries; DATA.feries = {...g, fetes, fin_fetes: '2027-01-02'}; demander('je mets combien ?'); const t = texte('#dmR'); demander('si je mets 500 euros je gagne combien'); const u = texte('#dmR'), v = ordresValides()[0], x = v && plan(v, 500); DATA.feries = g; return [t, u, x ? [euros(x.perte), euros(x.gain)] : []]; }));
   await dire('où en est mon trade ?'); R.trade = [...await rep(), await p.evaluate(() => [nomCourt(EN_COURS[0]), prix(EN_COURS[0].stop).replace(/\s+/g, ' ')])];
   await dire("j'ai gagné combien ?"); R.resultats = [...await rep(), await p.evaluate(() => { const l = ordresFinis(); return [l.length, l.filter(j => (j.r || 0) > 0).length]; })];
   await dire('je peux acheter du bitcoin ?'); R.puis_je = [...await rep(), await p.evaluate(() => { const v = ECHELLES.map(([k]) => vueActif(marche('BTC-USD'), k)).find(v => v.ok && v.decision === 'ACHAT'); return !!v; })];
@@ -658,7 +658,7 @@ def test_la_question_part_et_le_clavier_se_ferme(demande):
 
 
 def test_l_argent_et_les_trades_viennent_des_vrais_chiffres(demande):
-    assert demande["mise"][2] in demande["mise"][0] + demande["mise"][1]
+    assert demande["mise"][0] == "C'est toi qui choisis ta mise" and "€" not in demande["mise"][1]   # pas de somme inventée
     nom, stop = demande["trade"][2]
     assert nom in demande["trade"][1] and stop in demande["trade"][1]
     finis, gagnes = demande["resultats"][2]
@@ -717,8 +717,8 @@ def test_un_jour_ferie_est_dit_en_bon_francais(demande):
 
 def test_une_somme_un_jour_un_sens_un_mois_sont_compris(demande):
     assert "500" in demande["cinq_cents"][1] and "levier" in demande["levier"][1].lower()
-    (fete, fete500), (normal, normal500) = [[colle(x).lower() for x in y] for y in demande["mises"]]
-    assert "risque50€partrade" in fete and "risque2,5€partrade" in fete500.replace("2,50", "2,5") and "risque100€partrade" in normal and "risque5€partrade" in normal500   # pendant les fêtes, la mise est divisée par deux
+    for sans, avec, (perte, gain) in demande["mises"]:                                                      # pendant les fêtes comme le reste de l'année : c'est la mise dite qui compte
+        assert "C'est toi qui choisis ta mise" in sans and "avec 500 €" in avec.lower().replace("\xa0", " ").replace("\u202f", " ") and colle(perte) in colle(avec) and colle(gain) in colle(avec)
     assert demande["dimanche_or"][0].startswith("Non") and demande["dimanche_btc"][0].startswith("Oui") and "emain" in demande["demain"][0]
     assert demande["deja"][2] == 0 and "déjà" in demande["deja"][1]
     assert demande["pire_mois"][2] in demande["pire_mois"][0]

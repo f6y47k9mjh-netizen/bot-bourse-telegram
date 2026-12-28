@@ -493,7 +493,7 @@ def test_messages():
          "tp2": 7584.07, "jusqua": "2026-11-20T14:30:00+00:00"}
     titre, texte, _ = push.message(o)
     assert titre == "🟢 ACHETER S&P 500 · rebond"
-    assert texte == "Prix 7 335,15 · stop 7 086,23 · objectif 7 584,07. À passer le plus tôt possible, avant vendredi 15 h 30. Ouvre l'appli pour la quantité."
+    assert texte == "Prix 7 335,15 · stop 7 086,23 · objectif 7 584,07. À passer le plus tôt possible, avant vendredi 15 h 30. Le plan est dans l'appli."
     s = {**o, "de": "ACHAT", "vers": "NEUTRE", "sortie": 7412.3, "r": .31, "joue": site.ISSUES["sorti"], "motif": "le rebond a eu lieu", "jusqua": "2026-11-23T14:30:00+00:00"}
     titre, texte, _ = push.message(s)
     assert titre == "🟡 SORS MAINTENANT · S&P 500" and texte == "Le rebond a eu lieu : ferme ton achat au prix du moment (≈ 7 412,30) avant lundi 15 h 30."

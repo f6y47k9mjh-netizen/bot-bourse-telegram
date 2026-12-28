@@ -25,7 +25,7 @@ Tous ces réglages se trouvent dans `trading/config.py`.
 
 ## Le site web et les alertes (rien à installer)
 
-Toutes les 2 minutes environ, GitHub refait l’analyse sur 3 échelles d'ordres (15 min, 1 h, 4 h ; le 1 jour ne sert plus qu'à confirmer la tendance de fond), avec des ordres prêts pour Capital.com (quantité, levier, stop loss, take profit), et met à jour le site :
+Toutes les 2 minutes environ, GitHub refait l’analyse sur 3 échelles d'ordres (15 min, 1 h, 4 h ; le 1 jour ne sert plus qu'à confirmer la tendance de fond), avec des ordres prêts pour Capital.com (stop loss, take profit, et ce que ta mise peut à peu près perdre ou gagner), et met à jour le site :
 **https://f6y47k9mjh-netizen.github.io/bot-bourse-telegram/**
 
 Une seule tâche fait ce travail en continu (`.github/workflows/signaux-trading.yml`) ; elle se relance elle-même toutes les
@@ -35,13 +35,13 @@ deuxième attend son tour, sinon chaque ordre sonnerait deux fois.
 - **Maintenant** : la consigne du moment en clair (« Rien à faire », ou l'ordre à passer avec sa courbe), quatre chiffres
   (marchés ouverts, presque validés, trades en cours, à surveiller) et le premier marché à surveiller. En dessous :
   l'agenda des annonces économiques, chaque ordre validé avec
-  sa règle risque / gain, quantité, marge, perte max, gain visé, le plan pas à pas pour Capital.com, et les boutons
+  sa règle risque / gain, ta mise, ce qu'elle peut à peu près perdre ou gagner, le plan pas à pas pour Capital.com, et les boutons
   « Passer l'ordre », « Puis-je entrer ? », graphique et copier les niveaux. **Trades en cours** : chaque ordre donné par l'appli et pas encore terminé,
-  suivi en direct (résultat en € pour ton capital et en R, jauge stop → objectif, distance restante, courbe).
+  suivi en direct (résultat en R, et en € approchés si tu l'as noté avec ta mise ; jauge stop → objectif, distance restante, courbe).
   Puis les presque validés, les ordres déjà donnés et les prix à surveiller.
-- **Positions** : tes trades suivis en direct (résultat en €, jauge stop → objectif, conseil du moment : remonter le
-  stop, signal retourné…), le résumé (résultat en cours, risque engagé), **ton bilan** (chaque position clôturée
-  enregistrée avec son prix de sortie, courbe de tes gains) et une **calculatrice de position**.
+- **Positions** : tes trades suivis en direct (résultat approché, jauge stop → objectif, conseil du moment : remonter le
+  stop, signal retourné…), le résumé (résultat en cours, solde), **ton bilan** (chaque trade terminé, avec le
+  solde Capital.com noté à ce moment-là) et une **calculatrice de position**.
 - **Marchés** : les 20 marchés, filtres par famille, favoris, recherche, signal sur chaque échelle (15 min, 1 h, 4 h,
   1 jour) en un coup d'œil. Un appui ouvre la **fiche du marché** : graphique en chandeliers interactif (toucher ou
   survoler pour lire ouverture / haut / bas / clôture), stop et objectif tracés, lecture par échelle, méthodes
@@ -63,10 +63,10 @@ deuxième attend son tour, sinon chaque ordre sonnerait deux fois.
     simulateur « Et si tu suivais tous les ordres ? », chacun sur sa page.
 - Le choix **Tout / 15 min / 1 h / 4 h** n'est affiché que sur Maintenant, où il trie les ordres. Partout ailleurs (Marchés,
   bandeau des prix, mode veille, pastille du nombre d'ordres), les trois échelles comptent toujours ensemble.
-- **Réglages** : capital, levier, thème clair / sombre / automatique, notifications, son, et **transfert** des
+- **Réglages** : solde, mise, levier, thème clair / sombre / automatique, notifications, son, et **transfert** des
   positions et du bilan vers un autre appareil (code à copier-coller).
 - **Passer l'ordre pas à pas** : depuis chaque ordre, un mode plein écran en 6 étapes (le nom à chercher sur
-  Capital.com, le sens, la quantité, le stop loss, le take profit, la vérification), en très gros chiffres avec un
+  Capital.com, le sens, ta mise, le stop loss, le take profit, la vérification), en très gros chiffres avec un
   bouton « Copier » à chaque étape ; à la fin, le trade est ajouté à « Mes positions ».
 - **Horloge des marchés** (heure de Paris) : ce qui est ouvert ou fermé (crypto, Asie, Europe, Wall Street, or /
   pétrole / devises) et dans combien de temps ça ouvre ou ferme.
@@ -78,7 +78,8 @@ deuxième attend son tour, sinon chaque ordre sonnerait deux fois.
   en éventail, d'après les vrais ordres (par défaut) ou d'après les tests (optimiste).
 - **Mise dosée par l'examen à l'aveugle** : le réglage du stop est choisi parmi 18 sur les 2 premiers tiers des trades
   testés ; le dernier tiers, jamais utilisé pour ce choix, sert d'examen. Mise pleine (1 %) seulement si l'ordre y est
-  gagnant à 75 % ou plus ; sinon demi-mise (0,5 %). Le nombre d'ordres ne change pas.
+  gagnant à 75 % ou plus ; sinon demi-mise (0,5 %). Le nombre d'ordres ne change pas. (Dosage gardé pour les calculs du
+  robot : depuis le 28/12/2026, l'appli ne conseille plus de taille, c'est toi qui choisis ta mise.)
 - **Mode veille** : écran noir toujours allumé (le téléphone ne se met pas en veille), grande horloge, état des marchés,
   compte à rebours ; quand un ordre tombe, l'écran s'illumine en vert ou en rouge, sonne et vibre ; un appui lance
   « Passer l'ordre ».
@@ -244,10 +245,12 @@ Filtres supplémentaires :
 - **Bilan réel** : chaque ordre conseillé est suivi jusqu'à son stop loss, son take profit ou sa sortie anticipée.
 - **Sortie avant l'objectif (« Sors maintenant »)** : comme un trader qui coupe quand la raison du trade disparaît. Chaque règle de stop/objectif est aussi testée avec une sortie à la clôture de la bougie où les méthodes d'analyse ne vont plus dans le sens du trade (« retombe ») ou se retournent (« se retourne »). La sortie n'est retenue, marché par marché et sens par sens, que si elle a fait mieux d'au moins 0,02 R par trade sur les 2 premiers tiers des trades (le dernier tiers reste l'examen à l'aveugle). En direct : décision sur bougie fermée, confirmée 2 analyses de suite ; l'ordre est alors terminé au prix du moment (résultat « sorti », en R réel), l'appli affiche « Sors maintenant », prévient (notification du navigateur, mode veille, tâche Claude horaire, ntfy) et les résultats comptent cette vraie sortie. Le rapport des tests indique pour combien de méthodes la sortie a été retenue et ce qu'elle apporte.
 - **Jours fériés des marchés** : pas de nouvel ordre les jours fermés ou écourtés (Jour de l'an, Vendredi saint, Thanksgiving, 24, 25, 26 et 31 décembre, jours fériés américains et européens), sauf cryptos ; mise réduite de moitié du 20 décembre au 2 janvier et les jours fériés. L'appli affiche un bandeau, l'horloge des marchés indique « Férié », et un trade en cours avertit avant une fermeture.
-- **Résultats semaine par semaine** : une barre par semaine (vers le haut : gain, vers le bas : perte, en euros pour ton capital), le détail de la semaine choisie (jour par jour, chronologie de chaque trade de l'entrée à la sortie, liste des trades), et le total du mois.
+- **Résultats semaine par semaine** : une barre par semaine (vers le haut : gain, vers le bas : perte, en R), le détail de la semaine choisie (jour par jour, chronologie de chaque trade de l'entrée à la sortie, liste des trades), et le total du mois.
 - **Récap de la semaine en plein écran** (façon « stories ») : résultat, ordres gagnés et perdus, meilleur trade et trade le plus dur avec leur courbe, résultat par marché, sorties anticipées, et la suite (jours fermés, trades en cours). Partageable.
 - **Tableau de bord** : gain moyen, perte moyenne, gains ÷ pertes, résultat moyen par ordre, pire série de pertes, plus grosse baisse, durée moyenne d'un trade, résultat par échelle et par sens.
-- **Quantités exactes** : ton compte est en euros, mais l'or, le pétrole ou le Bitcoin sont cotés en dollars et l'USD/JPY en yens. La quantité, la marge, la perte max et le gain visé sont convertis en euros au cours du jour : 100 € de risque affichés font bien 100 € au stop.
+- **Ton vrai résultat (28/12/2026)** : l'appli ne peut pas connaître ta mise exacte, ni les frais. Elle demande donc ton solde Capital.com à la fin de chaque trade (« Je ne l'ai pas pris » enlève la demande) : gain ou perte depuis le départ, ce mois-ci et trade par trade, frais compris. L'argent ajouté ou retiré est compté à part. Tout reste sur ton appareil.
+- **Les ordres de l'appli sont comptés en R** (1 R = ce que coûte un stop touché), jamais en euros.
+- **C'est toi qui choisis ta mise** : tu l'écris une fois, l'appli dit à peu près ce qu'elle peut perdre ou gagner, sans les frais, au levier choisi. L'or, le pétrole ou le Bitcoin sont en dollars, l'USD/JPY en yens : tout est converti en euros au cours du jour.
 - **Un ordre retiré pendant que tu le passes** est signalé dans le pas à pas : ne le passe pas si ce n'est pas encore fait.
 - **Fermer pas à pas** : après un « Sors maintenant », le guide pour clôturer la position sur Capital.com, avec le résultat au prix du moment.
 - **Baromètre des marchés** : une jauge (de « très vendeur » à « très acheteur ») et l'ambiance par famille de marchés, sur l'échelle choisie. Ce n'est pas un ordre.
