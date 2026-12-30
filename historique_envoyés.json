@@ -1,29 +1,5 @@
 [
     {
-        "lien": "https://news.google.com/rss/articles/CBMilwFBVV95cUxNVzNpOWdDTEFmWUx5b18ya2g2aWpqUDVmSy12cjhKelBGNFo5N3Njd01OSGdpS0dYbEJKdGoxN1hLNXliLWo3OGtZMjg4djVaRmJ6dk9COXlIcmFWNUhQSVdTRllxUU4yaEVKUjE1dkM4Snh6WGhfNW5sbndoX1NvYjRVVjFEWUlPelVCZ3o3NHEyTjV6U3Rr?oc=5",
-        "titre": "Inspection des ICPE 2027 : les visites sur le terrain comme priorité - Actu-Environnement"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxPREVDZlYxTW9tM2pYYkVqeWhPc3ZwNG4yNFRkLU5ydFFBVUdIUExaLVA3Tm5CWHlfMHJJNGxud3FSbHFrZ2xmYjY4VFU5TkNwUlJ4MVFBN1c3VFdBUW9sYm5PbHVLNVlnQktUNzZDaVRVWHd2T1FqaGZ3cWRZUU1vQ05jMlNkaFAwQVJMSHl4cmp1aDJIWWREUXN2MG9Vb0JsUlBhRFlhVkxmN0tfUHlkYjE5Y3ljLUtDZFpJRy1JcWhncXpqSkVjQ2FSVzhhbk42N1FELUlEVzBfdXBmYVJkOGUxeGF3UQ?oc=5",
-        "titre": "Payward, maison mère de Kraken, lance xPO, une plateforme dédiée aux actions non cotées tokenisées et à l’investissement avant l’introduction en Bourse - CoinDesk"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMivgFBVV95cUxPemo4QndiT2lBQzkwWUVMU203aGowclZ6NTF5UjVMTlcxa25EX1RPZGZ1QW5GZTBWZmhKMmpmMUdEZmduSm9XMHh5RkZTV1kyZFBEZjdhV003cS1KUEJhejR3ZWxJU0l1aWcySkRDVzlOYUR4eF9aSHpKeHNXS0NkZ3VGRWRmUWpJLUs4ODhyUHJBQ2xzNzh0Sy1yYVhPVTNDU2ZTMTYtWlpVTmVlbmRTblNrMUxaNEQwYnFkZWpR?oc=5",
-        "titre": "Micron recule malgré ses résultats, ses prévisions à 68 Md$ et le rachat - Invezz"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiekFVX3lxTFBxd2xpMHF1Zlo1MkhGazM0R2dUMllSYlVib0dhelRwN0RMX0JFUHBOTlB6eWYtY3FkMkszYlh1MEJtMklmMU1DR3ZGdndyYXlNQ2pISUZxQUFvbG00SVRfbUdxN0Z3c0VoUENfNjVMZVctQm1TTFFpQ05n?oc=5",
-        "titre": "L’action Micron chute de 5 % malgré un trimestre record et un rachat de 36 milliards de dollars - BeInCrypto"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMi8AFBVV95cUxQdS15QWhZT2FyZXhiRlN2cEItODI4Rnc5YVFLOGcwNWIzN1dURnMxaXZ1Y1RaNmxSdU11QTNXUEpucTdNWThlLW51OHZHS0NabFNuUXIxMXl6b3B6U0dMYWxuSllsUEVDYk9jX3h1MjlNMVNvMFB1TWRfQjNEN1hjZEU0N0NpbHFuRXU5TXBvUG5DLVBrYW5Vand0VGZCa2tld1ZFMUxFNk9OM3JuMXIzcDR2MzY2eUxXZE1IckN5aHJ5dHA0X0pKQ2t3ZzNWOVl3ckRYdEUxRWhISkR3RzNUbGdwNTl4OE5yYTh5aUtPOU8?oc=5",
-        "titre": "Les actions de CarMax bondissent après des résultats trimestriels supérieurs aux attentes, portés par les prix et les stocks - Zonebourse Suisse"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQcWFVMWVhdzkxUkxWLUtodi1OOFZ3NWFMMHJBbFloVGltNkJvYmxHU242MUpCNERVQW54bVhVNWVXeTl1djRGS2NwTDhFbWwxbVM1b2RpTnhKcTNCdkpyVFpsTXBvbmE5UzFhWk96b1F1OUZ1UldwLWJmNmlZV3I1cmVUTmJQWmdJN0hscXlQVkJzTEVYcmxQSW81QjJyNVYxMU1IQndB?oc=5",
-        "titre": "Le point du soir : Lutnick critiqué, l’action Micron progresse - Invezz"
-    },
-    {
         "lien": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxQbmltbnFuMXlMVjBlcllla2xvNWQwT0EyTUFpN1kzRndVNVdsXzV3QXpXUzlTVXFJb0ZGWUFHUTNKSHd3d1IybG1XN0ExOHQ2T0luWWFhNlhRMHZKVVdxNzAxMFpzYzZpdkk4aE1VT0t4OFppTzA2TWpRMmdqUk5JS29IMmI4UjVBcjVyd21acFRfU3dqT01qQ3p3VHZYODVLNkJNWS1tMzdLOHljM1oycUlHcFJCeFNIWVprRDUtSkoxOUh1UFUxXzI4ejRpaVN0UDFScEkxNnV6ODJSdkNJOFQtNmhOWk04SWpz?oc=5",
         "titre": "Stellantis dément envisager une augmentation de capital après une chute de 72 % en Bourse - Le Revenu"
     },
@@ -1198,5 +1174,29 @@
     {
         "lien": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPbHNUZzljQzcyRElxQkRseUlPWTdvS2d4M1N3T19tLWlpTEVQTmxZZEJQakFhZF9JVmt2VkQ4VlFRSG8xdU1DQXVmakZRcEs3RUZVcENQQzdSdnkySEJEbGlKWjNYY0hCYkdqb0dBa3VGV0M5SUlHVmxpcXE4eDBrQWswWl8tMlJWRmN1c3BFM2t4ZjVtUlkxX1g2a09FdVBsVEVDM3FvSWJvWjJmcTJKSzdUNUlBSERweWJrTE50NkJPUQ?oc=5",
         "titre": "Un milliardaire vend ses actions Uber, Citigroup, Alibaba et Meta : faut-il acheter ? - Invezz"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE1VNWZ2WkdqQ3FHMDlHZGQ2T1JHVkJadk8tanpGLWpsQ1lhV0Jycnc3blV4MUFwWTFidXBMU2VyRmhxZUxhNFVrWTZ6SDgyLVYtTjEzd0VPU0tlTXBYamJvRnpB?oc=5",
+        "titre": "Ares Management — Entreprise énergie - Energynews.pro"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMigAFBVV95cUxONjlhbnNfam5yeUEwUUJyNC00V3QxTjhxWGJucVctXzl4Yy1PcG9qY3lRR21YNkxxWExjaWVZLUJCVTRxVjJ2UWdWSkw0N1dfU0JSajA0T0pmaDBLTzNfZmJzNTlaOXRMZHBfeVlFNGtmQjVMY213MVc3ZHhqREJSMA?oc=5",
+        "titre": "Prévisions du cours des actions Tesla pour 2026, 2027, 2028–2030 et au-delà - LiteFinance"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxPT2RIOTBHZTJoRkNzNm1OSy1LYW9wcUctTWZsZFhrMjBHNFFydDJ1WnFRVFlDdUNBbGpscGxQb0dsbnlBMURDYVhiRk9lZ3dpakVHUE5TMTBQbHVmVXMtTXlseU1xSlN6TU85aW1ZQ2oycVJLQmFyZUh2S3NWdHlLX3lzWldMcEFFX1plb1d1NUdWb3VfR3dVX01EQmxHcF9BSUNKMUV4UHAwYkdUMzF2T2FmdDdONktNTW5pWWhFU19qVjRvUTlRcENid2RNMUx2d25ndzNpYzFoc1k?oc=5",
+        "titre": "Migros, Coop, Aldi, Lidl, Denner et Spar ont multiplié les baisses de prix en 2026. Quelles réductions promettent-ils pour 2027? Blick a interrogé les dirigeants des six enseignes.\n\n👉 Retrouvez l'article complet : https://c-de.co/Zv2SV - Facebook"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiggFBVV95cUxQMzJNaUdZQlVJajk1cHlxaTdsN3FaS1IwRUxzcXR3OGhWVFJLMTBOc1ZwcUE2OHN6aVNPaFpJX1FIampDakphX0UtXzhfdm9IVDNYVVlNYTFhcHQtSEpCcENzVi1Ib0dxOGM0SlFxNHJVWjV5ejRHWEgzVDBiNkxudkJn?oc=5",
+        "titre": "Prévisions du cours de l’argent pour 2026, 2027, 2028–2030 et au-delà - LiteFinance"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiY0FVX3lxTFBkUjJXNWpZMGsxZXFhS1JzYzk2dnR3T2hsUzFBUVphb1FRbVhyLVBQUTAxZUc3eWkyZFZjVFJ2RFJtcDN2c3l4dlNEX21DLVZLRTNOcEVVMHNIbXZHRGdVZkdPbw?oc=5",
+        "titre": "Économie et marché de l'IA - ActuIA"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPcWRERWU5NV83VnRTLVdrajVoM0RxODAwQ3dTblNhRmJrb3hWS1dJaHdkS005S29ITXExTnMwemI1UFBOa3FkaG1ONkd4SGVYd0JJWmpYVE9oYnNWaXl2dWt3S2tyWjZZTV9KNnBDQ3d1VG54RVA3b2ptOXFJWjI2QmJFQ2N0QlVfRldnWVFoU1JHMDNQSmdF?oc=5",
+        "titre": "Nasdaq vend ses actions Gemini à un fonds des Winklevoss avec une perte de 95 % - CoinMarketCap"
     }
 ]
