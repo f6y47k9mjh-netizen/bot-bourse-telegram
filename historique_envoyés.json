@@ -1,29 +1,5 @@
 [
     {
-        "lien": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPZE1DRW90NVlsbmRib0tZQVVpZHBod2FxSmhKWXFVcUZxSVg4bWRoXzJtc1B4NTBtVkNMek9RUk1TcklsbW1QcTVEYk1oMkViM1VQajZJQTE3X2RvMjBKMkhFQm01SW1NUV9LS2lMcVNFUEhWMDB2MmMxa2N0SWNmaERnejUtNnZRWU5va0VteE0?oc=5",
-        "titre": "131 actions ajoutées au marché principal de la Bourse de HoSE : où iront les gros investissements ? - Vietnam.vn"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOTlNidWhSVVJnZjdCN0VYdmRubUQ5NmRXOW5PbHlpcDlTVzVzTWFYWTVmeGdfUnZqMjZHZTAxU0NrU1hURTdNeDF6bzdmSG5SeW9FblZtMmlrcDBHUW11YlpEbF9RWFdzVlFWMkYwakp5bU9yS1o4c081NGtXQmVGaGNCdm9jVjA0SmtLTThxb0N5SXZzTDhFWFJWMTJJaUk?oc=5",
-        "titre": "Rachat de Melrose : offre de 8,8 Md£, échéance le 6 janvier - Admirals"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMijgFBVV95cUxNdTR3dTVEWXdpeGNTQTV3c0VueGhEU1ZHcUtTRUNsdFdRbWVjT0hfTklMYnZ6TzJ6dTlyS2daSFRyMHJTM1h2aVJDU2NmLUFKMk9LNVNMTlNPUEFTdFJDV0xfWTltTjZsOENNRF94SWUzMFRCR3EyZmdkS05Qa3ZjNnpLTFNsLVZJUlNOWGhB?oc=5",
-        "titre": "Nike : ventes −11 % au 2e trimestre, running stable, Chicago prolongé de 10 ans et Shanghai de 5 ans - The Running Collective | Blog"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPSEhaX1g4UHRyc3FCZ0FhdnNLY1hoaDFuLUwzZDBhaHMycUpkbkhfb05FdFF2YU9rRnc4VzM2NWp5dWlscDhnUWNVZmVma21MZEc3cWFQZXIwX1ZqSVBiUll6RkJzVDdvR2pxQ1N0QktaOTg5WjNRRFZjVXBDcG9HNjYtTURjbnFfOFlDOUlSaFltdXhIVGh5Mm05SVRzeC11SHdWNmo5Mmx0MHM?oc=5",
-        "titre": "Micron’s Capex Trim Is Bad News for Lam Research. Here’s the Number That Matters - TIKR.com"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMia0FVX3lxTE1pVHdsb09IZFY0SVBCcVFuZlh4TVRIUjk0SkV6Vkl1Y29zOUVCeFhEUXYwRmdGV0puSW10WllqLXprZ2ZHZVVjX2NnVUhQcW1JbGxEUmRmNHNVekxMMTdoZldfWjZscm1KQndz?oc=5",
-        "titre": "Korea No 15 Special Purpose Acquisition Co Ltd (479880.KS) - Yahoo Finance France"
-    },
-    {
-        "lien": "https://news.google.com/rss/articles/CBMiswFBVV95cUxObXNYS2l5QlhxWHNWZGF5UmRhR1NLcmtmellqMEFfYnJwZkJTVFJDZ21NR1V5enZHMGdHbkFxZzFoaW84MVdLRmpvTmtPLTlDRDdRY0plYThvNnRYcE1qemNoVUNuTnlCYnZnWndBaTlDRk9pbmwyZ0pQYUNHTXJnbDNzYVpRRjBnaVJrcy1iYTNNd25oR19OQ3Q0SF9Rd0lETl9WVWpzT0NvcEpOV2lWN0plUQ?oc=5",
-        "titre": "ETF de la semaine : émergents et monde entier à 0,15% de frais dans le PEA - Capital.fr"
-    },
-    {
         "lien": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFBQcnA0VWFDN2NCZUphUzVJVi0wcWltVkV4dk05VjdDRzZFWDA0Y0tRYjRkaWJOOHpHRmhMOE9fOGJTWURxZWRfSW9DTFR4MTRBeWJKWmJLbEhfcE9YRzlmZQ?oc=5",
         "titre": "[Chronique de la Bourse 2026] Numéro de mai, édition nationale | Après avoir franchi les 8 000 points, chute de 6 %… « Hynix à 2 millions » et le KOSDAQ à contre-courant - www.theconnectmoney.com"
     },
@@ -1198,5 +1174,29 @@
     {
         "lien": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxQUGZFbmZvbWVwdms5MVhzc18tRVVKTV9XVFUyRjZ0TjVyM0xSNlZ0ZlpSR0dvUVNwYlk1dEsxXy1fZ2dvZjZjb0hzUWltR05jRndicnh0QURPNjV3M0xpSm9QbXN2dldxSXFlMnZYMk80RnBpNGRneUVPVnVvc055MkxzWHJ2S2VreFdQNmpheTZucUY3anFhTDdla2wtVS1GN2RXQUVqaUZQMVdpNmVlYnFXSTZTM25qVklWUUtxT19NLTVsVW9hMW5KRWptcExielE?oc=5",
         "titre": "Tunisie : WaterSec accueille 216 Capital Ventures parmi ses investisseurs et vise l’expansion en 2027 - Entreprises Magazine"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMipwFBVV95cUxOWWZUYXRJMWdoTjJWT0dJcF9BbUFGdEpyWHA4MWk0cmRpYTd3aHRNVm80Rlc4Y0c5UHZOZzE4RU9BemJwTkxoRTZVZUpSSUpzeUkxaUNtZEZaZDlhSTUtWTJaQmxyQjlmODZHekdnX2RVRmVkUzlDVE5vdnE5SVRYTVVPWUxhTEZILUk5U2FDRnV3RS1oT2FJY2k5LWJiRHFQemlEUS1Taw?oc=5",
+        "titre": "Freeport bondit de 12,5 % à l’annonce des droits de douane américains sur le cuivre - Antigua News"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5FZFRUSGdNb05SUUUyMVlMZjRHMHlKSnN6NE1RT2FkN1dZekJpWnBNOTh6YlJGbkxvVkRZZXRzXzdnZU00ZXE0aFR6TUdGN21NczBydm9WUnVJSmc?oc=5",
+        "titre": "NRG Energy — Entreprise énergie - energynews.pro"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQS1R4dWpqcW1XT1hzMmNSdGY3a0pVYU51MjF4cXNUUDZVUFNJa1pZaHBFRUhEZGhJaTRfeHBvTmwycXhLdlRJT3o1Sm9DbS0wNk5HbnRQeVRmaTNHZnhzcjRXMnpVWTJ3czctZXZUcWZmNkhSSGRfQ3czay04RFgyektXOE1PWWxsU2s4MjltY1R1eUdEY2xqclRlWk5NeHVrXzVCZ1pNVDJrbERHV1VFZ2pNWQ?oc=5",
+        "titre": "Ken Fisher and 5 Other Big Funds Bought Moody’s Last Quarter, While 6 Sold. Who’s Right? - TIKR.com"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPLWxzQU84dm1OcGJMZDVxZXZGX1NBZFNPUTNISGFUTlZJcGo2MTBNdEgxbV9rZElOUFNUUGFkNThSZmY1N3pBLUJjSzFyNGp1V3JaUHU1NGh4ZHVyXzBKQ25CdVRMQlhUdGNWWnI3RWRueUVla1RZWG1OTm1aN0hEZGktMTAxZldCaHpvdHJULV82eWluV3FJWEhtNXk2Qk1STnhLakpfXzZacExqWHhBdGV4T0x2Zw?oc=5",
+        "titre": "Ken Fisher and 8 Other Big Funds Bought McKesson Last Quarter, While 5 Sold. Who’s Right? - TIKR.com"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5kV0RSZlc4SHNxNzZpZWdkRk9mOVhvTGtJOTF4eXlFNGZEYy1ySXNHbzQwanpSZEdJZzVIbEJicDVUNEdpSnpzekJVSTltbW9sd1hnQkR5bnRrWWlHaWJ2aXFsaHdBMFFQVVJpZFpuaEZ1UzQ5S3R4elNCUHhsdzA?oc=5",
+        "titre": "AGNC Investment Is Down 35% From Its High. Is Its Dividend Yield a Bargain Now? - TIKR.com"
+    },
+    {
+        "lien": "https://news.google.com/rss/articles/CBMif0FVX3lxTE94WGdxajRLczZxOEM1S2ZNSVlTbWhIbWVCem5rbjlJUHZpZU5BZUhFQ0QyLVE3VUU3SjBhQlk2Z2hTY1RfOVVKdVNZWEFfOERIZFJtUFdEWFlQU0VCZTlyMlpDSmstdTZxRGVJWVBseElKSTJPdktuX1VfdHFpWnM?oc=5",
+        "titre": "Perspectives 2027 - Environnement : de l’annonce à l’action - Defimedia"
     }
 ]
